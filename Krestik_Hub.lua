@@ -121,13 +121,14 @@ local Config = {
     StealLootHUD = false,
     StealAutoCollect = false,
 
-    -- Настройки UNO
-    UnoAutoUno = false,
-    UnoAutoCatch = false,
-    UnoAutoColor = false,
-    UnoShowCards = false,
-    UnoSmartHint = false,
-    UnoAutoPlay = false,
+    -- Отдельная таблица/радар игроков (ESP HUD до 50 игроков)
+    ESPPlayersHUD = false,
+
+    -- Настройки Emergency Hamburg (Только визуальный ESP камер скорости — 100% безопасно для анти-чита)
+    EHCameraESP = true,
+    EHCameraLimit = true,
+    EHCameraAlertHUD = true,
+    EHCameraDist = 1800,
 
     SpinBot = false,
     SpinSpeed = 20,
@@ -232,6 +233,7 @@ local Translations = {
         ShowFOV = "Show FOV Circle",
         ESPTeamCheck = "Hide Teammates",
         ESPDistanceLimit = "ESP Max Distance",
+        ESPPlayersHUD = "Players Radar Table (Up to 50)",
         Fullbright = "Fullbright (Night Vision)",
         TweenTP = "Tween Teleport",
         TweenTPSpeed = "Tween Speed",
@@ -274,13 +276,12 @@ local Translations = {
         StealNoItemAlert = "No matching items found on map!",
         StealNoExitAlert = "Escape Exit not found yet!",
 
-        -- UNO EN
-        UnoAutoUno = "Instant Auto-UNO",
-        UnoAutoCatch = "Instant Auto-Catch & Challenge",
-        UnoAutoColor = "Auto Pick Best Wild Color",
-        UnoShowCards = "Opponent Cards & Deck Tracker HUD",
-        UnoSmartHint = "Highlight Best Move in Hand",
-        UnoAutoPlay = "Auto Play Best Card",
+        -- Emergency Hamburg EN (Visual Speed Cameras Only)
+        EHScanBtn = "Refresh Speed Cameras Scan",
+        EHCameraESP = "Speed Cameras ESP (Radar Traps)",
+        EHCameraLimit = "Show Speed Limit (km/h) & Flash Alert",
+        EHCameraAlertHUD = "Nearest Speed Camera HUD",
+        EHCameraDist = "Camera ESP Max Distance",
 
         SpinBot = "SpinBot",
         SpinSpeed = "Spin Speed",
@@ -368,6 +369,7 @@ local Translations = {
         ShowFOV = "Отображать радиус захвата аима",
         ESPTeamCheck = "Скрывать союзников",
         ESPDistanceLimit = "Макс. дальность прорисовки ESP",
+        ESPPlayersHUD = "Таблица игроков ESP (до 50 чел.)",
         Fullbright = "Ночное зрение (Fullbright)",
         TweenTP = "Безопасный телепорт (Tween)",
         TweenTPSpeed = "Скорость безопасного телепорта",
@@ -410,13 +412,12 @@ local Translations = {
         StealNoItemAlert = "Подходящие предметы на карте не найдены!",
         StealNoExitAlert = "Выход с карты пока не найден!",
 
-        -- UNO RU
-        UnoAutoUno = "Мгновенный Auto-UNO",
-        UnoAutoCatch = "Авто-подлов и челлендж (+4 / UNO)",
-        UnoAutoColor = "Авто-выбор лучшего цвета (Wild)",
-        UnoShowCards = "Карты игроков и счетчик колоды (HUD)",
-        UnoSmartHint = "Подсветка лучшего хода в руке",
-        UnoAutoPlay = "Авто-ход лучшей картой",
+        -- Emergency Hamburg RU (Только визуальный ESP камер)
+        EHScanBtn = "Обновить скан камер скорости",
+        EHCameraESP = "ESP Камер скорости (Радары)",
+        EHCameraLimit = "Лимит скорости (км/ч) и зона вспышки",
+        EHCameraAlertHUD = "HUD Ближайшей камеры и скорости",
+        EHCameraDist = "Макс. дальность ESP камер",
 
         SpinBot = "Вращение корпуса (SpinBot)",
         SpinSpeed = "Угловая скорость вращения",
@@ -1882,6 +1883,82 @@ table.insert(connections, RunService.Heartbeat:Connect(function(dt)
                 end
             end
         end
+
+        -- Обновление отдельной прокручиваемой таблицы ESP игроков (до 50 игроков) раз в 0.25с
+        if Config.ESPPlayersHUD and (tick() - lastESPHudTick) >= 0.25 then
+            lastESPHudTick = tick()
+            if not espPlayersHUD.Visible then
+                espPlayersHUD.Visible = true
+            end
+
+            local rowsData = {}
+            for _, player in ipairs(Players:GetPlayers()) do
+                if player ~= LocalPlayer then
+                    local isTeam = (LocalPlayer.Team ~= nil and player.Team == LocalPlayer.Team)
+                    if not (Config.ESPTeamCheck and isTeam) then
+                        local char = getCharacter(player)
+                        local root = char and char:FindFirstChild("HumanoidRootPart")
+                        local hum = char and char:FindFirstChildOfClass("Humanoid")
+                        local dist = (myRoot and root) and math.floor((root.Position - myRoot.Position).Magnitude) or 999999
+                        if dist <= Config.ESPDistanceLimit or not root then
+                            local hp = (hum and hum.Health) and math.max(0, math.floor(hum.Health)) or 0
+                            local maxHp = (hum and hum.MaxHealth and hum.MaxHealth > 0) and math.floor(hum.MaxHealth) or 100
+                            table.insert(rowsData, {
+                                name = player.DisplayName,
+                                dist = dist,
+                                hasPos = (myRoot ~= nil and root ~= nil),
+                                hp = hp,
+                                maxHp = maxHp,
+                                isTeam = isTeam
+                            })
+                        end
+                    end
+                end
+            end
+
+            table.sort(rowsData, function(a, b)
+                if a.dist ~= b.dist then
+                    return a.dist < b.dist
+                end
+                return a.name < b.name
+            end)
+
+            local shownCount = math.min(#rowsData, 50)
+            local newHudTitle = string.format("ESP РАДАР ИГРОКОВ (%d/50)", shownCount)
+            if lastESPHudTitle ~= newHudTitle then
+                lastESPHudTitle = newHudTitle
+                espHUDTitle.Text = newHudTitle
+            end
+
+            for i = 1, 50 do
+                local slot = ESPHudRows[i]
+                local item = rowsData[i]
+                if item then
+                    local nameCol = item.isTeam and "#86EFAC" or "#FCA5A5"
+                    local hpRatio = math.clamp(item.hp / math.max(1, item.maxHp), 0, 1)
+                    local hpCol = (item.hp <= 0) and "#9CA3AF" or (hpRatio > 0.6 and "#4ADE80" or (hpRatio > 0.3 and "#FBBF24" or "#F87171"))
+                    local distStr = item.hasPos and (tostring(item.dist) .. "m") or "?"
+                    local hpStr = (item.hp > 0) and string.format("%d HP", item.hp) or "DEAD"
+                    local rowTxt = string.format(
+                        "<font color='#9CA3AF'>%02d.</font> <font color='%s'><b>%s</b></font>  <font color='#38BDF8'>[%s]</font>  <font color='%s'>[%s]</font>",
+                        i, nameCol, item.name, distStr, hpCol, hpStr
+                    )
+                    if slot.lastText ~= rowTxt then
+                        slot.lastText = rowTxt
+                        slot.label.Text = rowTxt
+                    end
+                    if not slot.frame.Visible then
+                        slot.frame.Visible = true
+                    end
+                else
+                    if slot.frame.Visible then
+                        slot.frame.Visible = false
+                    end
+                end
+            end
+        elseif not Config.ESPPlayersHUD and espPlayersHUD.Visible then
+            espPlayersHUD.Visible = false
+        end
     end
 end))
 
@@ -2339,6 +2416,11 @@ createToggle(espTab, "ESPTracers")
 createToggle(espTab, "ShowFOV")
 createToggle(espTab, "ESPTeamCheck")
 createNumberInput(espTab, "ESPDistanceLimit", 1, 100000)
+createToggle(espTab, "ESPPlayersHUD", function(state)
+    if espPlayersHUD then
+        espPlayersHUD.Visible = state
+    end
+end)
 createToggle(espTab, "Fullbright", function(state)
     if not state then
         pcall(function()
@@ -2350,6 +2432,109 @@ createToggle(espTab, "Fullbright", function(state)
         end)
     end
 end)
+
+-- Отдельная прокручиваемая таблица-окно ESP игроков (до 50 игроков)
+local espPlayersHUD = Instance.new("Frame", gui)
+espPlayersHUD.Name = "KrestikESPPlayersHUD"
+espPlayersHUD.Size = UDim2.new(0, 340, 0, 265)
+espPlayersHUD.Position = UDim2.new(0, 18, 0.5, -132)
+espPlayersHUD.BackgroundColor3 = Config.BGColor
+espPlayersHUD.BorderSizePixel = 0
+espPlayersHUD.Visible = Config.ESPPlayersHUD
+espPlayersHUD.ZIndex = 48
+Instance.new("UICorner", espPlayersHUD).CornerRadius = UDim.new(0, 6)
+local espHUDStroke = Instance.new("UIStroke", espPlayersHUD)
+espHUDStroke.Color = Config.ThemeColor
+espHUDStroke.Thickness = 1.0
+
+local espHUDTop = Instance.new("Frame", espPlayersHUD)
+espHUDTop.Size = UDim2.new(1, 0, 0, 26)
+espHUDTop.BackgroundColor3 = Color3.fromRGB(18, 19, 24)
+espHUDTop.BorderSizePixel = 0
+espHUDTop.ZIndex = 49
+Instance.new("UICorner", espHUDTop).CornerRadius = UDim.new(0, 6)
+makeDraggable(espHUDTop, espPlayersHUD)
+
+local espHUDTitle = Instance.new("TextLabel", espHUDTop)
+espHUDTitle.Size = UDim2.new(0.84, 0, 1, 0)
+espHUDTitle.Position = UDim2.new(0.04, 0, 0, 0)
+espHUDTitle.BackgroundTransparency = 1
+espHUDTitle.Text = "ESP РАДАР ИГРОКОВ (0/50)"
+espHUDTitle.TextColor3 = Config.ThemeAccent
+espHUDTitle.Font = Enum.Font.GothamBold
+espHUDTitle.TextSize = 10
+espHUDTitle.TextXAlignment = Enum.TextXAlignment.Left
+espHUDTitle.ZIndex = 50
+
+local espHUDClose = Instance.new("TextButton", espHUDTop)
+espHUDClose.Size = UDim2.new(0, 18, 0, 18)
+espHUDClose.Position = UDim2.new(1, -22, 0.5, -9)
+espHUDClose.BackgroundColor3 = Config.PanelColor
+espHUDClose.Text = "✕"
+espHUDClose.TextColor3 = Color3.fromRGB(180, 185, 200)
+espHUDClose.Font = Enum.Font.GothamBold
+espHUDClose.TextSize = 9
+espHUDClose.ZIndex = 50
+Instance.new("UICorner", espHUDClose).CornerRadius = UDim.new(0, 4)
+espHUDClose.MouseButton1Click:Connect(function()
+    playClickSound()
+    Config.ESPPlayersHUD = false
+    espPlayersHUD.Visible = false
+    local toggleRef = tabsContainer:FindFirstChild("ESPPlayersHUD", true)
+    local switch = toggleRef and toggleRef:FindFirstChild("Switch")
+    local dot = switch and switch:FindFirstChild("Dot")
+    if switch and dot then
+        switch.BackgroundColor3 = Color3.fromRGB(45, 48, 60)
+        dot.Position = UDim2.new(0, 2, 0.5, -4)
+    end
+end)
+
+local espHUDScroll = Instance.new("ScrollingFrame", espPlayersHUD)
+espHUDScroll.Size = UDim2.new(1, -10, 1, -32)
+espHUDScroll.Position = UDim2.new(0, 5, 0, 29)
+espHUDScroll.BackgroundTransparency = 1
+espHUDScroll.ScrollBarThickness = 3
+espHUDScroll.ScrollBarImageColor3 = Config.ThemeColor
+espHUDScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+espHUDScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+espHUDScroll.ZIndex = 49
+
+local espHUDListLayout = Instance.new("UIListLayout", espHUDScroll)
+espHUDListLayout.Padding = UDim.new(0, 2)
+espHUDListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+
+local espHUDPad = Instance.new("UIPadding", espHUDScroll)
+espHUDPad.PaddingRight = UDim.new(0, 4)
+
+-- Предсоздаём пул из 50 строк-карточек (0 лагов и пересозданий UI при обновлении списка)
+local ESPHudRows = {}
+for idx = 1, 50 do
+    local row = Instance.new("Frame", espHUDScroll)
+    row.Name = "ESPRow_" .. idx
+    row.Size = UDim2.new(1, 0, 0, 20)
+    row.BackgroundColor3 = (idx % 2 == 1) and Color3.fromRGB(28, 30, 39) or Color3.fromRGB(24, 26, 34)
+    row.BorderSizePixel = 0
+    row.Visible = false
+    row.LayoutOrder = idx
+    row.ZIndex = 50
+    Instance.new("UICorner", row).CornerRadius = UDim.new(0, 3)
+
+    local lbl = Instance.new("TextLabel", row)
+    lbl.Size = UDim2.new(1, -8, 1, 0)
+    lbl.Position = UDim2.new(0, 4, 0, 0)
+    lbl.BackgroundTransparency = 1
+    lbl.Font = Enum.Font.Code
+    lbl.TextSize = 9
+    lbl.TextColor3 = Color3.fromRGB(230, 235, 245)
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
+    lbl.RichText = true
+    lbl.ZIndex = 51
+
+    ESPHudRows[idx] = { frame = row, label = lbl, lastText = "" }
+end
+
+local lastESPHudTick = 0
+local lastESPHudTitle = ""
 
 local PlayerESPRegistry = {}
 
@@ -4808,301 +4993,356 @@ do
 end
 
 -----------------------------------------------------------
--- СИСТЕМА ПОМОЩНИКА ДЛЯ РЕЖИМА UNO
+-- СИСТЕМА ESP КАМЕР СКОРОСТИ ДЛЯ EMERGENCY HAMBURG (100% VISUAL ONLY)
 -----------------------------------------------------------
-local clearAllUnoVisuals, buildUNOMode
+local clearAllEHVisuals, disconnectEHListener, scanEmergencyHamburgCamerasAsync, buildEmergencyHamburgMode
 do
-    local UnoVisualHighlights = {}
-    local lastUnoActionTick = 0
+    local EHCameraVisuals = {}
+    local DiscoveredEHCameras = {}
+    local EHDescendantConn = nil
+    local isEHScanning = false
+    local lastFullEHScanTick = 0
 
-    clearAllUnoVisuals = function()
-        for _, h in pairs(UnoVisualHighlights) do
-            pcall(function() h:Destroy() end)
+    clearAllEHVisuals = function()
+        for _, v in pairs(EHCameraVisuals) do
+            pcall(function()
+                if v.HL then v.HL:Destroy() end
+                if v.Box then v.Box:Destroy() end
+                if v.BB then v.BB:Destroy() end
+            end)
         end
-        table.clear(UnoVisualHighlights)
+        table.clear(EHCameraVisuals)
     end
 
-    local function detectCardColorName(obj)
-        local attrColor = obj:GetAttribute("Color") or obj:GetAttribute("CardColor")
-        if attrColor then return tostring(attrColor) end
-
-        local n = obj.Name:lower()
-        if n:find("red") or n:find("красн") then return "Red" end
-        if n:find("blue") or n:find("син") then return "Blue" end
-        if n:find("green") or n:find("зелен") then return "Green" end
-        if n:find("yellow") or n:find("желт") then return "Yellow" end
-        if n:find("wild") or n:find("black") or n:find("черн") then return "Wild" end
-
-        if obj:IsA("GuiObject") then
-            local c = obj.BackgroundColor3
-            if c.R > 0.7 and c.G < 0.35 and c.B < 0.35 then return "Red" end
-            if c.B > 0.7 and c.R < 0.35 and c.G < 0.45 then return "Blue" end
-            if c.G > 0.65 and c.R < 0.4 and c.B < 0.4 then return "Green" end
-            if c.R > 0.75 and c.G > 0.65 and c.B < 0.35 then return "Yellow" end
+    disconnectEHListener = function()
+        if EHDescendantConn then
+            pcall(function() EHDescendantConn:Disconnect() end)
+            EHDescendantConn = nil
         end
-        return nil
     end
 
-    local function detectCardValueName(obj)
-        local attrVal = obj:GetAttribute("Value") or obj:GetAttribute("Number") or obj:GetAttribute("Type")
-        if attrVal then return tostring(attrVal) end
-
-        local n = obj.Name:lower()
-        if n:find("%+4") or n:find("plus4") or n:find("draw4") or n:find("wild4") then return "+4" end
-        if n:find("%+2") or n:find("plus2") or n:find("draw2") then return "+2" end
-        if n:find("skip") or n:find("пропуск") then return "Skip" end
-        if n:find("rev") or n:find("разворот") then return "Reverse" end
-        if n:find("wild") then return "Wild" end
-
-        local digit = n:match("%d")
-        if digit then return digit end
-
-        for _, lbl in ipairs(obj:GetDescendants()) do
-            if lbl:IsA("TextLabel") and lbl.Text ~= "" then
-                local t = lbl.Text:gsub("%s+", "")
-                if #t <= 4 then return t end
-            end
-        end
-        return "?"
-    end
-
-    local function processUnoFastActions()
-        local pg = LocalPlayer:FindFirstChild("PlayerGui")
-        if not pg then return end
-
-        local now = tick()
-        for _, btn in ipairs(pg:GetDescendants()) do
-            if (btn:IsA("TextButton") or btn:IsA("ImageButton")) and btn.Visible then
-                local bn = btn.Name:lower()
-                local bt = btn:IsA("TextButton") and btn.Text:lower() or ""
-
-                if Config.UnoAutoUno and (now - lastUnoActionTick) > 0.25 then
-                    if (bn == "uno" or bn:find("unobtn") or bn:find("uno_btn") or bn:find("sayuno") or bt == "uno" or bt == "uno!") and not bn:find("catch") and not bn:find("call") then
-                        lastUnoActionTick = now
-                        triggerGuiButton(btn)
-                        return
-                    end
-                end
-
-                if Config.UnoAutoCatch and (now - lastUnoActionTick) > 0.25 then
-                    if bn:find("catch") or bn:find("callout") or bn:find("call_out") or bn:find("challenge") or bn:find("bluff")
-                        or bt:find("catch") or bt:find("call out") or bt:find("challenge") or bt:find("поймать") or bt:find("проверить") then
-                        lastUnoActionTick = now
-                        triggerGuiButton(btn)
-                        return
-                    end
-                end
-
-                if Config.UnoAutoColor and (now - lastUnoActionTick) > 0.35 then
-                    local parentName = btn.Parent and btn.Parent.Name:lower() or ""
-                    if parentName:find("color") or parentName:find("wild") or parentName:find("choose") or bn:find("pickcolor") or bn:find("color_") then
-                        local counts = {Red = 0, Blue = 0, Green = 0, Yellow = 0}
-                        for _, item in ipairs(pg:GetDescendants()) do
-                            if item:IsA("GuiObject") and item.Visible and item.Parent and item.Parent.Name:lower():find("hand") then
-                                local col = detectCardColorName(item)
-                                if col and counts[col] then
-                                    counts[col] = counts[col] + 1
-                                end
-                            end
-                        end
-                        local bestColor = "Red"
-                        local bestCount = -1
-                        for cName, cnt in pairs(counts) do
-                            if cnt > bestCount then
-                                bestCount = cnt
-                                bestColor = cName
-                            end
-                        end
-                        local bCol = detectCardColorName(btn)
-                        if bCol and bCol == bestColor then
-                            lastUnoActionTick = now
-                            triggerGuiButton(btn)
-                            return
-                        end
+    -- Извлечение лимита скорости (км/ч) из атрибутов, значений или табличек на столбе камеры
+    local function extractSpeedLimitFromCamera(entity)
+        local limitNum = nil
+        local function checkInst(inst)
+            if not inst then return end
+            for k, v in pairs(inst:GetAttributes()) do
+                local kl = k:lower()
+                if kl:find("speed") or kl:find("limit") or kl:find("max") or kl:find("kmh") then
+                    local n = tonumber(tostring(v):match("%d+"))
+                    if n and n >= 20 and n <= 250 then
+                        limitNum = n
                     end
                 end
             end
         end
+        checkInst(entity)
+        if entity.Parent and entity.Parent ~= Workspace then
+            checkInst(entity.Parent)
+        end
+
+        for _, d in ipairs(entity:GetDescendants()) do
+            if (d:IsA("IntValue") or d:IsA("NumberValue")) then
+                local nl = d.Name:lower()
+                if nl:find("speed") or nl:find("limit") or nl:find("max") then
+                    if d.Value >= 20 and d.Value <= 250 then
+                        limitNum = math.floor(d.Value)
+                    end
+                end
+            elseif d:IsA("TextLabel") and d.Text ~= "" then
+                local n = tonumber(d.Text:match("(%d+)"))
+                if n and n >= 20 and n <= 250 and (n % 5 == 0) then
+                    limitNum = n
+                end
+            end
+        end
+        return limitNum
     end
 
-    local function scanUnoPlayersAndDeck()
-        local playerInfoList = {}
+    -- Проверка, является ли объект дорожной камерой скорости (Blitzer / SpeedCamera / SpeedTrap / Radar)
+    local function tryRegisterEHCameraNode(inst)
+        if not inst or not inst.Parent then return end
+        if isLocalCharPart(inst) or isLocalVehiclePart(inst) then return end
 
-        for _, p in ipairs(Players:GetPlayers()) do
-            if p ~= LocalPlayer then
-                local foundCards = {}
-                local cardCount = 0
+        local nl = inst.Name:lower()
+        local pl = inst.Parent and inst.Parent.Name:lower() or ""
+        local gpl = (inst.Parent and inst.Parent.Parent) and inst.Parent.Parent.Name:lower() or ""
 
-                local ls = p:FindFirstChild("leaderstats")
-                if ls then
-                    for _, v in ipairs(ls:GetChildren()) do
-                        if (v:IsA("IntValue") or v:IsA("NumberValue")) and v.Name:lower():find("card") then
-                            cardCount = v.Value
-                        end
+        -- Исключаем ручные радары в руках полицейских и интерфейсы
+        if nl:find("hand") or nl:find("gun") or nl:find("pistol") or nl:find("cctv") or nl:find("security") or nl:find("phone") then
+            return
+        end
+
+        local inCameraFolder = pl:find("speedcamera") or pl:find("speed_camera") or pl:find("speedtrap") or pl:find("blitzer") or pl:find("radarcamera")
+            or gpl:find("speedcamera") or gpl:find("speed_camera") or gpl:find("speedtrap") or gpl:find("blitzer")
+
+        local isCameraName = nl:find("speedcamera") or nl:find("speed_camera") or nl:find("speedtrap") or nl:find("speed_trap")
+            or nl:find("blitzer") or nl:find("radarcamera") or nl:find("radar_camera") or nl:find("speedradar")
+            or (inCameraFolder and (inst:IsA("Model") or inst:IsA("BasePart")))
+
+        if not isCameraName then return end
+
+        local entity = inst
+        if not entity:IsA("Model") and entity.Parent and entity.Parent:IsA("Model") and entity.Parent ~= Workspace then
+            local parentLow = entity.Parent.Name:lower()
+            if parentLow:find("camera") or parentLow:find("blitzer") or parentLow:find("radar") or parentLow:find("trap") or parentLow:find("pole") then
+                entity = entity.Parent
+            end
+        end
+
+        -- Если это огромная папка со всеми камерами, сканируем её детей по отдельности
+        if entity:IsA("Folder") or (entity:IsA("Model") and #entity:GetChildren() > 25) then
+            return
+        end
+
+        if DiscoveredEHCameras[entity] then return end
+
+        local part = getTargetPart(entity)
+        if not part or not part.Parent then return end
+
+        -- Проверяем, что рядом нет игрока-владельца (не ручной радар в рюкзаке)
+        local cur = entity.Parent
+        while cur and cur ~= Workspace do
+            if cur:FindFirstChildOfClass("Humanoid") or cur:IsA("Backpack") then
+                return
+            end
+            cur = cur.Parent
+        end
+
+        local speedLim = extractSpeedLimitFromCamera(entity)
+        DiscoveredEHCameras[entity] = {
+            entity = entity,
+            part = part,
+            limit = speedLim
+        }
+    end
+
+    scanEmergencyHamburgCamerasAsync = function(notifyUser)
+        if isEHScanning then return end
+        isEHScanning = true
+        lastFullEHScanTick = tick()
+
+        task.spawn(function()
+            table.clear(DiscoveredEHCameras)
+
+            for _, tagName in ipairs({"SpeedCamera", "SpeedTrap", "Blitzer", "RadarCamera"}) do
+                pcall(function()
+                    for _, tagged in ipairs(CollectionService:GetTagged(tagName)) do
+                        tryRegisterEHCameraNode(tagged)
                     end
-                end
+                end)
+            end
 
-                local containers = {p, Workspace, ReplicatedStorage}
-                for _, rootCont in ipairs(containers) do
-                    for _, folder in ipairs(rootCont:GetDescendants()) do
-                        if (folder:IsA("Folder") or folder:IsA("Model")) then
-                            local fn = folder.Name:lower()
-                            if fn:find(p.Name:lower()) or fn:find(p.DisplayName:lower()) then
-                                for _, cardObj in ipairs(folder:GetChildren()) do
-                                    local cn = cardObj.Name:lower()
-                                    if cn:find("card") or cardObj:GetAttribute("Color") or cardObj:GetAttribute("Value") then
-                                        cardCount = cardCount + 1
-                                        local col = detectCardColorName(cardObj)
-                                        local val = detectCardValueName(cardObj)
-                                        if col or (val and val ~= "?") then
-                                            local badge = string.format("[%s %s]", col or "?", val or "?")
-                                            table.insert(foundCards, badge)
-                                        end
-                                    end
-                                end
-                            end
-                        end
-                    end
+            local descendants = Workspace:GetDescendants()
+            local total = #descendants
+            for i = 1, total do
+                if not running or Config.ActiveGameMode ~= "EmergencyHamburg" then
+                    isEHScanning = false
+                    return
                 end
+                tryRegisterEHCameraNode(descendants[i])
+                if i % 900 == 0 then
+                    task.wait()
+                end
+            end
 
-                table.insert(playerInfoList, {
-                    name = p.DisplayName,
-                    count = cardCount > 0 and cardCount or #foundCards,
-                    cards = foundCards
+            isEHScanning = false
+
+            if notifyUser then
+                local count = 0
+                for ent, _ in pairs(DiscoveredEHCameras) do
+                    if ent.Parent then count = count + 1 end
+                end
+                game:GetService("StarterGui"):SetCore("SendNotification", {
+                    Title = "Emergency Hamburg • Камеры",
+                    Text = string.format("Найдено камер скорости на карте: %d", count),
+                    Duration = 3.5
                 })
             end
-        end
-
-        return playerInfoList
+        end)
     end
 
-    local function processUnoHandHints()
-        clearAllUnoVisuals()
-        if not Config.UnoSmartHint and not Config.UnoAutoPlay then return end
-
-        local pg = LocalPlayer:FindFirstChild("PlayerGui")
-        if not pg then return end
-
-        local activeColor, activeValue = nil, nil
-        for _, obj in ipairs(pg:GetDescendants()) do
-            if obj:IsA("GuiObject") and obj.Visible then
-                local nl = obj.Name:lower()
-                if nl:find("discard") or nl:find("pile") or nl:find("topcard") or nl:find("currentcard") then
-                    activeColor = detectCardColorName(obj) or activeColor
-                    local v = detectCardValueName(obj)
-                    if v and v ~= "?" then activeValue = v end
-                end
-            end
+    local function syncEHCameraVisuals()
+        if not running or Config.ActiveGameMode ~= "EmergencyHamburg" or not Config.EHCameraESP then
+            clearAllEHVisuals()
+            return
         end
 
-        local handCards = {}
-        for _, obj in ipairs(pg:GetDescendants()) do
-            if (obj:IsA("TextButton") or obj:IsA("ImageButton")) and obj.Visible then
-                local pl = obj.Parent and obj.Parent.Name:lower() or ""
-                local nl = obj.Name:lower()
-                if pl:find("hand") or pl:find("cards") or nl:find("handcard") then
-                    local col = detectCardColorName(obj)
-                    local val = detectCardValueName(obj)
-                    local score = 0
-                    if col == "Wild" or val == "+4" or val == "Wild" then
-                        score = 15
-                    elseif (activeColor and col == activeColor) or (activeValue and val == activeValue) then
-                        score = 50
-                        if val == "+2" or val == "Skip" or val == "Reverse" then
-                            score = 80
-                        end
-                    elseif not activeColor then
-                        score = 20
-                    end
+        local maxDist = Config.EHCameraDist or 1800
+        local myChar = getCharacter(LocalPlayer)
+        local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
 
-                    if score > 0 then
-                        table.insert(handCards, {btn = obj, score = score})
-                    end
-                end
-            end
+        -- Считаем текущую скорость машины/игрока в км/ч (в Emergency Hamburg 1 stud/s ≈ 1.1–1.25 km/h)
+        local currentKmh = 0
+        local _, vehRoot = getVehicleData()
+        local speedSource = vehRoot or myRoot
+        if speedSource then
+            local v = speedSource.AssemblyLinearVelocity
+            local flatSpeed = Vector3.new(v.X, 0, v.Z).Magnitude
+            currentKmh = math.floor(flatSpeed * 1.18)
         end
 
-        table.sort(handCards, function(a, b) return a.score > b.score end)
-
-        if #handCards > 0 then
-            local best = handCards[1]
-            if Config.UnoSmartHint then
-                local stroke = Instance.new("UIStroke")
-                stroke.Name = "KrestikUnoBestHint"
-                stroke.Color = Color3.fromRGB(255, 215, 0)
-                stroke.Thickness = 2.5
-                stroke.Parent = best.btn
-                table.insert(UnoVisualHighlights, stroke)
-            end
-
-            if Config.UnoAutoPlay and (tick() - lastUnoActionTick) > 1.2 then
-                lastUnoActionTick = tick()
-                triggerGuiButton(best.btn)
-            end
-        end
-    end
-
-    table.insert(threads, task.spawn(function()
-        while running do
-            task.wait(0.08)
-            if Config.ActiveGameMode == "UNO" and (Config.UnoAutoUno or Config.UnoAutoCatch or Config.UnoAutoColor) then
-                pcall(processUnoFastActions)
-            end
-        end
-    end))
-
-    table.insert(threads, task.spawn(function()
-        while running do
-            task.wait(0.75)
-            if Config.ActiveGameMode == "UNO" then
+        for entity, vis in pairs(EHCameraVisuals) do
+            local info = DiscoveredEHCameras[entity]
+            local dist = (myRoot and info and info.part and info.part.Parent) and (info.part.Position - myRoot.Position).Magnitude or math.huge
+            if not entity.Parent or not info or not info.part or not info.part.Parent or dist > maxDist then
                 pcall(function()
-                    processUnoHandHints()
+                    if vis.HL then vis.HL:Destroy() end
+                    if vis.Box then vis.Box:Destroy() end
+                    if vis.BB then vis.BB:Destroy() end
+                end)
+                EHCameraVisuals[entity] = nil
+            end
+        end
 
-                    if Config.UnoShowCards then
-                        local infoList = scanUnoPlayersAndDeck()
-                        local lines = {"<b>🃏 СОПЕРНИКИ И КАРТЫ ЗА СТОЛОМ:</b>\n"}
-                        if #infoList == 0 then
-                            lines[#lines + 1] = "<font color='#9CA3AF'>Ожидание других игроков за столом...</font>"
-                        else
-                            for _, pInfo in ipairs(infoList) do
-                                local unoWarn = (pInfo.count == 1) and " <font color='#F87171'><b>[1 КАРТА — ЛОВИ UNO!]</b></font>" or ""
-                                if #pInfo.cards > 0 then
-                                    lines[#lines + 1] = string.format(
-                                        "• <b>%s</b> (%d шт.)%s\n  Карты: <font color='#38BDF8'>%s</font>",
-                                        pInfo.name, pInfo.count, unoWarn, table.concat(pInfo.cards, " ")
-                                    )
-                                else
-                                    lines[#lines + 1] = string.format(
-                                        "• <b>%s</b> — карт на руках: <font color='#FBBF24'>%d</font>%s",
-                                        pInfo.name, pInfo.count, unoWarn
-                                    )
-                                end
-                            end
-                        end
-                        showModeHUD("UNO • ТРЕКЕР КАРТ И ИГРОКОВ", table.concat(lines, "\n"))
+        local nearestCam = nil
+        local nearestDist = math.huge
+
+        for entity, info in pairs(DiscoveredEHCameras) do
+            if entity.Parent and info.part and info.part.Parent then
+                local dist = myRoot and (info.part.Position - myRoot.Position).Magnitude or 0
+                if dist < nearestDist then
+                    nearestDist = dist
+                    nearestCam = info
+                end
+
+                if dist <= maxDist then
+                    local isDanger = (dist <= 160) and (not info.limit or currentKmh > info.limit)
+                    local camColor = isDanger and Color3.fromRGB(239, 68, 68) or Color3.fromRGB(245, 158, 11)
+
+                    local vis = EHCameraVisuals[entity]
+                    if not vis then
+                        local box = Instance.new("SelectionBox")
+                        box.Name = "EH_Cam_Box"
+                        box.Adornee = entity
+                        box.Color3 = camColor
+                        box.LineThickness = 0.05
+                        box.SurfaceTransparency = 0.82
+                        box.SurfaceColor3 = camColor
+                        box.Parent = EspContainer
+
+                        local bb = Instance.new("BillboardGui")
+                        bb.Name = "EH_Cam_Tag"
+                        bb.Adornee = info.part
+                        bb.Size = UDim2.new(0, 175, 0, 38)
+                        bb.StudsOffset = Vector3.new(0, 4.5, 0)
+                        bb.AlwaysOnTop = true
+                        bb.MaxDistance = 5000
+                        bb.Parent = EspContainer
+
+                        local lbl = Instance.new("TextLabel", bb)
+                        lbl.Size = UDim2.new(1, 0, 1, 0)
+                        lbl.BackgroundTransparency = 1
+                        lbl.TextColor3 = camColor
+                        lbl.Font = Enum.Font.GothamBold
+                        lbl.TextSize = 10
+                        lbl.TextStrokeTransparency = 0.12
+                        lbl.TextStrokeColor3 = Color3.fromRGB(10, 10, 14)
+                        lbl.RichText = true
+
+                        vis = {Box = box, BB = bb, Label = lbl, lastText = "", lastDanger = nil}
+                        EHCameraVisuals[entity] = vis
                     end
+
+                    if vis.lastDanger ~= isDanger then
+                        vis.lastDanger = isDanger
+                        vis.Box.Color3 = camColor
+                        vis.Box.SurfaceColor3 = camColor
+                        vis.Label.TextColor3 = camColor
+                    end
+
+                    local distInt = math.floor(dist)
+                    local limitBadge = ""
+                    if Config.EHCameraLimit then
+                        limitBadge = info.limit and string.format(" | Лимит: %d км/ч", info.limit) or " | РАДАР"
+                    end
+                    local warnTag = isDanger and "\n<font color='#FCA5A5'>⚠ СБРОСЬ СКОРОСТЬ!</font>" or ""
+                    local newTxt = string.format("📸 КАМЕРА [%dm]%s%s", distInt, limitBadge, warnTag)
+                    if vis.lastText ~= newTxt then
+                        vis.lastText = newTxt
+                        vis.Label.Text = newTxt
+                    end
+                end
+            end
+        end
+
+        if Config.EHCameraAlertHUD then
+            local totalCams = 0
+            for ent, _ in pairs(DiscoveredEHCameras) do
+                if ent.Parent then totalCams = totalCams + 1 end
+            end
+
+            if nearestCam then
+                local nDist = math.floor(nearestDist)
+                local limTxt = nearestCam.limit and (tostring(nearestCam.limit) .. " км/ч") or "Не указан"
+                local statusTxt = (nDist <= 150) and "<font color='#F87171'><b>⚠ В ЗОНЕ ВСПЫШКИ КАМЕРЫ!</b></font>"
+                    or (nDist <= 320 and "<font color='#FBBF24'><b>Приближение к камере скорости</b></font>" or "<font color='#4ADE80'>Камера далеко — путь чист</font>")
+                showModeHUD(
+                    "EMERGENCY HAMBURG • АНТИ-РАДАР",
+                    string.format(
+                        "Камер на карте: <b>%d</b>\nТвоя скорость: <font color='#38BDF8'><b>~%d км/ч</b></font>\nБлижайшая камера: <font color='#FBBF24'><b>%dm</b></font> (Лимит: %s)\n%s",
+                        totalCams, currentKmh, nDist, limTxt, statusTxt
+                    )
+                )
+            else
+                showModeHUD(
+                    "EMERGENCY HAMBURG • АНТИ-РАДАР",
+                    string.format("Камер на карте: <b>%d</b>\n<font color='#9CA3AF'>Нажмите «Обновить скан камер», если карта ещё прогружается.</font>", totalCams)
+                )
+            end
+        end
+    end
+
+    table.insert(threads, task.spawn(function()
+        while running do
+            task.wait(0.25)
+            if Config.ActiveGameMode == "EmergencyHamburg" then
+                pcall(function()
+                    if (tick() - lastFullEHScanTick) > 15 and not isEHScanning then
+                        scanEmergencyHamburgCamerasAsync(false)
+                    end
+                    syncEHCameraVisuals()
                 end)
             end
         end
     end))
 
-    buildUNOMode = function(parent)
-        createToggle(parent, "UnoAutoUno")
-        createToggle(parent, "UnoAutoCatch")
-        createToggle(parent, "UnoAutoColor")
-        createToggle(parent, "UnoShowCards", function(state)
+    buildEmergencyHamburgMode = function(parent)
+        createButton(parent, "EHScanBtn", function()
+            scanEmergencyHamburgCamerasAsync(true)
+        end)
+
+        createToggle(parent, "EHCameraESP", function(state)
+            if not state then
+                clearAllEHVisuals()
+            else
+                syncEHCameraVisuals()
+            end
+        end)
+
+        createToggle(parent, "EHCameraLimit")
+
+        createToggle(parent, "EHCameraAlertHUD", function(state)
             if not state then
                 modeHUD.Visible = false
             end
         end)
-        createToggle(parent, "UnoSmartHint", function(state)
-            if not state then
-                clearAllUnoVisuals()
+
+        createNumberInput(parent, "EHCameraDist", 100, 10000)
+
+        -- Сразу запускаем поиск камер при открытии режима
+        scanEmergencyHamburgCamerasAsync(true)
+        EHDescendantConn = Workspace.DescendantAdded:Connect(function(desc)
+            if running and Config.ActiveGameMode == "EmergencyHamburg" then
+                local nl = desc.Name:lower()
+                if nl:find("camera") or nl:find("blitzer") or nl:find("radar") or nl:find("trap") then
+                    task.defer(function()
+                        tryRegisterEHCameraNode(desc)
+                    end)
+                end
             end
         end)
-        createToggle(parent, "UnoAutoPlay")
     end
-
 end
 
 -----------------------------------------------------------
@@ -5144,7 +5384,8 @@ local function setGameMode(modeName)
     clearDynamicTab()
     disconnectStealListener()
     clearAllStealVisuals()
-    clearAllUnoVisuals()
+    disconnectEHListener()
+    clearAllEHVisuals()
     disconnectDEListener()
     clearAllDEVisuals()
     table.clear(DECachedCheckpoints)
@@ -5176,9 +5417,9 @@ local function setGameMode(modeName)
                 end)
             end
         end)
-    elseif modeName == "UNO" then
-        Config.ActiveGameMode = "UNO"
-        buildUNOMode(currentDynamicTabFrame)
+    elseif modeName == "Emergency Hamburg" then
+        Config.ActiveGameMode = "EmergencyHamburg"
+        buildEmergencyHamburgMode(currentDynamicTabFrame)
     end
 
     refreshAllTranslations()
@@ -5294,7 +5535,7 @@ createDropdown(sysTab, "LangLabel", {"Русский", "English"}, function(sele
     refreshAllTranslations()
 end)
 
-createDropdown(sysTab, "ActiveGameModeLabel", {"None", "Driving Empire", "Steal or Die", "UNO"}, function(selected)
+createDropdown(sysTab, "ActiveGameModeLabel", {"None", "Driving Empire", "Steal or Die", "Emergency Hamburg"}, function(selected)
     setGameMode(selected)
 end)
 
@@ -5463,7 +5704,8 @@ local function unloadHubCleanly()
     pcall(function()
         restoreOriginalCollisions()
         clearAllStealVisuals()
-        clearAllUnoVisuals()
+        disconnectEHListener()
+        clearAllEHVisuals()
         disconnectDEListener()
         clearAllDEVisuals()
         DEActiveRunToken = DEActiveRunToken + 1
