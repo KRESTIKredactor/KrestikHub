@@ -42,11 +42,11 @@ local Config = {
     AntiCheatBypass = true,
     ActiveGameMode = "None", 
 
-    ThemeColor = Color3.fromRGB(79, 70, 229),
-    ThemeAccent = Color3.fromRGB(99, 102, 241),
-    BGColor = Color3.fromRGB(24, 25, 32),
-    PanelColor = Color3.fromRGB(33, 35, 45),
-    BorderColor = Color3.fromRGB(48, 52, 67),
+    ThemeColor = Color3.fromRGB(220, 38, 38),
+    ThemeAccent = Color3.fromRGB(248, 113, 113),
+    BGColor = Color3.fromRGB(13, 13, 16),
+    PanelColor = Color3.fromRGB(22, 22, 27),
+    BorderColor = Color3.fromRGB(68, 24, 28),
 
     SpeedOn = false,
     SpeedPower = 48,
@@ -974,25 +974,67 @@ if not gui.Parent then
     end
 end
 
+local function applyRedBlackGradient(parentObj, rotationDeg, isHeader)
+    local grad = Instance.new("UIGradient")
+    grad.Rotation = rotationDeg or 135
+    if isHeader then
+        grad.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0.0, Color3.fromRGB(165, 22, 32)),
+            ColorSequenceKeypoint.new(0.45, Color3.fromRGB(58, 13, 18)),
+            ColorSequenceKeypoint.new(1.0, Color3.fromRGB(14, 14, 18))
+        })
+    else
+        grad.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0.0, Color3.fromRGB(52, 13, 18)),
+            ColorSequenceKeypoint.new(0.38, Color3.fromRGB(19, 14, 17)),
+            ColorSequenceKeypoint.new(1.0, Color3.fromRGB(10, 10, 13))
+        })
+    end
+    grad.Parent = parentObj
+    return grad
+end
+
+local function applyCrimsonStrokeGradient(strokeObj, rotationDeg)
+    local grad = Instance.new("UIGradient")
+    grad.Rotation = rotationDeg or 45
+    grad.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0.0, Color3.fromRGB(239, 68, 68)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(127, 29, 29)),
+        ColorSequenceKeypoint.new(1.0, Color3.fromRGB(32, 16, 20))
+    })
+    grad.Parent = strokeObj
+    return grad
+end
+
 local mainFrame = Instance.new("Frame", gui)
-mainFrame.Size = UDim2.new(0, 560, 0, 390)
-mainFrame.Position = UDim2.new(0.5, -280, 0.5, -195)
-mainFrame.BackgroundColor3 = Config.BGColor
+mainFrame.Size = UDim2.new(0, 580, 0, 405)
+mainFrame.Position = UDim2.new(0.5, -290, 0.5, -202)
+mainFrame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 mainFrame.BorderSizePixel = 0
 mainFrame.Active = true
 mainFrame.ClipsDescendants = true
+applyRedBlackGradient(mainFrame, 135, false)
 
 local mainCorner = Instance.new("UICorner", mainFrame)
-mainCorner.CornerRadius = UDim.new(0, 6)
+mainCorner.CornerRadius = UDim.new(0, 8)
 
 local mainStroke = Instance.new("UIStroke", mainFrame)
-mainStroke.Color = Config.BorderColor
-mainStroke.Thickness = 1.0
+mainStroke.Color = Color3.fromRGB(255, 255, 255)
+mainStroke.Thickness = 1.3
+applyCrimsonStrokeGradient(mainStroke, 135)
 
 local topBar = Instance.new("Frame", mainFrame)
-topBar.Size = UDim2.new(1, 0, 0, 36)
-topBar.BackgroundColor3 = Color3.fromRGB(18, 19, 24)
+topBar.Size = UDim2.new(1, 0, 0, 38)
+topBar.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 topBar.BorderSizePixel = 0
+applyRedBlackGradient(topBar, 0, true)
+
+local topBarDivider = Instance.new("Frame", topBar)
+topBarDivider.Size = UDim2.new(1, 0, 0, 1)
+topBarDivider.Position = UDim2.new(0, 0, 1, -1)
+topBarDivider.BackgroundColor3 = Color3.fromRGB(220, 38, 38)
+topBarDivider.BackgroundTransparency = 0.35
+topBarDivider.BorderSizePixel = 0
 
 local function makeDraggable(dragHandle, targetFrame)
     local dragging = false
@@ -1034,13 +1076,20 @@ end
 makeDraggable(topBar, mainFrame)
 
 local topCorner = Instance.new("UICorner", topBar)
-topCorner.CornerRadius = UDim.new(0, 6)
+topCorner.CornerRadius = UDim.new(0, 8)
+
+local titleBadge = Instance.new("Frame", topBar)
+titleBadge.Size = UDim2.new(0, 8, 0, 8)
+titleBadge.Position = UDim2.new(0, 12, 0.5, -4)
+titleBadge.BackgroundColor3 = Color3.fromRGB(248, 113, 113)
+titleBadge.BorderSizePixel = 0
+Instance.new("UICorner", titleBadge).CornerRadius = UDim.new(1, 0)
 
 local titleLabel = Instance.new("TextLabel", topBar)
-titleLabel.Size = UDim2.new(0.6, 0, 1, 0)
-titleLabel.Position = UDim2.new(0.03, 0, 0, 0)
+titleLabel.Size = UDim2.new(0.65, 0, 1, 0)
+titleLabel.Position = UDim2.new(0, 26, 0, 0)
 titleLabel.Text = langStr("Title")
-titleLabel.TextColor3 = Color3.fromRGB(240, 242, 245)
+titleLabel.TextColor3 = Color3.fromRGB(252, 244, 245)
 titleLabel.Font = Enum.Font.GothamBold
 titleLabel.TextSize = 11
 titleLabel.TextXAlignment = Enum.TextXAlignment.Left
@@ -1048,15 +1097,15 @@ titleLabel.BackgroundTransparency = 1
 
 local closeBtn = Instance.new("TextButton", topBar)
 closeBtn.Size = UDim2.new(0, 22, 0, 22)
-closeBtn.Position = UDim2.new(1, -28, 0.5, -11)
-closeBtn.BackgroundColor3 = Config.PanelColor
+closeBtn.Position = UDim2.new(1, -30, 0.5, -11)
+closeBtn.BackgroundColor3 = Color3.fromRGB(28, 16, 19)
 closeBtn.Text = "✕"
-closeBtn.TextColor3 = Color3.fromRGB(180, 185, 200)
+closeBtn.TextColor3 = Color3.fromRGB(220, 195, 200)
 closeBtn.Font = Enum.Font.GothamBold
 closeBtn.TextSize = 10
-Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 4)
+Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 5)
 local closeStroke = Instance.new("UIStroke", closeBtn)
-closeStroke.Color = Config.BorderColor
+closeStroke.Color = Color3.fromRGB(120, 32, 38)
 
 local OpenDropdowns = {}
 local function closeAllDropdowns(exceptContainer)
@@ -1076,12 +1125,14 @@ local function toggleMenu()
 end
 
 closeBtn.MouseEnter:Connect(function()
-    closeBtn.BackgroundColor3 = Config.ThemeColor
+    closeBtn.BackgroundColor3 = Color3.fromRGB(220, 38, 38)
     closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    closeStroke.Color = Color3.fromRGB(255, 130, 130)
 end)
 closeBtn.MouseLeave:Connect(function()
-    closeBtn.BackgroundColor3 = Config.PanelColor
-    closeBtn.TextColor3 = Color3.fromRGB(180, 185, 200)
+    closeBtn.BackgroundColor3 = Color3.fromRGB(28, 16, 19)
+    closeBtn.TextColor3 = Color3.fromRGB(220, 195, 200)
+    closeStroke.Color = Color3.fromRGB(120, 32, 38)
 end)
 
 closeBtn.MouseButton1Click:Connect(function()
@@ -1090,14 +1141,22 @@ closeBtn.MouseButton1Click:Connect(function()
 end)
 
 local sidebar = Instance.new("Frame", mainFrame)
-sidebar.Size = UDim2.new(0, 135, 1, -36)
-sidebar.Position = UDim2.new(0, 0, 0, 36)
-sidebar.BackgroundColor3 = Color3.fromRGB(18, 19, 24)
+sidebar.Size = UDim2.new(0, 140, 1, -38)
+sidebar.Position = UDim2.new(0, 0, 0, 38)
+sidebar.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 sidebar.BorderSizePixel = 0
+applyRedBlackGradient(sidebar, 165, false)
+
+local sidebarDivider = Instance.new("Frame", sidebar)
+sidebarDivider.Size = UDim2.new(0, 1, 1, 0)
+sidebarDivider.Position = UDim2.new(1, -1, 0, 0)
+sidebarDivider.BackgroundColor3 = Color3.fromRGB(145, 28, 36)
+sidebarDivider.BackgroundTransparency = 0.45
+sidebarDivider.BorderSizePixel = 0
 
 local tabsContainer = Instance.new("Frame", mainFrame)
-tabsContainer.Size = UDim2.new(1, -150, 1, -48)
-tabsContainer.Position = UDim2.new(0, 142, 0, 42)
+tabsContainer.Size = UDim2.new(1, -154, 1, -50)
+tabsContainer.Position = UDim2.new(0, 147, 0, 44)
 tabsContainer.BackgroundTransparency = 1
 
 local tabs = {}
@@ -1105,22 +1164,23 @@ local tabButtons = {}
 local activeTab = nil
 
 local bindModal = Instance.new("Frame", mainFrame)
-bindModal.Size = UDim2.new(0, 260, 0, 150)
-bindModal.Position = UDim2.new(0.5, -130, 0.5, -75)
-bindModal.BackgroundColor3 = Config.BGColor
+bindModal.Size = UDim2.new(0, 265, 0, 152)
+bindModal.Position = UDim2.new(0.5, -132, 0.5, -76)
+bindModal.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 bindModal.ZIndex = 100
 bindModal.Visible = false
-Instance.new("UICorner", bindModal).CornerRadius = UDim.new(0, 6)
+applyRedBlackGradient(bindModal, 135, false)
+Instance.new("UICorner", bindModal).CornerRadius = UDim.new(0, 7)
 local modalStroke = Instance.new("UIStroke", bindModal)
-modalStroke.Color = Config.ThemeColor
-modalStroke.Thickness = 1.0
+modalStroke.Color = Color3.fromRGB(220, 38, 38)
+modalStroke.Thickness = 1.2
 
 local modalTitle = Instance.new("TextLabel", bindModal)
 modalTitle.Size = UDim2.new(1, 0, 0, 30)
 modalTitle.BackgroundTransparency = 1
 modalTitle.Font = Enum.Font.GothamBold
 modalTitle.TextSize = 11
-modalTitle.TextColor3 = Color3.fromRGB(240, 242, 245)
+modalTitle.TextColor3 = Color3.fromRGB(248, 240, 242)
 modalTitle.ZIndex = 101
 
 local modalDesc = Instance.new("TextLabel", bindModal)
@@ -1129,7 +1189,7 @@ modalDesc.Position = UDim2.new(0.05, 0, 0, 32)
 modalDesc.BackgroundTransparency = 1
 modalDesc.Font = Enum.Font.Gotham
 modalDesc.TextSize = 10
-modalDesc.TextColor3 = Color3.fromRGB(160, 165, 180)
+modalDesc.TextColor3 = Color3.fromRGB(185, 175, 180)
 modalDesc.TextWrapped = true
 modalDesc.ZIndex = 101
 
@@ -1143,26 +1203,26 @@ modalStatus.TextColor3 = Config.ThemeAccent
 modalStatus.ZIndex = 101
 
 local modalClearBtn = Instance.new("TextButton", bindModal)
-modalClearBtn.Size = UDim2.new(0, 110, 0, 26)
+modalClearBtn.Size = UDim2.new(0, 112, 0, 26)
 modalClearBtn.Position = UDim2.new(0.05, 0, 0.76, 0)
-modalClearBtn.BackgroundColor3 = Color3.fromRGB(45, 25, 30)
+modalClearBtn.BackgroundColor3 = Color3.fromRGB(58, 18, 22)
 modalClearBtn.Font = Enum.Font.GothamBold
 modalClearBtn.TextSize = 10
-modalClearBtn.TextColor3 = Color3.fromRGB(240, 90, 90)
+modalClearBtn.TextColor3 = Color3.fromRGB(252, 115, 115)
 modalClearBtn.ZIndex = 101
-Instance.new("UICorner", modalClearBtn).CornerRadius = UDim.new(0, 4)
-Instance.new("UIStroke", modalClearBtn).Color = Config.BorderColor
+Instance.new("UICorner", modalClearBtn).CornerRadius = UDim.new(0, 5)
+Instance.new("UIStroke", modalClearBtn).Color = Color3.fromRGB(130, 35, 42)
 
 local modalCancelBtn = Instance.new("TextButton", bindModal)
-modalCancelBtn.Size = UDim2.new(0, 110, 0, 26)
-modalCancelBtn.Position = UDim2.new(0.55, 0, 0.76, 0)
-modalCancelBtn.BackgroundColor3 = Config.PanelColor
+modalCancelBtn.Size = UDim2.new(0, 112, 0, 26)
+modalCancelBtn.Position = UDim2.new(0.53, 0, 0.76, 0)
+modalCancelBtn.BackgroundColor3 = Color3.fromRGB(24, 24, 29)
 modalCancelBtn.Font = Enum.Font.GothamBold
 modalCancelBtn.TextSize = 10
-modalCancelBtn.TextColor3 = Color3.fromRGB(180, 185, 200)
+modalCancelBtn.TextColor3 = Color3.fromRGB(205, 205, 215)
 modalCancelBtn.ZIndex = 101
-Instance.new("UICorner", modalCancelBtn).CornerRadius = UDim.new(0, 4)
-Instance.new("UIStroke", modalCancelBtn).Color = Config.BorderColor
+Instance.new("UICorner", modalCancelBtn).CornerRadius = UDim.new(0, 5)
+Instance.new("UIStroke", modalCancelBtn).Color = Color3.fromRGB(55, 55, 65)
 
 local activeBindingKey = nil
 local activeBindingType = nil
@@ -1237,8 +1297,8 @@ table.insert(connections, UserInputService.InputBegan:Connect(function(input, gp
             local switch = toggleRef and toggleRef:FindFirstChild("Switch")
             local dot = switch and switch:FindFirstChild("Dot")
             if switch and dot then
-                switch.BackgroundColor3 = Config[bound.configKey] and Config.ThemeColor or Color3.fromRGB(45, 48, 60)
-                dot.Position = Config[bound.configKey] and UDim2.new(1, -10, 0.5, -4) or UDim2.new(0, 2, 0.5, -4)
+                switch.BackgroundColor3 = Config[bound.configKey] and Config.ThemeColor or Color3.fromRGB(38, 38, 46)
+                dot.Position = Config[bound.configKey] and UDim2.new(1, -11, 0.5, -4) or UDim2.new(0, 3, 0.5, -4)
             end
             if bound.callback then bound.callback(Config[bound.configKey]) end
         elseif bound.type == "button" then
@@ -1289,7 +1349,7 @@ local function updateTabPositions()
     local visibleCount = 0
     for _, btn in ipairs(tabButtons) do
         if btn.Visible then
-            btn.Position = UDim2.new(0.05, 0, 0, 8 + (visibleCount * 31))
+            btn.Position = UDim2.new(0.06, 0, 0, 8 + (visibleCount * 32))
             visibleCount = visibleCount + 1
         end
     end
@@ -1298,10 +1358,12 @@ end
 local function activateTabByName(name)
     closeAllDropdowns(nil)
     for _, otherBtn in ipairs(tabButtons) do
-        otherBtn.BackgroundColor3 = Config.PanelColor
-        otherBtn.TextColor3 = Color3.fromRGB(160, 165, 180)
+        otherBtn.BackgroundColor3 = Color3.fromRGB(22, 16, 19)
+        otherBtn.TextColor3 = Color3.fromRGB(175, 168, 175)
         local stroke = otherBtn:FindFirstChildOfClass("UIStroke")
-        if stroke then stroke.Color = Config.BorderColor end
+        if stroke then stroke.Color = Color3.fromRGB(58, 22, 27) end
+        local bar = otherBtn:FindFirstChild("ActiveBar")
+        if bar then bar.Visible = false end
     end
     for _, otherTab in pairs(tabs) do
         otherTab.Visible = false
@@ -1310,10 +1372,12 @@ local function activateTabByName(name)
     local targetBtn = sidebar:FindFirstChild("TabBtn_" .. name)
     local targetTab = tabs[name]
     if targetBtn and targetTab then
-        targetBtn.BackgroundColor3 = Config.ThemeColor
+        targetBtn.BackgroundColor3 = Color3.fromRGB(185, 28, 36)
         targetBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
         local stroke = targetBtn:FindFirstChildOfClass("UIStroke")
-        if stroke then stroke.Color = Color3.fromRGB(255, 255, 255) end
+        if stroke then stroke.Color = Color3.fromRGB(252, 125, 125) end
+        local bar = targetBtn:FindFirstChild("ActiveBar")
+        if bar then bar.Visible = true end
         targetTab.Visible = true
         activeTab = name
     end
@@ -1330,41 +1394,52 @@ local function createTab(name, displayNameKey)
     tabFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
 
     local layout = Instance.new("UIListLayout", tabFrame)
-    layout.Padding = UDim.new(0, 4)
+    layout.Padding = UDim.new(0, 5)
     layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 
     local padding = Instance.new("UIPadding", tabFrame)
     padding.PaddingTop = UDim.new(0, 2)
-    padding.PaddingBottom = UDim.new(0, 2)
+    padding.PaddingBottom = UDim.new(0, 4)
     padding.PaddingRight = UDim.new(0, 6)
 
     tabs[name] = tabFrame
 
     local btn = Instance.new("TextButton", sidebar)
     btn.Name = "TabBtn_" .. name
-    btn.Size = UDim2.new(0.9, 0, 0, 28)
-    btn.BackgroundColor3 = Config.PanelColor
-    btn.TextColor3 = Color3.fromRGB(160, 165, 180)
+    btn.Size = UDim2.new(0.88, 0, 0, 28)
+    btn.BackgroundColor3 = Color3.fromRGB(22, 16, 19)
+    btn.TextColor3 = Color3.fromRGB(175, 168, 175)
     btn.Font = Enum.Font.GothamBold
     btn.TextSize = 10
-    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 4)
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 5)
+
+    local activeBar = Instance.new("Frame", btn)
+    activeBar.Name = "ActiveBar"
+    activeBar.Size = UDim2.new(0, 3, 0.65, 0)
+    activeBar.Position = UDim2.new(0, 2, 0.175, 0)
+    activeBar.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    activeBar.BorderSizePixel = 0
+    activeBar.Visible = false
+    Instance.new("UICorner", activeBar).CornerRadius = UDim.new(1, 0)
 
     local btnStroke = Instance.new("UIStroke", btn)
-    btnStroke.Color = Config.BorderColor
+    btnStroke.Color = Color3.fromRGB(58, 22, 27)
     btnStroke.Thickness = 1.0
 
     registerText(btn, displayNameKey)
 
     btn.MouseEnter:Connect(function()
         if activeTab ~= name then
-            btn.TextColor3 = Config.ThemeAccent
-            btnStroke.Color = Config.ThemeColor
+            btn.BackgroundColor3 = Color3.fromRGB(36, 18, 22)
+            btn.TextColor3 = Color3.fromRGB(252, 165, 165)
+            btnStroke.Color = Color3.fromRGB(185, 28, 36)
         end
     end)
     btn.MouseLeave:Connect(function()
         if activeTab ~= name then
-            btn.TextColor3 = Color3.fromRGB(160, 165, 180)
-            btnStroke.Color = Config.BorderColor
+            btn.BackgroundColor3 = Color3.fromRGB(22, 16, 19)
+            btn.TextColor3 = Color3.fromRGB(175, 168, 175)
+            btnStroke.Color = Color3.fromRGB(58, 22, 27)
         end
     end)
 
@@ -1378,18 +1453,20 @@ local function createTab(name, displayNameKey)
     return tabFrame
 end
 
+-- Карточки функций: чистый тёмный фон БЕЗ градиента, аккуратная рамка и контрастные контролы
 local function createToggle(parent, featureKey, callback)
     local toggleFrame = Instance.new("Frame", parent)
     toggleFrame.Name = featureKey
-    toggleFrame.Size = UDim2.new(0.98, 0, 0, 32)
-    toggleFrame.BackgroundColor3 = Config.PanelColor
-    Instance.new("UICorner", toggleFrame).CornerRadius = UDim.new(0, 4)
-    Instance.new("UIStroke", toggleFrame).Color = Config.BorderColor
+    toggleFrame.Size = UDim2.new(0.98, 0, 0, 33)
+    toggleFrame.BackgroundColor3 = Color3.fromRGB(21, 21, 26)
+    Instance.new("UICorner", toggleFrame).CornerRadius = UDim.new(0, 5)
+    local cardStroke = Instance.new("UIStroke", toggleFrame)
+    cardStroke.Color = Color3.fromRGB(46, 46, 56)
 
     local label = Instance.new("TextLabel", toggleFrame)
-    label.Size = UDim2.new(0.65, 0, 1, 0)
+    label.Size = UDim2.new(0.64, 0, 1, 0)
     label.Position = UDim2.new(0.03, 0, 0, 0)
-    label.TextColor3 = Color3.fromRGB(210, 215, 225)
+    label.TextColor3 = Color3.fromRGB(228, 228, 235)
     label.Font = Enum.Font.GothamMedium
     label.TextSize = 10
     label.TextXAlignment = Enum.TextXAlignment.Left
@@ -1398,24 +1475,24 @@ local function createToggle(parent, featureKey, callback)
 
     local switch = Instance.new("TextButton", toggleFrame)
     switch.Name = "Switch"
-    switch.Size = UDim2.new(0, 26, 0, 12)
-    switch.Position = UDim2.new(0.84, -26, 0.5, -6)
-    switch.BackgroundColor3 = Config[featureKey] and Config.ThemeColor or Color3.fromRGB(45, 48, 60)
+    switch.Size = UDim2.new(0, 28, 0, 14)
+    switch.Position = UDim2.new(0.84, -28, 0.5, -7)
+    switch.BackgroundColor3 = Config[featureKey] and Config.ThemeColor or Color3.fromRGB(38, 38, 46)
     switch.Text = ""
     Instance.new("UICorner", switch).CornerRadius = UDim.new(1, 0)
 
     local dot = Instance.new("Frame", switch)
     dot.Name = "Dot"
     dot.Size = UDim2.new(0, 8, 0, 8)
-    dot.Position = Config[featureKey] and UDim2.new(1, -10, 0.5, -4) or UDim2.new(0, 2, 0.5, -4)
-    dot.BackgroundColor3 = Color3.fromRGB(250, 250, 250)
+    dot.Position = Config[featureKey] and UDim2.new(1, -11, 0.5, -4) or UDim2.new(0, 3, 0.5, -4)
+    dot.BackgroundColor3 = Color3.fromRGB(252, 252, 254)
     Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
 
     switch.MouseButton1Click:Connect(function()
         playClickSound()
         Config[featureKey] = not Config[featureKey]
-        switch.BackgroundColor3 = Config[featureKey] and Config.ThemeColor or Color3.fromRGB(45, 48, 60)
-        dot.Position = Config[featureKey] and UDim2.new(1, -10, 0.5, -4) or UDim2.new(0, 2, 0.5, -4)
+        switch.BackgroundColor3 = Config[featureKey] and Config.ThemeColor or Color3.fromRGB(38, 38, 46)
+        dot.Position = Config[featureKey] and UDim2.new(1, -11, 0.5, -4) or UDim2.new(0, 3, 0.5, -4)
         if callback then callback(Config[featureKey]) end
     end)
 
@@ -1425,12 +1502,12 @@ local function createToggle(parent, featureKey, callback)
     gear.BackgroundTransparency = 1
     gear.Font = Enum.Font.GothamBold
     gear.TextSize = 10
-    gear.TextColor3 = Color3.fromRGB(120, 125, 140)
+    gear.TextColor3 = Color3.fromRGB(130, 130, 145)
 
     local function updateGearText()
         local currentKey = ConfigKeyToBindName[featureKey]
         gear.Text = currentKey and ("⚙ [" .. currentKey .. "]") or "⚙"
-        gear.TextColor3 = currentKey and Config.ThemeAccent or Color3.fromRGB(120, 125, 140)
+        gear.TextColor3 = currentKey and Config.ThemeAccent or Color3.fromRGB(130, 130, 145)
     end
     updateGearText()
 
@@ -1447,15 +1524,15 @@ local function createNumberInput(parent, featureKey, minVal, maxVal, callback)
     maxVal = maxVal or 100000
 
     local inputFrame = Instance.new("Frame", parent)
-    inputFrame.Size = UDim2.new(0.98, 0, 0, 32)
-    inputFrame.BackgroundColor3 = Config.PanelColor
-    Instance.new("UICorner", inputFrame).CornerRadius = UDim.new(0, 4)
-    Instance.new("UIStroke", inputFrame).Color = Config.BorderColor
+    inputFrame.Size = UDim2.new(0.98, 0, 0, 33)
+    inputFrame.BackgroundColor3 = Color3.fromRGB(21, 21, 26)
+    Instance.new("UICorner", inputFrame).CornerRadius = UDim.new(0, 5)
+    Instance.new("UIStroke", inputFrame).Color = Color3.fromRGB(46, 46, 56)
 
     local label = Instance.new("TextLabel", inputFrame)
-    label.Size = UDim2.new(0.65, 0, 1, 0)
+    label.Size = UDim2.new(0.64, 0, 1, 0)
     label.Position = UDim2.new(0.03, 0, 0, 0)
-    label.TextColor3 = Color3.fromRGB(210, 215, 225)
+    label.TextColor3 = Color3.fromRGB(228, 228, 235)
     label.Font = Enum.Font.GothamMedium
     label.TextSize = 10
     label.TextXAlignment = Enum.TextXAlignment.Left
@@ -1474,13 +1551,13 @@ local function createNumberInput(parent, featureKey, minVal, maxVal, callback)
     textBox = Instance.new("TextBox", inputFrame)
     textBox.Size = UDim2.new(0, 80, 0, 20)
     textBox.Position = UDim2.new(0.95, -110, 0.5, -10)
-    textBox.BackgroundColor3 = Config.BGColor
+    textBox.BackgroundColor3 = Color3.fromRGB(15, 15, 19)
     textBox.Text = tostring(Config[featureKey])
     textBox.TextColor3 = Config.ThemeAccent
     textBox.Font = Enum.Font.Code
     textBox.TextSize = 10
-    Instance.new("UICorner", textBox).CornerRadius = UDim.new(0, 3)
-    Instance.new("UIStroke", textBox).Color = Config.BorderColor
+    Instance.new("UICorner", textBox).CornerRadius = UDim.new(0, 4)
+    Instance.new("UIStroke", textBox).Color = Color3.fromRGB(58, 58, 70)
 
     textBox.FocusLost:Connect(function()
         local num = tonumber(textBox.Text)
@@ -1500,12 +1577,12 @@ local function createNumberInput(parent, featureKey, minVal, maxVal, callback)
     gear.BackgroundTransparency = 1
     gear.Font = Enum.Font.GothamBold
     gear.TextSize = 10
-    gear.TextColor3 = Color3.fromRGB(120, 125, 140)
+    gear.TextColor3 = Color3.fromRGB(130, 130, 145)
 
     local function updateGearText()
         local currentKey = ConfigKeyToBindName[featureKey]
         gear.Text = currentKey and ("⚙ [" .. currentKey .. "]") or "⚙"
-        gear.TextColor3 = currentKey and Config.ThemeAccent or Color3.fromRGB(120, 125, 140)
+        gear.TextColor3 = currentKey and Config.ThemeAccent or Color3.fromRGB(130, 130, 145)
     end
     updateGearText()
 
@@ -1523,15 +1600,15 @@ end
 
 local function createDropdown(parent, featureKey, options, callback)
     local dropFrame = Instance.new("Frame", parent)
-    dropFrame.Size = UDim2.new(0.98, 0, 0, 32)
-    dropFrame.BackgroundColor3 = Config.PanelColor
-    Instance.new("UICorner", dropFrame).CornerRadius = UDim.new(0, 4)
-    Instance.new("UIStroke", dropFrame).Color = Config.BorderColor
+    dropFrame.Size = UDim2.new(0.98, 0, 0, 33)
+    dropFrame.BackgroundColor3 = Color3.fromRGB(21, 21, 26)
+    Instance.new("UICorner", dropFrame).CornerRadius = UDim.new(0, 5)
+    Instance.new("UIStroke", dropFrame).Color = Color3.fromRGB(46, 46, 56)
 
     local label = Instance.new("TextLabel", dropFrame)
     label.Size = UDim2.new(0.5, 0, 1, 0)
     label.Position = UDim2.new(0.03, 0, 0, 0)
-    label.TextColor3 = Color3.fromRGB(210, 215, 225)
+    label.TextColor3 = Color3.fromRGB(228, 228, 235)
     label.Font = Enum.Font.GothamMedium
     label.TextSize = 10
     label.TextXAlignment = Enum.TextXAlignment.Left
@@ -1539,24 +1616,24 @@ local function createDropdown(parent, featureKey, options, callback)
     registerText(label, featureKey)
 
     local button = Instance.new("TextButton", dropFrame)
-    button.Size = UDim2.new(0, 125, 0, 18)
-    button.Position = UDim2.new(0.97, -125, 0.5, -9)
-    button.BackgroundColor3 = Config.BGColor
+    button.Size = UDim2.new(0, 130, 0, 20)
+    button.Position = UDim2.new(0.97, -130, 0.5, -10)
+    button.BackgroundColor3 = Color3.fromRGB(15, 15, 19)
     button.Text = tostring(Config[featureKey])
-    button.TextColor3 = Color3.fromRGB(220, 225, 235)
+    button.TextColor3 = Color3.fromRGB(235, 235, 242)
     button.Font = Enum.Font.GothamBold
     button.TextSize = 9
-    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 3)
-    Instance.new("UIStroke", button).Color = Config.BorderColor
+    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 4)
+    Instance.new("UIStroke", button).Color = Color3.fromRGB(58, 58, 70)
 
     local listActive = false
     local container = Instance.new("Frame", gui)
-    container.Size = UDim2.new(0, 125, 0, #options * 18)
-    container.BackgroundColor3 = Config.BGColor
+    container.Size = UDim2.new(0, 130, 0, #options * 19)
+    container.BackgroundColor3 = Color3.fromRGB(16, 16, 20)
     container.BorderSizePixel = 0
     container.Visible = false
     container.ZIndex = 120
-    Instance.new("UICorner", container).CornerRadius = UDim.new(0, 3)
+    Instance.new("UICorner", container).CornerRadius = UDim.new(0, 4)
     Instance.new("UIStroke", container).Color = Config.ThemeColor
 
     Instance.new("UIListLayout", container)
@@ -1576,10 +1653,10 @@ local function createDropdown(parent, featureKey, options, callback)
 
     for _, opt in ipairs(options) do
         local optBtn = Instance.new("TextButton", container)
-        optBtn.Size = UDim2.new(1, 0, 0, 18)
+        optBtn.Size = UDim2.new(1, 0, 0, 19)
         optBtn.BackgroundTransparency = 1
         optBtn.Text = tostring(opt)
-        optBtn.TextColor3 = Color3.fromRGB(160, 165, 180)
+        optBtn.TextColor3 = Color3.fromRGB(185, 185, 195)
         optBtn.Font = Enum.Font.GothamMedium
         optBtn.TextSize = 9
         optBtn.ZIndex = 121
@@ -1588,7 +1665,7 @@ local function createDropdown(parent, featureKey, options, callback)
             optBtn.TextColor3 = Config.ThemeAccent
         end)
         optBtn.MouseLeave:Connect(function()
-            optBtn.TextColor3 = Color3.fromRGB(160, 165, 180)
+            optBtn.TextColor3 = Color3.fromRGB(185, 185, 195)
         end)
 
         optBtn.MouseButton1Click:Connect(function()
@@ -1615,15 +1692,15 @@ end
 
 local function createTextBox(parent, textKey, placeholderKey, callback)
     local boxFrame = Instance.new("Frame", parent)
-    boxFrame.Size = UDim2.new(0.98, 0, 0, 32)
-    boxFrame.BackgroundColor3 = Config.PanelColor
-    Instance.new("UICorner", boxFrame).CornerRadius = UDim.new(0, 4)
-    Instance.new("UIStroke", boxFrame).Color = Config.BorderColor
+    boxFrame.Size = UDim2.new(0.98, 0, 0, 33)
+    boxFrame.BackgroundColor3 = Color3.fromRGB(21, 21, 26)
+    Instance.new("UICorner", boxFrame).CornerRadius = UDim.new(0, 5)
+    Instance.new("UIStroke", boxFrame).Color = Color3.fromRGB(46, 46, 56)
 
     local label = Instance.new("TextLabel", boxFrame)
     label.Size = UDim2.new(0.4, 0, 1, 0)
     label.Position = UDim2.new(0.03, 0, 0, 0)
-    label.TextColor3 = Color3.fromRGB(210, 215, 225)
+    label.TextColor3 = Color3.fromRGB(228, 228, 235)
     label.Font = Enum.Font.GothamMedium
     label.TextSize = 10
     label.TextXAlignment = Enum.TextXAlignment.Left
@@ -1631,15 +1708,15 @@ local function createTextBox(parent, textKey, placeholderKey, callback)
     registerText(label, textKey)
 
     local textBox = Instance.new("TextBox", boxFrame)
-    textBox.Size = UDim2.new(0, 120, 0, 18)
-    textBox.Position = UDim2.new(0.97, -120, 0.5, -9)
-    textBox.BackgroundColor3 = Config.BGColor
+    textBox.Size = UDim2.new(0, 125, 0, 20)
+    textBox.Position = UDim2.new(0.97, -125, 0.5, -10)
+    textBox.BackgroundColor3 = Color3.fromRGB(15, 15, 19)
     textBox.Text = ""
-    textBox.TextColor3 = Color3.fromRGB(230, 235, 245)
+    textBox.TextColor3 = Color3.fromRGB(238, 238, 245)
     textBox.Font = Enum.Font.GothamBold
     textBox.TextSize = 9
-    Instance.new("UICorner", textBox).CornerRadius = UDim.new(0, 3)
-    Instance.new("UIStroke", textBox).Color = Config.BorderColor
+    Instance.new("UICorner", textBox).CornerRadius = UDim.new(0, 4)
+    Instance.new("UIStroke", textBox).Color = Color3.fromRGB(58, 58, 70)
 
     local function updatePlaceholder()
         textBox.PlaceholderText = langStr(placeholderKey)
@@ -1654,29 +1731,29 @@ end
 
 local function createButton(parent, textKey, callback)
     local btnFrame = Instance.new("Frame", parent)
-    btnFrame.Size = UDim2.new(0.98, 0, 0, 32)
+    btnFrame.Size = UDim2.new(0.98, 0, 0, 33)
     btnFrame.BackgroundTransparency = 1
 
     local btn = Instance.new("TextButton", btnFrame)
     btn.Size = UDim2.new(0.85, 0, 1, 0)
-    btn.BackgroundColor3 = Config.PanelColor
+    btn.BackgroundColor3 = Color3.fromRGB(26, 26, 32)
     btn.Font = Enum.Font.GothamBold
-    btn.TextColor3 = Color3.fromRGB(220, 225, 235)
+    btn.TextColor3 = Color3.fromRGB(235, 235, 242)
     btn.TextSize = 10
-    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 4)
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 5)
 
     local btnStroke = Instance.new("UIStroke", btn)
-    btnStroke.Color = Config.BorderColor
+    btnStroke.Color = Color3.fromRGB(54, 54, 66)
 
     registerText(btn, textKey)
 
     btn.MouseEnter:Connect(function()
-        btn.BackgroundColor3 = Color3.fromRGB(45, 48, 62)
+        btn.BackgroundColor3 = Color3.fromRGB(36, 36, 44)
         btnStroke.Color = Config.ThemeColor
     end)
     btn.MouseLeave:Connect(function()
-        btn.BackgroundColor3 = Config.PanelColor
-        btnStroke.Color = Config.BorderColor
+        btn.BackgroundColor3 = Color3.fromRGB(26, 26, 32)
+        btnStroke.Color = Color3.fromRGB(54, 54, 66)
     end)
 
     btn.MouseButton1Click:Connect(function()
@@ -1690,12 +1767,12 @@ local function createButton(parent, textKey, callback)
     gear.BackgroundTransparency = 1
     gear.Font = Enum.Font.GothamBold
     gear.TextSize = 10
-    gear.TextColor3 = Color3.fromRGB(120, 125, 140)
+    gear.TextColor3 = Color3.fromRGB(130, 130, 145)
 
     local function updateGearText()
         local currentKey = ConfigKeyToBindName[textKey]
         gear.Text = currentKey and ("⚙ [" .. currentKey .. "]") or "⚙"
-        gear.TextColor3 = currentKey and Config.ThemeAccent or Color3.fromRGB(120, 125, 140)
+        gear.TextColor3 = currentKey and Config.ThemeAccent or Color3.fromRGB(130, 130, 145)
     end
     updateGearText()
 
@@ -1884,81 +1961,6 @@ table.insert(connections, RunService.Heartbeat:Connect(function(dt)
             end
         end
 
-        -- Обновление отдельной прокручиваемой таблицы ESP игроков (до 50 игроков) раз в 0.25с
-        if Config.ESPPlayersHUD and (tick() - lastESPHudTick) >= 0.25 then
-            lastESPHudTick = tick()
-            if not espPlayersHUD.Visible then
-                espPlayersHUD.Visible = true
-            end
-
-            local rowsData = {}
-            for _, player in ipairs(Players:GetPlayers()) do
-                if player ~= LocalPlayer then
-                    local isTeam = (LocalPlayer.Team ~= nil and player.Team == LocalPlayer.Team)
-                    if not (Config.ESPTeamCheck and isTeam) then
-                        local char = getCharacter(player)
-                        local root = char and char:FindFirstChild("HumanoidRootPart")
-                        local hum = char and char:FindFirstChildOfClass("Humanoid")
-                        local dist = (myRoot and root) and math.floor((root.Position - myRoot.Position).Magnitude) or 999999
-                        if dist <= Config.ESPDistanceLimit or not root then
-                            local hp = (hum and hum.Health) and math.max(0, math.floor(hum.Health)) or 0
-                            local maxHp = (hum and hum.MaxHealth and hum.MaxHealth > 0) and math.floor(hum.MaxHealth) or 100
-                            table.insert(rowsData, {
-                                name = player.DisplayName,
-                                dist = dist,
-                                hasPos = (myRoot ~= nil and root ~= nil),
-                                hp = hp,
-                                maxHp = maxHp,
-                                isTeam = isTeam
-                            })
-                        end
-                    end
-                end
-            end
-
-            table.sort(rowsData, function(a, b)
-                if a.dist ~= b.dist then
-                    return a.dist < b.dist
-                end
-                return a.name < b.name
-            end)
-
-            local shownCount = math.min(#rowsData, 50)
-            local newHudTitle = string.format("ESP РАДАР ИГРОКОВ (%d/50)", shownCount)
-            if lastESPHudTitle ~= newHudTitle then
-                lastESPHudTitle = newHudTitle
-                espHUDTitle.Text = newHudTitle
-            end
-
-            for i = 1, 50 do
-                local slot = ESPHudRows[i]
-                local item = rowsData[i]
-                if item then
-                    local nameCol = item.isTeam and "#86EFAC" or "#FCA5A5"
-                    local hpRatio = math.clamp(item.hp / math.max(1, item.maxHp), 0, 1)
-                    local hpCol = (item.hp <= 0) and "#9CA3AF" or (hpRatio > 0.6 and "#4ADE80" or (hpRatio > 0.3 and "#FBBF24" or "#F87171"))
-                    local distStr = item.hasPos and (tostring(item.dist) .. "m") or "?"
-                    local hpStr = (item.hp > 0) and string.format("%d HP", item.hp) or "DEAD"
-                    local rowTxt = string.format(
-                        "<font color='#9CA3AF'>%02d.</font> <font color='%s'><b>%s</b></font>  <font color='#38BDF8'>[%s]</font>  <font color='%s'>[%s]</font>",
-                        i, nameCol, item.name, distStr, hpCol, hpStr
-                    )
-                    if slot.lastText ~= rowTxt then
-                        slot.lastText = rowTxt
-                        slot.label.Text = rowTxt
-                    end
-                    if not slot.frame.Visible then
-                        slot.frame.Visible = true
-                    end
-                else
-                    if slot.frame.Visible then
-                        slot.frame.Visible = false
-                    end
-                end
-            end
-        elseif not Config.ESPPlayersHUD and espPlayersHUD.Visible then
-            espPlayersHUD.Visible = false
-        end
     end
 end))
 
@@ -2416,6 +2418,7 @@ createToggle(espTab, "ESPTracers")
 createToggle(espTab, "ShowFOV")
 createToggle(espTab, "ESPTeamCheck")
 createNumberInput(espTab, "ESPDistanceLimit", 1, 100000)
+local espPlayersHUD
 createToggle(espTab, "ESPPlayersHUD", function(state)
     if espPlayersHUD then
         espPlayersHUD.Visible = state
@@ -2434,22 +2437,25 @@ createToggle(espTab, "Fullbright", function(state)
 end)
 
 -- Отдельная прокручиваемая таблица-окно ESP игроков (до 50 игроков)
-local espPlayersHUD = Instance.new("Frame", gui)
+espPlayersHUD = Instance.new("Frame", gui)
 espPlayersHUD.Name = "KrestikESPPlayersHUD"
 espPlayersHUD.Size = UDim2.new(0, 340, 0, 265)
 espPlayersHUD.Position = UDim2.new(0, 18, 0.5, -132)
-espPlayersHUD.BackgroundColor3 = Config.BGColor
+espPlayersHUD.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 espPlayersHUD.BorderSizePixel = 0
 espPlayersHUD.Visible = Config.ESPPlayersHUD
 espPlayersHUD.ZIndex = 48
-Instance.new("UICorner", espPlayersHUD).CornerRadius = UDim.new(0, 6)
+applyRedBlackGradient(espPlayersHUD, 135, false)
+Instance.new("UICorner", espPlayersHUD).CornerRadius = UDim.new(0, 7)
 local espHUDStroke = Instance.new("UIStroke", espPlayersHUD)
-espHUDStroke.Color = Config.ThemeColor
-espHUDStroke.Thickness = 1.0
+espHUDStroke.Color = Color3.fromRGB(255, 255, 255)
+espHUDStroke.Thickness = 1.2
+applyCrimsonStrokeGradient(espHUDStroke, 135)
 
 local espHUDTop = Instance.new("Frame", espPlayersHUD)
 espHUDTop.Size = UDim2.new(1, 0, 0, 26)
-espHUDTop.BackgroundColor3 = Color3.fromRGB(18, 19, 24)
+espHUDTop.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+applyRedBlackGradient(espHUDTop, 0, true)
 espHUDTop.BorderSizePixel = 0
 espHUDTop.ZIndex = 49
 Instance.new("UICorner", espHUDTop).CornerRadius = UDim.new(0, 6)
@@ -2512,7 +2518,7 @@ for idx = 1, 50 do
     local row = Instance.new("Frame", espHUDScroll)
     row.Name = "ESPRow_" .. idx
     row.Size = UDim2.new(1, 0, 0, 20)
-    row.BackgroundColor3 = (idx % 2 == 1) and Color3.fromRGB(28, 30, 39) or Color3.fromRGB(24, 26, 34)
+    row.BackgroundColor3 = (idx % 2 == 1) and Color3.fromRGB(24, 24, 30) or Color3.fromRGB(19, 19, 24)
     row.BorderSizePixel = 0
     row.Visible = false
     row.LayoutOrder = idx
@@ -2743,6 +2749,82 @@ table.insert(threads, task.spawn(function()
                 end
             end
         end
+
+        -- Обновление отдельной прокручиваемой таблицы ESP игроков (до 50 игроков) раз в 0.25с
+        if Config.ESPPlayersHUD and (tick() - lastESPHudTick) >= 0.25 then
+            lastESPHudTick = tick()
+            if not espPlayersHUD.Visible then
+                espPlayersHUD.Visible = true
+            end
+
+            local rowsData = {}
+            for _, player in ipairs(Players:GetPlayers()) do
+                if player ~= LocalPlayer then
+                    local isTeam = (LocalPlayer.Team ~= nil and player.Team == LocalPlayer.Team)
+                    if not (Config.ESPTeamCheck and isTeam) then
+                        local char = getCharacter(player)
+                        local root = char and char:FindFirstChild("HumanoidRootPart")
+                        local hum = char and char:FindFirstChildOfClass("Humanoid")
+                        local dist = (myRoot and root) and math.floor((root.Position - myRoot.Position).Magnitude) or 999999
+                        if dist <= Config.ESPDistanceLimit or not root then
+                            local hp = (hum and hum.Health) and math.max(0, math.floor(hum.Health)) or 0
+                            local maxHp = (hum and hum.MaxHealth and hum.MaxHealth > 0) and math.floor(hum.MaxHealth) or 100
+                            table.insert(rowsData, {
+                                name = player.DisplayName,
+                                dist = dist,
+                                hasPos = (myRoot ~= nil and root ~= nil),
+                                hp = hp,
+                                maxHp = maxHp,
+                                isTeam = isTeam
+                            })
+                        end
+                    end
+                end
+            end
+
+            table.sort(rowsData, function(a, b)
+                if a.dist ~= b.dist then
+                    return a.dist < b.dist
+                end
+                return a.name < b.name
+            end)
+
+            local shownCount = math.min(#rowsData, 50)
+            local newHudTitle = string.format("ESP РАДАР ИГРОКОВ (%d/50)", shownCount)
+            if lastESPHudTitle ~= newHudTitle then
+                lastESPHudTitle = newHudTitle
+                espHUDTitle.Text = newHudTitle
+            end
+
+            for i = 1, 50 do
+                local slot = ESPHudRows[i]
+                local item = rowsData[i]
+                if item then
+                    local nameCol = item.isTeam and "#86EFAC" or "#FCA5A5"
+                    local hpRatio = math.clamp(item.hp / math.max(1, item.maxHp), 0, 1)
+                    local hpCol = (item.hp <= 0) and "#9CA3AF" or (hpRatio > 0.6 and "#4ADE80" or (hpRatio > 0.3 and "#FBBF24" or "#F87171"))
+                    local distStr = item.hasPos and (tostring(item.dist) .. "m") or "?"
+                    local hpStr = (item.hp > 0) and string.format("%d HP", item.hp) or "DEAD"
+                    local rowTxt = string.format(
+                        "<font color='#9CA3AF'>%02d.</font> <font color='%s'><b>%s</b></font>  <font color='#38BDF8'>[%s]</font>  <font color='%s'>[%s]</font>",
+                        i, nameCol, item.name, distStr, hpCol, hpStr
+                    )
+                    if slot.lastText ~= rowTxt then
+                        slot.lastText = rowTxt
+                        slot.label.Text = rowTxt
+                    end
+                    if not slot.frame.Visible then
+                        slot.frame.Visible = true
+                    end
+                else
+                    if slot.frame.Visible then
+                        slot.frame.Visible = false
+                    end
+                end
+            end
+        elseif not Config.ESPPlayersHUD and espPlayersHUD.Visible then
+            espPlayersHUD.Visible = false
+        end
     end
 end))
 
@@ -2906,18 +2988,21 @@ local modeHUD = Instance.new("Frame", gui)
 modeHUD.Name = "KrestikModeHUD"
 modeHUD.Size = UDim2.new(0, 325, 0, 225)
 modeHUD.Position = UDim2.new(1, -340, 0, 50)
-modeHUD.BackgroundColor3 = Config.BGColor
+modeHUD.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 modeHUD.BorderSizePixel = 0
 modeHUD.Visible = false
 modeHUD.ZIndex = 50
-Instance.new("UICorner", modeHUD).CornerRadius = UDim.new(0, 6)
+applyRedBlackGradient(modeHUD, 135, false)
+Instance.new("UICorner", modeHUD).CornerRadius = UDim.new(0, 7)
 local modeHUDStroke = Instance.new("UIStroke", modeHUD)
-modeHUDStroke.Color = Config.ThemeColor
-modeHUDStroke.Thickness = 1.0
+modeHUDStroke.Color = Color3.fromRGB(255, 255, 255)
+modeHUDStroke.Thickness = 1.2
+applyCrimsonStrokeGradient(modeHUDStroke, 135)
 
 local modeHUDTop = Instance.new("Frame", modeHUD)
 modeHUDTop.Size = UDim2.new(1, 0, 0, 26)
-modeHUDTop.BackgroundColor3 = Color3.fromRGB(18, 19, 24)
+modeHUDTop.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+applyRedBlackGradient(modeHUDTop, 0, true)
 modeHUDTop.BorderSizePixel = 0
 modeHUDTop.ZIndex = 51
 Instance.new("UICorner", modeHUDTop).CornerRadius = UDim.new(0, 6)
@@ -5548,9 +5633,9 @@ end)
 
 local acStatusFrame = Instance.new("Frame", sysTab)
 acStatusFrame.Size = UDim2.new(0.98, 0, 0, 26)
-acStatusFrame.BackgroundColor3 = Color3.fromRGB(22, 26, 36)
-Instance.new("UICorner", acStatusFrame).CornerRadius = UDim.new(0, 4)
-Instance.new("UIStroke", acStatusFrame).Color = Config.BorderColor
+acStatusFrame.BackgroundColor3 = Color3.fromRGB(21, 21, 26)
+Instance.new("UICorner", acStatusFrame).CornerRadius = UDim.new(0, 5)
+Instance.new("UIStroke", acStatusFrame).Color = Color3.fromRGB(46, 46, 56)
 
 local acStatusLabel = Instance.new("TextLabel", acStatusFrame)
 acStatusLabel.Size = UDim2.new(0.94, 0, 1, 0)
@@ -5597,10 +5682,10 @@ end)
 createToggle(sysTab, "AntiAFK")
 
 local bindFrame = Instance.new("Frame", sysTab)
-bindFrame.Size = UDim2.new(0.98, 0, 0, 32)
-bindFrame.BackgroundColor3 = Config.PanelColor
-Instance.new("UICorner", bindFrame).CornerRadius = UDim.new(0, 4)
-Instance.new("UIStroke", bindFrame).Color = Config.BorderColor
+bindFrame.Size = UDim2.new(0.98, 0, 0, 33)
+bindFrame.BackgroundColor3 = Color3.fromRGB(21, 21, 26)
+Instance.new("UICorner", bindFrame).CornerRadius = UDim.new(0, 5)
+Instance.new("UIStroke", bindFrame).Color = Color3.fromRGB(46, 46, 56)
 
 local bindLabel = Instance.new("TextLabel", bindFrame)
 bindLabel.Size = UDim2.new(0.5, 0, 1, 0)
