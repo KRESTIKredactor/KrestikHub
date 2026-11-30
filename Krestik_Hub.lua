@@ -298,7 +298,10 @@ local Translations = {
         ModalClear = "Clear Key",
         ModalCancel = "Cancel",
         ModalStatusBound = "Bound to: ",
-        ModalStatusNone = "No key bound"
+        ModalStatusNone = "No key bound",
+        SettingsBindLabel = "Activation Keybind",
+        SettingsBindListen = "Press any key...",
+        CoordsManagerTitle = "Coordinates & Waypoint Manager"
     },
     RU = {
         Title = "KRESTIK HUB V0.9",
@@ -434,7 +437,10 @@ local Translations = {
         ModalClear = "Очистить клавишу",
         ModalCancel = "Отмена",
         ModalStatusBound = "Привязано к: ",
-        ModalStatusNone = "Клавиша не задана"
+        ModalStatusNone = "Клавиша не задана",
+        SettingsBindLabel = "Клавиша активации (Bind)",
+        SettingsBindListen = "Нажмите клавишу...",
+        CoordsManagerTitle = "Менеджер координат и точек"
     }
 }
 
@@ -1007,8 +1013,8 @@ local function applyCrimsonStrokeGradient(strokeObj, rotationDeg)
 end
 
 local mainFrame = Instance.new("Frame", gui)
-mainFrame.Size = UDim2.new(0, 580, 0, 405)
-mainFrame.Position = UDim2.new(0.5, -290, 0.5, -202)
+mainFrame.Size = UDim2.new(0, 560, 0, 415)
+mainFrame.Position = UDim2.new(0.5, -280, 0.5, -207)
 mainFrame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 mainFrame.BorderSizePixel = 0
 mainFrame.Active = true
@@ -1023,8 +1029,9 @@ mainStroke.Color = Color3.fromRGB(255, 255, 255)
 mainStroke.Thickness = 1.3
 applyCrimsonStrokeGradient(mainStroke, 135)
 
+-- Верхняя панель заголовка ("НАЗ" по макету)
 local topBar = Instance.new("Frame", mainFrame)
-topBar.Size = UDim2.new(1, 0, 0, 38)
+topBar.Size = UDim2.new(1, 0, 0, 36)
 topBar.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 topBar.BorderSizePixel = 0
 applyRedBlackGradient(topBar, 0, true)
@@ -1116,6 +1123,15 @@ local function closeAllDropdowns(exceptContainer)
     end
 end
 
+local OpenSettingsDrawers = {}
+local function closeAllSettingsDrawers(exceptDrawer)
+    for drawer, closeFn in pairs(OpenSettingsDrawers) do
+        if drawer ~= exceptDrawer and drawer.Visible then
+            closeFn()
+        end
+    end
+end
+
 local function toggleMenu()
     menuOpen = not menuOpen
     mainFrame.Visible = menuOpen
@@ -1140,93 +1156,55 @@ closeBtn.MouseButton1Click:Connect(function()
     toggleMenu()
 end)
 
-local sidebar = Instance.new("Frame", mainFrame)
-sidebar.Size = UDim2.new(0, 140, 1, -38)
-sidebar.Position = UDim2.new(0, 0, 0, 38)
-sidebar.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-sidebar.BorderSizePixel = 0
-applyRedBlackGradient(sidebar, 165, false)
+-- Верхняя горизонтальная прокручиваемая лента категорий ("КАТЕГОРИИ ... СКРОЛ ->" по макету!)
+local categoryBarWrapper = Instance.new("Frame", mainFrame)
+categoryBarWrapper.Size = UDim2.new(1, 0, 0, 36)
+categoryBarWrapper.Position = UDim2.new(0, 0, 0, 36)
+categoryBarWrapper.BackgroundColor3 = Color3.fromRGB(16, 14, 18)
+categoryBarWrapper.BorderSizePixel = 0
 
-local sidebarDivider = Instance.new("Frame", sidebar)
-sidebarDivider.Size = UDim2.new(0, 1, 1, 0)
-sidebarDivider.Position = UDim2.new(1, -1, 0, 0)
-sidebarDivider.BackgroundColor3 = Color3.fromRGB(145, 28, 36)
-sidebarDivider.BackgroundTransparency = 0.45
-sidebarDivider.BorderSizePixel = 0
+local categoryBarDivider = Instance.new("Frame", categoryBarWrapper)
+categoryBarDivider.Size = UDim2.new(1, 0, 0, 1)
+categoryBarDivider.Position = UDim2.new(0, 0, 1, -1)
+categoryBarDivider.BackgroundColor3 = Color3.fromRGB(145, 28, 36)
+categoryBarDivider.BackgroundTransparency = 0.4
+categoryBarDivider.BorderSizePixel = 0
 
+local categoryScroll = Instance.new("ScrollingFrame", categoryBarWrapper)
+categoryScroll.Size = UDim2.new(1, -16, 1, 0)
+categoryScroll.Position = UDim2.new(0, 8, 0, 0)
+categoryScroll.BackgroundTransparency = 1
+categoryScroll.BorderSizePixel = 0
+categoryScroll.ScrollBarThickness = 2
+categoryScroll.ScrollBarImageColor3 = Color3.fromRGB(220, 38, 38)
+categoryScroll.ScrollingDirection = Enum.ScrollingDirection.X
+categoryScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+categoryScroll.AutomaticCanvasSize = Enum.AutomaticSize.X
+
+local categoryLayout = Instance.new("UIListLayout", categoryScroll)
+categoryLayout.FillDirection = Enum.FillDirection.Horizontal
+categoryLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+categoryLayout.Padding = UDim.new(0, 6)
+categoryLayout.SortOrder = Enum.SortOrder.LayoutOrder
+
+local categoryPad = Instance.new("UIPadding", categoryScroll)
+categoryPad.PaddingLeft = UDim.new(0, 2)
+categoryPad.PaddingRight = UDim.new(0, 6)
+
+-- Основная область контента на всю ширину окна под лентой категорий
 local tabsContainer = Instance.new("Frame", mainFrame)
-tabsContainer.Size = UDim2.new(1, -154, 1, -50)
-tabsContainer.Position = UDim2.new(0, 147, 0, 44)
+tabsContainer.Size = UDim2.new(1, -20, 1, -82)
+tabsContainer.Position = UDim2.new(0, 10, 0, 76)
 tabsContainer.BackgroundTransparency = 1
 
 local tabs = {}
 local tabButtons = {}
 local activeTab = nil
 
-local bindModal = Instance.new("Frame", mainFrame)
-bindModal.Size = UDim2.new(0, 265, 0, 152)
-bindModal.Position = UDim2.new(0.5, -132, 0.5, -76)
-bindModal.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-bindModal.ZIndex = 100
-bindModal.Visible = false
-applyRedBlackGradient(bindModal, 135, false)
-Instance.new("UICorner", bindModal).CornerRadius = UDim.new(0, 7)
-local modalStroke = Instance.new("UIStroke", bindModal)
-modalStroke.Color = Color3.fromRGB(220, 38, 38)
-modalStroke.Thickness = 1.2
-
-local modalTitle = Instance.new("TextLabel", bindModal)
-modalTitle.Size = UDim2.new(1, 0, 0, 30)
-modalTitle.BackgroundTransparency = 1
-modalTitle.Font = Enum.Font.GothamBold
-modalTitle.TextSize = 11
-modalTitle.TextColor3 = Color3.fromRGB(248, 240, 242)
-modalTitle.ZIndex = 101
-
-local modalDesc = Instance.new("TextLabel", bindModal)
-modalDesc.Size = UDim2.new(0.9, 0, 0, 40)
-modalDesc.Position = UDim2.new(0.05, 0, 0, 32)
-modalDesc.BackgroundTransparency = 1
-modalDesc.Font = Enum.Font.Gotham
-modalDesc.TextSize = 10
-modalDesc.TextColor3 = Color3.fromRGB(185, 175, 180)
-modalDesc.TextWrapped = true
-modalDesc.ZIndex = 101
-
-local modalStatus = Instance.new("TextLabel", bindModal)
-modalStatus.Size = UDim2.new(0.9, 0, 0, 25)
-modalStatus.Position = UDim2.new(0.05, 0, 0, 75)
-modalStatus.BackgroundTransparency = 1
-modalStatus.Font = Enum.Font.Code
-modalStatus.TextSize = 11
-modalStatus.TextColor3 = Config.ThemeAccent
-modalStatus.ZIndex = 101
-
-local modalClearBtn = Instance.new("TextButton", bindModal)
-modalClearBtn.Size = UDim2.new(0, 112, 0, 26)
-modalClearBtn.Position = UDim2.new(0.05, 0, 0.76, 0)
-modalClearBtn.BackgroundColor3 = Color3.fromRGB(58, 18, 22)
-modalClearBtn.Font = Enum.Font.GothamBold
-modalClearBtn.TextSize = 10
-modalClearBtn.TextColor3 = Color3.fromRGB(252, 115, 115)
-modalClearBtn.ZIndex = 101
-Instance.new("UICorner", modalClearBtn).CornerRadius = UDim.new(0, 5)
-Instance.new("UIStroke", modalClearBtn).Color = Color3.fromRGB(130, 35, 42)
-
-local modalCancelBtn = Instance.new("TextButton", bindModal)
-modalCancelBtn.Size = UDim2.new(0, 112, 0, 26)
-modalCancelBtn.Position = UDim2.new(0.53, 0, 0.76, 0)
-modalCancelBtn.BackgroundColor3 = Color3.fromRGB(24, 24, 29)
-modalCancelBtn.Font = Enum.Font.GothamBold
-modalCancelBtn.TextSize = 10
-modalCancelBtn.TextColor3 = Color3.fromRGB(205, 205, 215)
-modalCancelBtn.ZIndex = 101
-Instance.new("UICorner", modalCancelBtn).CornerRadius = UDim.new(0, 5)
-Instance.new("UIStroke", modalCancelBtn).Color = Color3.fromRGB(55, 55, 65)
-
 local activeBindingKey = nil
 local activeBindingType = nil
 local activeBindingCallback = nil
+local activeBindingStatusUpdater = nil
 local isListeningForBind = false
 
 local UI_Elements = {}
@@ -1238,10 +1216,6 @@ end
 
 local function refreshAllTranslations()
     titleLabel.Text = langStr("Title")
-    modalTitle.Text = langStr("ModalTitle")
-    modalClearBtn.Text = langStr("ModalClear")
-    modalCancelBtn.Text = langStr("ModalCancel")
-
     for _, item in ipairs(UI_Elements) do
         if item.instance and item.instance.Parent then
             if item.updateFunc then
@@ -1274,13 +1248,18 @@ table.insert(connections, UserInputService.InputBegan:Connect(function(input, gp
                     configKey = activeBindingKey,
                     callback = activeBindingCallback
                 }
-                
+
                 ConfigKeyToBindName[activeBindingKey] = code.Name
-                modalStatus.Text = langStr("ModalStatusBound") .. code.Name
                 isListeningForBind = false
-                task.wait(0.3)
-                bindModal.Visible = false
+                if activeBindingStatusUpdater then
+                    activeBindingStatusUpdater()
+                end
                 refreshAllTranslations()
+            elseif code == Enum.KeyCode.Escape then
+                isListeningForBind = false
+                if activeBindingStatusUpdater then
+                    activeBindingStatusUpdater()
+                end
             end
         end
         return
@@ -1307,77 +1286,34 @@ table.insert(connections, UserInputService.InputBegan:Connect(function(input, gp
     end
 end))
 
-modalCancelBtn.MouseButton1Click:Connect(function()
-    playClickSound()
-    isListeningForBind = false
-    bindModal.Visible = false
-end)
-
-modalClearBtn.MouseButton1Click:Connect(function()
-    playClickSound()
-    for oldKey, data in pairs(FeatureBinds) do
-        if data.configKey == activeBindingKey then
-            FeatureBinds[oldKey] = nil
-        end
-    end
-    ConfigKeyToBindName[activeBindingKey] = nil
-    modalStatus.Text = langStr("ModalStatusNone")
-    isListeningForBind = false
-    task.wait(0.2)
-    bindModal.Visible = false
-    refreshAllTranslations()
-end)
-
-local function openBindModal(configKey, featureNameKey, bindType, callback)
-    activeBindingKey = configKey
-    activeBindingType = bindType
-    activeBindingCallback = callback
-    isListeningForBind = true
-
-    modalDesc.Text = langStr("ModalDesc") .. ' "' .. langStr(featureNameKey) .. '"'
-    local currentBindName = ConfigKeyToBindName[configKey]
-    if currentBindName then
-        modalStatus.Text = langStr("ModalStatusBound") .. currentBindName
-    else
-        modalStatus.Text = langStr("ModalStatusNone")
-    end
-
-    bindModal.Visible = true
-end
-
 local function updateTabPositions()
-    local visibleCount = 0
-    for _, btn in ipairs(tabButtons) do
-        if btn.Visible then
-            btn.Position = UDim2.new(0.06, 0, 0, 8 + (visibleCount * 32))
-            visibleCount = visibleCount + 1
-        end
-    end
+    -- Горизонтальный UIListLayout автоматически выстраивает видимые категории в ряд
 end
 
 local function activateTabByName(name)
     closeAllDropdowns(nil)
+    closeAllSettingsDrawers(nil)
     for _, otherBtn in ipairs(tabButtons) do
-        otherBtn.BackgroundColor3 = Color3.fromRGB(22, 16, 19)
-        otherBtn.TextColor3 = Color3.fromRGB(175, 168, 175)
+        otherBtn.BackgroundColor3 = Color3.fromRGB(22, 18, 22)
+        otherBtn.TextColor3 = Color3.fromRGB(185, 180, 188)
         local stroke = otherBtn:FindFirstChildOfClass("UIStroke")
-        if stroke then stroke.Color = Color3.fromRGB(58, 22, 27) end
-        local bar = otherBtn:FindFirstChild("ActiveBar")
-        if bar then bar.Visible = false end
+        if stroke then stroke.Color = Color3.fromRGB(58, 24, 29) end
+        local uline = otherBtn:FindFirstChild("ActiveUnderline")
+        if uline then uline.Visible = false end
     end
     for _, otherTab in pairs(tabs) do
         otherTab.Visible = false
     end
 
-    local targetBtn = sidebar:FindFirstChild("TabBtn_" .. name)
+    local targetBtn = categoryScroll:FindFirstChild("TabBtn_" .. name)
     local targetTab = tabs[name]
     if targetBtn and targetTab then
         targetBtn.BackgroundColor3 = Color3.fromRGB(185, 28, 36)
         targetBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
         local stroke = targetBtn:FindFirstChildOfClass("UIStroke")
         if stroke then stroke.Color = Color3.fromRGB(252, 125, 125) end
-        local bar = targetBtn:FindFirstChild("ActiveBar")
-        if bar then bar.Visible = true end
+        local uline = targetBtn:FindFirstChild("ActiveUnderline")
+        if uline then uline.Visible = true end
         targetTab.Visible = true
         activeTab = name
     end
@@ -1387,43 +1323,49 @@ local function createTab(name, displayNameKey)
     local tabFrame = Instance.new("ScrollingFrame", tabsContainer)
     tabFrame.Size = UDim2.new(1, 0, 1, 0)
     tabFrame.BackgroundTransparency = 1
-    tabFrame.ScrollBarThickness = 2
+    tabFrame.ScrollBarThickness = 3
     tabFrame.ScrollBarImageColor3 = Config.ThemeColor
     tabFrame.Visible = false
     tabFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
     tabFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
 
     local layout = Instance.new("UIListLayout", tabFrame)
-    layout.Padding = UDim.new(0, 5)
+    layout.Padding = UDim.new(0, 6)
     layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+    layout.SortOrder = Enum.SortOrder.LayoutOrder
 
     local padding = Instance.new("UIPadding", tabFrame)
     padding.PaddingTop = UDim.new(0, 2)
-    padding.PaddingBottom = UDim.new(0, 4)
+    padding.PaddingBottom = UDim.new(0, 6)
     padding.PaddingRight = UDim.new(0, 6)
 
     tabs[name] = tabFrame
 
-    local btn = Instance.new("TextButton", sidebar)
+    local btn = Instance.new("TextButton", categoryScroll)
     btn.Name = "TabBtn_" .. name
-    btn.Size = UDim2.new(0.88, 0, 0, 28)
-    btn.BackgroundColor3 = Color3.fromRGB(22, 16, 19)
-    btn.TextColor3 = Color3.fromRGB(175, 168, 175)
+    btn.Size = UDim2.new(0, 92, 0, 25)
+    btn.AutomaticSize = Enum.AutomaticSize.X
+    btn.BackgroundColor3 = Color3.fromRGB(22, 18, 22)
+    btn.TextColor3 = Color3.fromRGB(185, 180, 188)
     btn.Font = Enum.Font.GothamBold
     btn.TextSize = 10
     Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 5)
 
-    local activeBar = Instance.new("Frame", btn)
-    activeBar.Name = "ActiveBar"
-    activeBar.Size = UDim2.new(0, 3, 0.65, 0)
-    activeBar.Position = UDim2.new(0, 2, 0.175, 0)
-    activeBar.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-    activeBar.BorderSizePixel = 0
-    activeBar.Visible = false
-    Instance.new("UICorner", activeBar).CornerRadius = UDim.new(1, 0)
+    local btnPad = Instance.new("UIPadding", btn)
+    btnPad.PaddingLeft = UDim.new(0, 11)
+    btnPad.PaddingRight = UDim.new(0, 11)
+
+    local activeUnderline = Instance.new("Frame", btn)
+    activeUnderline.Name = "ActiveUnderline"
+    activeUnderline.Size = UDim2.new(0.7, 0, 0, 2)
+    activeUnderline.Position = UDim2.new(0.15, 0, 1, -2)
+    activeUnderline.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    activeUnderline.BorderSizePixel = 0
+    activeUnderline.Visible = false
+    Instance.new("UICorner", activeUnderline).CornerRadius = UDim.new(1, 0)
 
     local btnStroke = Instance.new("UIStroke", btn)
-    btnStroke.Color = Color3.fromRGB(58, 22, 27)
+    btnStroke.Color = Color3.fromRGB(58, 24, 29)
     btnStroke.Thickness = 1.0
 
     registerText(btn, displayNameKey)
@@ -1437,9 +1379,9 @@ local function createTab(name, displayNameKey)
     end)
     btn.MouseLeave:Connect(function()
         if activeTab ~= name then
-            btn.BackgroundColor3 = Color3.fromRGB(22, 16, 19)
-            btn.TextColor3 = Color3.fromRGB(175, 168, 175)
-            btnStroke.Color = Color3.fromRGB(58, 22, 27)
+            btn.BackgroundColor3 = Color3.fromRGB(22, 18, 22)
+            btn.TextColor3 = Color3.fromRGB(185, 180, 188)
+            btnStroke.Color = Color3.fromRGB(58, 24, 29)
         end
     end)
 
@@ -1453,70 +1395,442 @@ local function createTab(name, displayNameKey)
     return tabFrame
 end
 
--- Карточки функций: чистый тёмный фон БЕЗ градиента, аккуратная рамка и контрастные контролы
-local function createToggle(parent, featureKey, callback)
-    local toggleFrame = Instance.new("Frame", parent)
-    toggleFrame.Name = featureKey
-    toggleFrame.Size = UDim2.new(0.98, 0, 0, 33)
-    toggleFrame.BackgroundColor3 = Color3.fromRGB(21, 21, 26)
-    Instance.new("UICorner", toggleFrame).CornerRadius = UDim.new(0, 5)
-    local cardStroke = Instance.new("UIStroke", toggleFrame)
+-- Вспомогательные компактные контролы ВНУТРИ выпадающих настроек («Н») функции (чистый однотонный стиль, без градиента)
+local function addSubToggle(container, featureKey, callback)
+    local row = Instance.new("Frame", container)
+    row.Name = featureKey
+    row.Size = UDim2.new(1, 0, 0, 26)
+    row.BackgroundColor3 = Color3.fromRGB(16, 16, 20)
+    Instance.new("UICorner", row).CornerRadius = UDim.new(0, 4)
+    Instance.new("UIStroke", row).Color = Color3.fromRGB(38, 38, 46)
+
+    local lbl = Instance.new("TextLabel", row)
+    lbl.Size = UDim2.new(0.75, 0, 1, 0)
+    lbl.Position = UDim2.new(0.03, 0, 0, 0)
+    lbl.BackgroundTransparency = 1
+    lbl.TextColor3 = Color3.fromRGB(205, 205, 215)
+    lbl.Font = Enum.Font.GothamMedium
+    lbl.TextSize = 9.5
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
+    registerText(lbl, featureKey)
+
+    local sw = Instance.new("TextButton", row)
+    sw.Name = "Switch"
+    sw.Size = UDim2.new(0, 26, 0, 13)
+    sw.Position = UDim2.new(0.97, -26, 0.5, -6.5)
+    sw.BackgroundColor3 = Config[featureKey] and Config.ThemeColor or Color3.fromRGB(38, 38, 46)
+    sw.Text = ""
+    Instance.new("UICorner", sw).CornerRadius = UDim.new(1, 0)
+
+    local dot = Instance.new("Frame", sw)
+    dot.Name = "Dot"
+    dot.Size = UDim2.new(0, 7, 0, 7)
+    dot.Position = Config[featureKey] and UDim2.new(1, -10, 0.5, -3.5) or UDim2.new(0, 3, 0.5, -3.5)
+    dot.BackgroundColor3 = Color3.fromRGB(252, 252, 254)
+    Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
+
+    sw.MouseButton1Click:Connect(function()
+        playClickSound()
+        Config[featureKey] = not Config[featureKey]
+        sw.BackgroundColor3 = Config[featureKey] and Config.ThemeColor or Color3.fromRGB(38, 38, 46)
+        dot.Position = Config[featureKey] and UDim2.new(1, -10, 0.5, -3.5) or UDim2.new(0, 3, 0.5, -3.5)
+        if callback then callback(Config[featureKey]) end
+    end)
+end
+
+local function addSubNumberInput(container, featureKey, minVal, maxVal, callback)
+    minVal = minVal or 0
+    maxVal = maxVal or 100000
+
+    local row = Instance.new("Frame", container)
+    row.Size = UDim2.new(1, 0, 0, 26)
+    row.BackgroundColor3 = Color3.fromRGB(16, 16, 20)
+    Instance.new("UICorner", row).CornerRadius = UDim.new(0, 4)
+    Instance.new("UIStroke", row).Color = Color3.fromRGB(38, 38, 46)
+
+    local lbl = Instance.new("TextLabel", row)
+    lbl.Size = UDim2.new(0.65, 0, 1, 0)
+    lbl.Position = UDim2.new(0.03, 0, 0, 0)
+    lbl.BackgroundTransparency = 1
+    lbl.TextColor3 = Color3.fromRGB(205, 205, 215)
+    lbl.Font = Enum.Font.GothamMedium
+    lbl.TextSize = 9.5
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
+
+    local box
+    local function upd()
+        lbl.Text = langStr(featureKey)
+        if box and not box:IsFocused() then
+            box.Text = tostring(Config[featureKey])
+        end
+    end
+    lbl.Text = langStr(featureKey)
+    table.insert(UI_Elements, {instance = lbl, key = featureKey, updateFunc = upd})
+
+    box = Instance.new("TextBox", row)
+    box.Size = UDim2.new(0, 82, 0, 18)
+    box.Position = UDim2.new(0.97, -82, 0.5, -9)
+    box.BackgroundColor3 = Color3.fromRGB(12, 12, 15)
+    box.Text = tostring(Config[featureKey])
+    box.TextColor3 = Config.ThemeAccent
+    box.Font = Enum.Font.Code
+    box.TextSize = 9.5
+    Instance.new("UICorner", box).CornerRadius = UDim.new(0, 3)
+    Instance.new("UIStroke", box).Color = Color3.fromRGB(54, 54, 66)
+
+    box.FocusLost:Connect(function()
+        local num = tonumber(box.Text)
+        if num then
+            num = math.clamp(num, minVal, maxVal)
+            Config[featureKey] = num
+            box.Text = tostring(num)
+            if callback then callback(num) end
+        else
+            box.Text = tostring(Config[featureKey])
+        end
+    end)
+end
+
+local function addSubDropdown(container, featureKey, options, callback)
+    local row = Instance.new("Frame", container)
+    row.Size = UDim2.new(1, 0, 0, 26)
+    row.BackgroundColor3 = Color3.fromRGB(16, 16, 20)
+    Instance.new("UICorner", row).CornerRadius = UDim.new(0, 4)
+    Instance.new("UIStroke", row).Color = Color3.fromRGB(38, 38, 46)
+
+    local lbl = Instance.new("TextLabel", row)
+    lbl.Size = UDim2.new(0.54, 0, 1, 0)
+    lbl.Position = UDim2.new(0.03, 0, 0, 0)
+    lbl.BackgroundTransparency = 1
+    lbl.TextColor3 = Color3.fromRGB(205, 205, 215)
+    lbl.Font = Enum.Font.GothamMedium
+    lbl.TextSize = 9.5
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
+    registerText(lbl, featureKey)
+
+    local button = Instance.new("TextButton", row)
+    button.Size = UDim2.new(0, 130, 0, 18)
+    button.Position = UDim2.new(0.97, -130, 0.5, -9)
+    button.BackgroundColor3 = Color3.fromRGB(12, 12, 15)
+    button.Text = tostring(Config[featureKey])
+    button.TextColor3 = Color3.fromRGB(235, 235, 242)
+    button.Font = Enum.Font.GothamBold
+    button.TextSize = 9
+    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 3)
+    Instance.new("UIStroke", button).Color = Color3.fromRGB(54, 54, 66)
+
+    local listActive = false
+    local listFrame = Instance.new("Frame", gui)
+    listFrame.Size = UDim2.new(0, 130, 0, #options * 18)
+    listFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 19)
+    listFrame.BorderSizePixel = 0
+    listFrame.Visible = false
+    listFrame.ZIndex = 130
+    Instance.new("UICorner", listFrame).CornerRadius = UDim.new(0, 4)
+    Instance.new("UIStroke", listFrame).Color = Config.ThemeColor
+    Instance.new("UIListLayout", listFrame)
+
+    local function closeList()
+        listFrame.Visible = false
+        listActive = false
+    end
+    OpenDropdowns[listFrame] = closeList
+
+    row.AncestryChanged:Connect(function(_, newParent)
+        if not newParent then
+            OpenDropdowns[listFrame] = nil
+            pcall(function() listFrame:Destroy() end)
+        end
+    end)
+
+    for _, opt in ipairs(options) do
+        local optBtn = Instance.new("TextButton", listFrame)
+        optBtn.Size = UDim2.new(1, 0, 0, 18)
+        optBtn.BackgroundTransparency = 1
+        optBtn.Text = tostring(opt)
+        optBtn.TextColor3 = Color3.fromRGB(185, 185, 195)
+        optBtn.Font = Enum.Font.GothamMedium
+        optBtn.TextSize = 9
+        optBtn.ZIndex = 131
+        optBtn.MouseEnter:Connect(function() optBtn.TextColor3 = Config.ThemeAccent end)
+        optBtn.MouseLeave:Connect(function() optBtn.TextColor3 = Color3.fromRGB(185, 185, 195) end)
+        optBtn.MouseButton1Click:Connect(function()
+            playClickSound()
+            Config[featureKey] = opt
+            button.Text = tostring(opt)
+            closeList()
+            if callback then callback(opt) end
+        end)
+    end
+
+    button.MouseButton1Click:Connect(function()
+        playClickSound()
+        listActive = not listActive
+        if listActive then
+            closeAllDropdowns(listFrame)
+            listFrame.Position = UDim2.new(0, button.AbsolutePosition.X, 0, button.AbsolutePosition.Y + button.AbsoluteSize.Y)
+            listFrame.Visible = true
+        else
+            closeList()
+        end
+    end)
+end
+
+-- Умная карточка функции с выпадающей панелью настроек («Н») и биндом СВЕРХУ внутри настроек
+local function createFeatureCard(parent, featureKey, opts)
+    opts = opts or {}
+    local cardWrapper = Instance.new("Frame", parent)
+    cardWrapper.Name = featureKey
+    cardWrapper.Size = UDim2.new(0.98, 0, 0, 34)
+    cardWrapper.AutomaticSize = Enum.AutomaticSize.Y
+    cardWrapper.BackgroundColor3 = Color3.fromRGB(21, 21, 26)
+    cardWrapper.BorderSizePixel = 0
+    Instance.new("UICorner", cardWrapper).CornerRadius = UDim.new(0, 5)
+    local cardStroke = Instance.new("UIStroke", cardWrapper)
     cardStroke.Color = Color3.fromRGB(46, 46, 56)
 
-    local label = Instance.new("TextLabel", toggleFrame)
-    label.Size = UDim2.new(0.64, 0, 1, 0)
+    local cardLayout = Instance.new("UIListLayout", cardWrapper)
+    cardLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    cardLayout.Padding = UDim.new(0, 0)
+
+    local headerRow = Instance.new("Frame", cardWrapper)
+    headerRow.Name = "Header"
+    headerRow.Size = UDim2.new(1, 0, 0, 34)
+    headerRow.BackgroundTransparency = 1
+    headerRow.LayoutOrder = 1
+
+    local label = Instance.new("TextLabel", headerRow)
+    label.Size = UDim2.new(0.56, 0, 1, 0)
     label.Position = UDim2.new(0.03, 0, 0, 0)
-    label.TextColor3 = Color3.fromRGB(228, 228, 235)
+    label.TextColor3 = Color3.fromRGB(232, 232, 240)
     label.Font = Enum.Font.GothamMedium
     label.TextSize = 10
     label.TextXAlignment = Enum.TextXAlignment.Left
     label.BackgroundTransparency = 1
     registerText(label, featureKey)
 
-    local switch = Instance.new("TextButton", toggleFrame)
-    switch.Name = "Switch"
-    switch.Size = UDim2.new(0, 28, 0, 14)
-    switch.Position = UDim2.new(0.84, -28, 0.5, -7)
-    switch.BackgroundColor3 = Config[featureKey] and Config.ThemeColor or Color3.fromRGB(38, 38, 46)
-    switch.Text = ""
-    Instance.new("UICorner", switch).CornerRadius = UDim.new(1, 0)
+    -- Кнопка настроек «Н» справа (как на рисунке пользователя)
+    local settingsBtn = Instance.new("TextButton", headerRow)
+    settingsBtn.Name = "SettingsBtn"
+    settingsBtn.Size = UDim2.new(0, 24, 0, 22)
+    settingsBtn.Position = UDim2.new(0.97, -24, 0.5, -11)
+    settingsBtn.BackgroundColor3 = Color3.fromRGB(28, 28, 35)
+    settingsBtn.Text = "Н"
+    settingsBtn.TextColor3 = Color3.fromRGB(175, 175, 190)
+    settingsBtn.Font = Enum.Font.GothamBold
+    settingsBtn.TextSize = 10
+    Instance.new("UICorner", settingsBtn).CornerRadius = UDim.new(0, 4)
+    local settingsBtnStroke = Instance.new("UIStroke", settingsBtn)
+    settingsBtnStroke.Color = Color3.fromRGB(54, 54, 66)
 
-    local dot = Instance.new("Frame", switch)
-    dot.Name = "Dot"
-    dot.Size = UDim2.new(0, 8, 0, 8)
-    dot.Position = Config[featureKey] and UDim2.new(1, -11, 0.5, -4) or UDim2.new(0, 3, 0.5, -4)
-    dot.BackgroundColor3 = Color3.fromRGB(252, 252, 254)
-    Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
-
-    switch.MouseButton1Click:Connect(function()
-        playClickSound()
-        Config[featureKey] = not Config[featureKey]
+    -- Быстрый тумблер или кнопка действия слева от «Н»
+    local mainCallback = opts.callback
+    if opts.isButton then
+        local runBtn = Instance.new("TextButton", headerRow)
+        runBtn.Size = UDim2.new(0, 82, 0, 20)
+        runBtn.Position = UDim2.new(0.97, -112, 0.5, -10)
+        runBtn.BackgroundColor3 = Color3.fromRGB(32, 22, 25)
+        runBtn.Text = "▶ RUN"
+        runBtn.TextColor3 = Color3.fromRGB(248, 113, 113)
+        runBtn.Font = Enum.Font.GothamBold
+        runBtn.TextSize = 9
+        Instance.new("UICorner", runBtn).CornerRadius = UDim.new(0, 4)
+        Instance.new("UIStroke", runBtn).Color = Color3.fromRGB(110, 32, 38)
+        runBtn.MouseButton1Click:Connect(function()
+            playClickSound()
+            if mainCallback then mainCallback() end
+        end)
+    else
+        local switch = Instance.new("TextButton", headerRow)
+        switch.Name = "Switch"
+        switch.Size = UDim2.new(0, 30, 0, 14)
+        switch.Position = UDim2.new(0.97, -60, 0.5, -7)
         switch.BackgroundColor3 = Config[featureKey] and Config.ThemeColor or Color3.fromRGB(38, 38, 46)
+        switch.Text = ""
+        Instance.new("UICorner", switch).CornerRadius = UDim.new(1, 0)
+
+        local dot = Instance.new("Frame", switch)
+        dot.Name = "Dot"
+        dot.Size = UDim2.new(0, 8, 0, 8)
         dot.Position = Config[featureKey] and UDim2.new(1, -11, 0.5, -4) or UDim2.new(0, 3, 0.5, -4)
-        if callback then callback(Config[featureKey]) end
-    end)
+        dot.BackgroundColor3 = Color3.fromRGB(252, 252, 254)
+        Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
 
-    local gear = Instance.new("TextButton", toggleFrame)
-    gear.Size = UDim2.new(0, 24, 0, 24)
-    gear.Position = UDim2.new(0.95, -24, 0.5, -12)
-    gear.BackgroundTransparency = 1
-    gear.Font = Enum.Font.GothamBold
-    gear.TextSize = 10
-    gear.TextColor3 = Color3.fromRGB(130, 130, 145)
-
-    local function updateGearText()
-        local currentKey = ConfigKeyToBindName[featureKey]
-        gear.Text = currentKey and ("⚙ [" .. currentKey .. "]") or "⚙"
-        gear.TextColor3 = currentKey and Config.ThemeAccent or Color3.fromRGB(130, 130, 145)
+        switch.MouseButton1Click:Connect(function()
+            playClickSound()
+            Config[featureKey] = not Config[featureKey]
+            switch.BackgroundColor3 = Config[featureKey] and Config.ThemeColor or Color3.fromRGB(38, 38, 46)
+            dot.Position = Config[featureKey] and UDim2.new(1, -11, 0.5, -4) or UDim2.new(0, 3, 0.5, -4)
+            if mainCallback then mainCallback(Config[featureKey]) end
+        end)
     end
-    updateGearText()
 
-    gear.MouseButton1Click:Connect(function()
+    -- Выпадающий блок настроек функции (появляется при клике на «Н»)
+    local drawer = Instance.new("Frame", cardWrapper)
+    drawer.Name = "SettingsDrawer"
+    drawer.Size = UDim2.new(1, 0, 0, 0)
+    drawer.AutomaticSize = Enum.AutomaticSize.Y
+    drawer.BackgroundColor3 = Color3.fromRGB(14, 14, 18)
+    drawer.BorderSizePixel = 0
+    drawer.Visible = false
+    drawer.LayoutOrder = 2
+
+    local drawerDiv = Instance.new("Frame", drawer)
+    drawerDiv.Size = UDim2.new(0.94, 0, 0, 1)
+    drawerDiv.Position = UDim2.new(0.03, 0, 0, 0)
+    drawerDiv.BackgroundColor3 = Color3.fromRGB(48, 48, 58)
+    drawerDiv.BorderSizePixel = 0
+
+    local drawerBody = Instance.new("Frame", drawer)
+    drawerBody.Size = UDim2.new(1, 0, 0, 0)
+    drawerBody.AutomaticSize = Enum.AutomaticSize.Y
+    drawerBody.BackgroundTransparency = 1
+
+    local drawerLayout = Instance.new("UIListLayout", drawerBody)
+    drawerLayout.Padding = UDim.new(0, 4)
+    drawerLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+    drawerLayout.SortOrder = Enum.SortOrder.LayoutOrder
+
+    local drawerPad = Instance.new("UIPadding", drawerBody)
+    drawerPad.PaddingTop = UDim.new(0, 6)
+    drawerPad.PaddingBottom = UDim.new(0, 7)
+    drawerPad.PaddingLeft = UDim.new(0, 10)
+    drawerPad.PaddingRight = UDim.new(0, 10)
+
+    -- САМЫЙ ВЕРХНИЙ ЭЛЕМЕНТ НАСТРОЕК («Н»): БИНД КЛАВИШИ ("а бинды там же в настройках сверху будут окей?")
+    local bindRow = Instance.new("Frame", drawerBody)
+    bindRow.Size = UDim2.new(1, 0, 0, 26)
+    bindRow.BackgroundColor3 = Color3.fromRGB(19, 17, 21)
+    bindRow.LayoutOrder = 0
+    Instance.new("UICorner", bindRow).CornerRadius = UDim.new(0, 4)
+    Instance.new("UIStroke", bindRow).Color = Color3.fromRGB(68, 28, 34)
+
+    local bindLbl = Instance.new("TextLabel", bindRow)
+    bindLbl.Size = UDim2.new(0.55, 0, 1, 0)
+    bindLbl.Position = UDim2.new(0.03, 0, 0, 0)
+    bindLbl.BackgroundTransparency = 1
+    bindLbl.TextColor3 = Color3.fromRGB(220, 195, 200)
+    bindLbl.Font = Enum.Font.GothamBold
+    bindLbl.TextSize = 9.5
+    bindLbl.TextXAlignment = Enum.TextXAlignment.Left
+    registerText(bindLbl, "SettingsBindLabel")
+
+    local clearBindBtn = Instance.new("TextButton", bindRow)
+    clearBindBtn.Size = UDim2.new(0, 20, 0, 18)
+    clearBindBtn.Position = UDim2.new(0.97, -20, 0.5, -9)
+    clearBindBtn.BackgroundColor3 = Color3.fromRGB(45, 20, 24)
+    clearBindBtn.Text = "✕"
+    clearBindBtn.TextColor3 = Color3.fromRGB(248, 113, 113)
+    clearBindBtn.Font = Enum.Font.GothamBold
+    clearBindBtn.TextSize = 9
+    Instance.new("UICorner", clearBindBtn).CornerRadius = UDim.new(0, 3)
+
+    local bindKeyBtn = Instance.new("TextButton", bindRow)
+    bindKeyBtn.Size = UDim2.new(0, 88, 0, 18)
+    bindKeyBtn.Position = UDim2.new(0.97, -112, 0.5, -9)
+    bindKeyBtn.BackgroundColor3 = Color3.fromRGB(12, 12, 15)
+    bindKeyBtn.TextColor3 = Config.ThemeAccent
+    bindKeyBtn.Font = Enum.Font.Code
+    bindKeyBtn.TextSize = 9.5
+    Instance.new("UICorner", bindKeyBtn).CornerRadius = UDim.new(0, 3)
+    Instance.new("UIStroke", bindKeyBtn).Color = Color3.fromRGB(68, 28, 34)
+
+    local function updateBindBadge()
+        local kName = ConfigKeyToBindName[featureKey]
+        if isListeningForBind and activeBindingKey == featureKey then
+            bindKeyBtn.Text = "[ ... ]"
+            bindKeyBtn.TextColor3 = Color3.fromRGB(251, 191, 36)
+        elseif kName then
+            bindKeyBtn.Text = "[" .. kName .. "]"
+            bindKeyBtn.TextColor3 = Config.ThemeAccent
+        else
+            bindKeyBtn.Text = "[ NONE ]"
+            bindKeyBtn.TextColor3 = Color3.fromRGB(130, 130, 145)
+        end
+        clearBindBtn.Visible = (kName ~= nil)
+        if not drawer.Visible then
+            settingsBtn.TextColor3 = kName and Config.ThemeAccent or Color3.fromRGB(175, 175, 190)
+        end
+    end
+    updateBindBadge()
+    table.insert(UI_Elements, {instance = bindKeyBtn, key = featureKey, updateFunc = updateBindBadge})
+
+    bindKeyBtn.MouseButton1Click:Connect(function()
         playClickSound()
-        openBindModal(featureKey, featureKey, "toggle", callback)
+        if isListeningForBind and activeBindingKey == featureKey then
+            isListeningForBind = false
+            updateBindBadge()
+            return
+        end
+        activeBindingKey = featureKey
+        activeBindingType = opts.isButton and "button" or "toggle"
+        activeBindingCallback = mainCallback
+        activeBindingStatusUpdater = updateBindBadge
+        isListeningForBind = true
+        updateBindBadge()
     end)
 
-    table.insert(UI_Elements, {instance = gear, key = featureKey, updateFunc = updateGearText})
+    clearBindBtn.MouseButton1Click:Connect(function()
+        playClickSound()
+        for oldKey, data in pairs(FeatureBinds) do
+            if data.configKey == featureKey then
+                FeatureBinds[oldKey] = nil
+            end
+        end
+        ConfigKeyToBindName[featureKey] = nil
+        if isListeningForBind and activeBindingKey == featureKey then
+            isListeningForBind = false
+        end
+        updateBindBadge()
+    end)
+
+    -- Добавляем дочерние настройки этой функции (числа, режимы, под-переключатели)
+    if opts.sub then
+        for _, subItem in ipairs(opts.sub) do
+            if subItem.type == "number" then
+                addSubNumberInput(drawerBody, subItem.key, subItem.min, subItem.max, subItem.callback)
+            elseif subItem.type == "dropdown" then
+                addSubDropdown(drawerBody, subItem.key, subItem.options, subItem.callback)
+            elseif subItem.type == "toggle" then
+                addSubToggle(drawerBody, subItem.key, subItem.callback)
+            end
+        end
+    end
+
+    local function setDrawerOpen(openState)
+        drawer.Visible = openState
+        if openState then
+            settingsBtn.BackgroundColor3 = Config.ThemeColor
+            settingsBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+            settingsBtnStroke.Color = Color3.fromRGB(252, 130, 130)
+            cardStroke.Color = Color3.fromRGB(165, 32, 42)
+        else
+            settingsBtn.BackgroundColor3 = Color3.fromRGB(28, 28, 35)
+            settingsBtn.TextColor3 = ConfigKeyToBindName[featureKey] and Config.ThemeAccent or Color3.fromRGB(175, 175, 190)
+            settingsBtnStroke.Color = Color3.fromRGB(54, 54, 66)
+            cardStroke.Color = Color3.fromRGB(46, 46, 56)
+            closeAllDropdowns(nil)
+        end
+    end
+    OpenSettingsDrawers[drawer] = function()
+        setDrawerOpen(false)
+    end
+
+    settingsBtn.MouseButton1Click:Connect(function()
+        playClickSound()
+        local nextState = not drawer.Visible
+        if nextState then
+            closeAllSettingsDrawers(drawer)
+        end
+        setDrawerOpen(nextState)
+    end)
+
+    return cardWrapper, drawerBody
+end
+
+-- Обратная совместимость со стандартными вызовами (каждый имеет встроенные настройки «Н» и верхний бинд!)
+local function createToggle(parent, featureKey, callback)
+    return createFeatureCard(parent, featureKey, { callback = callback })
 end
 
 local function createNumberInput(parent, featureKey, minVal, maxVal, callback)
@@ -1524,15 +1838,15 @@ local function createNumberInput(parent, featureKey, minVal, maxVal, callback)
     maxVal = maxVal or 100000
 
     local inputFrame = Instance.new("Frame", parent)
-    inputFrame.Size = UDim2.new(0.98, 0, 0, 33)
+    inputFrame.Size = UDim2.new(0.98, 0, 0, 34)
     inputFrame.BackgroundColor3 = Color3.fromRGB(21, 21, 26)
     Instance.new("UICorner", inputFrame).CornerRadius = UDim.new(0, 5)
     Instance.new("UIStroke", inputFrame).Color = Color3.fromRGB(46, 46, 56)
 
     local label = Instance.new("TextLabel", inputFrame)
-    label.Size = UDim2.new(0.64, 0, 1, 0)
+    label.Size = UDim2.new(0.62, 0, 1, 0)
     label.Position = UDim2.new(0.03, 0, 0, 0)
-    label.TextColor3 = Color3.fromRGB(228, 228, 235)
+    label.TextColor3 = Color3.fromRGB(232, 232, 240)
     label.Font = Enum.Font.GothamMedium
     label.TextSize = 10
     label.TextXAlignment = Enum.TextXAlignment.Left
@@ -1548,16 +1862,17 @@ local function createNumberInput(parent, featureKey, minVal, maxVal, callback)
     label.Text = langStr(featureKey)
     table.insert(UI_Elements, {instance = label, key = featureKey, updateFunc = updateLabel})
 
+    -- Пустой прямоугольный ввод количества (как на рисунке пользователя)
     textBox = Instance.new("TextBox", inputFrame)
-    textBox.Size = UDim2.new(0, 80, 0, 20)
-    textBox.Position = UDim2.new(0.95, -110, 0.5, -10)
-    textBox.BackgroundColor3 = Color3.fromRGB(15, 15, 19)
+    textBox.Size = UDim2.new(0, 96, 0, 22)
+    textBox.Position = UDim2.new(0.97, -96, 0.5, -11)
+    textBox.BackgroundColor3 = Color3.fromRGB(14, 14, 18)
     textBox.Text = tostring(Config[featureKey])
     textBox.TextColor3 = Config.ThemeAccent
     textBox.Font = Enum.Font.Code
     textBox.TextSize = 10
     Instance.new("UICorner", textBox).CornerRadius = UDim.new(0, 4)
-    Instance.new("UIStroke", textBox).Color = Color3.fromRGB(58, 58, 70)
+    Instance.new("UIStroke", textBox).Color = Color3.fromRGB(64, 64, 78)
 
     textBox.FocusLost:Connect(function()
         local num = tonumber(textBox.Text)
@@ -1570,45 +1885,19 @@ local function createNumberInput(parent, featureKey, minVal, maxVal, callback)
             textBox.Text = tostring(Config[featureKey])
         end
     end)
-
-    local gear = Instance.new("TextButton", inputFrame)
-    gear.Size = UDim2.new(0, 24, 0, 24)
-    gear.Position = UDim2.new(0.95, -24, 0.5, -12)
-    gear.BackgroundTransparency = 1
-    gear.Font = Enum.Font.GothamBold
-    gear.TextSize = 10
-    gear.TextColor3 = Color3.fromRGB(130, 130, 145)
-
-    local function updateGearText()
-        local currentKey = ConfigKeyToBindName[featureKey]
-        gear.Text = currentKey and ("⚙ [" .. currentKey .. "]") or "⚙"
-        gear.TextColor3 = currentKey and Config.ThemeAccent or Color3.fromRGB(130, 130, 145)
-    end
-    updateGearText()
-
-    gear.MouseButton1Click:Connect(function()
-        playClickSound()
-        openBindModal(featureKey, featureKey, "button", function()
-            Config[featureKey] = Config[featureKey] + 10
-            textBox.Text = tostring(Config[featureKey])
-            if callback then callback(Config[featureKey]) end
-        end)
-    end)
-
-    table.insert(UI_Elements, {instance = gear, key = featureKey, updateFunc = updateGearText})
 end
 
 local function createDropdown(parent, featureKey, options, callback)
     local dropFrame = Instance.new("Frame", parent)
-    dropFrame.Size = UDim2.new(0.98, 0, 0, 33)
+    dropFrame.Size = UDim2.new(0.98, 0, 0, 34)
     dropFrame.BackgroundColor3 = Color3.fromRGB(21, 21, 26)
     Instance.new("UICorner", dropFrame).CornerRadius = UDim.new(0, 5)
     Instance.new("UIStroke", dropFrame).Color = Color3.fromRGB(46, 46, 56)
 
     local label = Instance.new("TextLabel", dropFrame)
-    label.Size = UDim2.new(0.5, 0, 1, 0)
+    label.Size = UDim2.new(0.52, 0, 1, 0)
     label.Position = UDim2.new(0.03, 0, 0, 0)
-    label.TextColor3 = Color3.fromRGB(228, 228, 235)
+    label.TextColor3 = Color3.fromRGB(232, 232, 240)
     label.Font = Enum.Font.GothamMedium
     label.TextSize = 10
     label.TextXAlignment = Enum.TextXAlignment.Left
@@ -1616,20 +1905,20 @@ local function createDropdown(parent, featureKey, options, callback)
     registerText(label, featureKey)
 
     local button = Instance.new("TextButton", dropFrame)
-    button.Size = UDim2.new(0, 130, 0, 20)
-    button.Position = UDim2.new(0.97, -130, 0.5, -10)
-    button.BackgroundColor3 = Color3.fromRGB(15, 15, 19)
+    button.Size = UDim2.new(0, 138, 0, 21)
+    button.Position = UDim2.new(0.97, -138, 0.5, -10.5)
+    button.BackgroundColor3 = Color3.fromRGB(14, 14, 18)
     button.Text = tostring(Config[featureKey])
     button.TextColor3 = Color3.fromRGB(235, 235, 242)
     button.Font = Enum.Font.GothamBold
     button.TextSize = 9
     Instance.new("UICorner", button).CornerRadius = UDim.new(0, 4)
-    Instance.new("UIStroke", button).Color = Color3.fromRGB(58, 58, 70)
+    Instance.new("UIStroke", button).Color = Color3.fromRGB(64, 64, 78)
 
     local listActive = false
     local container = Instance.new("Frame", gui)
-    container.Size = UDim2.new(0, 130, 0, #options * 19)
-    container.BackgroundColor3 = Color3.fromRGB(16, 16, 20)
+    container.Size = UDim2.new(0, 138, 0, #options * 19)
+    container.BackgroundColor3 = Color3.fromRGB(15, 15, 19)
     container.BorderSizePixel = 0
     container.Visible = false
     container.ZIndex = 120
@@ -1692,15 +1981,15 @@ end
 
 local function createTextBox(parent, textKey, placeholderKey, callback)
     local boxFrame = Instance.new("Frame", parent)
-    boxFrame.Size = UDim2.new(0.98, 0, 0, 33)
+    boxFrame.Size = UDim2.new(0.98, 0, 0, 34)
     boxFrame.BackgroundColor3 = Color3.fromRGB(21, 21, 26)
     Instance.new("UICorner", boxFrame).CornerRadius = UDim.new(0, 5)
     Instance.new("UIStroke", boxFrame).Color = Color3.fromRGB(46, 46, 56)
 
     local label = Instance.new("TextLabel", boxFrame)
-    label.Size = UDim2.new(0.4, 0, 1, 0)
+    label.Size = UDim2.new(0.45, 0, 1, 0)
     label.Position = UDim2.new(0.03, 0, 0, 0)
-    label.TextColor3 = Color3.fromRGB(228, 228, 235)
+    label.TextColor3 = Color3.fromRGB(232, 232, 240)
     label.Font = Enum.Font.GothamMedium
     label.TextSize = 10
     label.TextXAlignment = Enum.TextXAlignment.Left
@@ -1708,15 +1997,15 @@ local function createTextBox(parent, textKey, placeholderKey, callback)
     registerText(label, textKey)
 
     local textBox = Instance.new("TextBox", boxFrame)
-    textBox.Size = UDim2.new(0, 125, 0, 20)
-    textBox.Position = UDim2.new(0.97, -125, 0.5, -10)
-    textBox.BackgroundColor3 = Color3.fromRGB(15, 15, 19)
+    textBox.Size = UDim2.new(0, 145, 0, 21)
+    textBox.Position = UDim2.new(0.97, -145, 0.5, -10.5)
+    textBox.BackgroundColor3 = Color3.fromRGB(14, 14, 18)
     textBox.Text = ""
     textBox.TextColor3 = Color3.fromRGB(238, 238, 245)
     textBox.Font = Enum.Font.GothamBold
     textBox.TextSize = 9
     Instance.new("UICorner", textBox).CornerRadius = UDim.new(0, 4)
-    Instance.new("UIStroke", textBox).Color = Color3.fromRGB(58, 58, 70)
+    Instance.new("UIStroke", textBox).Color = Color3.fromRGB(64, 64, 78)
 
     local function updatePlaceholder()
         textBox.PlaceholderText = langStr(placeholderKey)
@@ -1730,58 +2019,7 @@ local function createTextBox(parent, textKey, placeholderKey, callback)
 end
 
 local function createButton(parent, textKey, callback)
-    local btnFrame = Instance.new("Frame", parent)
-    btnFrame.Size = UDim2.new(0.98, 0, 0, 33)
-    btnFrame.BackgroundTransparency = 1
-
-    local btn = Instance.new("TextButton", btnFrame)
-    btn.Size = UDim2.new(0.85, 0, 1, 0)
-    btn.BackgroundColor3 = Color3.fromRGB(26, 26, 32)
-    btn.Font = Enum.Font.GothamBold
-    btn.TextColor3 = Color3.fromRGB(235, 235, 242)
-    btn.TextSize = 10
-    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 5)
-
-    local btnStroke = Instance.new("UIStroke", btn)
-    btnStroke.Color = Color3.fromRGB(54, 54, 66)
-
-    registerText(btn, textKey)
-
-    btn.MouseEnter:Connect(function()
-        btn.BackgroundColor3 = Color3.fromRGB(36, 36, 44)
-        btnStroke.Color = Config.ThemeColor
-    end)
-    btn.MouseLeave:Connect(function()
-        btn.BackgroundColor3 = Color3.fromRGB(26, 26, 32)
-        btnStroke.Color = Color3.fromRGB(54, 54, 66)
-    end)
-
-    btn.MouseButton1Click:Connect(function()
-        playClickSound()
-        if callback then callback() end
-    end)
-
-    local gear = Instance.new("TextButton", btnFrame)
-    gear.Size = UDim2.new(0, 24, 0, 24)
-    gear.Position = UDim2.new(0.95, -24, 0.5, -12)
-    gear.BackgroundTransparency = 1
-    gear.Font = Enum.Font.GothamBold
-    gear.TextSize = 10
-    gear.TextColor3 = Color3.fromRGB(130, 130, 145)
-
-    local function updateGearText()
-        local currentKey = ConfigKeyToBindName[textKey]
-        gear.Text = currentKey and ("⚙ [" .. currentKey .. "]") or "⚙"
-        gear.TextColor3 = currentKey and Config.ThemeAccent or Color3.fromRGB(130, 130, 145)
-    end
-    updateGearText()
-
-    gear.MouseButton1Click:Connect(function()
-        playClickSound()
-        openBindModal(textKey, textKey, "button", callback)
-    end)
-
-    table.insert(UI_Elements, {instance = gear, key = textKey, updateFunc = updateGearText})
+    return createFeatureCard(parent, textKey, { isButton = true, callback = callback })
 end
 
 local speedTab = createTab("Movement", "TabMovement")
@@ -1839,23 +2077,36 @@ local function ensureNaturalRunAnimation(char, hum)
     end
 end
 
-createToggle(speedTab, "SpeedOn")
-createDropdown(speedTab, "SpeedMethod", {"Natural Velocity", "CFrame Hybrid"})
-createNumberInput(speedTab, "SpeedPower", 1, 100000)
-createToggle(speedTab, "AdaptiveSpeed")
-createToggle(speedTab, "FlyOn")
-createNumberInput(speedTab, "FlySpeed", 1, 100000)
-createToggle(speedTab, "NoClipOn", function(state)
-    if not state then
-        restoreOriginalCollisions()
-    end
-end)
-createToggle(speedTab, "SmartNoClip")
-createToggle(speedTab, "InfJumpOn")
-createToggle(speedTab, "JumpOn")
-createNumberInput(speedTab, "JumpPower", 1, 100000)
-createToggle(speedTab, "AntiRagdoll")
-createToggle(speedTab, "AntiSlip")
+createFeatureCard(speedTab, "SpeedOn", {
+    sub = {
+        { type = "number", key = "SpeedPower", min = 1, max = 100000 },
+        { type = "dropdown", key = "SpeedMethod", options = {"Natural Velocity", "CFrame Hybrid"} },
+        { type = "toggle", key = "AdaptiveSpeed" },
+        { type = "toggle", key = "AntiSlip" }
+    }
+})
+createFeatureCard(speedTab, "FlyOn", {
+    sub = {
+        { type = "number", key = "FlySpeed", min = 1, max = 100000 }
+    }
+})
+createFeatureCard(speedTab, "NoClipOn", {
+    callback = function(state)
+        if not state then
+            restoreOriginalCollisions()
+        end
+    end,
+    sub = {
+        { type = "toggle", key = "SmartNoClip" }
+    }
+})
+createFeatureCard(speedTab, "JumpOn", {
+    sub = {
+        { type = "number", key = "JumpPower", min = 1, max = 100000 },
+        { type = "toggle", key = "InfJumpOn" }
+    }
+})
+createFeatureCard(speedTab, "AntiRagdoll")
 
 table.insert(connections, RunService.Heartbeat:Connect(function(dt)
     if not running then return end
@@ -2024,22 +2275,29 @@ table.insert(connections, UserInputService.JumpRequest:Connect(function()
 end))
 
 -- Combat Секция
-createToggle(aimTab, "AutoClickerOn")
-createNumberInput(aimTab, "AutoClickerCPS", 1, 100)
-createDropdown(aimTab, "AutoClickerButton", {"LMB", "RMB"})
+createFeatureCard(aimTab, "AutoClickerOn", {
+    sub = {
+        { type = "number", key = "AutoClickerCPS", min = 1, max = 100 },
+        { type = "dropdown", key = "AutoClickerButton", options = {"LMB", "RMB"} }
+    }
+})
 
-createToggle(aimTab, "AimbotOn")
-createDropdown(aimTab, "AimbotPart", {"Head", "HumanoidRootPart", "Torso"})
-createDropdown(aimTab, "AimbotMethod", {"Camera CFrame", "Mouse Emulation"})
-createDropdown(aimTab, "AimbotBind", {"MouseButton2", "MouseButton1", "E", "Q"})
-createNumberInput(aimTab, "AimbotFOV", 1, 100000)
-createNumberInput(aimTab, "AimbotSmoothness", 0, 2000)
-createToggle(aimTab, "AimbotJitter")
-createToggle(aimTab, "AimbotTeamCheck")
-createToggle(aimTab, "AimbotWallCheck")
-createToggle(aimTab, "AimbotPrediction")
-createNumberInput(aimTab, "AimbotPredictionPower", 1, 2000)
-createToggle(aimTab, "Triggerbot")
+createFeatureCard(aimTab, "AimbotOn", {
+    sub = {
+        { type = "dropdown", key = "AimbotPart", options = {"Head", "HumanoidRootPart", "Torso"} },
+        { type = "dropdown", key = "AimbotMethod", options = {"Camera CFrame", "Mouse Emulation"} },
+        { type = "dropdown", key = "AimbotBind", options = {"MouseButton2", "MouseButton1", "E", "Q"} },
+        { type = "number", key = "AimbotFOV", min = 1, max = 100000 },
+        { type = "number", key = "AimbotSmoothness", min = 0, max = 2000 },
+        { type = "toggle", key = "AimbotTeamCheck" },
+        { type = "toggle", key = "AimbotWallCheck" },
+        { type = "toggle", key = "AimbotPrediction" },
+        { type = "number", key = "AimbotPredictionPower", min = 1, max = 2000 },
+        { type = "toggle", key = "AimbotJitter" }
+    }
+})
+
+createFeatureCard(aimTab, "Triggerbot")
 
 -----------------------------------------------------------
 -- VEHICLE СЕКЦИЯ (ПОЛНОСТЬЮ ПЕРЕРАБОТАНА БЕЗ БАГОВ ПОДВЕСКИ)
@@ -2047,27 +2305,37 @@ createToggle(aimTab, "Triggerbot")
 local OriginalSeatStats = {}
 local lastVehicleFlipTick = 0
 
-createToggle(vehicleTab, "VehicleSpeedOn", function(state)
-    if not state then
-        for seat, orig in pairs(OriginalSeatStats) do
-            if seat and seat.Parent and seat:IsA("VehicleSeat") then
-                pcall(function()
-                    seat.MaxSpeed = orig.MaxSpeed
-                    seat.Torque = orig.Torque
-                end)
+createFeatureCard(vehicleTab, "VehicleSpeedOn", {
+    callback = function(state)
+        if not state then
+            for seat, orig in pairs(OriginalSeatStats) do
+                if seat and seat.Parent and seat:IsA("VehicleSeat") then
+                    pcall(function()
+                        seat.MaxSpeed = orig.MaxSpeed
+                        seat.Torque = orig.Torque
+                    end)
+                end
             end
+            table.clear(OriginalSeatStats)
         end
-        table.clear(OriginalSeatStats)
-    end
-end)
-createDropdown(vehicleTab, "VehicleSpeedMethod", {"Suspension Safe", "Seat Tune + Boost"})
-createNumberInput(vehicleTab, "VehicleSpeed", 1, 2000)
-createToggle(vehicleTab, "VehicleJumpOn")
-createNumberInput(vehicleTab, "VehicleJumpPower", 1, 1000)
-createToggle(vehicleTab, "VehicleFlyOn")
-createNumberInput(vehicleTab, "VehicleFlySpeed", 1, 2000)
-createToggle(vehicleTab, "VehicleNoFlip")
-createToggle(vehicleTab, "VehicleInstantBrake")
+    end,
+    sub = {
+        { type = "number", key = "VehicleSpeed", min = 1, max = 2000 },
+        { type = "dropdown", key = "VehicleSpeedMethod", options = {"Suspension Safe", "Seat Tune + Boost"} }
+    }
+})
+createFeatureCard(vehicleTab, "VehicleJumpOn", {
+    sub = {
+        { type = "number", key = "VehicleJumpPower", min = 1, max = 1000 }
+    }
+})
+createFeatureCard(vehicleTab, "VehicleFlyOn", {
+    sub = {
+        { type = "number", key = "VehicleFlySpeed", min = 1, max = 2000 }
+    }
+})
+createFeatureCard(vehicleTab, "VehicleNoFlip")
+createFeatureCard(vehicleTab, "VehicleInstantBrake")
 
 table.insert(connections, RunService.Heartbeat:Connect(function(dt)
     if not running then return end
@@ -2410,31 +2678,38 @@ local OriginalLighting = {
     Ambient = Lighting.Ambient
 }
 
-createToggle(espTab, "ESPOn")
-createToggle(espTab, "ESPTagsOn")
-createToggle(espTab, "ESPShowHP")
-createToggle(espTab, "ESPBoxesOn")
-createToggle(espTab, "ESPTracers")
-createToggle(espTab, "ShowFOV")
-createToggle(espTab, "ESPTeamCheck")
-createNumberInput(espTab, "ESPDistanceLimit", 1, 100000)
+createFeatureCard(espTab, "ESPOn", {
+    sub = {
+        { type = "toggle", key = "ESPTagsOn" },
+        { type = "toggle", key = "ESPShowHP" },
+        { type = "toggle", key = "ESPBoxesOn" },
+        { type = "toggle", key = "ESPTracers" },
+        { type = "toggle", key = "ESPTeamCheck" },
+        { type = "number", key = "ESPDistanceLimit", min = 1, max = 100000 }
+    }
+})
 local espPlayersHUD
-createToggle(espTab, "ESPPlayersHUD", function(state)
-    if espPlayersHUD then
-        espPlayersHUD.Visible = state
+createFeatureCard(espTab, "ESPPlayersHUD", {
+    callback = function(state)
+        if espPlayersHUD then
+            espPlayersHUD.Visible = state
+        end
     end
-end)
-createToggle(espTab, "Fullbright", function(state)
-    if not state then
-        pcall(function()
-            Lighting.Brightness = OriginalLighting.Brightness
-            Lighting.ClockTime = OriginalLighting.ClockTime
-            Lighting.FogEnd = OriginalLighting.FogEnd
-            Lighting.GlobalShadows = OriginalLighting.GlobalShadows
-            Lighting.Ambient = OriginalLighting.Ambient
-        end)
+})
+createFeatureCard(espTab, "ShowFOV")
+createFeatureCard(espTab, "Fullbright", {
+    callback = function(state)
+        if not state then
+            pcall(function()
+                Lighting.Brightness = OriginalLighting.Brightness
+                Lighting.ClockTime = OriginalLighting.ClockTime
+                Lighting.FogEnd = OriginalLighting.FogEnd
+                Lighting.GlobalShadows = OriginalLighting.GlobalShadows
+                Lighting.Ambient = OriginalLighting.Ambient
+            end)
+        end
     end
-end)
+})
 
 -- Отдельная прокручиваемая таблица-окно ESP игроков (до 50 игроков)
 espPlayersHUD = Instance.new("Frame", gui)
@@ -2851,34 +3126,12 @@ table.insert(connections, RunService.RenderStepped:Connect(function()
 end))
 
 -- Teleport Секция
-createToggle(teleportTab, "TweenTP")
-createNumberInput(teleportTab, "TweenTPSpeed", 1, 100000)
-createToggle(teleportTab, "ClickTP")
-
-local coordDisplay = Instance.new("Frame", teleportTab)
-coordDisplay.Size = UDim2.new(0.98, 0, 0, 40)
-coordDisplay.BackgroundColor3 = Config.PanelColor
-Instance.new("UICorner", coordDisplay).CornerRadius = UDim.new(0, 4)
-Instance.new("UIStroke", coordDisplay).Color = Config.BorderColor
-
-local coordLabel = Instance.new("TextLabel", coordDisplay)
-coordLabel.Size = UDim2.new(1, 0, 1, 0)
-coordLabel.BackgroundTransparency = 1
-coordLabel.TextColor3 = Color3.fromRGB(160, 165, 180)
-coordLabel.Font = Enum.Font.GothamMedium
-coordLabel.TextSize = 9
-
-local function updateCoordLabel()
-    if savedCoords then
-        coordLabel.Text = langStr("SavedLocLabel") .. string.format("\nX: %.1f, Y: %.1f, Z: %.1f", savedCoords.X, savedCoords.Y, savedCoords.Z)
-        coordLabel.TextColor3 = Config.ThemeAccent
-    else
-        coordLabel.Text = langStr("SavedLocLabel") .. langStr("None")
-        coordLabel.TextColor3 = Color3.fromRGB(160, 165, 180)
-    end
-end
-updateCoordLabel()
-table.insert(UI_Elements, {instance = coordLabel, key = "SavedLocLabel", updateFunc = updateCoordLabel})
+createFeatureCard(teleportTab, "TweenTP", {
+    sub = {
+        { type = "number", key = "TweenTPSpeed", min = 1, max = 100000 }
+    }
+})
+createFeatureCard(teleportTab, "ClickTP")
 
 local function secureMove(pos)
     local root = getCharacter(LocalPlayer) and getCharacter(LocalPlayer):FindFirstChild("HumanoidRootPart")
@@ -2896,6 +3149,33 @@ local function secureMove(pos)
     end
 end
 
+local coordDisplay = Instance.new("Frame", teleportTab)
+coordDisplay.Size = UDim2.new(0.98, 0, 0, 34)
+coordDisplay.BackgroundColor3 = Color3.fromRGB(21, 21, 26)
+Instance.new("UICorner", coordDisplay).CornerRadius = UDim.new(0, 5)
+Instance.new("UIStroke", coordDisplay).Color = Color3.fromRGB(46, 46, 56)
+
+local coordLabel = Instance.new("TextLabel", coordDisplay)
+coordLabel.Size = UDim2.new(0.94, 0, 1, 0)
+coordLabel.Position = UDim2.new(0.03, 0, 0, 0)
+coordLabel.BackgroundTransparency = 1
+coordLabel.TextColor3 = Color3.fromRGB(185, 185, 198)
+coordLabel.Font = Enum.Font.Code
+coordLabel.TextSize = 9.5
+coordLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local function updateCoordLabel()
+    if savedCoords then
+        coordLabel.Text = "📍 " .. langStr("SavedLocLabel") .. string.format("X: %.1f, Y: %.1f, Z: %.1f", savedCoords.X, savedCoords.Y, savedCoords.Z)
+        coordLabel.TextColor3 = Config.ThemeAccent
+    else
+        coordLabel.Text = "📍 " .. langStr("SavedLocLabel") .. langStr("None")
+        coordLabel.TextColor3 = Color3.fromRGB(165, 165, 180)
+    end
+end
+updateCoordLabel()
+table.insert(UI_Elements, {instance = coordLabel, key = "SavedLocLabel", updateFunc = updateCoordLabel})
+
 createTextBox(teleportTab, "CoordsInput", "CoordsPlaceholder", function(text)
     local parsed = {}
     for num in string.gmatch(text:gsub(",", " "), "%S+") do
@@ -2908,23 +3188,32 @@ createTextBox(teleportTab, "CoordsInput", "CoordsPlaceholder", function(text)
     end
 end)
 
-createButton(teleportTab, "WarpCoordsBtn", function()
-    secureMove(Vector3.new(targetCoords.x, targetCoords.y, targetCoords.z))
-end)
-
-createButton(teleportTab, "SaveCoordsBtn", function()
-    local root = getCharacter(LocalPlayer) and getCharacter(LocalPlayer):FindFirstChild("HumanoidRootPart")
-    if root then
-        savedCoords = root.Position
-        updateCoordLabel()
+createFeatureCard(teleportTab, "WarpCoordsBtn", {
+    isButton = true,
+    callback = function()
+        secureMove(Vector3.new(targetCoords.x, targetCoords.y, targetCoords.z))
     end
-end)
+})
 
-createButton(teleportTab, "WarpSavedBtn", function()
-    if savedCoords then
-        secureMove(savedCoords)
+createFeatureCard(teleportTab, "SaveCoordsBtn", {
+    isButton = true,
+    callback = function()
+        local root = getCharacter(LocalPlayer) and getCharacter(LocalPlayer):FindFirstChild("HumanoidRootPart")
+        if root then
+            savedCoords = root.Position
+            updateCoordLabel()
+        end
     end
-end)
+})
+
+createFeatureCard(teleportTab, "WarpSavedBtn", {
+    isButton = true,
+    callback = function()
+        if savedCoords then
+            secureMove(savedCoords)
+        end
+    end
+})
 
 createButton(teleportTab, "WarpRandomBtn", function()
     local playersList = Players:GetPlayers()
@@ -3723,13 +4012,21 @@ do
             scanStealOrDieMapAsync(true, syncStealVisuals)
         end)
 
-        createToggle(parent, "StealItemsESP", function()
-            syncStealVisuals()
-        end)
-
-        createDropdown(parent, "StealMinRarity", {"All (Common+)", "Uncommon+", "Rare+", "Epic+", "Mythic+", "Legendary+", "Secret Only"}, function()
-            syncStealVisuals()
-        end)
+        createFeatureCard(parent, "StealItemsESP", {
+            callback = function()
+                syncStealVisuals()
+            end,
+            sub = {
+                {
+                    type = "dropdown",
+                    key = "StealMinRarity",
+                    options = {"All (Common+)", "Uncommon+", "Rare+", "Epic+", "Mythic+", "Legendary+", "Secret Only"},
+                    callback = function()
+                        syncStealVisuals()
+                    end
+                }
+            }
+        })
 
         createToggle(parent, "StealMonsterESP", function()
             syncStealVisuals()
@@ -5030,27 +5327,23 @@ do
             )
         end)
 
-        createNumberInput(parent, "DERecordSeconds", 1, 3600, function()
-            enforceDERecordMinimum(true)
-        end)
-
-        createNumberInput(parent, "DELapsCount", 0, 20, function()
-            enforceDERecordMinimum(true)
-        end)
-
-        createNumberInput(parent, "DEHoverHeight", 2, 40)
-
-        createToggle(parent, "DERecordActive", function(state)
-            if state then
-                startDrivingEmpireRunner()
-            else
-                DEActiveRunToken = DEActiveRunToken + 1
-                local _, _, curVeh = getVehicleData()
-                setVehicleFlightNoClip(curVeh, false)
-            end
-        end)
-
-        createToggle(parent, "DEAutoLoop")
+        createFeatureCard(parent, "DERecordActive", {
+            callback = function(state)
+                if state then
+                    startDrivingEmpireRunner()
+                else
+                    DEActiveRunToken = DEActiveRunToken + 1
+                    local _, _, curVeh = getVehicleData()
+                    setVehicleFlightNoClip(curVeh, false)
+                end
+            end,
+            sub = {
+                { type = "number", key = "DERecordSeconds", min = 1, max = 3600, callback = function() enforceDERecordMinimum(true) end },
+                { type = "number", key = "DELapsCount", min = 0, max = 20, callback = function() enforceDERecordMinimum(true) end },
+                { type = "number", key = "DEHoverHeight", min = 2, max = 40 },
+                { type = "toggle", key = "DEAutoLoop" }
+            }
+        })
 
         createToggle(parent, "DEShowCheckpointsESP", function(state)
             if state then
@@ -5397,23 +5690,20 @@ do
             scanEmergencyHamburgCamerasAsync(true)
         end)
 
-        createToggle(parent, "EHCameraESP", function(state)
-            if not state then
-                clearAllEHVisuals()
-            else
-                syncEHCameraVisuals()
-            end
-        end)
-
-        createToggle(parent, "EHCameraLimit")
-
-        createToggle(parent, "EHCameraAlertHUD", function(state)
-            if not state then
-                modeHUD.Visible = false
-            end
-        end)
-
-        createNumberInput(parent, "EHCameraDist", 100, 10000)
+        createFeatureCard(parent, "EHCameraESP", {
+            callback = function(state)
+                if not state then
+                    clearAllEHVisuals()
+                else
+                    syncEHCameraVisuals()
+                end
+            end,
+            sub = {
+                { type = "toggle", key = "EHCameraLimit" },
+                { type = "number", key = "EHCameraDist", min = 100, max = 10000 },
+                { type = "toggle", key = "EHCameraAlertHUD", callback = function(state) if not state then modeHUD.Visible = false end end }
+            }
+        })
 
         -- Сразу запускаем поиск камер при открытии режима
         scanEmergencyHamburgCamerasAsync(true)
@@ -5527,10 +5817,16 @@ do
             end)
         end
     end)
-    createToggle(funTab, "SpinBot")
-    createNumberInput(funTab, "SpinSpeed", 1, 100000)
-    createToggle(funTab, "LowGravity")
-    createNumberInput(funTab, "GravityValue", 0, 100000)
+    createFeatureCard(funTab, "SpinBot", {
+        sub = {
+            { type = "number", key = "SpinSpeed", min = 1, max = 100000 }
+        }
+    })
+    createFeatureCard(funTab, "LowGravity", {
+        sub = {
+            { type = "number", key = "GravityValue", min = 0, max = 100000 }
+        }
+    })
     createToggle(funTab, "ChatSpam")
     createToggle(funTab, "JesusWalk")
     createToggle(funTab, "SitSpam")
