@@ -1316,6 +1316,19 @@ local function activateTabByName(name)
         if uline then uline.Visible = true end
         targetTab.Visible = true
         activeTab = name
+        task.defer(function()
+            if targetBtn and targetBtn.Parent and categoryScroll and categoryScroll.Parent then
+                local btnRight = targetBtn.AbsolutePosition.X + targetBtn.AbsoluteSize.X
+                local viewRight = categoryScroll.AbsolutePosition.X + categoryScroll.AbsoluteSize.X
+                local btnLeft = targetBtn.AbsolutePosition.X
+                local viewLeft = categoryScroll.AbsolutePosition.X
+                if btnRight > viewRight then
+                    categoryScroll.CanvasPosition = Vector2.new(categoryScroll.CanvasPosition.X + (btnRight - viewRight) + 12, 0)
+                elseif btnLeft < viewLeft then
+                    categoryScroll.CanvasPosition = Vector2.new(math.max(0, categoryScroll.CanvasPosition.X - (viewLeft - btnLeft) - 12), 0)
+                end
+            end
+        end)
     end
 end
 
@@ -5729,7 +5742,7 @@ local function clearDynamicTab()
         currentDynamicTabFrame = nil
     end
 
-    local dynamicBtn = sidebar:FindFirstChild("TabBtn_Dynamic")
+    local dynamicBtn = categoryScroll:FindFirstChild("TabBtn_Dynamic")
     if dynamicBtn then
         for i, btn in ipairs(tabButtons) do
             if btn == dynamicBtn then
