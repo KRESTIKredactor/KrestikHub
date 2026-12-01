@@ -130,6 +130,40 @@ local Config = {
     EHCameraAlertHUD = true,
     EHCameraDist = 1800,
 
+    -- Новые функции: Movement (Air Walk, Bunny Hop, Desync)
+    AirWalkOn = false,
+    AirWalkOffset = 0,
+    BHopOn = false,
+    BHopSpeed = 52,
+    DesyncOn = false,
+    DesyncRate = 120,
+
+    -- Новые функции: Combat (Hitbox Expander, Auto Parry)
+    HitboxOn = false,
+    HitboxPart = "Head",
+    HitboxSize = 6,
+    HitboxTransparency = 0.7,
+    AutoParryOn = false,
+    AutoParryDist = 18,
+    AutoParryKey = "F",
+
+    -- Новые функции: Visuals (Chams, FreeCam, World Visuals)
+    ESPChams = false,
+    FreeCamOn = false,
+    FreeCamSpeed = 65,
+    WorldVisualsOn = false,
+    WorldTime = 14,
+    NoFogBlur = true,
+    WorldAmbient = "Default",
+
+    -- Новые функции: Emergency Hamburg (Item / Container Loot & Cash Register ESP)
+    EHItemESP = true,
+    EHItemRadius = 350,
+
+    -- Новые функции: System (Staff / Admin Detector)
+    StaffDetectorOn = true,
+    StaffAutoLeave = false,
+
     SpinBot = false,
     SpinSpeed = 20,
     LowGravity = false,
@@ -301,7 +335,50 @@ local Translations = {
         ModalStatusNone = "No key bound",
         SettingsBindLabel = "Activation Keybind",
         SettingsBindListen = "Press any key...",
-        CoordsManagerTitle = "Coordinates & Waypoint Manager"
+        CoordsManagerTitle = "Game Waypoints Manager",
+        WaypointNamePh = "Waypoint name (e.g. Bank)",
+        WaypointSaveBtn = "+ Save Waypoint",
+        WaypointEmpty = "No waypoints saved for this game yet.",
+
+        -- Movement additions EN
+        AirWalkOn = "Air Walk (Invisible Platform)",
+        AirWalkOffset = "Platform Height Offset",
+        AirWalkInfo = "Spawns an invisible solid platform beneath your feet so you can walk across air/gaps safely. Hold Ctrl to lower, Shift to drop.",
+        BHopOn = "Bunny Hop (Auto Jump)",
+        BHopSpeed = "BHop Momentum Speed",
+        BHopInfo = "Hold Space to automatically jump the exact frame you touch the ground, preserving and boosting horizontal speed.",
+        DesyncOn = "Network Desync (Lag Peek)",
+        DesyncRate = "Desync Pulse (ms)",
+        DesyncInfo = "Briefly freezes your replicated network position on the server so you can peek corners and shoot before enemies see you move.",
+
+        -- Combat additions EN
+        HitboxOn = "Hitbox Expander",
+        HitboxPart = "Expanded Part",
+        HitboxSize = "Hitbox Size (Studs)",
+        HitboxTransparency = "Hitbox Transparency (0-1)",
+        AutoParryOn = "Auto Parry / Block",
+        AutoParryDist = "Parry Trigger Distance",
+        AutoParryKey = "Parry Key / Button",
+
+        -- Visuals additions EN
+        ESPChams = "Neon Chams Fill",
+        FreeCamOn = "FreeCam (Detached Camera)",
+        FreeCamSpeed = "FreeCam Speed",
+        WorldVisualsOn = "World Visuals (Time & Fog)",
+        WorldTime = "Time of Day (0-24)",
+        NoFogBlur = "Remove Fog & Blur",
+        WorldAmbient = "Ambient Color Theme",
+
+        -- Emergency Hamburg additions EN
+        EHItemESP = "Loot, Containers & Cash Register ESP",
+        EHItemRadius = "Loot Scan Radius (Studs)",
+
+        -- System additions EN
+        StaffDetectorOn = "Staff / Admin Detector",
+        StaffAutoLeave = "Auto-Leave on Staff Join",
+        SaveConfigBtn = "Save Config to File",
+        LoadConfigBtn = "Load Config from File",
+        ResetConfigBtn = "Reset Default Config"
     },
     RU = {
         Title = "KRESTIK HUB V0.9",
@@ -440,7 +517,50 @@ local Translations = {
         ModalStatusNone = "Клавиша не задана",
         SettingsBindLabel = "Клавиша активации (Bind)",
         SettingsBindListen = "Нажмите клавишу...",
-        CoordsManagerTitle = "Менеджер координат и точек"
+        CoordsManagerTitle = "Менеджер точек для этой игры",
+        WaypointNamePh = "Название (напр. Банк / База)",
+        WaypointSaveBtn = "+ Сохранить точку",
+        WaypointEmpty = "Для этой игры пока нет сохранённых точек.",
+
+        -- Movement additions RU
+        AirWalkOn = "Ходьба по воздуху (Air Walk)",
+        AirWalkOffset = "Смещение высоты платформы",
+        AirWalkInfo = "Создаёт невидимую твёрдую платформу прямо под ногами, позволяя идти по воздуху без палевного полёта. Ctrl — ниже, Shift — спрыгнуть.",
+        BHopOn = "Авто-распрыжка (Bunny Hop)",
+        BHopSpeed = "Скорость инерции BHop",
+        BHopInfo = "При зажатом Пробеле автоматически прыгает в момент касания земли, сохраняя и разгоняя горизонтальную инерцию.",
+        DesyncOn = "Рассинхрон позиции (Desync)",
+        DesyncRate = "Импульс рассинхрона (мс)",
+        DesyncInfo = "Кратковременно замораживает твою сетевую позицию для других игроков, позволяя выходить из-за угла и стрелять первым.",
+
+        -- Combat additions RU
+        HitboxOn = "Расширитель хитбоксов (Hitbox)",
+        HitboxPart = "Часть тела для хитбокса",
+        HitboxSize = "Размер хитбокса (Studs)",
+        HitboxTransparency = "Прозрачность (0 - виден, 1 - скрыт)",
+        AutoParryOn = "Авто-парирование (Auto Parry)",
+        AutoParryDist = "Дистанция срабатывания",
+        AutoParryKey = "Клавиша блока / удара",
+
+        -- Visuals additions RU
+        ESPChams = "Неоновые Чамсы (Chams)",
+        FreeCamOn = "Свободная камера (FreeCam)",
+        FreeCamSpeed = "Скорость свободной камеры",
+        WorldVisualsOn = "Атмосфера мира (World Visuals)",
+        WorldTime = "Время суток (0-24)",
+        NoFogBlur = "Убрать туман и размытие",
+        WorldAmbient = "Цветовой фильтр мира",
+
+        -- Emergency Hamburg additions RU
+        EHItemESP = "ESP Лута, Контейнеров и Касс ($)",
+        EHItemRadius = "Радиус поиска лута (Studs)",
+
+        -- System additions RU
+        StaffDetectorOn = "Детектор админов и модераторов",
+        StaffAutoLeave = "Авто-выход при входе админа",
+        SaveConfigBtn = "Сохранить конфиг в файл",
+        LoadConfigBtn = "Загрузить конфиг из файла",
+        ResetConfigBtn = "Сбросить конфиг по умолчанию"
     }
 }
 
@@ -819,6 +939,14 @@ pcall(function()
                                     return Vector3.new(realVel.X, clampedY, realVel.Z)
                                 end
                             end
+                        end
+                    end
+                elseif key == "Size" and Config.HitboxOn and typeof(self) == "Instance" and self:IsA("BasePart") and (self.Name == "Head" or self.Name == "HumanoidRootPart") and not isLocalCharPart(self) then
+                    if self.Parent and self.Parent:FindFirstChildOfClass("Humanoid") then
+                        if self.Name == "Head" then
+                            return Vector3.new(2, 1, 1)
+                        else
+                            return Vector3.new(2, 2, 1)
                         end
                     end
                 elseif key == "Gravity" and self == Workspace then
@@ -1613,7 +1741,8 @@ local function createFeatureCard(parent, featureKey, opts)
     headerRow.LayoutOrder = 1
 
     local label = Instance.new("TextLabel", headerRow)
-    label.Size = UDim2.new(0.56, 0, 1, 0)
+    label.Size = UDim2.new(0, 10, 1, 0)
+    label.AutomaticSize = Enum.AutomaticSize.X
     label.Position = UDim2.new(0.03, 0, 0, 0)
     label.TextColor3 = Color3.fromRGB(232, 232, 240)
     label.Font = Enum.Font.GothamMedium
@@ -1621,6 +1750,63 @@ local function createFeatureCard(parent, featureKey, opts)
     label.TextXAlignment = Enum.TextXAlignment.Left
     label.BackgroundTransparency = 1
     registerText(label, featureKey)
+
+    local infoBanner = nil
+    if opts.infoKey then
+        local infoBtn = Instance.new("TextButton", headerRow)
+        infoBtn.Name = "InfoBtn"
+        infoBtn.Size = UDim2.new(0, 16, 0, 16)
+        infoBtn.BackgroundColor3 = Color3.fromRGB(34, 22, 26)
+        infoBtn.Text = "?"
+        infoBtn.TextColor3 = Color3.fromRGB(248, 113, 113)
+        infoBtn.Font = Enum.Font.GothamBold
+        infoBtn.TextSize = 9.5
+        Instance.new("UICorner", infoBtn).CornerRadius = UDim.new(1, 0)
+        local infoStroke = Instance.new("UIStroke", infoBtn)
+        infoStroke.Color = Color3.fromRGB(130, 35, 42)
+        infoStroke.Thickness = 1.0
+
+        local function syncInfoBtnPos()
+            if label and label.Parent and infoBtn and infoBtn.Parent then
+                infoBtn.Position = UDim2.new(0.03, label.AbsoluteSize.X + 7, 0.5, -8)
+            end
+        end
+        label:GetPropertyChangedSignal("AbsoluteSize"):Connect(syncInfoBtnPos)
+        task.defer(syncInfoBtnPos)
+
+        infoBanner = Instance.new("Frame", cardWrapper)
+        infoBanner.Name = "InfoBanner"
+        infoBanner.Size = UDim2.new(1, 0, 0, 0)
+        infoBanner.AutomaticSize = Enum.AutomaticSize.Y
+        infoBanner.BackgroundColor3 = Color3.fromRGB(28, 17, 21)
+        infoBanner.BorderSizePixel = 0
+        infoBanner.Visible = false
+        infoBanner.LayoutOrder = 1
+
+        local infoPad = Instance.new("UIPadding", infoBanner)
+        infoPad.PaddingTop = UDim.new(0, 5)
+        infoPad.PaddingBottom = UDim.new(0, 6)
+        infoPad.PaddingLeft = UDim.new(0, 10)
+        infoPad.PaddingRight = UDim.new(0, 10)
+
+        local infoText = Instance.new("TextLabel", infoBanner)
+        infoText.Size = UDim2.new(1, 0, 0, 0)
+        infoText.AutomaticSize = Enum.AutomaticSize.Y
+        infoText.BackgroundTransparency = 1
+        infoText.Font = Enum.Font.Gotham
+        infoText.TextSize = 9.5
+        infoText.TextColor3 = Color3.fromRGB(235, 210, 215)
+        infoText.TextXAlignment = Enum.TextXAlignment.Left
+        infoText.TextWrapped = true
+        registerText(infoText, opts.infoKey)
+
+        infoBtn.MouseButton1Click:Connect(function()
+            playClickSound()
+            infoBanner.Visible = not infoBanner.Visible
+            infoBtn.BackgroundColor3 = infoBanner.Visible and Config.ThemeColor or Color3.fromRGB(34, 22, 26)
+            infoBtn.TextColor3 = infoBanner.Visible and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(248, 113, 113)
+        end)
+    end
 
     -- Кнопка настроек «Н» справа (как на рисунке пользователя)
     local settingsBtn = Instance.new("TextButton", headerRow)
@@ -2120,6 +2306,125 @@ createFeatureCard(speedTab, "JumpOn", {
     }
 })
 createFeatureCard(speedTab, "AntiRagdoll")
+createFeatureCard(speedTab, "AirWalkOn", {
+    infoKey = "AirWalkInfo",
+    sub = {
+        { type = "number", key = "AirWalkOffset", min = -15, max = 15 }
+    }
+})
+createFeatureCard(speedTab, "BHopOn", {
+    infoKey = "BHopInfo",
+    sub = {
+        { type = "number", key = "BHopSpeed", min = 16, max = 500 }
+    }
+})
+createFeatureCard(speedTab, "DesyncOn", {
+    infoKey = "DesyncInfo",
+    sub = {
+        { type = "number", key = "DesyncRate", min = 20, max = 1000 }
+    }
+})
+
+-- Модуль AirWalk + BunnyHop + Desync
+local destroyAirWalkPlatform
+do
+    local airWalkPart = nil
+    local airWalkY = nil
+
+    destroyAirWalkPlatform = function()
+        if airWalkPart then
+            pcall(function() airWalkPart:Destroy() end)
+            airWalkPart = nil
+        end
+        airWalkY = nil
+    end
+
+    table.insert(connections, RunService.Heartbeat:Connect(function(dt)
+        if not running then return end
+        local char = getCharacter(LocalPlayer)
+        local root = char and char:FindFirstChild("HumanoidRootPart")
+        local hum = char and char:FindFirstChildOfClass("Humanoid")
+        if not root or not hum then
+            destroyAirWalkPlatform()
+            return
+        end
+
+        -- 1. Air Walk (невидимая платформа под ногами)
+        if Config.AirWalkOn and not Config.FlyOn then
+            if not airWalkPart or not airWalkPart.Parent then
+                airWalkPart = markStealthInstance(Instance.new("Part"))
+                airWalkPart.Name = generateNativeStealthName("TerrainStep_")
+                airWalkPart.Size = Vector3.new(14, 1, 14)
+                airWalkPart.Anchored = true
+                airWalkPart.CanCollide = true
+                airWalkPart.Transparency = 1
+                airWalkPart.Material = Enum.Material.SmoothPlastic
+                airWalkPart.Parent = Workspace
+                airWalkY = root.Position.Y - 3.5 + (Config.AirWalkOffset or 0)
+            end
+
+            if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
+                airWalkPart.CanCollide = false
+                airWalkY = root.Position.Y - 3.5 + (Config.AirWalkOffset or 0)
+            else
+                airWalkPart.CanCollide = true
+                if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+                    airWalkY = math.max(airWalkY or (root.Position.Y - 3.5), root.Position.Y - 3.5 + (Config.AirWalkOffset or 0))
+                elseif UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
+                    airWalkY = (airWalkY or (root.Position.Y - 3.5)) - (18 * math.clamp(dt, 0.001, 0.1))
+                end
+            end
+
+            local targetY = (airWalkY or (root.Position.Y - 3.5)) + (Config.AirWalkOffset or 0)
+            airWalkPart.CFrame = CFrame.new(root.Position.X, targetY, root.Position.Z)
+        else
+            if airWalkPart then
+                destroyAirWalkPlatform()
+            end
+        end
+
+        -- 2. Bunny Hop (авто-прыжок при удержании Space с сохранением инерции)
+        if Config.BHopOn and not Config.FlyOn and UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+            if hum.FloorMaterial ~= Enum.Material.Air then
+                hum:ChangeState(Enum.HumanoidStateType.Jumping)
+            end
+            local moveDir = hum.MoveDirection
+            if moveDir.Magnitude > 0.05 then
+                local flatDir = Vector3.new(moveDir.X, 0, moveDir.Z).Unit
+                local curVel = root.AssemblyLinearVelocity
+                local bSpeed = math.max(Config.BHopSpeed or 52, Vector3.new(curVel.X, 0, curVel.Z).Magnitude)
+                root.AssemblyLinearVelocity = Vector3.new(flatDir.X * bSpeed, curVel.Y, flatDir.Z * bSpeed)
+            end
+        end
+    end))
+
+    -- 3. Desync (кратковременная заморозка репликации позиции)
+    table.insert(threads, task.spawn(function()
+        while running do
+            if Config.DesyncOn then
+                local char = getCharacter(LocalPlayer)
+                local root = char and char:FindFirstChild("HumanoidRootPart")
+                local rateSec = math.clamp((Config.DesyncRate or 120) / 1000, 0.02, 1.0)
+                if root and sethiddenproperty then
+                    pcall(function()
+                        sethiddenproperty(root, "NetworkIsSleeping", true)
+                    end)
+                    task.wait(rateSec)
+                    if root and root.Parent then
+                        pcall(function()
+                            sethiddenproperty(root, "NetworkIsSleeping", false)
+                        end)
+                    end
+                    task.wait(0.03)
+                else
+                    task.wait(0.1)
+                end
+            else
+                task.wait(0.2)
+            end
+        end
+    end))
+end
 
 table.insert(connections, RunService.Heartbeat:Connect(function(dt)
     if not running then return end
@@ -2311,6 +2616,183 @@ createFeatureCard(aimTab, "AimbotOn", {
 })
 
 createFeatureCard(aimTab, "Triggerbot")
+
+createFeatureCard(aimTab, "HitboxOn", {
+    sub = {
+        { type = "dropdown", key = "HitboxPart", options = {"Head", "HumanoidRootPart"} },
+        { type = "number", key = "HitboxSize", min = 2, max = 35 },
+        { type = "number", key = "HitboxTransparency", min = 0, max = 1 }
+    }
+})
+
+createFeatureCard(aimTab, "AutoParryOn", {
+    sub = {
+        { type = "number", key = "AutoParryDist", min = 4, max = 60 },
+        { type = "dropdown", key = "AutoParryKey", options = {"F", "MouseButton1", "MouseButton2", "Q", "E"} }
+    }
+})
+
+-- Модуль Hitbox Expander + Auto Parry
+local restoreAllExpandedHitboxes
+do
+    local ExpandedHitboxCache = {}
+
+    restoreAllExpandedHitboxes = function()
+        for part, orig in pairs(ExpandedHitboxCache) do
+            if part and part.Parent then
+                pcall(function()
+                    part.Size = orig.Size
+                    part.Transparency = orig.Transparency
+                    part.CanCollide = orig.CanCollide
+                end)
+            end
+        end
+        table.clear(ExpandedHitboxCache)
+    end
+
+    table.insert(threads, task.spawn(function()
+        while running do
+            task.wait(0.25)
+            if not Config.HitboxOn then
+                if next(ExpandedHitboxCache) ~= nil then
+                    restoreAllExpandedHitboxes()
+                end
+            else
+                local targetPartName = Config.HitboxPart or "Head"
+                local sz = math.clamp(tonumber(Config.HitboxSize) or 6, 2, 35)
+                local transp = math.clamp(tonumber(Config.HitboxTransparency) or 0.7, 0, 1)
+                local targetVec = Vector3.new(sz, sz, sz)
+
+                for _, p in ipairs(Players:GetPlayers()) do
+                    if p ~= LocalPlayer then
+                        local isTeam = (Config.AimbotTeamCheck and LocalPlayer.Team ~= nil and p.Team == LocalPlayer.Team)
+                        local char = getCharacter(p)
+                        local hum = char and char:FindFirstChildOfClass("Humanoid")
+                        local part = char and char:FindFirstChild(targetPartName)
+
+                        if part and part:IsA("BasePart") and hum and hum.Health > 0 and not isTeam then
+                            if not ExpandedHitboxCache[part] then
+                                ExpandedHitboxCache[part] = {
+                                    Size = part.Size,
+                                    Transparency = part.Transparency,
+                                    CanCollide = part.CanCollide
+                                }
+                            end
+                            if part.Size ~= targetVec then
+                                part.Size = targetVec
+                            end
+                            part.Transparency = transp
+                            part.CanCollide = false
+                            part.Massless = true
+                        elseif part and ExpandedHitboxCache[part] then
+                            local orig = ExpandedHitboxCache[part]
+                            pcall(function()
+                                part.Size = orig.Size
+                                part.Transparency = orig.Transparency
+                                part.CanCollide = orig.CanCollide
+                            end)
+                            ExpandedHitboxCache[part] = nil
+                        end
+                    end
+                end
+            end
+        end
+    end))
+
+    -- Auto Parry (отслеживание летящих снарядов/мячей и замахов врагов в радиусе)
+    local lastParryTick = 0
+    local function triggerParryInput()
+        local now = tick()
+        if (now - lastParryTick) < 0.35 then return end
+        lastParryTick = now
+
+        local bindName = Config.AutoParryKey or "F"
+        if bindName == "MouseButton1" then
+            performMouseClick(false)
+        elseif bindName == "MouseButton2" then
+            performMouseClick(true)
+        else
+            pcall(function()
+                local vim = game:GetService("VirtualInputManager")
+                local code = Enum.KeyCode[bindName] or Enum.KeyCode.F
+                vim:SendKeyEvent(true, code, false, game)
+                task.wait(0.02)
+                vim:SendKeyEvent(false, code, false, game)
+            end)
+        end
+    end
+
+    table.insert(connections, RunService.Heartbeat:Connect(function()
+        if not running or not Config.AutoParryOn then return end
+        local myChar = getCharacter(LocalPlayer)
+        local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+        if not myRoot then return end
+
+        local maxDist = Config.AutoParryDist or 18
+
+        -- 1. Проверка приближающихся быстрых снарядов / мячей (Blade Ball / Projectile games)
+        for _, obj in ipairs(Workspace:GetChildren()) do
+            if obj:IsA("BasePart") and not obj.Anchored and not isLocalCharPart(obj) then
+                local vel = obj.AssemblyLinearVelocity
+                local speed = vel.Magnitude
+                if speed > 32 then
+                    local toMe = myRoot.Position - obj.Position
+                    local dist = toMe.Magnitude
+                    if dist <= maxDist and vel.Unit:Dot(toMe.Unit) > 0.72 then
+                        triggerParryInput()
+                        return
+                    end
+                end
+            elseif obj:IsA("Folder") or obj:IsA("Model") then
+                local nl = obj.Name:lower()
+                if nl:find("ball") or nl:find("proj") or nl:find("arrow") or nl:find("bullet") then
+                    for _, part in ipairs(obj:GetChildren()) do
+                        if part:IsA("BasePart") and not part.Anchored then
+                            local vel = part.AssemblyLinearVelocity
+                            if vel.Magnitude > 30 then
+                                local toMe = myRoot.Position - part.Position
+                                if toMe.Magnitude <= maxDist and vel.Unit:Dot(toMe.Unit) > 0.72 then
+                                    triggerParryInput()
+                                    return
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+
+        -- 2. Проверка замаха оружием/мечом ближайшего противника
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer then
+                local isTeam = (Config.AimbotTeamCheck and LocalPlayer.Team ~= nil and p.Team == LocalPlayer.Team)
+                if not isTeam then
+                    local char = getCharacter(p)
+                    local eRoot = char and char:FindFirstChild("HumanoidRootPart")
+                    local eHum = char and char:FindFirstChildOfClass("Humanoid")
+                    if eRoot and eHum and eHum.Health > 0 then
+                        local dist = (eRoot.Position - myRoot.Position).Magnitude
+                        if dist <= math.min(maxDist, 14) then
+                            local tool = char:FindFirstChildOfClass("Tool")
+                            if tool then
+                                local animator = eHum:FindFirstChildOfClass("Animator")
+                                if animator then
+                                    for _, tr in ipairs(animator:GetPlayingAnimationTracks()) do
+                                        local tn = (tr.Name .. " " .. (tr.Animation and tr.Animation.Name or "")):lower()
+                                        if tn:find("slash") or tn:find("swing") or tn:find("attack") or tn:find("hit") or tn:find("punch") or tn:find("strike") then
+                                            triggerParryInput()
+                                            return
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end))
+end
 
 -----------------------------------------------------------
 -- VEHICLE СЕКЦИЯ (ПОЛНОСТЬЮ ПЕРЕРАБОТАНА БЕЗ БАГОВ ПОДВЕСКИ)
@@ -2693,6 +3175,7 @@ local OriginalLighting = {
 
 createFeatureCard(espTab, "ESPOn", {
     sub = {
+        { type = "toggle", key = "ESPChams" },
         { type = "toggle", key = "ESPTagsOn" },
         { type = "toggle", key = "ESPShowHP" },
         { type = "toggle", key = "ESPBoxesOn" },
@@ -2709,10 +3192,39 @@ createFeatureCard(espTab, "ESPPlayersHUD", {
         end
     end
 })
+local toggleFreeCamState
+createFeatureCard(espTab, "FreeCamOn", {
+    callback = function(state)
+        if toggleFreeCamState then
+            toggleFreeCamState(state)
+        end
+    end,
+    sub = {
+        { type = "number", key = "FreeCamSpeed", min = 5, max = 500 }
+    }
+})
+createFeatureCard(espTab, "WorldVisualsOn", {
+    callback = function(state)
+        if not state and not Config.Fullbright then
+            pcall(function()
+                Lighting.Brightness = OriginalLighting.Brightness
+                Lighting.ClockTime = OriginalLighting.ClockTime
+                Lighting.FogEnd = OriginalLighting.FogEnd
+                Lighting.GlobalShadows = OriginalLighting.GlobalShadows
+                Lighting.Ambient = OriginalLighting.Ambient
+            end)
+        end
+    end,
+    sub = {
+        { type = "number", key = "WorldTime", min = 0, max = 24 },
+        { type = "toggle", key = "NoFogBlur" },
+        { type = "dropdown", key = "WorldAmbient", options = {"Default", "Crimson Night", "Cyber Cyan", "Bright Day"} }
+    }
+})
 createFeatureCard(espTab, "ShowFOV")
 createFeatureCard(espTab, "Fullbright", {
     callback = function(state)
-        if not state then
+        if not state and not Config.WorldVisualsOn then
             pcall(function()
                 Lighting.Brightness = OriginalLighting.Brightness
                 Lighting.ClockTime = OriginalLighting.ClockTime
@@ -2723,6 +3235,90 @@ createFeatureCard(espTab, "Fullbright", {
         end
     end
 })
+
+-- Модуль FreeCam (клиентская камера — персонаж стоит на месте, сервер не отслеживает камеру)
+do
+    local fcYaw = 0
+    local fcPitch = 0
+    local fcPos = Vector3.new()
+    local fcRotating = false
+
+    toggleFreeCamState = function(enabled)
+        local cam = Workspace.CurrentCamera
+        local char = getCharacter(LocalPlayer)
+        local hum = char and char:FindFirstChildOfClass("Humanoid")
+        if enabled then
+            if cam then
+                fcPos = cam.CFrame.Position
+                local rx, ry, _ = cam.CFrame:ToOrientation()
+                fcPitch = rx
+                fcYaw = ry
+                cam.CameraType = Enum.CameraType.Scriptable
+            end
+        else
+            fcRotating = false
+            if cam then
+                cam.CameraType = Enum.CameraType.Custom
+                if hum then
+                    cam.CameraSubject = hum
+                end
+            end
+        end
+    end
+
+    table.insert(connections, UserInputService.InputBegan:Connect(function(input, gpe)
+        if not gpe and Config.FreeCamOn and input.UserInputType == Enum.UserInputType.MouseButton2 then
+            fcRotating = true
+        end
+    end))
+
+    table.insert(connections, UserInputService.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton2 then
+            fcRotating = false
+        end
+    end))
+
+    table.insert(connections, UserInputService.InputChanged:Connect(function(input)
+        if Config.FreeCamOn and fcRotating and input.UserInputType == Enum.UserInputType.MouseMovement then
+            fcYaw = fcYaw - (input.Delta.X * 0.0035)
+            fcPitch = math.clamp(fcPitch - (input.Delta.Y * 0.0035), -1.52, 1.52)
+        end
+    end))
+
+    table.insert(connections, RunService.RenderStepped:Connect(function(dt)
+        if not running or not Config.FreeCamOn then return end
+        local cam = Workspace.CurrentCamera
+        if not cam then return end
+        if cam.CameraType ~= Enum.CameraType.Scriptable then
+            cam.CameraType = Enum.CameraType.Scriptable
+        end
+
+        dt = math.clamp(dt, 0.001, 0.1)
+        local rotCF = CFrame.fromOrientation(fcPitch, fcYaw, 0)
+        local move = Vector3.new()
+        if UserInputService:IsKeyDown(Enum.KeyCode.W) then move = move + rotCF.LookVector end
+        if UserInputService:IsKeyDown(Enum.KeyCode.S) then move = move - rotCF.LookVector end
+        if UserInputService:IsKeyDown(Enum.KeyCode.A) then move = move - rotCF.RightVector end
+        if UserInputService:IsKeyDown(Enum.KeyCode.D) then move = move + rotCF.RightVector end
+        if UserInputService:IsKeyDown(Enum.KeyCode.Space) or UserInputService:IsKeyDown(Enum.KeyCode.E) then
+            move = move + Vector3.new(0, 1, 0)
+        end
+        if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) or UserInputService:IsKeyDown(Enum.KeyCode.Q) then
+            move = move - Vector3.new(0, 1, 0)
+        end
+        if move.Magnitude > 0 then
+            fcPos = fcPos + (move.Unit * (Config.FreeCamSpeed or 65) * dt)
+        end
+        cam.CFrame = CFrame.new(fcPos) * rotCF
+
+        -- Удерживаем персонажа на месте, чтобы WASD не двигали тело во время осмотра картой
+        local char = getCharacter(LocalPlayer)
+        local root = char and char:FindFirstChild("HumanoidRootPart")
+        if root then
+            root.AssemblyLinearVelocity = Vector3.new(0, root.AssemblyLinearVelocity.Y, 0)
+        end
+    end))
+end
 
 -- Отдельная прокручиваемая таблица-окно ESP игроков (до 50 игроков)
 espPlayersHUD = Instance.new("Frame", gui)
@@ -2957,13 +3553,39 @@ table.insert(connections, Players.PlayerRemoving:Connect(destroyPlayerESP))
 table.insert(threads, task.spawn(function()
     while running do
         task.wait(0.12)
-        if Config.Fullbright then
+        if Config.Fullbright or Config.WorldVisualsOn then
             pcall(function()
-                Lighting.Brightness = 2
-                Lighting.ClockTime = 14
-                Lighting.FogEnd = 100000
-                Lighting.GlobalShadows = false
-                Lighting.Ambient = Color3.fromRGB(190, 195, 210)
+                if Config.Fullbright then
+                    Lighting.Brightness = 2
+                    Lighting.ClockTime = 14
+                    Lighting.FogEnd = 100000
+                    Lighting.GlobalShadows = false
+                    Lighting.Ambient = Color3.fromRGB(190, 195, 210)
+                end
+                if Config.WorldVisualsOn then
+                    Lighting.ClockTime = Config.WorldTime or 14
+                    if Config.NoFogBlur then
+                        Lighting.FogEnd = 100000
+                        for _, eff in ipairs(Lighting:GetChildren()) do
+                            if eff:IsA("Atmosphere") then
+                                eff.Density = 0
+                            elseif eff:IsA("BlurEffect") or eff:IsA("DepthOfFieldEffect") then
+                                eff.Enabled = false
+                            end
+                        end
+                    end
+                    local amb = Config.WorldAmbient
+                    if amb == "Crimson Night" then
+                        Lighting.Ambient = Color3.fromRGB(165, 55, 70)
+                        Lighting.OutdoorAmbient = Color3.fromRGB(120, 40, 55)
+                    elseif amb == "Cyber Cyan" then
+                        Lighting.Ambient = Color3.fromRGB(55, 155, 195)
+                        Lighting.OutdoorAmbient = Color3.fromRGB(45, 120, 165)
+                    elseif amb == "Bright Day" then
+                        Lighting.Brightness = 2.4
+                        Lighting.Ambient = Color3.fromRGB(205, 210, 220)
+                    end
+                end
             end)
         end
 
@@ -3005,6 +3627,11 @@ table.insert(threads, task.spawn(function()
                                 entry.hl.Enabled = Config.ESPOn
                                 if entry.hl.FillColor ~= espColor then
                                     entry.hl.FillColor = espColor
+                                end
+                                local targetFillTransp = Config.ESPChams and 0.14 or 0.55
+                                if entry.hl.FillTransparency ~= targetFillTransp then
+                                    entry.hl.FillTransparency = targetFillTransp
+                                    entry.hl.OutlineTransparency = Config.ESPChams and 0.35 or 0.1
                                 end
 
                                 entry.box.Visible = Config.ESPBoxesOn
@@ -3227,6 +3854,200 @@ createFeatureCard(teleportTab, "WarpSavedBtn", {
         end
     end
 })
+
+-- Менеджер точек (Waypoints List) с привязкой строго к текущей игре (game.PlaceId)
+do
+    local WAYPOINTS_FILE = "KrestikHub_Waypoints.json"
+    local currentPlaceKey = tostring(game.PlaceId)
+    local allGamesWaypoints = {}
+
+    local function loadWaypointsFromDisk()
+        if readfile and isfile then
+            pcall(function()
+                if isfile(WAYPOINTS_FILE) then
+                    local raw = readfile(WAYPOINTS_FILE)
+                    local dec = HttpService:JSONDecode(raw)
+                    if type(dec) == "table" then
+                        allGamesWaypoints = dec
+                    end
+                end
+            end)
+        end
+        if type(allGamesWaypoints[currentPlaceKey]) ~= "table" then
+            allGamesWaypoints[currentPlaceKey] = {}
+        end
+    end
+
+    local function saveWaypointsToDisk()
+        if writefile then
+            pcall(function()
+                writefile(WAYPOINTS_FILE, HttpService:JSONEncode(allGamesWaypoints))
+            end)
+        end
+    end
+
+    loadWaypointsFromDisk()
+
+    local wpCard = Instance.new("Frame", teleportTab)
+    wpCard.Name = "WaypointsManagerCard"
+    wpCard.Size = UDim2.new(0.98, 0, 0, 165)
+    wpCard.BackgroundColor3 = Color3.fromRGB(21, 21, 26)
+    wpCard.BorderSizePixel = 0
+    Instance.new("UICorner", wpCard).CornerRadius = UDim.new(0, 6)
+    Instance.new("UIStroke", wpCard).Color = Color3.fromRGB(68, 28, 34)
+
+    local wpHeader = Instance.new("TextLabel", wpCard)
+    wpHeader.Size = UDim2.new(0.94, 0, 0, 24)
+    wpHeader.Position = UDim2.new(0.03, 0, 0, 4)
+    wpHeader.BackgroundTransparency = 1
+    wpHeader.Font = Enum.Font.GothamBold
+    wpHeader.TextSize = 10
+    wpHeader.TextColor3 = Config.ThemeAccent
+    wpHeader.TextXAlignment = Enum.TextXAlignment.Left
+    registerText(wpHeader, "CoordsManagerTitle", " [ID: " .. currentPlaceKey .. "]")
+
+    local wpNameBox = Instance.new("TextBox", wpCard)
+    wpNameBox.Size = UDim2.new(0.58, 0, 0, 22)
+    wpNameBox.Position = UDim2.new(0.03, 0, 0, 30)
+    wpNameBox.BackgroundColor3 = Color3.fromRGB(14, 14, 18)
+    wpNameBox.Text = ""
+    wpNameBox.TextColor3 = Color3.fromRGB(238, 238, 245)
+    wpNameBox.Font = Enum.Font.GothamMedium
+    wpNameBox.TextSize = 9.5
+    wpNameBox.ClearTextOnFocus = false
+    Instance.new("UICorner", wpNameBox).CornerRadius = UDim.new(0, 4)
+    Instance.new("UIStroke", wpNameBox).Color = Color3.fromRGB(58, 58, 70)
+
+    local function updateWpPh()
+        wpNameBox.PlaceholderText = langStr("WaypointNamePh")
+    end
+    updateWpPh()
+    table.insert(UI_Elements, {instance = wpNameBox, key = "WaypointNamePh", updateFunc = updateWpPh})
+
+    local wpAddBtn = Instance.new("TextButton", wpCard)
+    wpAddBtn.Size = UDim2.new(0.34, 0, 0, 22)
+    wpAddBtn.Position = UDim2.new(0.63, 0, 0, 30)
+    wpAddBtn.BackgroundColor3 = Color3.fromRGB(165, 24, 32)
+    wpAddBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    wpAddBtn.Font = Enum.Font.GothamBold
+    wpAddBtn.TextSize = 9
+    Instance.new("UICorner", wpAddBtn).CornerRadius = UDim.new(0, 4)
+    registerText(wpAddBtn, "WaypointSaveBtn")
+
+    local wpScroll = Instance.new("ScrollingFrame", wpCard)
+    wpScroll.Size = UDim2.new(0.94, 0, 0, 98)
+    wpScroll.Position = UDim2.new(0.03, 0, 0, 58)
+    wpScroll.BackgroundColor3 = Color3.fromRGB(14, 14, 18)
+    wpScroll.BorderSizePixel = 0
+    wpScroll.ScrollBarThickness = 2
+    wpScroll.ScrollBarImageColor3 = Config.ThemeColor
+    wpScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+    wpScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    Instance.new("UICorner", wpScroll).CornerRadius = UDim.new(0, 4)
+    Instance.new("UIStroke", wpScroll).Color = Color3.fromRGB(38, 38, 46)
+
+    local wpListLayout = Instance.new("UIListLayout", wpScroll)
+    wpListLayout.Padding = UDim.new(0, 3)
+    wpListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+
+    local wpPad = Instance.new("UIPadding", wpScroll)
+    wpPad.PaddingTop = UDim.new(0, 3)
+    wpPad.PaddingBottom = UDim.new(0, 3)
+    wpPad.PaddingLeft = UDim.new(0, 4)
+    wpPad.PaddingRight = UDim.new(0, 4)
+
+    local function rebuildWaypointsUI()
+        for _, child in ipairs(wpScroll:GetChildren()) do
+            if child:IsA("Frame") or child:IsA("TextLabel") then
+                child:Destroy()
+            end
+        end
+
+        local list = allGamesWaypoints[currentPlaceKey] or {}
+        if #list == 0 then
+            local emptyLbl = Instance.new("TextLabel", wpScroll)
+            emptyLbl.Size = UDim2.new(1, 0, 0, 26)
+            emptyLbl.BackgroundTransparency = 1
+            emptyLbl.Font = Enum.Font.Gotham
+            emptyLbl.TextSize = 9.5
+            emptyLbl.TextColor3 = Color3.fromRGB(145, 145, 160)
+            emptyLbl.Text = langStr("WaypointEmpty")
+            return
+        end
+
+        for idx, wp in ipairs(list) do
+            local row = Instance.new("Frame", wpScroll)
+            row.Size = UDim2.new(1, 0, 0, 24)
+            row.BackgroundColor3 = Color3.fromRGB(22, 22, 28)
+            row.LayoutOrder = idx
+            Instance.new("UICorner", row).CornerRadius = UDim.new(0, 4)
+
+            local infoLbl = Instance.new("TextLabel", row)
+            infoLbl.Size = UDim2.new(0.68, 0, 1, 0)
+            infoLbl.Position = UDim2.new(0.03, 0, 0, 0)
+            infoLbl.BackgroundTransparency = 1
+            infoLbl.Font = Enum.Font.Code
+            infoLbl.TextSize = 9
+            infoLbl.TextColor3 = Color3.fromRGB(230, 230, 240)
+            infoLbl.TextXAlignment = Enum.TextXAlignment.Left
+            infoLbl.Text = string.format("%d. %s (%.0f, %.0f, %.0f)", idx, tostring(wp.name), wp.x, wp.y, wp.z)
+
+            local tpBtn = Instance.new("TextButton", row)
+            tpBtn.Size = UDim2.new(0, 42, 0, 18)
+            tpBtn.Position = UDim2.new(0.98, -66, 0.5, -9)
+            tpBtn.BackgroundColor3 = Color3.fromRGB(34, 22, 26)
+            tpBtn.Text = "▶ ТП"
+            tpBtn.TextColor3 = Color3.fromRGB(74, 222, 128)
+            tpBtn.Font = Enum.Font.GothamBold
+            tpBtn.TextSize = 8.5
+            Instance.new("UICorner", tpBtn).CornerRadius = UDim.new(0, 3)
+
+            local delBtn = Instance.new("TextButton", row)
+            delBtn.Size = UDim2.new(0, 20, 0, 18)
+            delBtn.Position = UDim2.new(0.98, -20, 0.5, -9)
+            delBtn.BackgroundColor3 = Color3.fromRGB(52, 20, 24)
+            delBtn.Text = "✕"
+            delBtn.TextColor3 = Color3.fromRGB(248, 113, 113)
+            delBtn.Font = Enum.Font.GothamBold
+            delBtn.TextSize = 9
+            Instance.new("UICorner", delBtn).CornerRadius = UDim.new(0, 3)
+
+            tpBtn.MouseButton1Click:Connect(function()
+                playClickSound()
+                secureMove(Vector3.new(wp.x, wp.y, wp.z))
+            end)
+
+            delBtn.MouseButton1Click:Connect(function()
+                playClickSound()
+                table.remove(allGamesWaypoints[currentPlaceKey], idx)
+                saveWaypointsToDisk()
+                rebuildWaypointsUI()
+            end)
+        end
+    end
+
+    wpAddBtn.MouseButton1Click:Connect(function()
+        playClickSound()
+        local root = getCharacter(LocalPlayer) and getCharacter(LocalPlayer):FindFirstChild("HumanoidRootPart")
+        if not root then return end
+        local rawName = tostring(wpNameBox.Text or ""):gsub("^%s+", ""):gsub("%s+$", "")
+        local list = allGamesWaypoints[currentPlaceKey]
+        if rawName == "" then
+            rawName = "Точка #" .. tostring(#list + 1)
+        end
+        table.insert(list, {
+            name = rawName,
+            x = math.floor(root.Position.X * 10) / 10,
+            y = math.floor(root.Position.Y * 10) / 10,
+            z = math.floor(root.Position.Z * 10) / 10
+        })
+        wpNameBox.Text = ""
+        saveWaypointsToDisk()
+        rebuildWaypointsUI()
+    end)
+
+    rebuildWaypointsUI()
+end
 
 createButton(teleportTab, "WarpRandomBtn", function()
     local playersList = Players:GetPlayers()
@@ -5384,12 +6205,14 @@ do
 end
 
 -----------------------------------------------------------
--- СИСТЕМА ESP КАМЕР СКОРОСТИ ДЛЯ EMERGENCY HAMBURG (100% VISUAL ONLY)
+-- СИСТЕМА ESP КАМЕР СКОРОСТИ И ЛУТА/КОНТЕЙНЕРОВ/КАСС ДЛЯ EMERGENCY HAMBURG
 -----------------------------------------------------------
 local clearAllEHVisuals, disconnectEHListener, scanEmergencyHamburgCamerasAsync, buildEmergencyHamburgMode
 do
     local EHCameraVisuals = {}
     local DiscoveredEHCameras = {}
+    local EHItemVisuals = {}
+    local DiscoveredEHItems = {}
     local EHDescendantConn = nil
     local isEHScanning = false
     local lastFullEHScanTick = 0
@@ -5403,6 +6226,15 @@ do
             end)
         end
         table.clear(EHCameraVisuals)
+
+        for _, v in pairs(EHItemVisuals) do
+            pcall(function()
+                if v.HL then v.HL:Destroy() end
+                if v.Box then v.Box:Destroy() end
+                if v.BB then v.BB:Destroy() end
+            end)
+        end
+        table.clear(EHItemVisuals)
     end
 
     disconnectEHListener = function()
@@ -5508,6 +6340,122 @@ do
         }
     end
 
+    -- Чтение суммы денег в кассе / сейфе / контейнере и названия предмета в Emergency Hamburg
+    local function inspectEHLootAndCash(entity, prompt)
+        local cashAmount = nil
+        local itemName = (prompt and prompt.ObjectText ~= "" and prompt.ObjectText) or entity.Name
+
+        local function readCashFromInst(inst)
+            if not inst then return end
+            for k, v in pairs(inst:GetAttributes()) do
+                local kl = k:lower()
+                if kl:find("cash") or kl:find("money") or kl:find("amount") or kl:find("value") or kl:find("reward") or kl:find("worth") then
+                    local n = tonumber(tostring(v):gsub(",", ""):match("%d+"))
+                    if n and n > 0 and (not cashAmount or n > cashAmount) then
+                        cashAmount = n
+                    end
+                elseif kl:find("item") or kl:find("loot") or kl:find("content") or kl:find("drop") then
+                    local s = tostring(v)
+                    if s ~= "" and s ~= "true" and s ~= "false" then
+                        itemName = s
+                    end
+                end
+            end
+        end
+        readCashFromInst(entity)
+        if entity.Parent and entity.Parent ~= Workspace then
+            readCashFromInst(entity.Parent)
+        end
+
+        for _, d in ipairs(entity:GetDescendants()) do
+            if d:IsA("IntValue") or d:IsA("NumberValue") then
+                local nl = d.Name:lower()
+                if nl:find("cash") or nl:find("money") or nl:find("amount") or nl:find("value") or nl:find("reward") or nl:find("worth") then
+                    if d.Value > 0 and (not cashAmount or d.Value > cashAmount) then
+                        cashAmount = math.floor(d.Value)
+                    end
+                end
+            elseif d:IsA("StringValue") and d.Value ~= "" then
+                local nl = d.Name:lower()
+                if nl:find("item") or nl:find("loot") or nl:find("content") or nl:find("title") then
+                    itemName = d.Value
+                end
+            elseif d:IsA("TextLabel") and d.Text ~= "" then
+                local clean = d.Text:gsub(",", ""):gsub("%.", "")
+                local n = tonumber(clean:match("%$%s*(%d+)")) or tonumber(clean:match("(%d+)%s*%$")) or tonumber(clean:match("(%d+)%s*€"))
+                if n and n > 0 and (not cashAmount or n > cashAmount) then
+                    cashAmount = n
+                end
+            end
+        end
+
+        return itemName, cashAmount
+    end
+
+    -- Регистрация предметов из взорванных контейнеров, дропов, банкоматов и касс (Cash Registers)
+    local function tryRegisterEHItemNode(inst)
+        if not inst or not inst.Parent then return end
+        if isLocalCharPart(inst) or isLocalVehiclePart(inst) then return end
+
+        local prompt = nil
+        local entity = nil
+
+        if inst:IsA("ProximityPrompt") or inst:IsA("ClickDetector") then
+            if inst:IsA("ProximityPrompt") then
+                prompt = inst
+            end
+            entity = inst.Parent
+            if entity and entity.Parent and entity.Parent:IsA("Model") and entity.Parent ~= Workspace then
+                entity = entity.Parent
+            end
+        elseif inst:IsA("Tool") or inst:IsA("Model") or inst:IsA("BasePart") then
+            entity = inst
+            prompt = inst:FindFirstChildWhichIsA("ProximityPrompt", true)
+        end
+
+        if not entity or entity == Workspace or DiscoveredEHItems[entity] or DiscoveredEHCameras[entity] then return end
+        if entity:FindFirstChildOfClass("Humanoid") then return end
+
+        local cur = entity.Parent
+        while cur and cur ~= Workspace do
+            if cur:FindFirstChildOfClass("Humanoid") or cur:IsA("Backpack") then
+                return
+            end
+            cur = cur.Parent
+        end
+
+        local nl = entity.Name:lower()
+        local pl = entity.Parent and entity.Parent.Name:lower() or ""
+        local act = prompt and (prompt.ActionText .. " " .. prompt.ObjectText):lower() or ""
+        local full = nl .. " " .. pl .. " " .. act
+
+        -- Исключаем двери, сиденья, светофоры и заправки
+        if full:find("door") or full:find("seat") or full:find("wheel") or full:find("light") or full:find("fuel") or full:find("pump") then
+            return
+        end
+
+        local isCashRegister = full:find("register") or full:find("kasse") or full:find("cashier") or full:find("till") or full:find("atm") or full:find("safe")
+        local isContainerOrDrop = full:find("container") or full:find("loot") or full:find("drop") or full:find("crate") or full:find("gold")
+            or full:find("diamond") or full:find("jewel") or full:find("electronic") or full:find("watch") or full:find("art")
+            or full:find("painting") or full:find("money") or full:find("cash") or full:find("bag") or full:find("steal") or full:find("rob")
+            or entity:GetAttribute("Loot") ~= nil or entity:GetAttribute("Cash") ~= nil or entity:GetAttribute("Value") ~= nil
+
+        if not isCashRegister and not isContainerOrDrop then return end
+
+        local part = getTargetPart(entity)
+        if not part or not part.Parent then return end
+
+        local itemName, cashAmount = inspectEHLootAndCash(entity, prompt)
+        DiscoveredEHItems[entity] = {
+            entity = entity,
+            part = part,
+            prompt = prompt,
+            isRegister = isCashRegister,
+            name = itemName,
+            cash = cashAmount
+        }
+    end
+
     scanEmergencyHamburgCamerasAsync = function(notifyUser)
         if isEHScanning then return end
         isEHScanning = true
@@ -5515,6 +6463,7 @@ do
 
         task.spawn(function()
             table.clear(DiscoveredEHCameras)
+            table.clear(DiscoveredEHItems)
 
             for _, tagName in ipairs({"SpeedCamera", "SpeedTrap", "Blitzer", "RadarCamera"}) do
                 pcall(function()
@@ -5532,7 +6481,8 @@ do
                     return
                 end
                 tryRegisterEHCameraNode(descendants[i])
-                if i % 900 == 0 then
+                tryRegisterEHItemNode(descendants[i])
+                if i % 850 == 0 then
                     task.wait()
                 end
             end
@@ -5540,13 +6490,16 @@ do
             isEHScanning = false
 
             if notifyUser then
-                local count = 0
+                local camCount, itemCount = 0, 0
                 for ent, _ in pairs(DiscoveredEHCameras) do
-                    if ent.Parent then count = count + 1 end
+                    if ent.Parent then camCount = camCount + 1 end
+                end
+                for ent, _ in pairs(DiscoveredEHItems) do
+                    if ent.Parent then itemCount = itemCount + 1 end
                 end
                 game:GetService("StarterGui"):SetCore("SendNotification", {
-                    Title = "Emergency Hamburg • Камеры",
-                    Text = string.format("Найдено камер скорости на карте: %d", count),
+                    Title = "Emergency Hamburg • Скан",
+                    Text = string.format("Камер: %d | Лута и касс: %d", camCount, itemCount),
                     Duration = 3.5
                 })
             end
@@ -5657,6 +6610,85 @@ do
             end
         end
 
+        -- Синхронизация ESP Лута из контейнеров и суммы денег в кассах (в пределах EHItemRadius)
+        local itemMaxRadius = Config.EHItemRadius or 350
+        for entity, vis in pairs(EHItemVisuals) do
+            local info = DiscoveredEHItems[entity]
+            local dist = (myRoot and info and info.part and info.part.Parent) and (info.part.Position - myRoot.Position).Magnitude or math.huge
+            if not Config.EHItemESP or not entity.Parent or not info or not info.part or not info.part.Parent or dist > itemMaxRadius then
+                pcall(function()
+                    if vis.HL then vis.HL:Destroy() end
+                    if vis.Box then vis.Box:Destroy() end
+                    if vis.BB then vis.BB:Destroy() end
+                end)
+                EHItemVisuals[entity] = nil
+            end
+        end
+
+        if Config.EHItemESP and myRoot then
+            for entity, info in pairs(DiscoveredEHItems) do
+                if entity.Parent and info.part and info.part.Parent then
+                    local dist = (info.part.Position - myRoot.Position).Magnitude
+                    if dist <= itemMaxRadius then
+                        -- Обновляем сумму кассы в реальном времени при ограблении
+                        local liveName, liveCash = inspectEHLootAndCash(entity, info.prompt)
+                        info.name = liveName
+                        info.cash = liveCash
+
+                        local col = info.isRegister and Color3.fromRGB(74, 222, 128) or Color3.fromRGB(56, 189, 248)
+                        local vis = EHItemVisuals[entity]
+                        if not vis then
+                            local hl = Instance.new("Highlight")
+                            hl.Name = "EH_Item_HL"
+                            hl.Adornee = entity
+                            hl.FillColor = col
+                            hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+                            hl.FillTransparency = 0.35
+                            hl.OutlineTransparency = 0.1
+                            hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+                            hl.Parent = EspContainer
+
+                            local bb = Instance.new("BillboardGui")
+                            bb.Name = "EH_Item_Tag"
+                            bb.Adornee = info.part
+                            bb.Size = UDim2.new(0, 185, 0, 36)
+                            bb.StudsOffset = Vector3.new(0, 2.4, 0)
+                            bb.AlwaysOnTop = true
+                            bb.MaxDistance = 2500
+                            bb.Parent = EspContainer
+
+                            local lbl = Instance.new("TextLabel", bb)
+                            lbl.Size = UDim2.new(1, 0, 1, 0)
+                            lbl.BackgroundTransparency = 1
+                            lbl.TextColor3 = col
+                            lbl.Font = Enum.Font.GothamBold
+                            lbl.TextSize = 10
+                            lbl.TextStrokeTransparency = 0.12
+                            lbl.TextStrokeColor3 = Color3.fromRGB(10, 10, 14)
+                            lbl.RichText = true
+
+                            vis = {HL = hl, BB = bb, Label = lbl, lastText = ""}
+                            EHItemVisuals[entity] = vis
+                        end
+
+                        local dInt = math.floor(dist)
+                        local txt
+                        if info.isRegister then
+                            local cashStr = info.cash and ("$" .. tostring(info.cash)) or "КАССА / СЕЙФ"
+                            txt = string.format("💵 %s [%dm]", cashStr, dInt)
+                        else
+                            local valStr = info.cash and (" ($" .. tostring(info.cash) .. ")") or ""
+                            txt = string.format("📦 %s%s [%dm]", tostring(info.name), valStr, dInt)
+                        end
+                        if vis.lastText ~= txt then
+                            vis.lastText = txt
+                            vis.Label.Text = txt
+                        end
+                    end
+                end
+            end
+        end
+
         if Config.EHCameraAlertHUD then
             local totalCams = 0
             for ent, _ in pairs(DiscoveredEHCameras) do
@@ -5718,16 +6750,34 @@ do
             }
         })
 
-        -- Сразу запускаем поиск камер при открытии режима
+        createFeatureCard(parent, "EHItemESP", {
+            callback = function(state)
+                if not state then
+                    for _, v in pairs(EHItemVisuals) do
+                        pcall(function()
+                            if v.HL then v.HL:Destroy() end
+                            if v.Box then v.Box:Destroy() end
+                            if v.BB then v.BB:Destroy() end
+                        end)
+                    end
+                    table.clear(EHItemVisuals)
+                else
+                    syncEHCameraVisuals()
+                end
+            end,
+            sub = {
+                { type = "number", key = "EHItemRadius", min = 30, max = 2500 }
+            }
+        })
+
+        -- Сразу запускаем поиск камер, лута контейнеров и касс при открытии режима
         scanEmergencyHamburgCamerasAsync(true)
         EHDescendantConn = Workspace.DescendantAdded:Connect(function(desc)
             if running and Config.ActiveGameMode == "EmergencyHamburg" then
-                local nl = desc.Name:lower()
-                if nl:find("camera") or nl:find("blitzer") or nl:find("radar") or nl:find("trap") then
-                    task.defer(function()
-                        tryRegisterEHCameraNode(desc)
-                    end)
-                end
+                task.defer(function()
+                    tryRegisterEHCameraNode(desc)
+                    tryRegisterEHItemNode(desc)
+                end)
             end
         end)
     end
@@ -5988,7 +7038,190 @@ createButton(sysTab, "ACReapplyBtn", function()
     })
 end)
 
+createFeatureCard(sysTab, "StaffDetectorOn", {
+    sub = {
+        { type = "toggle", key = "StaffAutoLeave" }
+    }
+})
+
 createToggle(sysTab, "AntiAFK")
+
+-- Детектор админов, модераторов и разработчиков игры
+do
+    local checkedStaffUsers = {}
+    local function checkPlayerIsStaff(player)
+        if not running or not Config.StaffDetectorOn or not player or player == LocalPlayer then return end
+        if checkedStaffUsers[player.UserId] then return end
+        checkedStaffUsers[player.UserId] = true
+
+        task.spawn(function()
+            local isStaff = false
+            local reason = ""
+
+            if game.CreatorType == Enum.CreatorType.User and player.UserId == game.CreatorId then
+                isStaff = true
+                reason = "Создатель игры (Owner)"
+            elseif game.CreatorType == Enum.CreatorType.Group and game.CreatorId > 0 then
+                local okRank, rank = pcall(function()
+                    return player:GetRankInGroup(game.CreatorId)
+                end)
+                local okRole, role = pcall(function()
+                    return player:GetRoleInGroup(game.CreatorId)
+                end)
+                local roleLow = okRole and tostring(role):lower() or ""
+                if (okRank and type(rank) == "number" and rank >= 100)
+                    or roleLow:find("admin") or roleLow:find("mod") or roleLow:find("staff")
+                    or roleLow:find("dev") or roleLow:find("owner") or roleLow:find("creator") or roleLow:find("helper") then
+                    isStaff = true
+                    reason = string.format("%s (Rank %s)", tostring(role or "Staff"), tostring(rank or "?"))
+                end
+            end
+
+            if isStaff and running and Config.StaffDetectorOn then
+                game:GetService("StarterGui"):SetCore("SendNotification", {
+                    Title = "⚠ STAFF DETECTOR!",
+                    Text = string.format("На сервер зашёл %s (%s) — %s", player.DisplayName, player.Name, reason),
+                    Duration = 8
+                })
+                if Config.StaffAutoLeave then
+                    task.wait(0.6)
+                    LocalPlayer:Kick("[KRESTIK HUB] Обнаружен модератор/админ: " .. player.Name)
+                end
+            end
+        end)
+    end
+
+    for _, p in ipairs(Players:GetPlayers()) do
+        checkPlayerIsStaff(p)
+    end
+    table.insert(connections, Players.PlayerAdded:Connect(checkPlayerIsStaff))
+end
+
+-- Менеджер сохранения и загрузки конфигов (KrestikHub_Config.json)
+do
+    local CONFIG_FILE = "KrestikHub_Config.json"
+    local EXCLUDED_SAVE_KEYS = {
+        DERecordActive = true,
+        FreeCamOn = true,
+        ActiveGameMode = true
+    }
+
+    local function serializeColor3(c)
+        return { __color3 = true, r = c.R, g = c.G, b = c.B }
+    end
+
+    local function saveHubConfigToFile()
+        if not writefile then
+            game:GetService("StarterGui"):SetCore("SendNotification", {
+                Title = "KRESTIK HUB",
+                Text = "Экзекутор не поддерживает writefile!",
+                Duration = 3
+            })
+            return
+        end
+        local dumpCfg = {}
+        for k, v in pairs(Config) do
+            if not EXCLUDED_SAVE_KEYS[k] then
+                if typeof(v) == "Color3" then
+                    dumpCfg[k] = serializeColor3(v)
+                elseif type(v) == "number" or type(v) == "boolean" or type(v) == "string" then
+                    dumpCfg[k] = v
+                end
+            end
+        end
+        local payload = {
+            config = dumpCfg,
+            binds = ConfigKeyToBindName
+        }
+        pcall(function()
+            writefile(CONFIG_FILE, HttpService:JSONEncode(payload))
+        end)
+        game:GetService("StarterGui"):SetCore("SendNotification", {
+            Title = "KRESTIK HUB",
+            Text = "Конфиг и бинды сохранены в " .. CONFIG_FILE,
+            Duration = 3
+        })
+    end
+
+    local function loadHubConfigFromFile(silent)
+        if not readfile or not isfile then return false end
+        local okRead, raw = pcall(function()
+            if isfile(CONFIG_FILE) then
+                return readfile(CONFIG_FILE)
+            end
+            return nil
+        end)
+        if not okRead or not raw or raw == "" then
+            if not silent then
+                game:GetService("StarterGui"):SetCore("SendNotification", {
+                    Title = "KRESTIK HUB",
+                    Text = "Файл конфига пока не найден!",
+                    Duration = 3
+                })
+            end
+            return false
+        end
+        local okDec, data = pcall(function()
+            return HttpService:JSONDecode(raw)
+        end)
+        if not okDec or type(data) ~= "table" then return false end
+
+        if type(data.config) == "table" then
+            for k, v in pairs(data.config) do
+                if Config[k] ~= nil and not EXCLUDED_SAVE_KEYS[k] then
+                    if type(v) == "table" and v.__color3 then
+                        Config[k] = Color3.new(v.r, v.g, v.b)
+                    else
+                        Config[k] = v
+                    end
+                    -- Синхронизируем визуальные тумблеры
+                    local card = tabsContainer:FindFirstChild(k, true)
+                    local sw = card and card:FindFirstChild("Switch", true)
+                    local dot = sw and sw:FindFirstChild("Dot")
+                    if sw and dot and type(Config[k]) == "boolean" then
+                        sw.BackgroundColor3 = Config[k] and Config.ThemeColor or Color3.fromRGB(38, 38, 46)
+                        dot.Position = Config[k] and UDim2.new(1, -11, 0.5, -4) or UDim2.new(0, 3, 0.5, -4)
+                    end
+                end
+            end
+        end
+
+        if type(data.binds) == "table" then
+            table.clear(FeatureBinds)
+            table.clear(ConfigKeyToBindName)
+            for cfgKey, keyName in pairs(data.binds) do
+                local okCode, code = pcall(function() return Enum.KeyCode[keyName] end)
+                if okCode and code and code ~= Enum.KeyCode.Unknown then
+                    ConfigKeyToBindName[cfgKey] = keyName
+                    FeatureBinds[code] = {
+                        type = (type(Config[cfgKey]) == "boolean") and "toggle" or "button",
+                        configKey = cfgKey
+                    }
+                end
+            end
+        end
+
+        refreshAllTranslations()
+        if not silent then
+            game:GetService("StarterGui"):SetCore("SendNotification", {
+                Title = "KRESTIK HUB",
+                Text = "Конфиг успешно загружен!",
+                Duration = 3
+            })
+        end
+        return true
+    end
+
+    createButton(sysTab, "SaveConfigBtn", saveHubConfigToFile)
+    createButton(sysTab, "LoadConfigBtn", function()
+        loadHubConfigFromFile(false)
+    end)
+
+    -- Авто-загрузка сохранённого конфига при запуске
+    task.defer(function()
+        loadHubConfigFromFile(true)
+    end)
+end
 
 local bindFrame = Instance.new("Frame", sysTab)
 bindFrame.Size = UDim2.new(0.98, 0, 0, 33)
@@ -6097,6 +7330,9 @@ local function unloadHubCleanly()
 
     pcall(function()
         restoreOriginalCollisions()
+        if destroyAirWalkPlatform then destroyAirWalkPlatform() end
+        if restoreAllExpandedHitboxes then restoreAllExpandedHitboxes() end
+        if toggleFreeCamState and Config.FreeCamOn then toggleFreeCamState(false) end
         clearAllStealVisuals()
         disconnectEHListener()
         clearAllEHVisuals()
