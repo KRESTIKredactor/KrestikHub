@@ -37,10 +37,12 @@ local FeatureBinds = {}
 local ConfigKeyToBindName = {}
 
 local Config = {
-    Language = "RU", 
+    Language = "RU",
+    LangLabel = "Русский",
     AntiAFK = true,
     AntiCheatBypass = true,
-    ActiveGameMode = "None", 
+    ActiveGameMode = "None",
+    ActiveGameModeLabel = "None", 
 
     ThemeColor = Color3.fromRGB(220, 38, 38),
     ThemeAccent = Color3.fromRGB(248, 113, 113),
@@ -2086,15 +2088,23 @@ local function addSubDropdown(container, featureKey, options, callback)
     registerText(lbl, featureKey)
 
     local button = Instance.new("TextButton", row)
+    button.Name = "SubDropdownValueBtn"
     button.Size = UDim2.new(0, 130, 0, 18)
     button.Position = UDim2.new(0.97, -130, 0.5, -9)
     button.BackgroundColor3 = Color3.fromRGB(12, 12, 15)
-    button.Text = tostring(Config[featureKey])
+    button.Text = tostring(Config[featureKey] or options[1] or "")
     button.TextColor3 = Color3.fromRGB(235, 235, 242)
     button.Font = Enum.Font.GothamBold
     button.TextSize = 9
     Instance.new("UICorner", button).CornerRadius = UDim.new(0, 3)
     Instance.new("UIStroke", button).Color = Color3.fromRGB(54, 54, 66)
+
+    local function syncSubDropdownDisplay()
+        if button and button.Parent and Config[featureKey] ~= nil then
+            button.Text = tostring(Config[featureKey])
+        end
+    end
+    table.insert(UI_Elements, {instance = button, key = featureKey, updateFunc = syncSubDropdownDisplay})
 
     local listActive = false
     local listFrame = Instance.new("Frame", gui)
@@ -2540,15 +2550,23 @@ local function createDropdown(parent, featureKey, options, callback)
     registerText(label, featureKey)
 
     local button = Instance.new("TextButton", dropFrame)
+    button.Name = "DropdownValueBtn"
     button.Size = UDim2.new(0, 138, 0, 21)
     button.Position = UDim2.new(0.97, -138, 0.5, -10.5)
     button.BackgroundColor3 = Color3.fromRGB(14, 14, 18)
-    button.Text = tostring(Config[featureKey])
+    button.Text = tostring(Config[featureKey] or options[1] or "")
     button.TextColor3 = Color3.fromRGB(235, 235, 242)
     button.Font = Enum.Font.GothamBold
     button.TextSize = 9
     Instance.new("UICorner", button).CornerRadius = UDim.new(0, 4)
     Instance.new("UIStroke", button).Color = Color3.fromRGB(64, 64, 78)
+
+    local function syncDropdownDisplay()
+        if button and button.Parent and Config[featureKey] ~= nil then
+            button.Text = tostring(Config[featureKey])
+        end
+    end
+    table.insert(UI_Elements, {instance = button, key = featureKey, updateFunc = syncDropdownDisplay})
 
     local listActive = false
     local container = Instance.new("Frame", gui)
@@ -8797,6 +8815,7 @@ end
 local sysTab = createTab("System", "TabSystem")
 
 createDropdown(sysTab, "LangLabel", {"Русский", "English"}, function(selected)
+    Config.LangLabel = selected
     if selected == "Русский" then
         Config.Language = "RU"
     else
@@ -8806,6 +8825,7 @@ createDropdown(sysTab, "LangLabel", {"Русский", "English"}, function(sele
 end)
 
 createDropdown(sysTab, "ActiveGameModeLabel", {"None", "Doors", "BloxStrike", "Murder Mystery 2", "Driving Empire", "Steal or Die", "Emergency Hamburg"}, function(selected)
+    Config.ActiveGameModeLabel = selected
     setGameMode(selected)
 end)
 
@@ -8970,132 +8990,6 @@ do
     table.insert(connections, Players.PlayerAdded:Connect(checkPlayerIsStaff))
 end
 
--- Менеджер сохранения и загрузки конфигов (KrestikHub_Config.json)
-do
-    local CONFIG_FILE = "KrestikHub_Config.json"
-    local EXCLUDED_SAVE_KEYS = {
-        DERecordActive = true,
-        FreeCamOn = true,
-        ActiveGameMode = true
-    }
-
-    local function serializeColor3(c)
-        return { __color3 = true, r = c.R, g = c.G, b = c.B }
-    end
-
-    local function saveHubConfigToFile()
-        if not writefile then
-            game:GetService("StarterGui"):SetCore("SendNotification", {
-                Title = "KRESTIK HUB",
-                Text = "Экзекутор не поддерживает writefile!",
-                Duration = 3
-            })
-            return
-        end
-        local dumpCfg = {}
-        for k, v in pairs(Config) do
-            if not EXCLUDED_SAVE_KEYS[k] then
-                if typeof(v) == "Color3" then
-                    dumpCfg[k] = serializeColor3(v)
-                elseif type(v) == "number" or type(v) == "boolean" or type(v) == "string" then
-                    dumpCfg[k] = v
-                end
-            end
-        end
-        local payload = {
-            config = dumpCfg,
-            binds = ConfigKeyToBindName
-        }
-        pcall(function()
-            writefile(CONFIG_FILE, HttpService:JSONEncode(payload))
-        end)
-        game:GetService("StarterGui"):SetCore("SendNotification", {
-            Title = "KRESTIK HUB",
-            Text = "Конфиг и бинды сохранены в " .. CONFIG_FILE,
-            Duration = 3
-        })
-    end
-
-    local function loadHubConfigFromFile(silent)
-        if not readfile or not isfile then return false end
-        local okRead, raw = pcall(function()
-            if isfile(CONFIG_FILE) then
-                return readfile(CONFIG_FILE)
-            end
-            return nil
-        end)
-        if not okRead or not raw or raw == "" then
-            if not silent then
-                game:GetService("StarterGui"):SetCore("SendNotification", {
-                    Title = "KRESTIK HUB",
-                    Text = "Файл конфига пока не найден!",
-                    Duration = 3
-                })
-            end
-            return false
-        end
-        local okDec, data = pcall(function()
-            return HttpService:JSONDecode(raw)
-        end)
-        if not okDec or type(data) ~= "table" then return false end
-
-        if type(data.config) == "table" then
-            for k, v in pairs(data.config) do
-                if Config[k] ~= nil and not EXCLUDED_SAVE_KEYS[k] then
-                    if type(v) == "table" and v.__color3 then
-                        Config[k] = Color3.new(v.r, v.g, v.b)
-                    else
-                        Config[k] = v
-                    end
-                    -- Синхронизируем визуальные тумблеры
-                    local card = tabsContainer:FindFirstChild(k, true)
-                    local sw = card and card:FindFirstChild("Switch", true)
-                    local dot = sw and sw:FindFirstChild("Dot")
-                    if sw and dot and type(Config[k]) == "boolean" then
-                        sw.BackgroundColor3 = Config[k] and Config.ThemeColor or Color3.fromRGB(38, 38, 46)
-                        dot.Position = Config[k] and UDim2.new(1, -11, 0.5, -4) or UDim2.new(0, 3, 0.5, -4)
-                    end
-                end
-            end
-        end
-
-        if type(data.binds) == "table" then
-            table.clear(FeatureBinds)
-            table.clear(ConfigKeyToBindName)
-            for cfgKey, keyName in pairs(data.binds) do
-                local okCode, code = pcall(function() return Enum.KeyCode[keyName] end)
-                if okCode and code and code ~= Enum.KeyCode.Unknown then
-                    ConfigKeyToBindName[cfgKey] = keyName
-                    FeatureBinds[code] = {
-                        type = (type(Config[cfgKey]) == "boolean") and "toggle" or "button",
-                        configKey = cfgKey
-                    }
-                end
-            end
-        end
-
-        refreshAllTranslations()
-        if not silent then
-            game:GetService("StarterGui"):SetCore("SendNotification", {
-                Title = "KRESTIK HUB",
-                Text = "Конфиг успешно загружен!",
-                Duration = 3
-            })
-        end
-        return true
-    end
-
-    createButton(sysTab, "SaveConfigBtn", saveHubConfigToFile)
-    createButton(sysTab, "LoadConfigBtn", function()
-        loadHubConfigFromFile(false)
-    end)
-
-    -- Авто-загрузка сохранённого конфига при запуске
-    task.defer(function()
-        loadHubConfigFromFile(true)
-    end)
-end
-
 local bindFrame = Instance.new("Frame", sysTab)
 bindFrame.Size = UDim2.new(0.98, 0, 0, 33)
 bindFrame.BackgroundColor3 = Color3.fromRGB(21, 21, 26)
@@ -9133,12 +9027,213 @@ end)
 table.insert(connections, UserInputService.InputBegan:Connect(function(input, gpe)
     if isConfiguringMenuBind and not gpe then
         if input.UserInputType == Enum.UserInputType.Keyboard then
-            currentBind = input.KeyCode
-            bindBtn.Text = currentBind.Name
-            isConfiguringMenuBind = false
+            if input.KeyCode ~= Enum.KeyCode.Unknown then
+                currentBind = input.KeyCode
+                bindBtn.Text = currentBind.Name
+                isConfiguringMenuBind = false
+            end
         end
     end
 end))
+
+-- Менеджер сохранения и загрузки конфигов (KrestikHub_Config.json)
+do
+    local CONFIG_FILE = "KrestikHub_Config.json"
+    local EXCLUDED_SAVE_KEYS = {
+        DERecordActive = true,
+        FreeCamOn = true
+    }
+
+    local function serializeColor3(c)
+        return { __color3 = true, r = c.R, g = c.G, b = c.B }
+    end
+
+    local function syncAllVisualControlsFromConfig()
+        -- 1. Синхронизируем язык в выпадающем списке
+        Config.LangLabel = (Config.Language == "EN") and "English" or "Русский"
+
+        -- 2. Синхронизируем название активного режима игры
+        local internalToDisplayMode = {
+            ["None"] = "None",
+            ["Doors"] = "Doors",
+            ["BloxStrike"] = "BloxStrike",
+            ["MurderMystery2"] = "Murder Mystery 2",
+            ["DrivingEmpire"] = "Driving Empire",
+            ["StealOrDie"] = "Steal or Die",
+            ["EmergencyHamburg"] = "Emergency Hamburg"
+        }
+        local targetDisplayMode = internalToDisplayMode[Config.ActiveGameMode] or Config.ActiveGameModeLabel or "None"
+        Config.ActiveGameModeLabel = targetDisplayMode
+
+        -- 3. Синхронизируем клавишу открытия/закрытия меню
+        if bindBtn and bindBtn.Parent then
+            bindBtn.Text = currentBind.Name
+        end
+
+        -- 4. Синхронизируем все тумблеры на вкладках
+        for k, v in pairs(Config) do
+            if type(v) == "boolean" then
+                local card = tabsContainer:FindFirstChild(k, true)
+                local sw = card and card:FindFirstChild("Switch", true)
+                local dot = sw and sw:FindFirstChild("Dot")
+                if sw and dot then
+                    sw.BackgroundColor3 = v and Config.ThemeColor or Color3.fromRGB(38, 38, 46)
+                    dot.Position = v and UDim2.new(1, -11, 0.5, -4) or UDim2.new(0, 3, 0.5, -4)
+                end
+            end
+        end
+
+        refreshAllTranslations()
+    end
+
+    local function saveHubConfigToFile()
+        if not writefile then
+            game:GetService("StarterGui"):SetCore("SendNotification", {
+                Title = "KRESTIK HUB",
+                Text = "Экзекутор не поддерживает writefile!",
+                Duration = 3
+            })
+            return
+        end
+        Config.LangLabel = (Config.Language == "EN") and "English" or "Русский"
+        local dumpCfg = {}
+        for k, v in pairs(Config) do
+            if not EXCLUDED_SAVE_KEYS[k] then
+                if typeof(v) == "Color3" then
+                    dumpCfg[k] = serializeColor3(v)
+                elseif type(v) == "number" or type(v) == "boolean" or type(v) == "string" then
+                    dumpCfg[k] = v
+                end
+            end
+        end
+        local payload = {
+            config = dumpCfg,
+            binds = ConfigKeyToBindName,
+            menuBind = currentBind.Name
+        }
+        pcall(function()
+            writefile(CONFIG_FILE, HttpService:JSONEncode(payload))
+        end)
+        game:GetService("StarterGui"):SetCore("SendNotification", {
+            Title = "KRESTIK HUB",
+            Text = "Конфиг, язык, режим и клавиша меню сохранены!",
+            Duration = 3
+        })
+    end
+
+    local function loadHubConfigFromFile(silent)
+        if not readfile or not isfile then return false end
+        local okRead, raw = pcall(function()
+            if isfile(CONFIG_FILE) then
+                return readfile(CONFIG_FILE)
+            end
+            return nil
+        end)
+        if not okRead or not raw or raw == "" then
+            if not silent then
+                game:GetService("StarterGui"):SetCore("SendNotification", {
+                    Title = "KRESTIK HUB",
+                    Text = "Файл конфига пока не найден!",
+                    Duration = 3
+                })
+            end
+            return false
+        end
+        local okDec, data = pcall(function()
+            return HttpService:JSONDecode(raw)
+        end)
+        if not okDec or type(data) ~= "table" then return false end
+
+        local savedModeToRestore = nil
+
+        if type(data.config) == "table" then
+            for k, v in pairs(data.config) do
+                if k == "ActiveGameMode" or k == "ActiveGameModeLabel" then
+                    savedModeToRestore = v
+                elseif Config[k] ~= nil and not EXCLUDED_SAVE_KEYS[k] then
+                    if type(v) == "table" and v.__color3 then
+                        Config[k] = Color3.new(v.r, v.g, v.b)
+                    else
+                        Config[k] = v
+                    end
+                end
+            end
+        end
+
+        -- Восстанавливаем клавишу открытия/закрытия меню
+        if type(data.menuBind) == "string" and data.menuBind ~= "" then
+            local okMB, mbCode = pcall(function() return Enum.KeyCode[data.menuBind] end)
+            if okMB and mbCode and mbCode ~= Enum.KeyCode.Unknown then
+                currentBind = mbCode
+            end
+        end
+
+        -- Восстанавливаем привязки клавиш функций
+        if type(data.binds) == "table" then
+            table.clear(FeatureBinds)
+            table.clear(ConfigKeyToBindName)
+            for cfgKey, keyName in pairs(data.binds) do
+                local okCode, code = pcall(function() return Enum.KeyCode[keyName] end)
+                if okCode and code and code ~= Enum.KeyCode.Unknown then
+                    ConfigKeyToBindName[cfgKey] = keyName
+                    FeatureBinds[code] = {
+                        type = (type(Config[cfgKey]) == "boolean") and "toggle" or "button",
+                        configKey = cfgKey
+                    }
+                end
+            end
+        end
+
+        -- Восстанавливаем сохранённый игровой режим
+        if savedModeToRestore then
+            local internalToDisplayMode = {
+                ["None"] = "None",
+                ["Doors"] = "Doors",
+                ["BloxStrike"] = "BloxStrike",
+                ["MurderMystery2"] = "Murder Mystery 2",
+                ["DrivingEmpire"] = "Driving Empire",
+                ["StealOrDie"] = "Steal or Die",
+                ["EmergencyHamburg"] = "Emergency Hamburg"
+            }
+            local displayMode = internalToDisplayMode[savedModeToRestore] or savedModeToRestore
+            if displayMode ~= Config.ActiveGameModeLabel then
+                Config.ActiveGameModeLabel = displayMode
+                setGameMode(displayMode)
+                -- Повторно применяем сохранённые настройки этого режима из data.config
+                if type(data.config) == "table" then
+                    for k, v in pairs(data.config) do
+                        if k ~= "ActiveGameMode" and k ~= "ActiveGameModeLabel" and Config[k] ~= nil and not EXCLUDED_SAVE_KEYS[k] then
+                            if not (type(v) == "table" and v.__color3) then
+                                Config[k] = v
+                            end
+                        end
+                    end
+                end
+            end
+        end
+
+        syncAllVisualControlsFromConfig()
+
+        if not silent then
+            game:GetService("StarterGui"):SetCore("SendNotification", {
+                Title = "KRESTIK HUB",
+                Text = "Конфиг, язык, режим и клавиша меню загружены!",
+                Duration = 3
+            })
+        end
+        return true
+    end
+
+    createButton(sysTab, "SaveConfigBtn", saveHubConfigToFile)
+    createButton(sysTab, "LoadConfigBtn", function()
+        loadHubConfigFromFile(false)
+    end)
+
+    -- Авто-загрузка сохранённого конфига при запуске
+    task.defer(function()
+        loadHubConfigFromFile(true)
+    end)
+end
 
 createButton(sysTab, "FpsBoost", function()
     task.spawn(function()
