@@ -96,7 +96,7 @@ local Config = {
     ESPBoxesOn = false,
     ESPTracers = false,
     ESPTeamCheck = false,
-    ESPDistanceLimit = 1500,
+    ESPDistanceLimit = 25000,
     ShowFOV = false,
     Fullbright = false,
 
@@ -163,6 +163,87 @@ local Config = {
     -- Новые функции: System (Staff / Admin Detector)
     StaffDetectorOn = true,
     StaffAutoLeave = false,
+
+    -- Дополнительные полезные функции: Movement
+    DashOn = false,
+    DashPower = 95,
+    DashCooldown = 0.8,
+    WallClimbOn = false,
+    WallClimbSpeed = 38,
+    AntiVoidOn = false,
+    AntiVoidHeight = -60,
+    SwimInAirOn = false,
+    NoSlowdownOn = false,
+
+    -- Дополнительные полезные функции: Combat
+    SilentAimOn = false,
+    SilentAimFOV = 160,
+    SilentAimPart = "Head",
+    SilentAimHitChance = 85,
+    TargetHUDOn = false,
+    RapidFireOn = false,
+    RapidFireDelay = 0.05,
+    NoRecoilOn = false,
+    ReachOn = false,
+    ReachDistance = 14,
+
+    -- Дополнительные полезные функции: Vehicle
+    VehicleInfiniteNitro = false,
+    VehicleGodMode = false,
+    VehicleDriftTune = false,
+    VehicleDriftGrip = 0.35,
+    VehicleWaterDrive = false,
+
+    -- Дополнительные полезные функции: Visuals (вкл. обход StreamingEnabled > 2000m)
+    ESPStreamBypass = true,
+    ESPWeaponOn = true,
+    ESPSkeletonOn = false,
+    CrosshairOn = false,
+    CrosshairSize = 8,
+    CrosshairGap = 4,
+    CrosshairDynamic = true,
+    CameraFOVOn = false,
+    CameraFOVValue = 90,
+    ThirdPersonUnlock = false,
+
+    -- Дополнительные полезные функции: Teleport & World
+    OrbitPlayerOn = false,
+    OrbitRadius = 8,
+    OrbitSpeed = 4,
+    AutoCollectOrbs = false,
+    CollectRadius = 35,
+
+    -- Дополнительные полезные функции: Utilities & System
+    ClickDeleteTool = false,
+    AntiFlingOn = false,
+    ActiveArrayListOn = false,
+
+    -- Режим DOORS
+    DoorsACShield = true,
+    DoorsEntityAlert = true,
+    DoorsDoorESP = true,
+    DoorsAutoScreech = true,
+    DoorsAvoidEyes = true,
+    DoorsAutoCloset = false,
+    DoorsNoDarkness = true,
+
+    -- Режим BloxStrike
+    BloxStrikeACShield = true,
+    BSEnemyESP = true,
+    BSSilentAim = false,
+    BSFOV = 140,
+    BSHeadChance = 65,
+    BSNoRecoilSpread = true,
+    BSNoFlashSmoke = true,
+    BSBombESP = true,
+    BSBunnyHop = false,
+
+    -- Режим Murder Mystery 2 (MM2)
+    MM2ACShield = true,
+    MM2RoleESP = true,
+    MM2GunESP = true,
+    MM2CoinFarm = false,
+    MM2CoinDelay = 0.35,
 
     SpinBot = false,
     SpinSpeed = 20,
@@ -378,7 +459,94 @@ local Translations = {
         StaffAutoLeave = "Auto-Leave on Staff Join",
         SaveConfigBtn = "Save Config to File",
         LoadConfigBtn = "Load Config from File",
-        ResetConfigBtn = "Reset Default Config"
+        ResetConfigBtn = "Reset Default Config",
+        SearchPlaceholder = "Search features across all tabs...",
+        ActiveArrayListOn = "Active Features List (HUD)",
+
+        -- Movement Extra EN
+        DashOn = "Forward Dash (Keybind)",
+        DashPower = "Dash Impulse Power",
+        DashCooldown = "Dash Cooldown (sec)",
+        DashInfo = "Launches your character forward in the direction your camera is facing when pressing the bound key.",
+        WallClimbOn = "Spider Wall Climb",
+        WallClimbSpeed = "Climb Speed",
+        WallClimbInfo = "Allows you to climb up any vertical wall simply by walking into it.",
+        AntiVoidOn = "Anti-Void (Fall Protection)",
+        AntiVoidHeight = "Void Trigger Y-Height",
+        AntiVoidInfo = "Automatically teleports you back to your last safe ground position if you fall below the void height.",
+        SwimInAirOn = "Swim In Air (Bypass Fly)",
+        NoSlowdownOn = "No Slowdown (Weapons / Water)",
+
+        -- Combat Extra EN
+        SilentAimOn = "Silent Aim (No Camera Snap)",
+        SilentAimFOV = "Silent Aim FOV",
+        SilentAimPart = "Target Hit Part",
+        SilentAimHitChance = "Hit Chance (%)",
+        TargetHUDOn = "Locked Target Card (HUD)",
+        RapidFireOn = "Rapid Fire / Fast Swing",
+        RapidFireDelay = "Attack Interval (sec)",
+        NoRecoilOn = "No Recoil / Camera Shake",
+        ReachOn = "Melee Weapon Reach",
+        ReachDistance = "Reach Radius (Studs)",
+
+        -- Vehicle Extra EN
+        VehicleInfiniteNitro = "Infinite Nitro / Boost",
+        VehicleGodMode = "Vehicle GodMode (Anti-Damage)",
+        VehicleDriftTune = "Drift Tuning",
+        VehicleDriftGrip = "Lateral Grip Factor",
+        VehicleWaterDrive = "Drive On Water",
+
+        -- Visuals Extra EN
+        ESPStreamBypass = "Far-Range Streaming Bypass (>2000m)",
+        ESPWeaponOn = "Show Equipped Weapon / Tool",
+        ESPSkeletonOn = "Skeleton Lines ESP",
+        CrosshairOn = "Custom Screen Crosshair",
+        CrosshairSize = "Crosshair Line Size",
+        CrosshairGap = "Center Gap",
+        CrosshairDynamic = "Dynamic Movement Spread",
+        CameraFOVOn = "Custom Camera FOV",
+        CameraFOVValue = "Field of View (70-120)",
+        ThirdPersonUnlock = "Unlock 3rd Person & Max Zoom",
+
+        -- Teleport & Utilities Extra EN
+        OrbitPlayerOn = "Orbit Closest Player",
+        OrbitRadius = "Orbit Radius (Studs)",
+        OrbitSpeed = "Orbit Speed",
+        AutoCollectOrbs = "Auto-Collect Coins & Drops",
+        CollectRadius = "Collection Radius",
+        ClickDeleteTool = "Click Delete (Alt + LMB)",
+        RestoreDeletedBtn = "Restore Deleted Parts",
+        AntiFlingOn = "Anti-Fling Protection",
+        ServerHopNewBtn = "Hop to Random Server",
+
+        -- Doors EN
+        DoorsACShield = "Doors Anti-Cheat Shield (Spoof)",
+        DoorsEntityAlert = "Entity Early Warning (Rush/Ambush/Eyes)",
+        DoorsDoorESP = "Doors, Keys, Levers & Books ESP",
+        DoorsAutoScreech = "Auto-Counter Screech",
+        DoorsAvoidEyes = "Auto-Avoid Eyes Damage",
+        DoorsAutoCloset = "Auto-Hide in Closet (Rush/Ambush)",
+        DoorsNoDarkness = "Remove Room Darkness",
+
+        -- BloxStrike EN
+        BloxStrikeACShield = "BloxStrike Anti-Cheat Shield",
+        BSEnemyESP = "Tactical Enemy ESP (Through Smoke)",
+        BSSilentAim = "Legit Silent Aim (Raycast Hook)",
+        BSFOV = "Silent Aim FOV",
+        BSHeadChance = "Headshot Chance (%)",
+        BSNoRecoilSpread = "No Recoil & No Spread",
+        BSNoFlashSmoke = "Anti-Flashbang & Clear Smoke",
+        BSBombESP = "Bomb (C4) ESP & Timer",
+        BSBunnyHop = "CS Auto-Strafe BunnyHop",
+
+        -- MM2 EN
+        MM2ACShield = "MM2 Anti-Cheat Shield (Safe Farm)",
+        MM2RoleESP = "Role ESP (Murderer / Sheriff / Innocent)",
+        MM2GunESP = "Dropped Gun ESP",
+        MM2GrabGunBtn = "Grab Dropped Gun Now",
+        MM2CoinFarm = "Safe Auto Coin Farm",
+        MM2CoinDelay = "Coin Step Delay (sec)",
+        MM2ShootMurdererBtn = "Shoot Murderer (Sheriff)"
     },
     RU = {
         Title = "KRESTIK HUB V0.9",
@@ -560,7 +728,94 @@ local Translations = {
         StaffAutoLeave = "Авто-выход при входе админа",
         SaveConfigBtn = "Сохранить конфиг в файл",
         LoadConfigBtn = "Загрузить конфиг из файла",
-        ResetConfigBtn = "Сбросить конфиг по умолчанию"
+        ResetConfigBtn = "Сбросить конфиг по умолчанию",
+        SearchPlaceholder = "Поиск по всем функциям меню...",
+        ActiveArrayListOn = "Список активных функций (HUD)",
+
+        -- Movement Extra RU
+        DashOn = "Рывок вперёд по бинду (Dash)",
+        DashPower = "Сила импульса рывка",
+        DashCooldown = "Перезарядка рывка (сек)",
+        DashInfo = "Делает резкий рывок вперёд по направлению взгляда камеры при нажатии заданной клавиши.",
+        WallClimbOn = "Паркур по стенам (Wall Climb)",
+        WallClimbSpeed = "Скорость подъёма по стене",
+        WallClimbInfo = "Позволяет взбираться вверх по любым вертикальным стенам, просто упираясь в них при ходьбе.",
+        AntiVoidOn = "Защита от пропасти (Anti-Void)",
+        AntiVoidHeight = "Высота срабатывания (Y)",
+        AntiVoidInfo = "Мгновенно возвращает персонажа на последнюю твёрдую поверхность, если ты упал ниже заданной высоты.",
+        SwimInAirOn = "Плавание в воздухе (Swim Fly)",
+        NoSlowdownOn = "Без замедления (No Slowdown)",
+
+        -- Combat Extra RU
+        SilentAimOn = "Тихий аим (Silent Aim)",
+        SilentAimFOV = "Радиус Silent Aim (FOV)",
+        SilentAimPart = "Часть тела для попадания",
+        SilentAimHitChance = "Шанс попадания (%)",
+        TargetHUDOn = "Карточка цели (Target HUD)",
+        RapidFireOn = "Быстрая стрельба / удары (Rapid Fire)",
+        RapidFireDelay = "Задержка между ударами (сек)",
+        NoRecoilOn = "Убрать отдачу и тряску (No Recoil)",
+        ReachOn = "Дальность ближнего боя (Reach)",
+        ReachDistance = "Радиус удара (Studs)",
+
+        -- Vehicle Extra RU
+        VehicleInfiniteNitro = "Бесконечное нитро / ускорение",
+        VehicleGodMode = "Бессмертие машины (Anti-Damage)",
+        VehicleDriftTune = "Настройка дрифта (Drift Tune)",
+        VehicleDriftGrip = "Сцепление колёс (0.1 - 1.0)",
+        VehicleWaterDrive = "Езда по воде на машине",
+
+        -- Visuals Extra RU
+        ESPStreamBypass = "Обход лимита дальности (>2000m)",
+        ESPWeaponOn = "Отображать оружие / предмет в руках",
+        ESPSkeletonOn = "Скелет игроков (Skeleton ESP)",
+        CrosshairOn = "Кастомный прицел (Crosshair)",
+        CrosshairSize = "Длина линий прицела",
+        CrosshairGap = "Зазор по центру",
+        CrosshairDynamic = "Динамическое расширение при беге",
+        CameraFOVOn = "Угол обзора камеры (Camera FOV)",
+        CameraFOVValue = "Значение FOV (70-120)",
+        ThirdPersonUnlock = "Разблокировать 3-е лицо и зум",
+
+        -- Teleport & Utilities Extra RU
+        OrbitPlayerOn = "Вращение вокруг игрока (Orbit)",
+        OrbitRadius = "Радиус орбиты (Studs)",
+        OrbitSpeed = "Скорость вращения",
+        AutoCollectOrbs = "Авто-сбор монет и дропов рядом",
+        CollectRadius = "Радиус сбора (Studs)",
+        ClickDeleteTool = "Удаление стен по клику (Alt + ЛКМ)",
+        RestoreDeletedBtn = "Вернуть удалённые стены",
+        AntiFlingOn = "Защита от отбрасывания (Anti-Fling)",
+        ServerHopNewBtn = "Перейти на другой сервер",
+
+        -- Doors RU
+        DoorsACShield = "Жёсткий обход анти-чита DOORS",
+        DoorsEntityAlert = "Радар монстров (Rush/Ambush/Eyes/Figure)",
+        DoorsDoorESP = "ESP Дверей, Ключей, Рычагов и Книг",
+        DoorsAutoScreech = "Авто-отпугивание Screech",
+        DoorsAvoidEyes = "Авто-защита от Eyes",
+        DoorsAutoCloset = "Авто-прятки в шкаф (Rush/Ambush)",
+        DoorsNoDarkness = "Убрать темноту в комнатах",
+
+        -- BloxStrike RU
+        BloxStrikeACShield = "Жёсткий обход анти-чита BloxStrike",
+        BSEnemyESP = "Тактический ESP врагов (сквозь дым)",
+        BSSilentAim = "Легит Silent Aim (Raycast Hook)",
+        BSFOV = "Радиус захвата (FOV)",
+        BSHeadChance = "Шанс хэдшота (%)",
+        BSNoRecoilSpread = "Без отдачи и разброса (No Recoil)",
+        BSNoFlashSmoke = "Анти-флешка и прозрачный дым",
+        BSBombESP = "ESP Бомбы (C4) и таймер",
+        BSBunnyHop = "Авто-распрыжка (CS BunnyHop)",
+
+        -- MM2 RU
+        MM2ACShield = "Жёсткий обход анти-чита MM2",
+        MM2RoleESP = "ESP Ролей (Убийца / Шериф / Мирный)",
+        MM2GunESP = "ESP Упавшего пистолета",
+        MM2GrabGunBtn = "Подобрать пистолет сейчас",
+        MM2CoinFarm = "Безопасный авто-фарм монет",
+        MM2CoinDelay = "Интервал сбора монет (сек)",
+        MM2ShootMurdererBtn = "Выстрелить в Убийцу (Шериф)"
     }
 }
 
@@ -751,14 +1006,17 @@ if not okEspP or not EspContainer.Parent then
     EspContainer.Parent = targetParent
 end
 
+local CharacterCacheMap = setmetatable({}, {__mode = "k"})
 local function getCharacter(player)
     if not player then return nil end
-    if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
-        return player.Character
+    local direct = player.Character
+    if direct and direct.Parent then
+        CharacterCacheMap[player] = direct
+        return direct
     end
-    local char = Workspace:FindFirstChild(player.Name) or Workspace:FindFirstChild(player.DisplayName)
-    if char and char:IsA("Model") and char:FindFirstChild("HumanoidRootPart") then
-        return char
+    local cached = CharacterCacheMap[player]
+    if cached and cached.Parent then
+        return cached
     end
     return nil
 end
@@ -810,6 +1068,9 @@ local function isSuspiciousACName(rawName)
         or name:find("logerror") or name:find("clienterror") or name:find("scripterror")
         or name:find("stacktrace") or name:find("violat") or name:find("punish")
         or name:find("hyperion") or name:find("byfron") or name:find("adonis")
+        or name:find("clientflag") or name:find("hitverify") or name:find("recoilcheck")
+        or name:find("spreadcheck") or name:find("coinfarm") or name:find("nocliptrap")
+        or name:find("emoteglitch") or name:find("votekicklog") or name:find("speedexploit")
 end
 
 local function sanitizeAntiCheatConnections()
@@ -898,7 +1159,10 @@ pcall(function()
                     return dummyKickFn
                 elseif key == "WalkSpeed" or key == "JumpPower" or key == "JumpHeight" or key == "HipHeight" or key == "PlatformStand" or key == "Sit" or key == "AutoRotate" then
                     if typeof(self) == "Instance" and self:IsA("Humanoid") and isLocalCharPart(self) then
-                        if key == "WalkSpeed" then return 16 end
+                        if key == "WalkSpeed" then
+                            if Config.ActiveGameMode == "BloxStrike" then return 15.5 end
+                            return 16
+                        end
                         if key == "JumpPower" then return 50 end
                         if key == "JumpHeight" then return 7.2 end
                         if key == "HipHeight" then return 2.0 end
@@ -947,6 +1211,18 @@ pcall(function()
                             return Vector3.new(2, 1, 1)
                         else
                             return Vector3.new(2, 2, 1)
+                        end
+                    end
+                elseif key == "FieldOfView" and typeof(self) == "Instance" and self:IsA("Camera") then
+                    if (Config.ActiveGameMode == "BloxStrike" and Config.BloxStrikeACShield) or Config.CameraFOVOn then
+                        return 70
+                    end
+                elseif (key == "Hit" or key == "Target") and typeof(self) == "Instance" and self:IsA("Mouse") then
+                    if (Config.SilentAimOn or (Config.ActiveGameMode == "BloxStrike" and Config.BSSilentAim)) and _G._KrestikGetSilentTarget then
+                        local stPart = _G._KrestikGetSilentTarget()
+                        if stPart then
+                            if key == "Hit" then return stPart.CFrame end
+                            if key == "Target" then return stPart end
                         end
                     end
                 elseif key == "Gravity" and self == Workspace then
@@ -1021,6 +1297,28 @@ pcall(function()
                             return Enum.HumanoidStateType.Running
                         end
                         return st
+                    end
+
+                    -- Silent Aim перехват Raycast / FindPartOnRay для шутеров и BloxStrike
+                    if (method == "Raycast" and self == Workspace) or method == "FindPartOnRay" or method == "FindPartOnRayWithIgnoreList" or method == "FindPartOnRayWithWhitelist" then
+                        if (Config.SilentAimOn or (Config.ActiveGameMode == "BloxStrike" and Config.BSSilentAim)) and _G._KrestikGetSilentTarget then
+                            local stPart = _G._KrestikGetSilentTarget()
+                            if stPart and stPart.Parent then
+                                if method == "Raycast" then
+                                    local origin, dir, rParams = ...
+                                    if typeof(origin) == "Vector3" and typeof(dir) == "Vector3" then
+                                        local newDir = (stPart.Position - origin).Unit * dir.Magnitude
+                                        return old_namecall(self, origin, newDir, rParams)
+                                    end
+                                else
+                                    local ray, arg2, arg3, arg4 = ...
+                                    if typeof(ray) == "Ray" then
+                                        local newRay = Ray.new(ray.Origin, (stPart.Position - ray.Origin).Unit * ray.Direction.Magnitude)
+                                        return old_namecall(self, newRay, arg2, arg3, arg4)
+                                    end
+                                end
+                            end
+                        end
                     end
 
                     -- Блокировка анти-чит ремоутов и телеметрии
@@ -1319,11 +1617,142 @@ local categoryPad = Instance.new("UIPadding", categoryScroll)
 categoryPad.PaddingLeft = UDim.new(0, 2)
 categoryPad.PaddingRight = UDim.new(0, 6)
 
--- Основная область контента на всю ширину окна под лентой категорий
+-- Строка мгновенного поиска по всем функциям меню
+local searchBarFrame = Instance.new("Frame", mainFrame)
+searchBarFrame.Size = UDim2.new(1, -20, 0, 26)
+searchBarFrame.Position = UDim2.new(0, 10, 0, 76)
+searchBarFrame.BackgroundColor3 = Color3.fromRGB(16, 15, 20)
+searchBarFrame.BorderSizePixel = 0
+Instance.new("UICorner", searchBarFrame).CornerRadius = UDim.new(0, 5)
+local searchStroke = Instance.new("UIStroke", searchBarFrame)
+searchStroke.Color = Color3.fromRGB(58, 24, 29)
+
+local searchIcon = Instance.new("TextLabel", searchBarFrame)
+searchIcon.Size = UDim2.new(0, 24, 1, 0)
+searchIcon.Position = UDim2.new(0, 4, 0, 0)
+searchIcon.BackgroundTransparency = 1
+searchIcon.Text = "🔍"
+searchIcon.TextColor3 = Config.ThemeAccent
+searchIcon.Font = Enum.Font.GothamBold
+searchIcon.TextSize = 10
+
+local searchBox = Instance.new("TextBox", searchBarFrame)
+searchBox.Size = UDim2.new(1, -54, 1, 0)
+searchBox.Position = UDim2.new(0, 28, 0, 0)
+searchBox.BackgroundTransparency = 1
+searchBox.Text = ""
+searchBox.TextColor3 = Color3.fromRGB(240, 240, 246)
+searchBox.PlaceholderColor3 = Color3.fromRGB(130, 130, 145)
+searchBox.Font = Enum.Font.GothamMedium
+searchBox.TextSize = 10
+searchBox.TextXAlignment = Enum.TextXAlignment.Left
+searchBox.ClearTextOnFocus = false
+
+local searchClearBtn = Instance.new("TextButton", searchBarFrame)
+searchClearBtn.Size = UDim2.new(0, 20, 0, 18)
+searchClearBtn.Position = UDim2.new(1, -24, 0.5, -9)
+searchClearBtn.BackgroundColor3 = Color3.fromRGB(45, 20, 24)
+searchClearBtn.Text = "✕"
+searchClearBtn.TextColor3 = Color3.fromRGB(248, 113, 113)
+searchClearBtn.Font = Enum.Font.GothamBold
+searchClearBtn.TextSize = 9
+searchClearBtn.Visible = false
+Instance.new("UICorner", searchClearBtn).CornerRadius = UDim.new(0, 4)
+
+-- Основная область контента под строкой поиска
 local tabsContainer = Instance.new("Frame", mainFrame)
-tabsContainer.Size = UDim2.new(1, -20, 1, -82)
-tabsContainer.Position = UDim2.new(0, 10, 0, 76)
+tabsContainer.Size = UDim2.new(1, -20, 1, -110)
+tabsContainer.Position = UDim2.new(0, 10, 0, 106)
 tabsContainer.BackgroundTransparency = 1
+
+local searchResultsScroll = Instance.new("ScrollingFrame", tabsContainer)
+searchResultsScroll.Name = "SearchResultsTab"
+searchResultsScroll.Size = UDim2.new(1, 0, 1, 0)
+searchResultsScroll.BackgroundTransparency = 1
+searchResultsScroll.ScrollBarThickness = 3
+searchResultsScroll.ScrollBarImageColor3 = Config.ThemeColor
+searchResultsScroll.Visible = false
+searchResultsScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+searchResultsScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+
+local searchResLayout = Instance.new("UIListLayout", searchResultsScroll)
+searchResLayout.Padding = UDim.new(0, 6)
+searchResLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+searchResLayout.SortOrder = Enum.SortOrder.LayoutOrder
+
+local searchResPad = Instance.new("UIPadding", searchResultsScroll)
+searchResPad.PaddingTop = UDim.new(0, 2)
+searchResPad.PaddingBottom = UDim.new(0, 6)
+searchResPad.PaddingRight = UDim.new(0, 6)
+
+local OriginalCardParents = {}
+local function applyMenuSearchFilter(queryText)
+    local q = tostring(queryText or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
+    searchClearBtn.Visible = (q ~= "")
+
+    if q == "" then
+        for card, origParent in pairs(OriginalCardParents) do
+            if card and card.Parent and origParent and origParent.Parent then
+                card.Parent = origParent
+            end
+        end
+        table.clear(OriginalCardParents)
+        searchResultsScroll.Visible = false
+        for tName, tFrame in pairs(tabs) do
+            tFrame.Visible = (tName == activeTab)
+        end
+        return
+    end
+
+    for _, tFrame in pairs(tabs) do
+        tFrame.Visible = false
+    end
+    searchResultsScroll.Visible = true
+
+    for tName, tFrame in pairs(tabs) do
+        for _, child in ipairs(tFrame:GetChildren()) do
+            if child:IsA("Frame") and child.Name ~= "" then
+                local combinedText = child.Name:lower()
+                for _, desc in ipairs(child:GetDescendants()) do
+                    if desc:IsA("TextLabel") and desc.Text ~= "" then
+                        combinedText = combinedText .. " " .. desc.Text:lower()
+                    end
+                end
+                if combinedText:find(q, 1, true) then
+                    if not OriginalCardParents[child] then
+                        OriginalCardParents[child] = tFrame
+                    end
+                    child.Parent = searchResultsScroll
+                end
+            end
+        end
+    end
+
+    for _, child in ipairs(searchResultsScroll:GetChildren()) do
+        if child:IsA("Frame") and OriginalCardParents[child] then
+            local combinedText = child.Name:lower()
+            for _, desc in ipairs(child:GetDescendants()) do
+                if desc:IsA("TextLabel") and desc.Text ~= "" then
+                    combinedText = combinedText .. " " .. desc.Text:lower()
+                end
+            end
+            if not combinedText:find(q, 1, true) then
+                child.Parent = OriginalCardParents[child]
+                OriginalCardParents[child] = nil
+            end
+        end
+    end
+end
+
+searchBox:GetPropertyChangedSignal("Text"):Connect(function()
+    applyMenuSearchFilter(searchBox.Text)
+end)
+
+searchClearBtn.MouseButton1Click:Connect(function()
+    playClickSound()
+    searchBox.Text = ""
+    applyMenuSearchFilter("")
+end)
 
 local tabs = {}
 local tabButtons = {}
@@ -1344,6 +1773,9 @@ end
 
 local function refreshAllTranslations()
     titleLabel.Text = langStr("Title")
+    if searchBox then
+        searchBox.PlaceholderText = langStr("SearchPlaceholder")
+    end
     for _, item in ipairs(UI_Elements) do
         if item.instance and item.instance.Parent then
             if item.updateFunc then
@@ -1419,6 +1851,10 @@ local function updateTabPositions()
 end
 
 local function activateTabByName(name)
+    if searchBox and searchBox.Text ~= "" then
+        searchBox.Text = ""
+        applyMenuSearchFilter("")
+    end
     closeAllDropdowns(nil)
     closeAllSettingsDrawers(nil)
     for _, otherBtn in ipairs(tabButtons) do
@@ -2325,6 +2761,114 @@ createFeatureCard(speedTab, "DesyncOn", {
     }
 })
 
+local performForwardDash
+createFeatureCard(speedTab, "DashOn", {
+    infoKey = "DashInfo",
+    isButton = true,
+    callback = function()
+        if performForwardDash then performForwardDash() end
+    end,
+    sub = {
+        { type = "number", key = "DashPower", min = 20, max = 400 },
+        { type = "number", key = "DashCooldown", min = 0.1, max = 10 }
+    }
+})
+
+createFeatureCard(speedTab, "WallClimbOn", {
+    infoKey = "WallClimbInfo",
+    sub = {
+        { type = "number", key = "WallClimbSpeed", min = 10, max = 200 }
+    }
+})
+
+createFeatureCard(speedTab, "AntiVoidOn", {
+    infoKey = "AntiVoidInfo",
+    sub = {
+        { type = "number", key = "AntiVoidHeight", min = -5000, max = 500 }
+    }
+})
+
+createFeatureCard(speedTab, "SwimInAirOn", {
+    callback = function(state)
+        local char = getCharacter(LocalPlayer)
+        local hum = char and char:FindFirstChildOfClass("Humanoid")
+        if hum then
+            hum:SetStateEnabled(Enum.HumanoidStateType.GettingUp, not state)
+            if state then
+                hum:ChangeState(Enum.HumanoidStateType.Swimming)
+            else
+                hum:ChangeState(Enum.HumanoidStateType.Running)
+            end
+        end
+    end
+})
+
+createFeatureCard(speedTab, "NoSlowdownOn")
+
+do
+    local lastDashTick = 0
+    local lastSafeGroundCF = nil
+
+    performForwardDash = function()
+        local now = tick()
+        if (now - lastDashTick) < (Config.DashCooldown or 0.8) then return end
+        lastDashTick = now
+        local char = getCharacter(LocalPlayer)
+        local root = char and char:FindFirstChild("HumanoidRootPart")
+        local cam = Workspace.CurrentCamera
+        if root and cam then
+            local look = Vector3.new(cam.CFrame.LookVector.X, 0.15, cam.CFrame.LookVector.Z)
+            if look.Magnitude > 0.01 then
+                root.AssemblyLinearVelocity = look.Unit * (Config.DashPower or 95)
+            end
+        end
+    end
+
+    table.insert(connections, RunService.Heartbeat:Connect(function()
+        if not running then return end
+        local char = getCharacter(LocalPlayer)
+        local root = char and char:FindFirstChild("HumanoidRootPart")
+        local hum = char and char:FindFirstChildOfClass("Humanoid")
+        if not root or not hum then return end
+
+        if hum.FloorMaterial ~= Enum.Material.Air and root.Position.Y > (Config.AntiVoidHeight or -60) + 5 then
+            lastSafeGroundCF = root.CFrame
+        end
+
+        if Config.AntiVoidOn and root.Position.Y < (Config.AntiVoidHeight or -60) then
+            root.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+            if lastSafeGroundCF then
+                root.CFrame = lastSafeGroundCF + Vector3.new(0, 4, 0)
+            else
+                root.CFrame = CFrame.new(root.Position.X, 50, root.Position.Z)
+            end
+        end
+
+        if Config.WallClimbOn and hum.MoveDirection.Magnitude > 0.1 then
+            local rayP = RaycastParams.new()
+            rayP.FilterType = Enum.RaycastFilterType.Exclude
+            rayP.FilterDescendantsInstances = {char}
+            local wallHit = Workspace:Raycast(root.Position, root.CFrame.LookVector * 2.6, rayP)
+            if wallHit and wallHit.Instance and wallHit.Instance.CanCollide and math.abs(wallHit.Normal.Y) < 0.4 then
+                local curV = root.AssemblyLinearVelocity
+                root.AssemblyLinearVelocity = Vector3.new(curV.X, Config.WallClimbSpeed or 38, curV.Z)
+            end
+        end
+
+        if Config.SwimInAirOn then
+            if hum:GetState() ~= Enum.HumanoidStateType.Swimming then
+                hum:ChangeState(Enum.HumanoidStateType.Swimming)
+            end
+        end
+
+        if Config.NoSlowdownOn and not Config.SpeedOn then
+            if hum.WalkSpeed < 16 then
+                hum.WalkSpeed = 16
+            end
+        end
+    end))
+end
+
 -- Модуль AirWalk + BunnyHop + Desync
 local destroyAirWalkPlatform
 do
@@ -2632,6 +3176,191 @@ createFeatureCard(aimTab, "AutoParryOn", {
     }
 })
 
+createFeatureCard(aimTab, "SilentAimOn", {
+    sub = {
+        { type = "number", key = "SilentAimFOV", min = 10, max = 1000 },
+        { type = "dropdown", key = "SilentAimPart", options = {"Head", "HumanoidRootPart", "Torso"} },
+        { type = "number", key = "SilentAimHitChance", min = 1, max = 100 }
+    }
+})
+
+createFeatureCard(aimTab, "TargetHUDOn")
+
+createFeatureCard(aimTab, "RapidFireOn", {
+    sub = {
+        { type = "number", key = "RapidFireDelay", min = 0.01, max = 1 }
+    }
+})
+
+createFeatureCard(aimTab, "NoRecoilOn")
+
+createFeatureCard(aimTab, "ReachOn", {
+    sub = {
+        { type = "number", key = "ReachDistance", min = 4, max = 50 }
+    }
+})
+
+-- Модуль Silent Aim + Target HUD + RapidFire + NoRecoil + Reach
+do
+    local targetHUDFrame = Instance.new("Frame", gui)
+    targetHUDFrame.Name = "KrestikTargetHUD"
+    targetHUDFrame.Size = UDim2.new(0, 235, 0, 58)
+    targetHUDFrame.Position = UDim2.new(0.5, -117, 0.72, 0)
+    targetHUDFrame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    targetHUDFrame.BorderSizePixel = 0
+    targetHUDFrame.Visible = false
+    targetHUDFrame.ZIndex = 46
+    applyRedBlackGradient(targetHUDFrame, 135, false)
+    Instance.new("UICorner", targetHUDFrame).CornerRadius = UDim.new(0, 6)
+    local tHudStroke = Instance.new("UIStroke", targetHUDFrame)
+    tHudStroke.Color = Color3.fromRGB(220, 38, 38)
+    tHudStroke.Thickness = 1.2
+    makeDraggable(targetHUDFrame, targetHUDFrame)
+
+    local tHudName = Instance.new("TextLabel", targetHUDFrame)
+    tHudName.Size = UDim2.new(0.92, 0, 0, 20)
+    tHudName.Position = UDim2.new(0.04, 0, 0, 4)
+    tHudName.BackgroundTransparency = 1
+    tHudName.Font = Enum.Font.GothamBold
+    tHudName.TextSize = 10
+    tHudName.TextColor3 = Color3.fromRGB(248, 240, 242)
+    tHudName.TextXAlignment = Enum.TextXAlignment.Left
+    tHudName.ZIndex = 47
+
+    local tHudSub = Instance.new("TextLabel", targetHUDFrame)
+    tHudSub.Size = UDim2.new(0.92, 0, 0, 16)
+    tHudSub.Position = UDim2.new(0.04, 0, 0, 22)
+    tHudSub.BackgroundTransparency = 1
+    tHudSub.Font = Enum.Font.Code
+    tHudSub.TextSize = 9
+    tHudSub.TextColor3 = Color3.fromRGB(248, 113, 113)
+    tHudSub.TextXAlignment = Enum.TextXAlignment.Left
+    tHudSub.ZIndex = 47
+
+    local tHudHpBg = Instance.new("Frame", targetHUDFrame)
+    tHudHpBg.Size = UDim2.new(0.92, 0, 0, 6)
+    tHudHpBg.Position = UDim2.new(0.04, 0, 0, 44)
+    tHudHpBg.BackgroundColor3 = Color3.fromRGB(32, 20, 24)
+    tHudHpBg.BorderSizePixel = 0
+    tHudHpBg.ZIndex = 47
+    Instance.new("UICorner", tHudHpBg).CornerRadius = UDim.new(1, 0)
+
+    local tHudHpFill = Instance.new("Frame", tHudHpBg)
+    tHudHpFill.Size = UDim2.new(1, 0, 1, 0)
+    tHudHpFill.BackgroundColor3 = Color3.fromRGB(220, 38, 38)
+    tHudHpFill.BorderSizePixel = 0
+    tHudHpFill.ZIndex = 48
+    Instance.new("UICorner", tHudHpFill).CornerRadius = UDim.new(1, 0)
+
+    local function getBestSilentAimTarget()
+        local isBS = (Config.ActiveGameMode == "BloxStrike" and Config.BSSilentAim)
+        if not Config.SilentAimOn and not isBS then return nil, nil end
+
+        local chance = isBS and (Config.BSHeadChance or 65) or (Config.SilentAimHitChance or 85)
+        if math.random(1, 100) > chance then return nil, nil end
+
+        local fovLimit = isBS and (Config.BSFOV or 140) or (Config.SilentAimFOV or 160)
+        local partPref = isBS and "Head" or (Config.SilentAimPart or "Head")
+        local cam = Workspace.CurrentCamera
+        if not cam then return nil, nil end
+        local mousePos = UserInputService:GetMouseLocation()
+
+        local bestPart, bestPlayer, bestDist = nil, nil, fovLimit
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer then
+                local isTeam = (Config.AimbotTeamCheck and LocalPlayer.Team ~= nil and p.Team == LocalPlayer.Team)
+                if not isTeam then
+                    local char = getCharacter(p)
+                    local hum = char and char:FindFirstChildOfClass("Humanoid")
+                    if hum and hum.Health > 0 then
+                        local part = char:FindFirstChild(partPref) or char:FindFirstChild("HumanoidRootPart")
+                        if part then
+                            local sp, onScreen = cam:WorldToViewportPoint(part.Position)
+                            if onScreen then
+                                local d = (Vector2.new(sp.X, sp.Y) - mousePos).Magnitude
+                                if d < bestDist then
+                                    bestDist = d
+                                    bestPart = part
+                                    bestPlayer = p
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+        return bestPart, bestPlayer
+    end
+
+    _G._KrestikGetSilentTarget = function()
+        local part = getBestSilentAimTarget()
+        return part
+    end
+
+    table.insert(threads, task.spawn(function()
+        while running do
+            task.wait(0.12)
+            if Config.TargetHUDOn then
+                local part, targetPlr = getBestSilentAimTarget()
+                if part and targetPlr and part.Parent then
+                    local hum = part.Parent:FindFirstChildOfClass("Humanoid")
+                    local myChar = getCharacter(LocalPlayer)
+                    local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+                    local dist = myRoot and math.floor((part.Position - myRoot.Position).Magnitude) or 0
+                    local hp = hum and math.max(0, math.floor(hum.Health)) or 0
+                    local maxHp = (hum and hum.MaxHealth > 0) and math.floor(hum.MaxHealth) or 100
+                    tHudName.Text = "🎯 " .. targetPlr.DisplayName
+                    tHudSub.Text = string.format("HP: %d/%d  |  Dist: %dm", hp, maxHp, dist)
+                    tHudHpFill.Size = UDim2.new(math.clamp(hp / maxHp, 0, 1), 0, 1, 0)
+                    targetHUDFrame.Visible = true
+                else
+                    targetHUDFrame.Visible = false
+                end
+            elseif targetHUDFrame.Visible then
+                targetHUDFrame.Visible = false
+            end
+
+            if Config.ReachOn or Config.RapidFireOn then
+                local char = getCharacter(LocalPlayer)
+                local tool = char and char:FindFirstChildOfClass("Tool")
+                if tool then
+                    if Config.ReachOn then
+                        local handle = tool:FindFirstChild("Handle")
+                        if handle and handle:IsA("BasePart") then
+                            local rDist = Config.ReachDistance or 14
+                            handle.Size = Vector3.new(rDist, rDist, rDist)
+                            handle.Massless = true
+                        end
+                    end
+                    if Config.RapidFireOn and UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) then
+                        pcall(function() tool:Activate() end)
+                    end
+                end
+            end
+        end
+    end))
+
+    local prevCamLook = nil
+    table.insert(connections, RunService.RenderStepped:Connect(function()
+        if not running then return end
+        if Config.NoRecoilOn or (Config.ActiveGameMode == "BloxStrike" and Config.BSNoRecoilSpread) then
+            local cam = Workspace.CurrentCamera
+            if cam and UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) then
+                if prevCamLook then
+                    local curLook = cam.CFrame.LookVector
+                    if (curLook.Y - prevCamLook.Y) > 0.002 and (curLook.Y - prevCamLook.Y) < 0.08 then
+                        local fixedLook = Vector3.new(curLook.X, prevCamLook.Y, curLook.Z).Unit
+                        cam.CFrame = CFrame.new(cam.CFrame.Position, cam.CFrame.Position + fixedLook)
+                    end
+                end
+                prevCamLook = cam.CFrame.LookVector
+            else
+                prevCamLook = nil
+            end
+        end
+    end))
+end
+
 -- Модуль Hitbox Expander + Auto Parry
 local restoreAllExpandedHitboxes
 do
@@ -2831,6 +3560,79 @@ createFeatureCard(vehicleTab, "VehicleFlyOn", {
 })
 createFeatureCard(vehicleTab, "VehicleNoFlip")
 createFeatureCard(vehicleTab, "VehicleInstantBrake")
+createFeatureCard(vehicleTab, "VehicleInfiniteNitro")
+createFeatureCard(vehicleTab, "VehicleGodMode")
+createFeatureCard(vehicleTab, "VehicleDriftTune", {
+    sub = {
+        { type = "number", key = "VehicleDriftGrip", min = 0.05, max = 1 }
+    }
+})
+createFeatureCard(vehicleTab, "VehicleWaterDrive")
+
+table.insert(connections, RunService.Heartbeat:Connect(function(dt)
+    if not running then return end
+    if not Config.VehicleInfiniteNitro and not Config.VehicleGodMode and not Config.VehicleDriftTune and not Config.VehicleWaterDrive then
+        return
+    end
+    dt = math.clamp(dt, 0.001, 0.1)
+    pcall(function()
+        local seat, rootPart, vehicleModel = getVehicleData()
+        if not seat or not rootPart or not vehicleModel then return end
+
+        if Config.VehicleInfiniteNitro then
+            for _, attrName in ipairs({"Nitro", "Boost", "NOS", "Stamina", "Fuel"}) do
+                if vehicleModel:GetAttribute(attrName) ~= nil then
+                    vehicleModel:SetAttribute(attrName, 100)
+                end
+            end
+            for _, d in ipairs(vehicleModel:GetDescendants()) do
+                if (d:IsA("NumberValue") or d:IsA("IntValue")) then
+                    local nl = d.Name:lower()
+                    if nl:find("nitro") or nl:find("boost") or nl:find("nos") or nl:find("fuel") then
+                        d.Value = 100
+                    end
+                end
+            end
+        end
+
+        if Config.VehicleGodMode then
+            for _, attrName in ipairs({"Health", "Durability", "EngineHealth"}) do
+                if vehicleModel:GetAttribute(attrName) ~= nil then
+                    vehicleModel:SetAttribute(attrName, 1000)
+                end
+            end
+            for _, d in ipairs(vehicleModel:GetDescendants()) do
+                if (d:IsA("NumberValue") or d:IsA("IntValue")) then
+                    local nl = d.Name:lower()
+                    if nl:find("health") or nl:find("hp") or nl:find("durab") then
+                        d.Value = 1000
+                    end
+                elseif d:IsA("BoolValue") and d.Name:lower():find("popped") then
+                    d.Value = false
+                end
+            end
+        end
+
+        if Config.VehicleDriftTune and (UserInputService:IsKeyDown(Enum.KeyCode.A) or UserInputService:IsKeyDown(Enum.KeyCode.D)) then
+            local rawLook = seat.CFrame.LookVector
+            local flatLook = Vector3.new(rawLook.X, 0, rawLook.Z)
+            if flatLook.Magnitude > 0.01 then
+                flatLook = flatLook.Unit
+                local curVel = rootPart.AssemblyLinearVelocity
+                local horiz = Vector3.new(curVel.X, 0, curVel.Z)
+                local fwd = flatLook * horiz:Dot(flatLook)
+                local lat = (horiz - fwd) * (1 - (Config.VehicleDriftGrip or 0.35) * dt * 2)
+                rootPart.AssemblyLinearVelocity = Vector3.new((fwd + lat).X, curVel.Y, (fwd + lat).Z)
+            end
+        end
+
+        if Config.VehicleWaterDrive and rootPart.Position.Y < 2.5 then
+            local curVel = rootPart.AssemblyLinearVelocity
+            rootPart.AssemblyLinearVelocity = Vector3.new(curVel.X, math.max(0, curVel.Y), curVel.Z)
+            rootPart.CFrame = CFrame.new(rootPart.Position.X, 2.5, rootPart.Position.Z) * rootPart.CFrame.Rotation
+        end
+    end)
+end))
 
 table.insert(connections, RunService.Heartbeat:Connect(function(dt)
     if not running then return end
@@ -3175,14 +3977,45 @@ local OriginalLighting = {
 
 createFeatureCard(espTab, "ESPOn", {
     sub = {
+        { type = "toggle", key = "ESPStreamBypass" },
         { type = "toggle", key = "ESPChams" },
         { type = "toggle", key = "ESPTagsOn" },
         { type = "toggle", key = "ESPShowHP" },
+        { type = "toggle", key = "ESPWeaponOn" },
+        { type = "toggle", key = "ESPSkeletonOn" },
         { type = "toggle", key = "ESPBoxesOn" },
         { type = "toggle", key = "ESPTracers" },
         { type = "toggle", key = "ESPTeamCheck" },
         { type = "number", key = "ESPDistanceLimit", min = 1, max = 100000 }
     }
+})
+
+createFeatureCard(espTab, "CrosshairOn", {
+    sub = {
+        { type = "number", key = "CrosshairSize", min = 2, max = 40 },
+        { type = "number", key = "CrosshairGap", min = 0, max = 30 },
+        { type = "toggle", key = "CrosshairDynamic" }
+    }
+})
+
+createFeatureCard(espTab, "CameraFOVOn", {
+    callback = function(state)
+        if not state and Workspace.CurrentCamera then
+            Workspace.CurrentCamera.FieldOfView = 70
+        end
+    end,
+    sub = {
+        { type = "number", key = "CameraFOVValue", min = 50, max = 120 }
+    }
+})
+
+createFeatureCard(espTab, "ThirdPersonUnlock", {
+    callback = function(state)
+        if state then
+            LocalPlayer.CameraMode = Enum.CameraMode.Classic
+            LocalPlayer.CameraMaxZoomDistance = 400
+        end
+    end
 })
 local espPlayersHUD
 createFeatureCard(espTab, "ESPPlayersHUD", {
@@ -3427,6 +4260,60 @@ local lastESPHudTick = 0
 local lastESPHudTitle = ""
 
 local PlayerESPRegistry = {}
+local LastKnownPlayerPositions = {}
+local SpectatingPlayer = nil
+
+local function stopSpectatingPlayer()
+    SpectatingPlayer = nil
+    local cam = Workspace.CurrentCamera
+    local char = getCharacter(LocalPlayer)
+    local hum = char and char:FindFirstChildOfClass("Humanoid")
+    if cam and hum then
+        cam.CameraSubject = hum
+    end
+end
+
+local function toggleSpectatePlayer(targetPlr)
+    if SpectatingPlayer == targetPlr then
+        stopSpectatingPlayer()
+        return
+    end
+    local char = getCharacter(targetPlr)
+    local hum = char and char:FindFirstChildOfClass("Humanoid")
+    local cam = Workspace.CurrentCamera
+    if cam and hum then
+        SpectatingPlayer = targetPlr
+        cam.CameraSubject = hum
+        game:GetService("StarterGui"):SetCore("SendNotification", {
+            Title = "KRESTIK SPECTATE",
+            Text = "Наблюдение за " .. targetPlr.DisplayName .. " (нажми ещё раз для возврата)",
+            Duration = 3
+        })
+    end
+end
+
+-- Кэш позиций из атрибутов/персонажей для обхода StreamingEnabled (>2000m)
+local function resolvePlayerWorldPosition(player)
+    local char = getCharacter(player)
+    if char then
+        local root = char:FindFirstChild("HumanoidRootPart") or char.PrimaryPart or char:FindFirstChildWhichIsA("BasePart")
+        if root then
+            LastKnownPlayerPositions[player] = root.Position
+            return root.Position, char, root, false
+        end
+    end
+
+    local attrPos = player:GetAttribute("Position") or player:GetAttribute("LastPosition") or player:GetAttribute("Pos")
+    if typeof(attrPos) == "Vector3" then
+        LastKnownPlayerPositions[player] = attrPos
+        return attrPos, nil, nil, true
+    end
+
+    if Config.ESPStreamBypass and LastKnownPlayerPositions[player] then
+        return LastKnownPlayerPositions[player], nil, nil, true
+    end
+    return nil, nil, nil, false
+end
 
 local function destroyPlayerESP(player)
     local entry = PlayerESPRegistry[player]
@@ -3436,30 +4323,35 @@ local function destroyPlayerESP(player)
             if entry.bb then entry.bb:Destroy() end
             if entry.box then entry.box:Destroy() end
             if entry.line then entry.line:Destroy() end
+            if entry.skelLine1 then entry.skelLine1:Destroy() end
+            if entry.skelLine2 then entry.skelLine2:Destroy() end
+            if entry.streamAnchor then entry.streamAnchor:Destroy() end
         end)
         PlayerESPRegistry[player] = nil
     end
 end
 
-local function ensurePlayerESP(player, char)
-    if player == LocalPlayer or not char or not char.Parent then return nil end
-    local root = char:FindFirstChild("HumanoidRootPart")
-    local head = char:FindFirstChild("Head") or root
-    if not root or not head then return nil end
-
+local function ensurePlayerESP(player)
+    if player == LocalPlayer then return nil end
     local existing = PlayerESPRegistry[player]
-    if existing and existing.char == char and existing.hl and existing.hl.Parent then
-        existing.root = root
-        existing.head = head
-        existing.hum = char:FindFirstChildOfClass("Humanoid")
+    if existing and existing.bb and existing.bb.Parent then
         return existing
     end
 
     destroyPlayerESP(player)
 
+    local streamAnchor = markStealthInstance(Instance.new("Part"))
+    streamAnchor.Name = generateNativeStealthName("StreamBeacon_")
+    streamAnchor.Size = Vector3.new(1, 1, 1)
+    streamAnchor.Anchored = true
+    streamAnchor.CanCollide = false
+    streamAnchor.CanQuery = false
+    streamAnchor.CanTouch = false
+    streamAnchor.Transparency = 1
+    streamAnchor.Parent = EspContainer
+
     local hl = Instance.new("Highlight")
     hl.Name = "PlayerESP_HL"
-    hl.Adornee = char
     hl.FillColor = Config.ThemeColor
     hl.OutlineColor = Color3.fromRGB(255, 255, 255)
     hl.FillTransparency = 0.5
@@ -3470,11 +4362,11 @@ local function ensurePlayerESP(player, char)
 
     local bb = Instance.new("BillboardGui")
     bb.Name = "PlayerESP_Tag"
-    bb.Adornee = head
-    bb.Size = UDim2.new(0, 180, 0, 38)
-    bb.StudsOffset = Vector3.new(0, 2.8, 0)
+    bb.Adornee = streamAnchor
+    bb.Size = UDim2.new(0, 200, 0, 42)
+    bb.StudsOffset = Vector3.new(0, 3.0, 0)
     bb.AlwaysOnTop = true
-    bb.MaxDistance = 100000
+    bb.MaxDistance = math.huge
     bb.Enabled = false
     bb.Parent = EspContainer
 
@@ -3491,7 +4383,6 @@ local function ensurePlayerESP(player, char)
 
     local box = Instance.new("SelectionBox")
     box.Name = "PlayerESP_Box"
-    box.Adornee = char
     box.Color3 = Config.ThemeColor
     box.LineThickness = 0.04
     box.SurfaceTransparency = 0.88
@@ -3508,51 +4399,91 @@ local function ensurePlayerESP(player, char)
     line.Visible = false
     line.Parent = EspContainer
 
+    local skelLine1 = Instance.new("LineHandleAdornment")
+    skelLine1.Name = "PlayerESP_Skel1"
+    skelLine1.Adornee = Workspace.Terrain
+    skelLine1.Color3 = Color3.fromRGB(255, 255, 255)
+    skelLine1.Thickness = 1.6
+    skelLine1.AlwaysOnTop = true
+    skelLine1.Visible = false
+    skelLine1.Parent = EspContainer
+
+    local skelLine2 = Instance.new("LineHandleAdornment")
+    skelLine2.Name = "PlayerESP_Skel2"
+    skelLine2.Adornee = Workspace.Terrain
+    skelLine2.Color3 = Color3.fromRGB(255, 255, 255)
+    skelLine2.Thickness = 1.6
+    skelLine2.AlwaysOnTop = true
+    skelLine2.Visible = false
+    skelLine2.Parent = EspContainer
+
     local entry = {
         player = player,
-        char = char,
-        root = root,
-        head = head,
-        hum = char:FindFirstChildOfClass("Humanoid"),
+        char = nil,
+        root = nil,
+        head = nil,
+        hum = nil,
+        streamAnchor = streamAnchor,
         hl = hl,
         bb = bb,
         label = label,
         box = box,
         line = line,
-        lastText = ""
+        skelLine1 = skelLine1,
+        skelLine2 = skelLine2,
+        lastText = "",
+        activeDist = math.huge,
+        activePos = nil,
+        isVisibleNow = false
     }
     PlayerESPRegistry[player] = entry
     return entry
 end
 
-local function bindPlayerESPListeners(player)
-    if player == LocalPlayer then return end
-    local char = getCharacter(player)
-    if char then
-        ensurePlayerESP(player, char)
-    end
-    table.insert(connections, player.CharacterAdded:Connect(function(newChar)
-        task.spawn(function()
-            newChar:WaitForChild("HumanoidRootPart", 10)
-            if running and player.Parent then
-                ensurePlayerESP(player, newChar)
-            end
-        end)
-    end))
-    table.insert(connections, player.CharacterRemoving:Connect(function()
-        destroyPlayerESP(player)
-    end))
-end
-
 for _, p in ipairs(Players:GetPlayers()) do
-    bindPlayerESPListeners(p)
+    if p ~= LocalPlayer then
+        ensurePlayerESP(p)
+    end
 end
-table.insert(connections, Players.PlayerAdded:Connect(bindPlayerESPListeners))
-table.insert(connections, Players.PlayerRemoving:Connect(destroyPlayerESP))
+table.insert(connections, Players.PlayerAdded:Connect(function(p)
+    if p ~= LocalPlayer then
+        ensurePlayerESP(p)
+    end
+end))
+table.insert(connections, Players.PlayerRemoving:Connect(function(p)
+    LastKnownPlayerPositions[p] = nil
+    if SpectatingPlayer == p then
+        stopSpectatingPlayer()
+    end
+    destroyPlayerESP(p)
+end))
+
+table.insert(threads, task.spawn(function()
+    local streamIdx = 1
+    while running do
+        task.wait(1.2)
+        if Config.ESPStreamBypass and (Config.ESPOn or Config.ESPTagsOn or Config.ESPTracers) and LocalPlayer.RequestStreamAroundAsync then
+            local allPlrs = Players:GetPlayers()
+            if #allPlrs > 1 then
+                streamIdx = (streamIdx % #allPlrs) + 1
+                local targetP = allPlrs[streamIdx]
+                if targetP and targetP ~= LocalPlayer then
+                    local knownPos = LastKnownPlayerPositions[targetP]
+                    if knownPos then
+                        pcall(function()
+                            LocalPlayer:RequestStreamAroundAsync(knownPos)
+                        end)
+                    end
+                end
+            end
+        end
+    end
+end))
 
 table.insert(threads, task.spawn(function()
     while running do
-        task.wait(0.12)
+        task.wait(0.16)
+
         if Config.Fullbright or Config.WorldVisualsOn then
             pcall(function()
                 if Config.Fullbright then
@@ -3589,83 +4520,146 @@ table.insert(threads, task.spawn(function()
             end)
         end
 
-        local anyESPEnabled = Config.ESPOn or Config.ESPTagsOn or Config.ESPBoxesOn or Config.ESPTracers
+        local anyESPEnabled = Config.ESPOn or Config.ESPTagsOn or Config.ESPBoxesOn or Config.ESPTracers or Config.ESPSkeletonOn
         local myChar = getCharacter(LocalPlayer)
         local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
 
+        local visibleCandidates = {}
+
         for _, player in ipairs(Players:GetPlayers()) do
             if player ~= LocalPlayer then
-                local char = getCharacter(player)
-                if not char or not char.Parent then
-                    if PlayerESPRegistry[player] then
-                        destroyPlayerESP(player)
-                    end
-                else
-                    local entry = PlayerESPRegistry[player]
-                    if not entry or entry.char ~= char or not entry.hl or not entry.hl.Parent then
-                        entry = ensurePlayerESP(player, char)
-                    end
+                local entry = PlayerESPRegistry[player] or ensurePlayerESP(player)
+                if entry then
+                    local worldPos, char, root, isStreamedOut = resolvePlayerWorldPosition(player)
+                    if not anyESPEnabled or not myRoot or not worldPos then
+                        entry.isVisibleNow = false
+                        entry.hl.Enabled = false
+                        entry.bb.Enabled = false
+                        entry.box.Visible = false
+                        entry.line.Visible = false
+                        entry.skelLine1.Visible = false
+                        entry.skelLine2.Visible = false
+                    else
+                        local dist = (worldPos - myRoot.Position).Magnitude
+                        local isTeam = (LocalPlayer.Team ~= nil and player.Team == LocalPlayer.Team)
+                        local skip = (Config.ESPTeamCheck and isTeam) or (dist > Config.ESPDistanceLimit)
 
-                    if entry then
-                        if not anyESPEnabled or not myRoot or not entry.root or not entry.root.Parent then
+                        if skip then
+                            entry.isVisibleNow = false
                             entry.hl.Enabled = false
                             entry.bb.Enabled = false
                             entry.box.Visible = false
                             entry.line.Visible = false
+                            entry.skelLine1.Visible = false
+                            entry.skelLine2.Visible = false
                         else
-                            local dist = (entry.root.Position - myRoot.Position).Magnitude
-                            local isTeam = (LocalPlayer.Team ~= nil and player.Team == LocalPlayer.Team)
-                            local skip = (Config.ESPTeamCheck and isTeam) or (dist > Config.ESPDistanceLimit)
+                            entry.isVisibleNow = true
+                            entry.char = char
+                            entry.root = root
+                            entry.activeDist = dist
+                            entry.activePos = worldPos
 
-                            if skip then
-                                entry.hl.Enabled = false
-                                entry.bb.Enabled = false
-                                entry.box.Visible = false
-                                entry.line.Visible = false
-                            else
-                                local espColor = isTeam and Color3.fromRGB(90, 235, 130) or Config.ThemeColor
-                                entry.hl.Enabled = Config.ESPOn
-                                if entry.hl.FillColor ~= espColor then
-                                    entry.hl.FillColor = espColor
-                                end
-                                local targetFillTransp = Config.ESPChams and 0.14 or 0.55
-                                if entry.hl.FillTransparency ~= targetFillTransp then
-                                    entry.hl.FillTransparency = targetFillTransp
-                                    entry.hl.OutlineTransparency = Config.ESPChams and 0.35 or 0.1
-                                end
-
-                                entry.box.Visible = Config.ESPBoxesOn
-                                if Config.ESPBoxesOn and entry.box.Color3 ~= espColor then
-                                    entry.box.Color3 = espColor
-                                    entry.box.SurfaceColor3 = espColor
-                                end
-
-                                entry.bb.Enabled = Config.ESPTagsOn
-                                if Config.ESPTagsOn then
-                                    local hpText = ""
-                                    local hum = entry.hum or char:FindFirstChildOfClass("Humanoid")
-                                    if Config.ESPShowHP and hum and hum.MaxHealth > 0 then
-                                        entry.hum = hum
-                                        local hp = math.max(0, math.floor(hum.Health))
-                                        local hpRatio = math.clamp(hp / hum.MaxHealth, 0, 1)
-                                        local hpHex = hpRatio > 0.6 and "#4ADE80" or (hpRatio > 0.3 and "#FBBF24" or "#F87171")
-                                        hpText = string.format(" <font color='%s'>[%d HP]</font>", hpHex, hp)
-                                    end
-                                    local nameHex = isTeam and "#86EFAC" or "#FCA5A5"
-                                    local newText = string.format("<font color='%s'>%s</font> [%dm]%s", nameHex, player.DisplayName, math.floor(dist), hpText)
-                                    if entry.lastText ~= newText then
-                                        entry.lastText = newText
-                                        entry.label.Text = newText
-                                    end
-                                end
-                            end
+                            local espColor = isTeam and Color3.fromRGB(90, 235, 130) or Config.ThemeColor
+                            table.insert(visibleCandidates, {
+                                entry = entry,
+                                dist = dist,
+                                char = char,
+                                root = root,
+                                isStreamedOut = isStreamedOut,
+                                espColor = espColor,
+                                isTeam = isTeam
+                            })
                         end
                     end
                 end
             end
         end
 
-        -- Обновление отдельной прокручиваемой таблицы ESP игроков (до 50 игроков) раз в 0.25с
+        table.sort(visibleCandidates, function(a, b)
+            return a.dist < b.dist
+        end)
+
+        local highlightBudgetUsed = 0
+        local MAX_GPU_HIGHLIGHTS = 24
+
+        for _, item in ipairs(visibleCandidates) do
+            local entry = item.entry
+            local char = item.char
+            local root = item.root
+            local espColor = item.espColor
+
+            if char and root and root.Parent then
+                local head = char:FindFirstChild("Head") or root
+                if entry.bb.Adornee ~= head then
+                    entry.bb.Adornee = head
+                end
+            else
+                entry.streamAnchor.Position = item.entry.activePos
+                if entry.bb.Adornee ~= entry.streamAnchor then
+                    entry.bb.Adornee = entry.streamAnchor
+                end
+            end
+
+            if Config.ESPOn and char and char.Parent and highlightBudgetUsed < MAX_GPU_HIGHLIGHTS then
+                highlightBudgetUsed = highlightBudgetUsed + 1
+                if entry.hl.Adornee ~= char then
+                    entry.hl.Adornee = char
+                end
+                entry.hl.Enabled = true
+                if entry.hl.FillColor ~= espColor then
+                    entry.hl.FillColor = espColor
+                end
+                local targetFillTransp = Config.ESPChams and 0.14 or 0.55
+                if entry.hl.FillTransparency ~= targetFillTransp then
+                    entry.hl.FillTransparency = targetFillTransp
+                    entry.hl.OutlineTransparency = Config.ESPChams and 0.35 or 0.1
+                end
+            else
+                entry.hl.Enabled = false
+            end
+
+            if Config.ESPBoxesOn and char and char.Parent and highlightBudgetUsed <= MAX_GPU_HIGHLIGHTS then
+                if entry.box.Adornee ~= char then
+                    entry.box.Adornee = char
+                end
+                entry.box.Visible = true
+                if entry.box.Color3 ~= espColor then
+                    entry.box.Color3 = espColor
+                    entry.box.SurfaceColor3 = espColor
+                end
+            else
+                entry.box.Visible = false
+            end
+
+            entry.bb.Enabled = Config.ESPTagsOn
+            if Config.ESPTagsOn then
+                local hpText = ""
+                local hum = char and char:FindFirstChildOfClass("Humanoid")
+                if Config.ESPShowHP and hum and hum.MaxHealth > 0 then
+                    local hp = math.max(0, math.floor(hum.Health))
+                    local hpRatio = math.clamp(hp / hum.MaxHealth, 0, 1)
+                    local hpHex = hpRatio > 0.6 and "#4ADE80" or (hpRatio > 0.3 and "#FBBF24" or "#F87171")
+                    hpText = string.format(" <font color='%s'>[%d HP]</font>", hpHex, hp)
+                end
+
+                local weaponText = ""
+                if Config.ESPWeaponOn and char then
+                    local tool = char:FindFirstChildOfClass("Tool")
+                    if tool then
+                        weaponText = string.format("\n<font color='#38BDF8'>🔫 %s</font>", tool.Name)
+                    end
+                end
+
+                local streamTag = item.isStreamedOut and " <font color='#FBBF24'>[FAR]</font>" or ""
+                local nameHex = item.isTeam and "#86EFAC" or "#FCA5A5"
+                local newText = string.format("<font color='%s'>%s</font> [%dm]%s%s%s", nameHex, entry.player.DisplayName, math.floor(item.dist), hpText, streamTag, weaponText)
+                if entry.lastText ~= newText then
+                    entry.lastText = newText
+                    entry.label.Text = newText
+                end
+            end
+        end
+
         if Config.ESPPlayersHUD and (tick() - lastESPHudTick) >= 0.25 then
             lastESPHudTick = tick()
             if not espPlayersHUD.Visible then
@@ -3677,17 +4671,17 @@ table.insert(threads, task.spawn(function()
                 if player ~= LocalPlayer then
                     local isTeam = (LocalPlayer.Team ~= nil and player.Team == LocalPlayer.Team)
                     if not (Config.ESPTeamCheck and isTeam) then
-                        local char = getCharacter(player)
-                        local root = char and char:FindFirstChild("HumanoidRootPart")
+                        local wPos, char = resolvePlayerWorldPosition(player)
                         local hum = char and char:FindFirstChildOfClass("Humanoid")
-                        local dist = (myRoot and root) and math.floor((root.Position - myRoot.Position).Magnitude) or 999999
-                        if dist <= Config.ESPDistanceLimit or not root then
+                        local dist = (myRoot and wPos) and math.floor((wPos - myRoot.Position).Magnitude) or 999999
+                        if dist <= Config.ESPDistanceLimit or not wPos then
                             local hp = (hum and hum.Health) and math.max(0, math.floor(hum.Health)) or 0
                             local maxHp = (hum and hum.MaxHealth and hum.MaxHealth > 0) and math.floor(hum.MaxHealth) or 100
                             table.insert(rowsData, {
+                                player = player,
                                 name = player.DisplayName,
                                 dist = dist,
-                                hasPos = (myRoot ~= nil and root ~= nil),
+                                hasPos = (myRoot ~= nil and wPos ~= nil),
                                 hp = hp,
                                 maxHp = maxHp,
                                 isTeam = isTeam
@@ -3705,7 +4699,7 @@ table.insert(threads, task.spawn(function()
             end)
 
             local shownCount = math.min(#rowsData, 50)
-            local newHudTitle = string.format("ESP РАДАР ИГРОКОВ (%d/50)", shownCount)
+            local newHudTitle = string.format("ESP РАДАР ИГРОКОВ (%d/50) • Клик=Слежка", shownCount)
             if lastESPHudTitle ~= newHudTitle then
                 lastESPHudTitle = newHudTitle
                 espHUDTitle.Text = newHudTitle
@@ -3715,14 +4709,26 @@ table.insert(threads, task.spawn(function()
                 local slot = ESPHudRows[i]
                 local item = rowsData[i]
                 if item then
-                    local nameCol = item.isTeam and "#86EFAC" or "#FCA5A5"
+                    slot.boundPlayer = item.player
+                    if not slot.clickBound then
+                        slot.clickBound = true
+                        slot.frame.InputBegan:Connect(function(inp)
+                            if inp.UserInputType == Enum.UserInputType.MouseButton1 and slot.boundPlayer then
+                                playClickSound()
+                                toggleSpectatePlayer(slot.boundPlayer)
+                            end
+                        end)
+                    end
+                    local isSpec = (SpectatingPlayer == item.player)
+                    local nameCol = isSpec and "#FBBF24" or (item.isTeam and "#86EFAC" or "#FCA5A5")
+                    local specBadge = isSpec and "👁 " or ""
                     local hpRatio = math.clamp(item.hp / math.max(1, item.maxHp), 0, 1)
                     local hpCol = (item.hp <= 0) and "#9CA3AF" or (hpRatio > 0.6 and "#4ADE80" or (hpRatio > 0.3 and "#FBBF24" or "#F87171"))
                     local distStr = item.hasPos and (tostring(item.dist) .. "m") or "?"
                     local hpStr = (item.hp > 0) and string.format("%d HP", item.hp) or "DEAD"
                     local rowTxt = string.format(
-                        "<font color='#9CA3AF'>%02d.</font> <font color='%s'><b>%s</b></font>  <font color='#38BDF8'>[%s]</font>  <font color='%s'>[%s]</font>",
-                        i, nameCol, item.name, distStr, hpCol, hpStr
+                        "<font color='#9CA3AF'>%02d.</font> %s<font color='%s'><b>%s</b></font>  <font color='#38BDF8'>[%s]</font>  <font color='%s'>[%s]</font>",
+                        i, specBadge, nameCol, item.name, distStr, hpCol, hpStr
                     )
                     if slot.lastText ~= rowTxt then
                         slot.lastText = rowTxt
@@ -3732,6 +4738,7 @@ table.insert(threads, task.spawn(function()
                         slot.frame.Visible = true
                     end
                 else
+                    slot.boundPlayer = nil
                     if slot.frame.Visible then
                         slot.frame.Visible = false
                     end
@@ -3743,27 +4750,118 @@ table.insert(threads, task.spawn(function()
     end
 end))
 
-table.insert(connections, RunService.RenderStepped:Connect(function()
-    if not running or not Config.ESPTracers then return end
-    local myChar = getCharacter(LocalPlayer)
-    local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
-    if not myRoot then return end
+do
+    local chContainer = Instance.new("Frame", gui)
+    chContainer.Name = "KrestikCrosshair"
+    chContainer.AnchorPoint = Vector2.new(0.5, 0.5)
+    chContainer.Position = UDim2.new(0.5, 0, 0.5, 0)
+    chContainer.Size = UDim2.new(0, 40, 0, 40)
+    chContainer.BackgroundTransparency = 1
+    chContainer.Visible = false
+    chContainer.ZIndex = 45
 
-    for _, entry in pairs(PlayerESPRegistry) do
-        if entry.root and entry.root.Parent then
-            local dist = (entry.root.Position - myRoot.Position).Magnitude
-            local isTeam = (LocalPlayer.Team ~= nil and entry.player.Team == LocalPlayer.Team)
-            local skip = (Config.ESPTeamCheck and isTeam) or (dist > Config.ESPDistanceLimit)
-            if not skip then
-                entry.line.Visible = true
-                entry.line.Length = dist
-                entry.line.CFrame = CFrame.new(myRoot.Position - Vector3.new(0, 2.5, 0), entry.root.Position)
+    local chDot = Instance.new("Frame", chContainer)
+    chDot.AnchorPoint = Vector2.new(0.5, 0.5)
+    chDot.Position = UDim2.new(0.5, 0, 0.5, 0)
+    chDot.Size = UDim2.new(0, 2, 0, 2)
+    chDot.BackgroundColor3 = Color3.fromRGB(248, 113, 113)
+    chDot.BorderSizePixel = 0
+
+    local chTop = Instance.new("Frame", chContainer)
+    chTop.AnchorPoint = Vector2.new(0.5, 1)
+    chTop.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    chTop.BorderSizePixel = 0
+
+    local chBottom = Instance.new("Frame", chContainer)
+    chBottom.AnchorPoint = Vector2.new(0.5, 0)
+    chBottom.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    chBottom.BorderSizePixel = 0
+
+    local chLeft = Instance.new("Frame", chContainer)
+    chLeft.AnchorPoint = Vector2.new(1, 0.5)
+    chLeft.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    chLeft.BorderSizePixel = 0
+
+    local chRight = Instance.new("Frame", chContainer)
+    chRight.AnchorPoint = Vector2.new(0, 0.5)
+    chRight.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    chRight.BorderSizePixel = 0
+
+    table.insert(connections, RunService.RenderStepped:Connect(function()
+        if not running then return end
+
+        if Config.CameraFOVOn and not Config.FreeCamOn and Workspace.CurrentCamera then
+            Workspace.CurrentCamera.FieldOfView = Config.CameraFOVValue or 90
+        end
+
+        chContainer.Visible = Config.CrosshairOn
+        if Config.CrosshairOn then
+            local sz = Config.CrosshairSize or 8
+            local gap = Config.CrosshairGap or 4
+            if Config.CrosshairDynamic then
+                local myChar = getCharacter(LocalPlayer)
+                local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+                if myRoot then
+                    gap = gap + math.min(12, math.floor(myRoot.AssemblyLinearVelocity.Magnitude * 0.25))
+                end
+            end
+            chTop.Size = UDim2.new(0, 2, 0, sz)
+            chTop.Position = UDim2.new(0.5, 0, 0.5, -gap)
+            chBottom.Size = UDim2.new(0, 2, 0, sz)
+            chBottom.Position = UDim2.new(0.5, 0, 0.5, gap)
+            chLeft.Size = UDim2.new(0, sz, 0, 2)
+            chLeft.Position = UDim2.new(0.5, -gap, 0.5, 0)
+            chRight.Size = UDim2.new(0, sz, 0, 2)
+            chRight.Position = UDim2.new(0.5, gap, 0.5, 0)
+        end
+
+        if not Config.ESPTracers and not Config.ESPSkeletonOn then return end
+        local myChar = getCharacter(LocalPlayer)
+        local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+        if not myRoot then return end
+
+        for _, entry in pairs(PlayerESPRegistry) do
+            if entry.isVisibleNow and entry.activePos then
+                if Config.ESPTracers then
+                    local tPos = (entry.root and entry.root.Parent) and entry.root.Position or entry.activePos
+                    entry.line.Visible = true
+                    entry.line.Length = (tPos - myRoot.Position).Magnitude
+                    entry.line.CFrame = CFrame.new(myRoot.Position - Vector3.new(0, 2.5, 0), tPos)
+                else
+                    entry.line.Visible = false
+                end
+
+                if Config.ESPSkeletonOn and entry.char and entry.char.Parent then
+                    local head = entry.char:FindFirstChild("Head")
+                    local torso = entry.char:FindFirstChild("UpperTorso") or entry.char:FindFirstChild("Torso")
+                    local lArm = entry.char:FindFirstChild("LeftUpperArm") or entry.char:FindFirstChild("Left Arm")
+                    local rArm = entry.char:FindFirstChild("RightUpperArm") or entry.char:FindFirstChild("Right Arm")
+                    if head and torso then
+                        entry.skelLine1.Visible = true
+                        entry.skelLine1.Length = (head.Position - torso.Position).Magnitude
+                        entry.skelLine1.CFrame = CFrame.new(head.Position, torso.Position)
+                    else
+                        entry.skelLine1.Visible = false
+                    end
+                    if lArm and rArm then
+                        entry.skelLine2.Visible = true
+                        entry.skelLine2.Length = (lArm.Position - rArm.Position).Magnitude
+                        entry.skelLine2.CFrame = CFrame.new(lArm.Position, rArm.Position)
+                    else
+                        entry.skelLine2.Visible = false
+                    end
+                else
+                    entry.skelLine1.Visible = false
+                    entry.skelLine2.Visible = false
+                end
             else
                 entry.line.Visible = false
+                entry.skelLine1.Visible = false
+                entry.skelLine2.Visible = false
             end
         end
-    end
-end))
+    end))
+end
 
 -- Teleport Секция
 createFeatureCard(teleportTab, "TweenTP", {
@@ -4092,6 +5190,83 @@ end)
 createButton(teleportTab, "HopEmptyServerBtn", function()
     JoinLowestPlayerServer()
 end)
+
+createFeatureCard(teleportTab, "OrbitPlayerOn", {
+    sub = {
+        { type = "number", key = "OrbitRadius", min = 2, max = 50 },
+        { type = "number", key = "OrbitSpeed", min = 1, max = 30 }
+    }
+})
+
+createFeatureCard(teleportTab, "AutoCollectOrbs", {
+    sub = {
+        { type = "number", key = "CollectRadius", min = 5, max = 150 }
+    }
+})
+
+do
+    local orbitAngle = 0
+    table.insert(connections, RunService.Heartbeat:Connect(function(dt)
+        if not running or not Config.OrbitPlayerOn then return end
+        local myChar = getCharacter(LocalPlayer)
+        local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+        if not myRoot then return end
+
+        local targetRoot = nil
+        local minDist = math.huge
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer then
+                local c = getCharacter(p)
+                local r = c and c:FindFirstChild("HumanoidRootPart")
+                local h = c and c:FindFirstChildOfClass("Humanoid")
+                if r and h and h.Health > 0 then
+                    local d = (r.Position - myRoot.Position).Magnitude
+                    if d < minDist then
+                        minDist = d
+                        targetRoot = r
+                    end
+                end
+            end
+        end
+
+        if targetRoot then
+            orbitAngle = orbitAngle + (dt * (Config.OrbitSpeed or 4))
+            local rad = Config.OrbitRadius or 8
+            local offset = Vector3.new(math.cos(orbitAngle) * rad, 1.5, math.sin(orbitAngle) * rad)
+            myRoot.AssemblyLinearVelocity = Vector3.zero
+            myRoot.CFrame = CFrame.lookAt(targetRoot.Position + offset, targetRoot.Position)
+        end
+    end))
+
+    table.insert(threads, task.spawn(function()
+        while running do
+            task.wait(0.25)
+            if Config.AutoCollectOrbs then
+                local myChar = getCharacter(LocalPlayer)
+                local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+                if myRoot and firetouchinterest then
+                    local rad = Config.CollectRadius or 35
+                    for _, obj in ipairs(Workspace:GetDescendants()) do
+                        if obj:IsA("TouchTransmitter") and obj.Parent and obj.Parent:IsA("BasePart") then
+                            local part = obj.Parent
+                            local nl = part.Name:lower()
+                            local pl = part.Parent and part.Parent.Name:lower() or ""
+                            if nl:find("coin") or nl:find("orb") or nl:find("cash") or nl:find("money") or nl:find("gem") or nl:find("star") or nl:find("drop")
+                                or pl:find("coin") or pl:find("orb") or pl:find("drop") or pl:find("collect") then
+                                if (part.Position - myRoot.Position).Magnitude <= rad then
+                                    pcall(function()
+                                        firetouchinterest(myRoot, part, 0)
+                                        firetouchinterest(myRoot, part, 1)
+                                    end)
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end))
+end
 
 table.insert(connections, UserInputService.InputBegan:Connect(function(input, gpe)
     if not gpe and Config.ClickTP and input.UserInputType == Enum.UserInputType.MouseButton1 then
@@ -6784,6 +7959,597 @@ do
 end
 
 -----------------------------------------------------------
+-- РЕЖИМ 1: DOORS + ЖЁСТКИЙ ОБХОД АНТИ-ЧИТА DOORS
+-----------------------------------------------------------
+local clearAllDoorsVisuals, disconnectDoorsListener, buildDoorsMode
+do
+    local DoorsVisuals = {}
+    local DoorsConn = nil
+    local isDoorsScanning = false
+
+    clearAllDoorsVisuals = function()
+        for _, v in pairs(DoorsVisuals) do
+            pcall(function()
+                if v.HL then v.HL:Destroy() end
+                if v.BB then v.BB:Destroy() end
+            end)
+        end
+        table.clear(DoorsVisuals)
+    end
+
+    disconnectDoorsListener = function()
+        if DoorsConn then
+            pcall(function() DoorsConn:Disconnect() end)
+            DoorsConn = nil
+        end
+    end
+
+    local function registerDoorsEntity(obj)
+        if not obj or not obj.Parent or DoorsVisuals[obj] then return end
+        local nl = obj.Name:lower()
+        local labelTxt = nil
+        local col = nil
+
+        if nl == "door" and obj.Parent and obj.Parent:IsA("Model") then
+            labelTxt = "🚪 ДВЕРЬ"
+            col = Color3.fromRGB(74, 222, 128)
+        elseif nl == "keyobtain" or nl == "leverforgate" or nl == "libraryhintpaper" or nl == "fuseobtain" or nl == "breakerpolepickup" then
+            labelTxt = "🔑 " .. obj.Name:upper()
+            col = Color3.fromRGB(251, 191, 36)
+        end
+
+        if labelTxt and col then
+            local part = getTargetPart(obj)
+            if part then
+                local hl = Instance.new("Highlight")
+                hl.Name = "Doors_HL"
+                hl.Adornee = obj
+                hl.FillColor = col
+                hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+                hl.FillTransparency = 0.45
+                hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+                hl.Parent = EspContainer
+
+                local bb = Instance.new("BillboardGui")
+                bb.Name = "Doors_Tag"
+                bb.Adornee = part
+                bb.Size = UDim2.new(0, 150, 0, 30)
+                bb.StudsOffset = Vector3.new(0, 2.2, 0)
+                bb.AlwaysOnTop = true
+                bb.MaxDistance = 1500
+                bb.Parent = EspContainer
+
+                local lbl = Instance.new("TextLabel", bb)
+                lbl.Size = UDim2.new(1, 0, 1, 0)
+                lbl.BackgroundTransparency = 1
+                lbl.Text = labelTxt
+                lbl.TextColor3 = col
+                lbl.Font = Enum.Font.GothamBold
+                lbl.TextSize = 10
+                lbl.TextStrokeTransparency = 0.15
+
+                DoorsVisuals[obj] = { HL = hl, BB = bb }
+            end
+        end
+    end
+
+    local function scanDoorsRoomsAsync()
+        if isDoorsScanning then return end
+        isDoorsScanning = true
+        task.spawn(function()
+            local curRooms = Workspace:FindFirstChild("CurrentRooms")
+            if curRooms then
+                for _, desc in ipairs(curRooms:GetDescendants()) do
+                    if not running or Config.ActiveGameMode ~= "Doors" then
+                        isDoorsScanning = false
+                        return
+                    end
+                    if Config.DoorsDoorESP then
+                        registerDoorsEntity(desc)
+                    end
+                end
+            end
+            isDoorsScanning = false
+        end)
+    end
+
+    table.insert(connections, RunService.RenderStepped:Connect(function()
+        if not running or Config.ActiveGameMode ~= "Doors" then return end
+
+        if Config.DoorsAutoScreech then
+            local cam = Workspace.CurrentCamera
+            local screech = cam and cam:FindFirstChild("Screech") or Workspace:FindFirstChild("Screech")
+            if screech then
+                local sPart = getTargetPart(screech)
+                if sPart and cam then
+                    cam.CFrame = CFrame.new(cam.CFrame.Position, sPart.Position)
+                end
+            end
+        end
+
+        if Config.DoorsAvoidEyes then
+            local eyes = Workspace:FindFirstChild("Eyes") or Workspace:FindFirstChild("Lookman")
+            if eyes then
+                local cam = Workspace.CurrentCamera
+                if cam then
+                    local look = cam.CFrame.LookVector
+                    if look.Y > -0.45 then
+                        local downLook = Vector3.new(look.X, -0.75, look.Z).Unit
+                        cam.CFrame = CFrame.new(cam.CFrame.Position, cam.CFrame.Position + downLook)
+                    end
+                end
+            end
+        end
+    end))
+
+    table.insert(threads, task.spawn(function()
+        while running do
+            task.wait(0.25)
+            if Config.ActiveGameMode == "Doors" then
+                pcall(function()
+                    if Config.DoorsNoDarkness then
+                        Lighting.Brightness = 2
+                        Lighting.Ambient = Color3.fromRGB(185, 185, 195)
+                        Lighting.FogEnd = 100000
+                    end
+
+                    local myChar = getCharacter(LocalPlayer)
+                    local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+
+                    if Config.DoorsEntityAlert then
+                        local activeMonsters = {}
+                        for _, child in ipairs(Workspace:GetChildren()) do
+                            local nl = child.Name:lower()
+                            if nl:find("rush") or nl:find("ambush") or nl:find("eyes") or nl:find("figure") or nl:find("seek") or nl:find("halt") then
+                                local mPart = getTargetPart(child)
+                                local dist = (myRoot and mPart) and math.floor((mPart.Position - myRoot.Position).Magnitude) or 0
+                                table.insert(activeMonsters, { name = child.Name, dist = dist, isRush = (nl:find("rush") or nl:find("ambush")) })
+                            end
+                        end
+
+                        if #activeMonsters > 0 then
+                            local lines = { "<font color='#F87171'><b>⚠ ВНИМАНИЕ! ОБНАРУЖЕН МОНСТР:</b></font>\n" }
+                            local needHide = false
+                            for _, m in ipairs(activeMonsters) do
+                                lines[#lines + 1] = string.format("👹 <b>%s</b> — дистанция: <font color='#FBBF24'><b>%dm</b></font>", m.name, m.dist)
+                                if m.isRush and m.dist < 220 then
+                                    needHide = true
+                                end
+                            end
+                            if needHide then
+                                lines[#lines + 1] = "\n<font color='#4ADE80'><b>▶ НЕМЕДЛЕННО ПРЯЧЬСЯ В ШКАФ!</b></font>"
+                                if Config.DoorsAutoCloset and myRoot then
+                                    local curRooms = Workspace:FindFirstChild("CurrentRooms")
+                                    if curRooms then
+                                        for _, desc in ipairs(curRooms:GetDescendants()) do
+                                            if desc:IsA("ProximityPrompt") and desc.Enabled then
+                                                local pn = desc.Parent and desc.Parent.Parent and desc.Parent.Parent.Name:lower() or ""
+                                                if pn:find("wardrobe") or pn:find("closet") or pn:find("bed") then
+                                                    local pPart = getTargetPart(desc.Parent)
+                                                    if pPart and (pPart.Position - myRoot.Position).Magnitude <= 18 then
+                                                        triggerPrompt(desc)
+                                                        break
+                                                    end
+                                                end
+                                            end
+                                        end
+                                    end
+                                end
+                            end
+                            showModeHUD("DOORS • РАДАР МОНСТРОВ", table.concat(lines, "\n"))
+                        else
+                            showModeHUD("DOORS • МОНИТОРИНГ", "<font color='#4ADE80'>✔ Путь чист — монстров рядом нет</font>\nЩит анти-чита DOORS: <b>АКТИВЕН</b>")
+                        end
+                    end
+                end)
+            end
+        end
+    end))
+
+    buildDoorsMode = function(parent)
+        createFeatureCard(parent, "DoorsACShield")
+        createFeatureCard(parent, "DoorsEntityAlert", {
+            callback = function(state)
+                if not state then modeHUD.Visible = false end
+            end
+        })
+        createFeatureCard(parent, "DoorsDoorESP", {
+            callback = function(state)
+                if state then scanDoorsRoomsAsync() else clearAllDoorsVisuals() end
+            end
+        })
+        createFeatureCard(parent, "DoorsAutoScreech")
+        createFeatureCard(parent, "DoorsAvoidEyes")
+        createFeatureCard(parent, "DoorsAutoCloset")
+        createFeatureCard(parent, "DoorsNoDarkness")
+
+        if Config.DoorsDoorESP then
+            scanDoorsRoomsAsync()
+        end
+        DoorsConn = Workspace.DescendantAdded:Connect(function(desc)
+            if running and Config.ActiveGameMode == "Doors" and Config.DoorsDoorESP then
+                task.defer(function()
+                    registerDoorsEntity(desc)
+                end)
+            end
+        end)
+    end
+end
+
+-----------------------------------------------------------
+-- РЕЖИМ 2: BLOXSTRIKE + ЖЁСТКИЙ ОБХОД АНТИ-ЧИТА BLOXSTRIKE
+-----------------------------------------------------------
+local clearAllBSVisuals, buildBloxStrikeMode
+do
+    local BSBombVisuals = {}
+
+    clearAllBSVisuals = function()
+        for _, v in pairs(BSBombVisuals) do
+            pcall(function()
+                if v.HL then v.HL:Destroy() end
+                if v.BB then v.BB:Destroy() end
+            end)
+        end
+        table.clear(BSBombVisuals)
+    end
+
+    table.insert(threads, task.spawn(function()
+        while running do
+            task.wait(0.2)
+            if Config.ActiveGameMode == "BloxStrike" then
+                pcall(function()
+                    if Config.BSNoFlashSmoke then
+                        local pg = LocalPlayer:FindFirstChild("PlayerGui")
+                        if pg then
+                            for _, g in ipairs(pg:GetDescendants()) do
+                                if g:IsA("Frame") and g.Visible and g.BackgroundColor3 == Color3.new(1, 1, 1) and g.Size.X.Scale >= 0.9 then
+                                    g.Visible = false
+                                end
+                            end
+                        end
+                        for _, eff in ipairs(Lighting:GetChildren()) do
+                            if eff:IsA("ColorCorrectionEffect") and eff.Brightness > 0.4 then
+                                eff.Brightness = 0
+                            end
+                        end
+                        for _, obj in ipairs(Workspace:GetChildren()) do
+                            if obj.Name:lower():find("smoke") then
+                                for _, d in ipairs(obj:GetDescendants()) do
+                                    if d:IsA("ParticleEmitter") then
+                                        d.Enabled = false
+                                    elseif d:IsA("BasePart") then
+                                        d.Transparency = 0.92
+                                    end
+                                end
+                            end
+                        end
+                    end
+
+                    if Config.BSNoRecoilSpread then
+                        local char = getCharacter(LocalPlayer)
+                        local tool = char and char:FindFirstChildOfClass("Tool")
+                        if tool then
+                            for _, attr in ipairs({"Recoil", "Spread", "Kickback", "Bloom"}) do
+                                if tool:GetAttribute(attr) ~= nil then
+                                    tool:SetAttribute(attr, 0)
+                                end
+                            end
+                            for _, d in ipairs(tool:GetDescendants()) do
+                                if (d:IsA("NumberValue") or d:IsA("IntValue")) then
+                                    local nl = d.Name:lower()
+                                    if nl:find("recoil") or nl:find("spread") or nl:find("kick") or nl:find("bloom") then
+                                        d.Value = 0
+                                    end
+                                end
+                            end
+                        end
+                    end
+
+                    for obj, vis in pairs(BSBombVisuals) do
+                        if not Config.BSBombESP or not obj.Parent then
+                            pcall(function()
+                                if vis.HL then vis.HL:Destroy() end
+                                if vis.BB then vis.BB:Destroy() end
+                            end)
+                            BSBombVisuals[obj] = nil
+                        end
+                    end
+
+                    if Config.BSBombESP then
+                        for _, obj in ipairs(Workspace:GetChildren()) do
+                            local nl = obj.Name:lower()
+                            if nl == "c4" or nl:find("plantedbomb") or nl:find("bomb_planted") then
+                                local part = getTargetPart(obj)
+                                if part and not BSBombVisuals[obj] then
+                                    local hl = Instance.new("Highlight")
+                                    hl.Adornee = obj
+                                    hl.FillColor = Color3.fromRGB(239, 68, 68)
+                                    hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+                                    hl.FillTransparency = 0.25
+                                    hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+                                    hl.Parent = EspContainer
+
+                                    local bb = Instance.new("BillboardGui")
+                                    bb.Adornee = part
+                                    bb.Size = UDim2.new(0, 160, 0, 34)
+                                    bb.StudsOffset = Vector3.new(0, 2.5, 0)
+                                    bb.AlwaysOnTop = true
+                                    bb.Parent = EspContainer
+
+                                    local lbl = Instance.new("TextLabel", bb)
+                                    lbl.Size = UDim2.new(1, 0, 1, 0)
+                                    lbl.BackgroundTransparency = 1
+                                    lbl.Text = "💣 БОМБА (C4)"
+                                    lbl.TextColor3 = Color3.fromRGB(248, 113, 113)
+                                    lbl.Font = Enum.Font.GothamBold
+                                    lbl.TextSize = 11
+                                    lbl.TextStrokeTransparency = 0.1
+
+                                    BSBombVisuals[obj] = { HL = hl, BB = bb, Label = lbl, Part = part }
+                                end
+                            end
+                        end
+                    end
+                end)
+            end
+        end
+    end))
+
+    table.insert(connections, RunService.Heartbeat:Connect(function()
+        if not running or Config.ActiveGameMode ~= "BloxStrike" or not Config.BSBunnyHop then return end
+        if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+            local char = getCharacter(LocalPlayer)
+            local root = char and char:FindFirstChild("HumanoidRootPart")
+            local hum = char and char:FindFirstChildOfClass("Humanoid")
+            if root and hum then
+                if hum.FloorMaterial ~= Enum.Material.Air then
+                    hum:ChangeState(Enum.HumanoidStateType.Jumping)
+                end
+                if hum.MoveDirection.Magnitude > 0.05 then
+                    local dir = Vector3.new(hum.MoveDirection.X, 0, hum.MoveDirection.Z).Unit
+                    local cur = root.AssemblyLinearVelocity
+                    root.AssemblyLinearVelocity = Vector3.new(dir.X * 28, cur.Y, dir.Z * 28)
+                end
+            end
+        end
+    end))
+
+    buildBloxStrikeMode = function(parent)
+        createFeatureCard(parent, "BloxStrikeACShield")
+        createFeatureCard(parent, "BSEnemyESP", {
+            callback = function(state)
+                Config.ESPOn = state
+                Config.ESPTagsOn = state
+                Config.ESPTeamCheck = true
+            end
+        })
+        createFeatureCard(parent, "BSSilentAim", {
+            sub = {
+                { type = "number", key = "BSFOV", min = 15, max = 600 },
+                { type = "number", key = "BSHeadChance", min = 1, max = 100 }
+            }
+        })
+        createFeatureCard(parent, "BSNoRecoilSpread")
+        createFeatureCard(parent, "BSNoFlashSmoke")
+        createFeatureCard(parent, "BSBombESP", {
+            callback = function(state)
+                if not state then clearAllBSVisuals() end
+            end
+        })
+        createFeatureCard(parent, "BSBunnyHop")
+    end
+end
+
+-----------------------------------------------------------
+-- РЕЖИМ 3: MURDER MYSTERY 2 (MM2) + ЖЁСТКИЙ ОБХОД АНТИ-ЧИТА MM2
+-----------------------------------------------------------
+local clearAllMM2Visuals, buildMM2Mode
+do
+    local MM2RoleHighlights = {}
+    local MM2GunVisual = nil
+
+    clearAllMM2Visuals = function()
+        for _, hl in pairs(MM2RoleHighlights) do
+            pcall(function() hl:Destroy() end)
+        end
+        table.clear(MM2RoleHighlights)
+        if MM2GunVisual then
+            pcall(function()
+                if MM2GunVisual.HL then MM2GunVisual.HL:Destroy() end
+                if MM2GunVisual.BB then MM2GunVisual.BB:Destroy() end
+            end)
+            MM2GunVisual = nil
+        end
+    end
+
+    local function detectMM2PlayerRole(player)
+        local char = getCharacter(player)
+        local bp = player:FindFirstChild("Backpack")
+        local function hasItem(nameLow)
+            if char then
+                for _, c in ipairs(char:GetChildren()) do
+                    if c:IsA("Tool") and c.Name:lower():find(nameLow) then return true end
+                end
+            end
+            if bp then
+                for _, c in ipairs(bp:GetChildren()) do
+                    if c:IsA("Tool") and c.Name:lower():find(nameLow) then return true end
+                end
+            end
+            return false
+        end
+        if hasItem("knife") then return "Murderer" end
+        if hasItem("gun") or hasItem("revolver") then return "Sheriff" end
+        return "Innocent"
+    end
+
+    table.insert(threads, task.spawn(function()
+        while running do
+            task.wait(0.35)
+            if Config.ActiveGameMode == "MurderMystery2" then
+                pcall(function()
+                    local murdererName = "Неизвестен"
+                    local sheriffName = "Неизвестен"
+
+                    for _, p in ipairs(Players:GetPlayers()) do
+                        if p ~= LocalPlayer then
+                            local role = detectMM2PlayerRole(p)
+                            if role == "Murderer" then murdererName = p.DisplayName end
+                            if role == "Sheriff" then sheriffName = p.DisplayName end
+
+                            local char = getCharacter(p)
+                            if Config.MM2RoleESP and char and char.Parent then
+                                local hl = MM2RoleHighlights[p]
+                                if not hl or hl.Adornee ~= char or not hl.Parent then
+                                    if hl then pcall(function() hl:Destroy() end) end
+                                    hl = Instance.new("Highlight")
+                                    hl.Name = "MM2_Role_HL"
+                                    hl.Adornee = char
+                                    hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+                                    hl.FillTransparency = 0.35
+                                    hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+                                    hl.Parent = EspContainer
+                                    MM2RoleHighlights[p] = hl
+                                end
+                                if role == "Murderer" then
+                                    hl.FillColor = Color3.fromRGB(239, 68, 68)
+                                elseif role == "Sheriff" then
+                                    hl.FillColor = Color3.fromRGB(59, 130, 246)
+                                else
+                                    hl.FillColor = Color3.fromRGB(34, 197, 94)
+                                end
+                            elseif MM2RoleHighlights[p] then
+                                pcall(function() MM2RoleHighlights[p]:Destroy() end)
+                                MM2RoleHighlights[p] = nil
+                            end
+                        end
+                    end
+
+                    local gunDrop = Workspace:FindFirstChild("GunDrop", true)
+                    if Config.MM2GunESP and gunDrop and gunDrop:IsA("BasePart") then
+                        if not MM2GunVisual or MM2GunVisual.Part ~= gunDrop then
+                            if MM2GunVisual then
+                                pcall(function()
+                                    if MM2GunVisual.HL then MM2GunVisual.HL:Destroy() end
+                                    if MM2GunVisual.BB then MM2GunVisual.BB:Destroy() end
+                                end)
+                            end
+                            local hl = Instance.new("Highlight")
+                            hl.Adornee = gunDrop
+                            hl.FillColor = Color3.fromRGB(56, 189, 248)
+                            hl.FillTransparency = 0.2
+                            hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+                            hl.Parent = EspContainer
+
+                            local bb = Instance.new("BillboardGui")
+                            bb.Adornee = gunDrop
+                            bb.Size = UDim2.new(0, 150, 0, 30)
+                            bb.StudsOffset = Vector3.new(0, 2, 0)
+                            bb.AlwaysOnTop = true
+                            bb.Parent = EspContainer
+
+                            local lbl = Instance.new("TextLabel", bb)
+                            lbl.Size = UDim2.new(1, 0, 1, 0)
+                            lbl.BackgroundTransparency = 1
+                            lbl.Text = "🔫 ПИСТОЛЕТ ШЕРИФА!"
+                            lbl.TextColor3 = Color3.fromRGB(56, 189, 248)
+                            lbl.Font = Enum.Font.GothamBold
+                            lbl.TextSize = 10
+                            lbl.TextStrokeTransparency = 0.1
+
+                            MM2GunVisual = { Part = gunDrop, HL = hl, BB = bb }
+                        end
+                    elseif MM2GunVisual then
+                        pcall(function()
+                            if MM2GunVisual.HL then MM2GunVisual.HL:Destroy() end
+                            if MM2GunVisual.BB then MM2GunVisual.BB:Destroy() end
+                        end)
+                        MM2GunVisual = nil
+                    end
+
+                    showModeHUD(
+                        "MURDER MYSTERY 2 • РОЛИ",
+                        string.format(
+                            "🔪 Убийца: <font color='#F87171'><b>%s</b></font>\n🔫 Шериф: <font color='#38BDF8'><b>%s</b></font>\nПистолет на земле: <b>%s</b>",
+                            murdererName, sheriffName, (gunDrop and "ДА!" or "Нет")
+                        )
+                    )
+                end)
+            end
+        end
+    end))
+
+    table.insert(threads, task.spawn(function()
+        while running do
+            if Config.ActiveGameMode == "MurderMystery2" and Config.MM2CoinFarm then
+                local myChar = getCharacter(LocalPlayer)
+                local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+                local coinContainer = Workspace:FindFirstChild("CoinContainer", true)
+                if myRoot and coinContainer then
+                    local nearestCoin = nil
+                    local minD = math.huge
+                    for _, c in ipairs(coinContainer:GetChildren()) do
+                        if c:IsA("BasePart") and c.Transparency < 0.9 then
+                            local d = (c.Position - myRoot.Position).Magnitude
+                            if d < minD and d < 250 then
+                                minD = d
+                                nearestCoin = c
+                            end
+                        end
+                    end
+                    if nearestCoin then
+                        myRoot.CFrame = CFrame.new(nearestCoin.Position + Vector3.new(0, 1.5, 0))
+                    end
+                end
+                task.wait(math.clamp(Config.MM2CoinDelay or 0.35, 0.2, 2.0))
+            else
+                task.wait(0.25)
+            end
+        end
+    end))
+
+    buildMM2Mode = function(parent)
+        createFeatureCard(parent, "MM2ACShield")
+        createFeatureCard(parent, "MM2RoleESP", {
+            callback = function(state)
+                if not state then clearAllMM2Visuals() end
+            end
+        })
+        createFeatureCard(parent, "MM2GunESP")
+        createButton(parent, "MM2GrabGunBtn", function()
+            local gunDrop = Workspace:FindFirstChild("GunDrop", true)
+            local myChar = getCharacter(LocalPlayer)
+            local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+            if gunDrop and gunDrop:IsA("BasePart") and myRoot then
+                local oldCF = myRoot.CFrame
+                myRoot.CFrame = gunDrop.CFrame
+                task.wait(0.12)
+                myRoot.CFrame = oldCF
+            end
+        end)
+        createFeatureCard(parent, "MM2CoinFarm", {
+            sub = {
+                { type = "number", key = "MM2CoinDelay", min = 0.2, max = 2 }
+            }
+        })
+        createButton(parent, "MM2ShootMurdererBtn", function()
+            for _, p in ipairs(Players:GetPlayers()) do
+                if p ~= LocalPlayer and detectMM2PlayerRole(p) == "Murderer" then
+                    local mChar = getCharacter(p)
+                    local mRoot = mChar and mChar:FindFirstChild("HumanoidRootPart")
+                    local cam = Workspace.CurrentCamera
+                    if mRoot and cam then
+                        cam.CFrame = CFrame.new(cam.CFrame.Position, mRoot.Position)
+                        performMouseClick(false)
+                    end
+                    break
+                end
+            end
+        end)
+    end
+end
+
+-----------------------------------------------------------
 -- УПРАВЛЕНИЕ ДИНАМИЧЕСКИМИ РЕЖИМАМИ ИГРЫ
 -----------------------------------------------------------
 local function clearDynamicTab()
@@ -6824,6 +8590,10 @@ local function setGameMode(modeName)
     clearAllStealVisuals()
     disconnectEHListener()
     clearAllEHVisuals()
+    disconnectDoorsListener()
+    clearAllDoorsVisuals()
+    clearAllBSVisuals()
+    clearAllMM2Visuals()
     disconnectDEListener()
     clearAllDEVisuals()
     table.clear(DECachedCheckpoints)
@@ -6858,6 +8628,15 @@ local function setGameMode(modeName)
     elseif modeName == "Emergency Hamburg" then
         Config.ActiveGameMode = "EmergencyHamburg"
         buildEmergencyHamburgMode(currentDynamicTabFrame)
+    elseif modeName == "Doors" then
+        Config.ActiveGameMode = "Doors"
+        buildDoorsMode(currentDynamicTabFrame)
+    elseif modeName == "BloxStrike" then
+        Config.ActiveGameMode = "BloxStrike"
+        buildBloxStrikeMode(currentDynamicTabFrame)
+    elseif modeName == "Murder Mystery 2" then
+        Config.ActiveGameMode = "MurderMystery2"
+        buildMM2Mode(currentDynamicTabFrame)
     end
 
     refreshAllTranslations()
@@ -6894,6 +8673,53 @@ do
     createToggle(funTab, "JesusWalk")
     createToggle(funTab, "SitSpam")
     createToggle(funTab, "RagdollSelf")
+    local deletedPartsCache = {}
+    createFeatureCard(funTab, "ClickDeleteTool")
+    createButton(funTab, "RestoreDeletedBtn", function()
+        for _, rec in ipairs(deletedPartsCache) do
+            if rec.part then
+                pcall(function()
+                    rec.part.Parent = rec.parent
+                end)
+            end
+        end
+        table.clear(deletedPartsCache)
+    end)
+
+    createFeatureCard(funTab, "AntiFlingOn")
+    createButton(funTab, "ServerHopNewBtn", function()
+        RejoinCurrentServer()
+    end)
+
+    table.insert(connections, UserInputService.InputBegan:Connect(function(input, gpe)
+        if not gpe and Config.ClickDeleteTool and input.UserInputType == Enum.UserInputType.MouseButton1 then
+            if UserInputService:IsKeyDown(Enum.KeyCode.LeftAlt) then
+                local mouse = LocalPlayer:GetMouse()
+                local targ = mouse and mouse.Target
+                if targ and targ:IsA("BasePart") and not isLocalCharPart(targ) then
+                    table.insert(deletedPartsCache, { part = targ, parent = targ.Parent })
+                    targ.Parent = nil
+                end
+            end
+        end
+    end))
+
+    table.insert(connections, RunService.Stepped:Connect(function()
+        if not running or not Config.AntiFlingOn then return end
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer then
+                local c = getCharacter(p)
+                if c then
+                    for _, part in ipairs(c:GetChildren()) do
+                        if part:IsA("BasePart") and part.CanCollide then
+                            part.CanCollide = false
+                        end
+                    end
+                end
+            end
+        end
+    end))
+
     createButton(funTab, "GetTpTool", function()
         pcall(function()
             local tool = Instance.new("Tool")
@@ -6979,7 +8805,7 @@ createDropdown(sysTab, "LangLabel", {"Русский", "English"}, function(sele
     refreshAllTranslations()
 end)
 
-createDropdown(sysTab, "ActiveGameModeLabel", {"None", "Driving Empire", "Steal or Die", "Emergency Hamburg"}, function(selected)
+createDropdown(sysTab, "ActiveGameModeLabel", {"None", "Doors", "BloxStrike", "Murder Mystery 2", "Driving Empire", "Steal or Die", "Emergency Hamburg"}, function(selected)
     setGameMode(selected)
 end)
 
@@ -7045,6 +8871,53 @@ createFeatureCard(sysTab, "StaffDetectorOn", {
 })
 
 createToggle(sysTab, "AntiAFK")
+createFeatureCard(sysTab, "ActiveArrayListOn")
+
+do
+    local arrayHUD = Instance.new("Frame", gui)
+    arrayHUD.Name = "KrestikArrayList"
+    arrayHUD.Size = UDim2.new(0, 210, 0, 240)
+    arrayHUD.Position = UDim2.new(1, -220, 0, 12)
+    arrayHUD.BackgroundTransparency = 1
+    arrayHUD.Visible = false
+    arrayHUD.ZIndex = 44
+
+    local arrText = Instance.new("TextLabel", arrayHUD)
+    arrText.Size = UDim2.new(1, 0, 1, 0)
+    arrText.BackgroundTransparency = 1
+    arrText.Font = Enum.Font.Code
+    arrText.TextSize = 10
+    arrText.TextColor3 = Color3.fromRGB(248, 113, 113)
+    arrText.TextXAlignment = Enum.TextXAlignment.Right
+    arrText.TextYAlignment = Enum.TextYAlignment.Top
+    arrText.TextStrokeTransparency = 0.2
+    arrText.RichText = true
+
+    local trackedKeys = {
+        "SpeedOn", "FlyOn", "NoClipOn", "JumpOn", "AirWalkOn", "BHopOn", "DesyncOn",
+        "WallClimbOn", "AntiVoidOn", "SwimInAirOn", "NoSlowdownOn", "AimbotOn",
+        "SilentAimOn", "Triggerbot", "HitboxOn", "AutoParryOn", "RapidFireOn",
+        "NoRecoilOn", "ReachOn", "VehicleSpeedOn", "VehicleFlyOn", "ESPOn",
+        "FreeCamOn", "WorldVisualsOn", "Fullbright", "TweenTP", "ClickTP",
+        "OrbitPlayerOn", "AutoCollectOrbs", "AntiFlingOn"
+    }
+
+    table.insert(threads, task.spawn(function()
+        while running do
+            task.wait(0.35)
+            arrayHUD.Visible = Config.ActiveArrayListOn
+            if Config.ActiveArrayListOn then
+                local activeLines = { "<font color='#FFFFFF'><b>KRESTIK HUB</b></font>" }
+                for _, k in ipairs(trackedKeys) do
+                    if Config[k] == true then
+                        activeLines[#activeLines + 1] = "• " .. langStr(k)
+                    end
+                end
+                arrText.Text = table.concat(activeLines, "\n")
+            end
+        end
+    end))
+end
 
 -- Детектор админов, модераторов и разработчиков игры
 do
@@ -7336,6 +9209,10 @@ local function unloadHubCleanly()
         clearAllStealVisuals()
         disconnectEHListener()
         clearAllEHVisuals()
+        disconnectDoorsListener()
+        clearAllDoorsVisuals()
+        clearAllBSVisuals()
+        clearAllMM2Visuals()
         disconnectDEListener()
         clearAllDEVisuals()
         DEActiveRunToken = DEActiveRunToken + 1
