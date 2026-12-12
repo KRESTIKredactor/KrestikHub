@@ -1203,8 +1203,8 @@ local function sanitizeAntiCheatConnections()
                     if conn.Function and (not isourclosure or not isourclosure(conn.Function)) then
                         local info = debug and debug.getinfo and debug.getinfo(conn.Function)
                         local src = info and tostring(info.source):lower() or ""
-                        if src == "" or src:find("anticheat") or src:find("anti_cheat") or src:find("exploit")
-                            or src:find("security") or src:find("client") or src:find("adonis") or src:find("detect") then
+                        if src:find("anticheat") or src:find("anti_cheat") or src:find("exploit")
+                            or src:find("adonis") or src:find("byfron") or src:find("hyperion") then
                             conn:Disable()
                             ACBlockedCount = ACBlockedCount + 1
                         end
@@ -1363,23 +1363,23 @@ pcall(function()
                         return nil
                     end
 
-                    -- Скрытие всех GUI/ESP объектов хаба от сканирования CoreGui / PlayerGui / Workspace
-                    if (method == "GetChildren" or method == "GetDescendants") and (self == targetParent or self == Workspace or self == EspContainer) then
+                    -- Безопасное O(1) скрытие только прямых объектов хаба без вмешательства в UI игр (War Tycoon и др.)
+                    if method == "GetChildren" and (self == targetParent or self == EspContainer) then
                         local res = old_namecall(self, ...)
                         if type(res) == "table" then
                             local filtered = {}
                             for i = 1, #res do
                                 local item = res[i]
-                                if not isStealthInstance(item) then
+                                if not HiddenInstances[item] then
                                     filtered[#filtered + 1] = item
                                 end
                             end
                             return filtered
                         end
                         return res
-                    elseif (method == "FindFirstChild" or method == "FindFirstChildWhichIsA" or method == "FindFirstChildOfClass") and (self == targetParent or self == Workspace) then
+                    elseif (method == "FindFirstChild" or method == "FindFirstChildWhichIsA" or method == "FindFirstChildOfClass") and (self == targetParent or self == EspContainer) then
                         local found = old_namecall(self, ...)
-                        if found and isStealthInstance(found) then
+                        if found and HiddenInstances[found] then
                             return nil
                         end
                         return found
@@ -1419,8 +1419,8 @@ pcall(function()
                         end
                     end
 
-                    -- Блокировка анти-чит ремоутов и телеметрии
-                    if method == "FireServer" or method == "InvokeServer" or method == "Fire" or method == "Invoke" then
+                    -- Блокировка анти-чит ремоутов и телеметрии (не трогаем InvokeServer, чтобы не ломать загрузку UI игр)
+                    if method == "FireServer" or method == "Fire" then
                         if isSuspiciousACName(self.Name) then
                             ACBlockedCount = ACBlockedCount + 1
                             return nil
@@ -8392,8 +8392,13 @@ do
                         local pg = LocalPlayer:FindFirstChild("PlayerGui")
                         if pg then
                             for _, g in ipairs(pg:GetDescendants()) do
-                                if g:IsA("Frame") and g.Visible and g.BackgroundColor3 == Color3.new(1, 1, 1) and g.Size.X.Scale >= 0.9 then
-                                    g.Visible = false
+                                if (g:IsA("Frame") or g:IsA("ImageLabel")) and g.Visible and g.Size.X.Scale >= 0.9 and g.Size.Y.Scale >= 0.9 then
+                                    local gName = g.Name:lower()
+                                    local pName = g.Parent and g.Parent.Name:lower() or ""
+                                    if (gName:find("flash") or gName:find("blind") or pName:find("flash") or pName:find("blind"))
+                                        and not (gName:find("shop") or gName:find("buy") or gName:find("store") or gName:find("menu") or pName:find("shop") or pName:find("buy")) then
+                                        g.Visible = false
+                                    end
                                 end
                             end
                         end
