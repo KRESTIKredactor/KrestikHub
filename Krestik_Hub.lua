@@ -126,7 +126,8 @@ local Config = {
     -- Отдельная таблица/радар игроков (ESP HUD до 50 игроков)
     ESPPlayersHUD = false,
 
-    -- Настройки Emergency Hamburg (Только визуальный ESP камер скорости — 100% безопасно для анти-чита)
+    -- Настройки Emergency Hamburg (Обновлённый щит анти-чита + точный ESP камер, лута и касс)
+    EHACShield = true,
     EHCameraESP = true,
     EHCameraLimit = true,
     EHCameraAlertHUD = true,
@@ -453,6 +454,7 @@ local Translations = {
         WorldAmbient = "Ambient Color Theme",
 
         -- Emergency Hamburg additions EN
+        EHACShield = "Emergency Hamburg AC Shield (Updated)",
         EHItemESP = "Loot, Containers & Cash Register ESP",
         EHItemRadius = "Loot Scan Radius (Studs)",
 
@@ -722,7 +724,8 @@ local Translations = {
         WorldAmbient = "Цветовой фильтр мира",
 
         -- Emergency Hamburg additions RU
-        EHItemESP = "ESP Лута, Контейнеров и Касс ($)",
+        EHACShield = "Жёсткий обход анти-чита EH (Обновлён)",
+        EHItemESP = "ESP Лута контейнеров и Касс ($)",
         EHItemRadius = "Радиус поиска лута (Studs)",
 
         -- System additions RU
@@ -1073,6 +1076,8 @@ local function isSuspiciousACName(rawName)
         or name:find("clientflag") or name:find("hitverify") or name:find("recoilcheck")
         or name:find("spreadcheck") or name:find("coinfarm") or name:find("nocliptrap")
         or name:find("emoteglitch") or name:find("votekicklog") or name:find("speedexploit")
+        or name:find("eh_ac") or name:find("securityreport") or name:find("anticheatreport")
+        or name:find("exploitlog") or name:find("clientcheck") or name:find("integritycheck")
 end
 
 local function sanitizeAntiCheatConnections()
@@ -1155,7 +1160,7 @@ pcall(function()
 
         local old_index
         old_index = hookmetamethod(game, "__index", newcclosure(function(self, key)
-            if running and Config.AntiCheatBypass and not checkcaller() then
+            if running and (Config.AntiCheatBypass or (Config.ActiveGameMode == "EmergencyHamburg" and Config.EHACShield)) and not checkcaller() then
                 if self == LocalPlayer and (key == "Kick" or key == "kick") then
                     ACBlockedCount = ACBlockedCount + 1
                     return dummyKickFn
@@ -1236,7 +1241,7 @@ pcall(function()
 
         local old_newindex
         old_newindex = hookmetamethod(game, "__newindex", newcclosure(function(self, key, value)
-            if running and Config.AntiCheatBypass and not checkcaller() then
+            if running and (Config.AntiCheatBypass or (Config.ActiveGameMode == "EmergencyHamburg" and Config.EHACShield)) and not checkcaller() then
                 if key == "CanCollide" and value == true then
                     if (Config.DERecordActive or Config.VehicleFlyOn) and CachedVehiclePartSet[self] then
                         return
@@ -1260,7 +1265,7 @@ pcall(function()
         local old_namecall
         old_namecall = hookmetamethod(game, "__namecall", newcclosure(function(self, ...)
             local method = getnamecallmethod()
-            if running and Config.AntiCheatBypass and not checkcaller() then
+            if running and (Config.AntiCheatBypass or (Config.ActiveGameMode == "EmergencyHamburg" and Config.EHACShield)) and not checkcaller() then
                 if typeof(self) == "Instance" then
                     if self == LocalPlayer and (method == "Kick" or method == "kick") then
                         ACBlockedCount = ACBlockedCount + 1
@@ -7484,7 +7489,6 @@ do
         local pl = inst.Parent and inst.Parent.Name:lower() or ""
         local gpl = (inst.Parent and inst.Parent.Parent) and inst.Parent.Parent.Name:lower() or ""
 
-        -- Исключаем ручные радары в руках полицейских и интерфейсы
         if nl:find("hand") or nl:find("gun") or nl:find("pistol") or nl:find("cctv") or nl:find("security") or nl:find("phone") then
             return
         end
@@ -7506,7 +7510,6 @@ do
             end
         end
 
-        -- Если это огромная папка со всеми камерами, сканируем её детей по отдельности
         if entity:IsA("Folder") or (entity:IsA("Model") and #entity:GetChildren() > 25) then
             return
         end
@@ -7516,7 +7519,6 @@ do
         local part = getTargetPart(entity)
         if not part or not part.Parent then return end
 
-        -- Проверяем, что рядом нет игрока-владельца (не ручной радар в рюкзаке)
         local cur = entity.Parent
         while cur and cur ~= Workspace do
             if cur:FindFirstChildOfClass("Humanoid") or cur:IsA("Backpack") then
@@ -7585,64 +7587,100 @@ do
         return itemName, cashAmount
     end
 
-    -- Регистрация предметов из взорванных контейнеров, дропов, банкоматов и касс (Cash Registers)
+    -- Строгая регистрация ТОЛЬКО интерактивного лута (из взорванных контейнеров/дропов) и касс/сейфов/банкоматов
+    -- Исключает 100% частей кораблей, домов, стен, полов и декораций!
     local function tryRegisterEHItemNode(inst)
         if not inst or not inst.Parent then return end
         if isLocalCharPart(inst) or isLocalVehiclePart(inst) then return end
 
         local prompt = nil
+        local clickDet = nil
         local entity = nil
 
-        if inst:IsA("ProximityPrompt") or inst:IsA("ClickDetector") then
-            if inst:IsA("ProximityPrompt") then
-                prompt = inst
-            end
+        -- В Emergency Hamburg любой подбираемый лут, касса, сейф или банкомат ОБЯЗАТЕЛЬНО имеет ProximityPrompt, ClickDetector или является Tool
+        if inst:IsA("ProximityPrompt") then
+            prompt = inst
             entity = inst.Parent
-            if entity and entity.Parent and entity.Parent:IsA("Model") and entity.Parent ~= Workspace then
-                entity = entity.Parent
-            end
-        elseif inst:IsA("Tool") or inst:IsA("Model") or inst:IsA("BasePart") then
+        elseif inst:IsA("ClickDetector") then
+            clickDet = inst
+            entity = inst.Parent
+        elseif inst:IsA("Tool") then
             entity = inst
             prompt = inst:FindFirstChildWhichIsA("ProximityPrompt", true)
+        else
+            return
         end
 
-        if not entity or entity == Workspace or DiscoveredEHItems[entity] or DiscoveredEHCameras[entity] then return end
-        if entity:FindFirstChildOfClass("Humanoid") then return end
+        if not entity or entity == Workspace then return end
 
+        -- Поднимаемся до компактной модели предмета/кассы (но НЕ до огромного здания или корабля!)
+        if entity:IsA("BasePart") and entity.Parent and entity.Parent:IsA("Model") and entity.Parent ~= Workspace then
+            local parentModel = entity.Parent
+            local _, pSize = parentModel:GetBoundingBox()
+            if pSize.Magnitude <= 16 and #parentModel:GetDescendants() <= 45 then
+                entity = parentModel
+            end
+        end
+
+        if DiscoveredEHItems[entity] or DiscoveredEHCameras[entity] then return end
+        if entity:IsA("Folder") or entity:FindFirstChildOfClass("Humanoid") then return end
+
+        -- Проверка габаритов: ни один предмет лута или касса не бывает размером с дом или корабль (> 18 studs)
+        local part = getTargetPart(entity)
+        if not part or not part.Parent then return end
+        if entity:IsA("Model") then
+            local _, mSize = entity:GetBoundingBox()
+            if mSize.Magnitude > 18 then return end
+        elseif entity:IsA("BasePart") then
+            if entity.Size.Magnitude > 16 then return end
+        end
+
+        -- Исключаем предметы в инвентаре/руках игроков и внутри транспорта
         local cur = entity.Parent
         while cur and cur ~= Workspace do
-            if cur:FindFirstChildOfClass("Humanoid") or cur:IsA("Backpack") then
+            if cur:FindFirstChildOfClass("Humanoid") or cur:IsA("Backpack") or cur:FindFirstChildOfClass("VehicleSeat") then
                 return
             end
             cur = cur.Parent
         end
 
         local nl = entity.Name:lower()
-        local pl = entity.Parent and entity.Parent.Name:lower() or ""
         local act = prompt and (prompt.ActionText .. " " .. prompt.ObjectText):lower() or ""
-        local full = nl .. " " .. pl .. " " .. act
+        local full = nl .. " " .. act
 
-        -- Исключаем двери, сиденья, светофоры и заправки
-        if full:find("door") or full:find("seat") or full:find("wheel") or full:find("light") or full:find("fuel") or full:find("pump") then
+        -- Жёсткий чёрный список не-лутовых объектов (двери, сиденья, заправки, светофоры, банкоматы без ограбления, NPC, гардеробы)
+        if full:find("door") or full:find("seat") or full:find("wheel") or full:find("light")
+            or full:find("fuel") or full:find("pump") or full:find("gas") or full:find("hose")
+            or full:find("locker") or full:find("wardrobe") or full:find("uniform") or full:find("outfit")
+            or full:find("spawn") or full:find("garage") or full:find("repair") or full:find("wash")
+            or full:find("elevator") or full:find("chair") or full:find("bench") or full:find("bed")
+            or full:find("trash") or full:find("bin") or full:find("vending") or full:find("sit")
+            or full:find("enter") or full:find("exit") or full:find("drive") or full:find("talk") then
             return
         end
 
-        local isCashRegister = full:find("register") or full:find("kasse") or full:find("cashier") or full:find("till") or full:find("atm") or full:find("safe")
-        local isContainerOrDrop = full:find("container") or full:find("loot") or full:find("drop") or full:find("crate") or full:find("gold")
-            or full:find("diamond") or full:find("jewel") or full:find("electronic") or full:find("watch") or full:find("art")
-            or full:find("painting") or full:find("money") or full:find("cash") or full:find("bag") or full:find("steal") or full:find("rob")
-            or entity:GetAttribute("Loot") ~= nil or entity:GetAttribute("Cash") ~= nil or entity:GetAttribute("Value") ~= nil
+        local isCashRegister = full:find("register") or full:find("kasse") or full:find("cashier")
+            or full:find("till") or full:find("safe") or full:find("vault") or full:find("atm")
 
-        if not isCashRegister and not isContainerOrDrop then return end
+        local isLootItem = inst:IsA("Tool")
+            or full:find("loot") or full:find("drop") or full:find("gold") or full:find("bar")
+            or full:find("diamond") or full:find("jewel") or full:find("ring") or full:find("necklace")
+            or full:find("electronic") or full:find("laptop") or full:find("phone") or full:find("tablet")
+            or full:find("watch") or full:find("art") or full:find("painting") or full:find("statue")
+            or full:find("money") or full:find("cash") or full:find("bag") or full:find("duffel")
+            or full:find("steal") or full:find("rob") or full:find("collect") or full:find("take")
+            or full:find("pick up") or full:find("pickup") or full:find("grab")
+            or entity:GetAttribute("Loot") ~= nil or entity:GetAttribute("Cash") ~= nil
+            or entity:GetAttribute("Value") ~= nil or entity:GetAttribute("Worth") ~= nil
 
-        local part = getTargetPart(entity)
-        if not part or not part.Parent then return end
+        if not isCashRegister and not isLootItem then return end
 
         local itemName, cashAmount = inspectEHLootAndCash(entity, prompt)
         DiscoveredEHItems[entity] = {
             entity = entity,
             part = part,
             prompt = prompt,
+            clickDet = clickDet,
             isRegister = isCashRegister,
             name = itemName,
             cash = cashAmount
@@ -7673,9 +7711,13 @@ do
                     isEHScanning = false
                     return
                 end
-                tryRegisterEHCameraNode(descendants[i])
-                tryRegisterEHItemNode(descendants[i])
-                if i % 850 == 0 then
+                local d = descendants[i]
+                if d:IsA("ProximityPrompt") or d:IsA("ClickDetector") or d:IsA("Tool") then
+                    tryRegisterEHItemNode(d)
+                else
+                    tryRegisterEHCameraNode(d)
+                end
+                if i % 1000 == 0 then
                     task.wait()
                 end
             end
@@ -7700,7 +7742,7 @@ do
     end
 
     local function syncEHCameraVisuals()
-        if not running or Config.ActiveGameMode ~= "EmergencyHamburg" or not Config.EHCameraESP then
+        if not running or Config.ActiveGameMode ~= "EmergencyHamburg" then
             clearAllEHVisuals()
             return
         end
@@ -7709,7 +7751,7 @@ do
         local myChar = getCharacter(LocalPlayer)
         local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
 
-        -- Считаем текущую скорость машины/игрока в км/ч (в Emergency Hamburg 1 stud/s ≈ 1.1–1.25 km/h)
+        -- Считаем текущую скорость машины/игрока в км/ч (в Emergency Hamburg 1 stud/s ≈ 1.18 km/h)
         local currentKmh = 0
         local _, vehRoot = getVehicleData()
         local speedSource = vehRoot or myRoot
@@ -7722,7 +7764,7 @@ do
         for entity, vis in pairs(EHCameraVisuals) do
             local info = DiscoveredEHCameras[entity]
             local dist = (myRoot and info and info.part and info.part.Parent) and (info.part.Position - myRoot.Position).Magnitude or math.huge
-            if not entity.Parent or not info or not info.part or not info.part.Parent or dist > maxDist then
+            if not Config.EHCameraESP or not entity.Parent or not info or not info.part or not info.part.Parent or dist > maxDist then
                 pcall(function()
                     if vis.HL then vis.HL:Destroy() end
                     if vis.Box then vis.Box:Destroy() end
@@ -7743,7 +7785,7 @@ do
                     nearestCam = info
                 end
 
-                if dist <= maxDist then
+                if Config.EHCameraESP and dist <= maxDist then
                     local isDanger = (dist <= 160) and (not info.limit or currentKmh > info.limit)
                     local camColor = isDanger and Color3.fromRGB(239, 68, 68) or Color3.fromRGB(245, 158, 11)
 
@@ -7803,12 +7845,13 @@ do
             end
         end
 
-        -- Синхронизация ESP Лута из контейнеров и суммы денег в кассах (в пределах EHItemRadius)
+        -- Синхронизация ESP Лута из взорванных контейнеров и суммы денег в кассах (в пределах EHItemRadius)
         local itemMaxRadius = Config.EHItemRadius or 350
         for entity, vis in pairs(EHItemVisuals) do
             local info = DiscoveredEHItems[entity]
+            local promptDisabled = (info and info.prompt and info.prompt.Parent and not info.prompt.Enabled)
             local dist = (myRoot and info and info.part and info.part.Parent) and (info.part.Position - myRoot.Position).Magnitude or math.huge
-            if not Config.EHItemESP or not entity.Parent or not info or not info.part or not info.part.Parent or dist > itemMaxRadius then
+            if not Config.EHItemESP or not entity.Parent or not info or not info.part or not info.part.Parent or promptDisabled or dist > itemMaxRadius then
                 pcall(function()
                     if vis.HL then vis.HL:Destroy() end
                     if vis.Box then vis.Box:Destroy() end
@@ -7819,11 +7862,16 @@ do
         end
 
         if Config.EHItemESP and myRoot then
+            local activeItemHLCount = 0
+            for _, v in pairs(EHItemVisuals) do
+                if v.HL then activeItemHLCount = activeItemHLCount + 1 end
+            end
+
             for entity, info in pairs(DiscoveredEHItems) do
-                if entity.Parent and info.part and info.part.Parent then
+                local promptReady = (not info.prompt) or (info.prompt.Parent and info.prompt.Enabled)
+                if entity.Parent and info.part and info.part.Parent and promptReady then
                     local dist = (info.part.Position - myRoot.Position).Magnitude
                     if dist <= itemMaxRadius then
-                        -- Обновляем сумму кассы в реальном времени при ограблении
                         local liveName, liveCash = inspectEHLootAndCash(entity, info.prompt)
                         info.name = liveName
                         info.cash = liveCash
@@ -7831,21 +7879,25 @@ do
                         local col = info.isRegister and Color3.fromRGB(74, 222, 128) or Color3.fromRGB(56, 189, 248)
                         local vis = EHItemVisuals[entity]
                         if not vis then
-                            local hl = Instance.new("Highlight")
-                            hl.Name = "EH_Item_HL"
-                            hl.Adornee = entity
-                            hl.FillColor = col
-                            hl.OutlineColor = Color3.fromRGB(255, 255, 255)
-                            hl.FillTransparency = 0.35
-                            hl.OutlineTransparency = 0.1
-                            hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-                            hl.Parent = EspContainer
+                            local hl = nil
+                            if activeItemHLCount < 20 then
+                                hl = Instance.new("Highlight")
+                                hl.Name = "EH_Item_HL"
+                                hl.Adornee = entity
+                                hl.FillColor = col
+                                hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+                                hl.FillTransparency = 0.35
+                                hl.OutlineTransparency = 0.1
+                                hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+                                hl.Parent = EspContainer
+                                activeItemHLCount = activeItemHLCount + 1
+                            end
 
                             local bb = Instance.new("BillboardGui")
                             bb.Name = "EH_Item_Tag"
                             bb.Adornee = info.part
                             bb.Size = UDim2.new(0, 185, 0, 36)
-                            bb.StudsOffset = Vector3.new(0, 2.4, 0)
+                            bb.StudsOffset = Vector3.new(0, 2.2, 0)
                             bb.AlwaysOnTop = true
                             bb.MaxDistance = 2500
                             bb.Parent = EspContainer
@@ -7924,6 +7976,15 @@ do
     end))
 
     buildEmergencyHamburgMode = function(parent)
+        createFeatureCard(parent, "EHACShield", {
+            callback = function(state)
+                if state then
+                    sanitizeAntiCheatConnections()
+                    grantClientPhysicsAuthority()
+                end
+            end
+        })
+
         createButton(parent, "EHScanBtn", function()
             scanEmergencyHamburgCamerasAsync(true)
         end)
@@ -7931,7 +7992,14 @@ do
         createFeatureCard(parent, "EHCameraESP", {
             callback = function(state)
                 if not state then
-                    clearAllEHVisuals()
+                    for _, v in pairs(EHCameraVisuals) do
+                        pcall(function()
+                            if v.HL then v.HL:Destroy() end
+                            if v.Box then v.Box:Destroy() end
+                            if v.BB then v.BB:Destroy() end
+                        end)
+                    end
+                    table.clear(EHCameraVisuals)
                 else
                     syncEHCameraVisuals()
                 end
@@ -7963,14 +8031,23 @@ do
             }
         })
 
-        -- Сразу запускаем поиск камер, лута контейнеров и касс при открытии режима
+        sanitizeAntiCheatConnections()
+        grantClientPhysicsAuthority()
         scanEmergencyHamburgCamerasAsync(true)
         EHDescendantConn = Workspace.DescendantAdded:Connect(function(desc)
             if running and Config.ActiveGameMode == "EmergencyHamburg" then
-                task.defer(function()
-                    tryRegisterEHCameraNode(desc)
-                    tryRegisterEHItemNode(desc)
-                end)
+                if desc:IsA("ProximityPrompt") or desc:IsA("ClickDetector") or desc:IsA("Tool") then
+                    task.defer(function()
+                        tryRegisterEHItemNode(desc)
+                    end)
+                else
+                    local nl = desc.Name:lower()
+                    if nl:find("camera") or nl:find("blitzer") or nl:find("radar") or nl:find("trap") then
+                        task.defer(function()
+                            tryRegisterEHCameraNode(desc)
+                        end)
+                    end
+                end
             end
         end)
     end
