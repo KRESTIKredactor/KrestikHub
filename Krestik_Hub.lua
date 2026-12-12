@@ -248,6 +248,17 @@ local Config = {
     MM2CoinFarm = false,
     MM2CoinDelay = 0.35,
 
+    -- Режим Zach's Service Station
+    ZSSTaskESP = true,
+    ZSSStatusHUD = true,
+    ZSSAutoWork = false,
+    ZSSWorkRadius = 22,
+    ZSSAutoRefuel = true,
+    ZSSAutoJanitor = true,
+    ZSSAutoCashierStock = true,
+    ZSSAutoRepair = true,
+    ZSSAutoWalkFarm = false,
+
     SpinBot = false,
     SpinSpeed = 20,
     LowGravity = false,
@@ -551,7 +562,22 @@ local Translations = {
         MM2GrabGunBtn = "Grab Dropped Gun Now",
         MM2CoinFarm = "Safe Auto Coin Farm",
         MM2CoinDelay = "Coin Step Delay (sec)",
-        MM2ShootMurdererBtn = "Shoot Murderer (Sheriff)"
+        MM2ShootMurdererBtn = "Shoot Murderer (Sheriff)",
+
+        -- Zach's Service Station EN
+        ZSSScanBtn = "Refresh Station Tasks Scan",
+        ZSSTaskESP = "Station Tasks ESP (Fuel / Clean / Repair)",
+        ZSSStatusHUD = "Station Tasks Radar (HUD)",
+        ZSSAutoWork = "Auto-Complete Nearby Station Tasks",
+        ZSSWorkRadius = "Auto-Work Radius (Studs)",
+        ZSSAutoRefuel = "Auto-Refuel & Clean Windshields",
+        ZSSAutoJanitor = "Auto-Janitor (Stains, Trash & Windows)",
+        ZSSAutoCashierStock = "Auto-Cashier & Shelf Restock",
+        ZSSAutoRepair = "Auto-Repair Pumps & Transformer",
+        ZSSAutoWalkFarm = "Auto-Walk to Tasks (AFK Farm)",
+        ZSSTpPumpBtn = "Teleport to Gas Pumps",
+        ZSSTpRegisterBtn = "Teleport to Cash Register",
+        ZSSTpGarageBtn = "Teleport to Car Repair / Wash"
     },
     RU = {
         Title = "KRESTIK HUB V0.9",
@@ -822,7 +848,22 @@ local Translations = {
         MM2GrabGunBtn = "Подобрать пистолет сейчас",
         MM2CoinFarm = "Безопасный авто-фарм монет",
         MM2CoinDelay = "Интервал сбора монет (сек)",
-        MM2ShootMurdererBtn = "Выстрелить в Убийцу (Шериф)"
+        MM2ShootMurdererBtn = "Выстрелить в Убийцу (Шериф)",
+
+        -- Zach's Service Station RU
+        ZSSScanBtn = "Обновить скан задач заправки",
+        ZSSTaskESP = "ESP Задач заправки (Бензин / Грязь / Ремонт)",
+        ZSSStatusHUD = "Радар задач заправки (HUD)",
+        ZSSAutoWork = "Авто-выполнение задач рядом",
+        ZSSWorkRadius = "Радиус авто-работы (Studs)",
+        ZSSAutoRefuel = "Авто-заправка машин и мойка стёкол",
+        ZSSAutoJanitor = "Авто-уборщик (Пятна, мусор и окна)",
+        ZSSAutoCashierStock = "Авто-кассир и пополнение полок",
+        ZSSAutoRepair = "Авто-ремонт колонок и трансформатора",
+        ZSSAutoWalkFarm = "Авто-ходьба по задачам (AFK Фарм)",
+        ZSSTpPumpBtn = "Телепорт к бензоколонкам",
+        ZSSTpRegisterBtn = "Телепорт к кассе магазина",
+        ZSSTpGarageBtn = "Телепорт к автомойке / ремонту"
     }
 }
 
@@ -8745,6 +8786,370 @@ do
 end
 
 -----------------------------------------------------------
+-- РЕЖИМ 4: ZACH'S SERVICE STATION (АВТО-РАБОТА, ESP ЗАДАЧ И AFK ФАРМ)
+-----------------------------------------------------------
+local clearAllZSSVisuals, disconnectZSSListener, buildZachsServiceStationMode
+do
+    local ZSSVisuals = {}
+    local DiscoveredZSSTasks = {}
+    local ZSSDescendantConn = nil
+    local isZSSScanning = false
+    local lastFullZSSScanTick = 0
+
+    clearAllZSSVisuals = function()
+        for _, v in pairs(ZSSVisuals) do
+            pcall(function()
+                if v.HL then v.HL:Destroy() end
+                if v.BB then v.BB:Destroy() end
+            end)
+        end
+        table.clear(ZSSVisuals)
+    end
+
+    disconnectZSSListener = function()
+        if ZSSDescendantConn then
+            pcall(function() ZSSDescendantConn:Disconnect() end)
+            ZSSDescendantConn = nil
+        end
+    end
+
+    local function classifyZSSTaskNode(inst)
+        if not inst or not inst.Parent then return end
+        if isLocalCharPart(inst) then return end
+
+        local prompt = inst:IsA("ProximityPrompt") and inst or nil
+        local clickDet = inst:IsA("ClickDetector") and inst or nil
+        if not prompt and not clickDet then return end
+
+        local entity = inst.Parent
+        if not entity or entity == Workspace then return end
+        if entity:IsA("BasePart") and entity.Parent and entity.Parent:IsA("Model") and entity.Parent ~= Workspace then
+            local _, sz = entity.Parent:GetBoundingBox()
+            if sz.Magnitude <= 26 then
+                entity = entity.Parent
+            end
+        end
+
+        if DiscoveredZSSTasks[entity] then return end
+
+        local cur = entity.Parent
+        while cur and cur ~= Workspace do
+            if cur:FindFirstChildOfClass("Humanoid") or cur:IsA("Backpack") then
+                return
+            end
+            cur = cur.Parent
+        end
+
+        local nl = entity.Name:lower()
+        local pl = entity.Parent and entity.Parent.Name:lower() or ""
+        local act = prompt and (prompt.ActionText .. " " .. prompt.ObjectText):lower() or ""
+        local full = nl .. " " .. pl .. " " .. act
+
+        -- Исключаем сиденья, гардероб и покупку улучшений за свои деньги
+        if full:find("sit") or full:find("chair") or full:find("bench") or full:find("wardrobe")
+            or full:find("uniform") or full:find("accessory") or full:find("clothes") or full:find("retire") then
+            return
+        end
+
+        local category = nil
+        local tagLabel = nil
+        local col = nil
+
+        if full:find("repair") or full:find("fix") or full:find("broken") or full:find("transformer") or full:find("wrench") then
+            category = "Repair"
+            tagLabel = "🔧 РЕМОНТ"
+            col = Color3.fromRGB(249, 115, 22)
+        elseif full:find("fuel") or full:find("nozzle") or full:find("pump") or full:find("gas") or full:find("tank") or full:find("windshield") then
+            category = "Refuel"
+            tagLabel = "⛽ ЗАПРАВКА / СТЕКЛО"
+            col = Color3.fromRGB(239, 68, 68)
+        elseif full:find("stain") or full:find("dirt") or full:find("spill") or full:find("mop") or full:find("trash")
+            or full:find("litter") or full:find("garbage") or full:find("clean") or full:find("wipe") or full:find("window") or full:find("wash") then
+            category = "Janitor"
+            tagLabel = "🧹 УБОРКА / МУСОР"
+            col = Color3.fromRGB(56, 189, 248)
+        elseif full:find("scan") or full:find("checkout") or full:find("register") or full:find("cashier")
+            or full:find("stock") or full:find("restock") or full:find("shelf") or full:find("shelves") or full:find("box") or full:find("crate") then
+            category = "CashierStock"
+            tagLabel = "🛒 КАССА / ПОЛКА"
+            col = Color3.fromRGB(74, 222, 128)
+        end
+
+        if not category then return end
+
+        local part = getTargetPart(entity)
+        if not part or not part.Parent then return end
+
+        DiscoveredZSSTasks[entity] = {
+            entity = entity,
+            part = part,
+            prompt = prompt,
+            clickDet = clickDet,
+            category = category,
+            label = tagLabel,
+            color = col
+        }
+    end
+
+    local function scanZSSStationAsync(notifyUser)
+        if isZSSScanning then return end
+        isZSSScanning = true
+        lastFullZSSScanTick = tick()
+
+        task.spawn(function()
+            table.clear(DiscoveredZSSTasks)
+            local descendants = Workspace:GetDescendants()
+            for i = 1, #descendants do
+                if not running or Config.ActiveGameMode ~= "ZachsServiceStation" then
+                    isZSSScanning = false
+                    return
+                end
+                local d = descendants[i]
+                if d:IsA("ProximityPrompt") or d:IsA("ClickDetector") then
+                    classifyZSSTaskNode(d)
+                end
+                if i % 900 == 0 then
+                    task.wait()
+                end
+            end
+            isZSSScanning = false
+
+            if notifyUser then
+                local cnt = 0
+                for ent, _ in pairs(DiscoveredZSSTasks) do
+                    if ent.Parent then cnt = cnt + 1 end
+                end
+                game:GetService("StarterGui"):SetCore("SendNotification", {
+                    Title = "Zach's Service Station",
+                    Text = string.format("Найдено рабочих точек: %d", cnt),
+                    Duration = 3
+                })
+            end
+        end)
+    end
+
+    local function isZSSTaskActive(info)
+        if not info or not info.entity or not info.entity.Parent or not info.part or not info.part.Parent then
+            return false
+        end
+        if info.prompt then
+            if not info.prompt.Parent or not info.prompt.Enabled then
+                return false
+            end
+        end
+        return true
+    end
+
+    local function isCategoryAllowedForWork(cat)
+        if cat == "Refuel" then return Config.ZSSAutoRefuel end
+        if cat == "Janitor" then return Config.ZSSAutoJanitor end
+        if cat == "CashierStock" then return Config.ZSSAutoCashierStock end
+        if cat == "Repair" then return Config.ZSSAutoRepair end
+        return false
+    end
+
+    local function findNearestZSSTargetPart(filterKeyword)
+        local myChar = getCharacter(LocalPlayer)
+        local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+        local bestPart = nil
+        local bestDist = math.huge
+        for _, info in pairs(DiscoveredZSSTasks) do
+            if info.part and info.part.Parent then
+                local nl = (info.entity.Name .. " " .. info.category):lower()
+                if nl:find(filterKeyword) then
+                    local d = myRoot and (info.part.Position - myRoot.Position).Magnitude or 0
+                    if d < bestDist then
+                        bestDist = d
+                        bestPart = info.part
+                    end
+                end
+            end
+        end
+        return bestPart
+    end
+
+    -- Фоновый цикл: ESP задач + Радар HUD + Авто-выполнение задач рядом + Безопасная AFK-ходьба
+    table.insert(threads, task.spawn(function()
+        local lastWalkGoalTick = 0
+        while running do
+            task.wait(0.22)
+            if Config.ActiveGameMode == "ZachsServiceStation" then
+                pcall(function()
+                    if (tick() - lastFullZSSScanTick) > 12 and not isZSSScanning then
+                        scanZSSStationAsync(false)
+                    end
+
+                    local myChar = getCharacter(LocalPlayer)
+                    local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+                    local myHum = myChar and myChar:FindFirstChildOfClass("Humanoid")
+
+                    for entity, vis in pairs(ZSSVisuals) do
+                        local info = DiscoveredZSSTasks[entity]
+                        if not Config.ZSSTaskESP or not isZSSTaskActive(info) then
+                            pcall(function()
+                                if vis.HL then vis.HL:Destroy() end
+                                if vis.BB then vis.BB:Destroy() end
+                            end)
+                            ZSSVisuals[entity] = nil
+                        end
+                    end
+
+                    local counts = { Refuel = 0, Janitor = 0, CashierStock = 0, Repair = 0 }
+                    local nearestWorkInfo = nil
+                    local nearestWorkDist = math.huge
+                    local workRadius = Config.ZSSWorkRadius or 22
+                    local activeHLCount = 0
+                    for _, v in pairs(ZSSVisuals) do
+                        if v.HL then activeHLCount = activeHLCount + 1 end
+                    end
+
+                    for entity, info in pairs(DiscoveredZSSTasks) do
+                        if isZSSTaskActive(info) then
+                            counts[info.category] = (counts[info.category] or 0) + 1
+                            local dist = myRoot and (info.part.Position - myRoot.Position).Magnitude or math.huge
+
+                            if Config.ZSSTaskESP then
+                                local vis = ZSSVisuals[entity]
+                                if not vis then
+                                    local hl = nil
+                                    if activeHLCount < 22 then
+                                        hl = Instance.new("Highlight")
+                                        hl.Name = "ZSS_Task_HL"
+                                        hl.Adornee = entity
+                                        hl.FillColor = info.color
+                                        hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+                                        hl.FillTransparency = 0.4
+                                        hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+                                        hl.Parent = EspContainer
+                                        activeHLCount = activeHLCount + 1
+                                    end
+
+                                    local bb = Instance.new("BillboardGui")
+                                    bb.Name = "ZSS_Task_Tag"
+                                    bb.Adornee = info.part
+                                    bb.Size = UDim2.new(0, 175, 0, 32)
+                                    bb.StudsOffset = Vector3.new(0, 2.2, 0)
+                                    bb.AlwaysOnTop = true
+                                    bb.MaxDistance = 1200
+                                    bb.Parent = EspContainer
+
+                                    local lbl = Instance.new("TextLabel", bb)
+                                    lbl.Size = UDim2.new(1, 0, 1, 0)
+                                    lbl.BackgroundTransparency = 1
+                                    lbl.TextColor3 = info.color
+                                    lbl.Font = Enum.Font.GothamBold
+                                    lbl.TextSize = 10
+                                    lbl.TextStrokeTransparency = 0.12
+                                    lbl.TextStrokeColor3 = Color3.fromRGB(10, 10, 14)
+
+                                    vis = { HL = hl, BB = bb, Label = lbl, lastDist = -1 }
+                                    ZSSVisuals[entity] = vis
+                                end
+
+                                local dInt = math.floor(dist)
+                                if vis.lastDist ~= dInt then
+                                    vis.lastDist = dInt
+                                    vis.Label.Text = string.format("%s [%dm]", info.label, dInt)
+                                end
+                            end
+
+                            -- Авто-выполнение задач в радиусе workRadius
+                            if Config.ZSSAutoWork and myRoot and isCategoryAllowedForWork(info.category) then
+                                if dist <= workRadius then
+                                    if info.prompt and info.prompt.Enabled then
+                                        triggerPrompt(info.prompt)
+                                    elseif info.clickDet and fireclickdetector then
+                                        pcall(function() fireclickdetector(info.clickDet) end)
+                                    end
+                                end
+                                if dist < nearestWorkDist and dist < 260 then
+                                    nearestWorkDist = dist
+                                    nearestWorkInfo = info
+                                end
+                            end
+                        end
+                    end
+
+                    -- Безопасная AFK-ходьба к ближайшей активной задаче через Humanoid:MoveTo
+                    if Config.ZSSAutoWork and Config.ZSSAutoWalkFarm and myRoot and myHum and nearestWorkInfo then
+                        if nearestWorkDist > (workRadius * 0.7) and (tick() - lastWalkGoalTick) > 0.65 then
+                            lastWalkGoalTick = tick()
+                            myHum:MoveTo(nearestWorkInfo.part.Position)
+                        end
+                    end
+
+                    if Config.ZSSStatusHUD then
+                        local totalActive = counts.Refuel + counts.Janitor + counts.CashierStock + counts.Repair
+                        local workState = Config.ZSSAutoWork
+                            and (Config.ZSSAutoWalkFarm and "<font color='#4ADE80'><b>AFK АВТО-ФАРМ</b></font>" or "<font color='#38BDF8'><b>АВТО-РАБОТА РЯДОМ</b></font>")
+                            or "<font color='#9CA3AF'>Ручной режим</font>"
+                        showModeHUD(
+                            "ZACH'S SERVICE STATION • РАДАР",
+                            string.format(
+                                "Режим: %s | Активных задач: <b>%d</b>\n⛽ Заправка / Стёкла: <font color='#F87171'><b>%d</b></font>\n🧹 Уборка / Мусор: <font color='#38BDF8'><b>%d</b></font>\n🛒 Касса / Полки: <font color='#4ADE80'><b>%d</b></font>\n🔧 Ремонт оборудования: <font color='#FBBF24'><b>%d</b></font>",
+                                workState, totalActive, counts.Refuel, counts.Janitor, counts.CashierStock, counts.Repair
+                            )
+                        )
+                    end
+                end)
+            end
+        end
+    end))
+
+    buildZachsServiceStationMode = function(parent)
+        createButton(parent, "ZSSScanBtn", function()
+            scanZSSStationAsync(true)
+        end)
+
+        createFeatureCard(parent, "ZSSTaskESP", {
+            callback = function(state)
+                if not state then clearAllZSSVisuals() end
+            end,
+            sub = {
+                { type = "toggle", key = "ZSSStatusHUD", callback = function(state) if not state then modeHUD.Visible = false end end }
+            }
+        })
+
+        createFeatureCard(parent, "ZSSAutoWork", {
+            sub = {
+                { type = "number", key = "ZSSWorkRadius", min = 6, max = 60 },
+                { type = "toggle", key = "ZSSAutoRefuel" },
+                { type = "toggle", key = "ZSSAutoJanitor" },
+                { type = "toggle", key = "ZSSAutoCashierStock" },
+                { type = "toggle", key = "ZSSAutoRepair" },
+                { type = "toggle", key = "ZSSAutoWalkFarm" }
+            }
+        })
+
+        createButton(parent, "ZSSTpPumpBtn", function()
+            local p = findNearestZSSTargetPart("refuel") or findNearestZSSTargetPart("pump")
+            if p then secureMove(p.Position + Vector3.new(0, 3, 4)) end
+        end)
+
+        createButton(parent, "ZSSTpRegisterBtn", function()
+            local p = findNearestZSSTargetPart("cashier") or findNearestZSSTargetPart("register") or findNearestZSSTargetPart("scan")
+            if p then secureMove(p.Position + Vector3.new(0, 3, 3)) end
+        end)
+
+        createButton(parent, "ZSSTpGarageBtn", function()
+            local p = findNearestZSSTargetPart("repair") or findNearestZSSTargetPart("wash")
+            if p then secureMove(p.Position + Vector3.new(0, 3, 4)) end
+        end)
+
+        scanZSSStationAsync(true)
+        ZSSDescendantConn = Workspace.DescendantAdded:Connect(function(desc)
+            if running and Config.ActiveGameMode == "ZachsServiceStation" then
+                if desc:IsA("ProximityPrompt") or desc:IsA("ClickDetector") then
+                    task.defer(function()
+                        classifyZSSTaskNode(desc)
+                    end)
+                end
+            end
+        end)
+    end
+end
+
+-----------------------------------------------------------
 -- УПРАВЛЕНИЕ ДИНАМИЧЕСКИМИ РЕЖИМАМИ ИГРЫ
 -----------------------------------------------------------
 local function clearDynamicTab()
@@ -8789,6 +9194,8 @@ local function setGameMode(modeName)
     clearAllDoorsVisuals()
     clearAllBSVisuals()
     clearAllMM2Visuals()
+    disconnectZSSListener()
+    clearAllZSSVisuals()
     disconnectDEListener()
     clearAllDEVisuals()
     table.clear(DECachedCheckpoints)
@@ -8832,6 +9239,9 @@ local function setGameMode(modeName)
     elseif modeName == "Murder Mystery 2" then
         Config.ActiveGameMode = "MurderMystery2"
         buildMM2Mode(currentDynamicTabFrame)
+    elseif modeName == "Zach's Service Station" then
+        Config.ActiveGameMode = "ZachsServiceStation"
+        buildZachsServiceStationMode(currentDynamicTabFrame)
     end
 
     refreshAllTranslations()
@@ -9001,7 +9411,7 @@ createDropdown(sysTab, "LangLabel", {"Русский", "English"}, function(sele
     refreshAllTranslations()
 end)
 
-createDropdown(sysTab, "ActiveGameModeLabel", {"None", "Doors", "BloxStrike", "Murder Mystery 2", "Driving Empire", "Steal or Die", "Emergency Hamburg"}, function(selected)
+createDropdown(sysTab, "ActiveGameModeLabel", {"None", "Doors", "BloxStrike", "Murder Mystery 2", "Driving Empire", "Steal or Die", "Emergency Hamburg", "Zach's Service Station"}, function(selected)
     Config.ActiveGameModeLabel = selected
     setGameMode(selected)
 end)
@@ -9237,7 +9647,8 @@ do
             ["MurderMystery2"] = "Murder Mystery 2",
             ["DrivingEmpire"] = "Driving Empire",
             ["StealOrDie"] = "Steal or Die",
-            ["EmergencyHamburg"] = "Emergency Hamburg"
+            ["EmergencyHamburg"] = "Emergency Hamburg",
+            ["ZachsServiceStation"] = "Zach's Service Station"
         }
         local targetDisplayMode = internalToDisplayMode[Config.ActiveGameMode] or Config.ActiveGameModeLabel or "None"
         Config.ActiveGameModeLabel = targetDisplayMode
@@ -9370,7 +9781,8 @@ do
                 ["MurderMystery2"] = "Murder Mystery 2",
                 ["DrivingEmpire"] = "Driving Empire",
                 ["StealOrDie"] = "Steal or Die",
-                ["EmergencyHamburg"] = "Emergency Hamburg"
+                ["EmergencyHamburg"] = "Emergency Hamburg",
+                ["ZachsServiceStation"] = "Zach's Service Station"
             }
             local displayMode = internalToDisplayMode[savedModeToRestore] or savedModeToRestore
             if displayMode ~= Config.ActiveGameModeLabel then
@@ -9485,6 +9897,8 @@ local function unloadHubCleanly()
         clearAllDoorsVisuals()
         clearAllBSVisuals()
         clearAllMM2Visuals()
+        disconnectZSSListener()
+        clearAllZSSVisuals()
         disconnectDEListener()
         clearAllDEVisuals()
         DEActiveRunToken = DEActiveRunToken + 1
