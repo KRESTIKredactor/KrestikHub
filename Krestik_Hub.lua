@@ -365,6 +365,7 @@ local Translations = {
         WarpClosestBtn = "Teleport to Closest",
         RejoinBtn = "Rejoin Server",
         HopEmptyServerBtn = "Join Lowest Player Server",
+        CreateNewPublicServerBtn = "Create / Join Empty Public Server",
         SavedLocLabel = "Saved Location: ",
         None = "None",
 
@@ -635,6 +636,7 @@ local Translations = {
         WarpClosestBtn = "Телепорт к ближайшему игроку",
         RejoinBtn = "Перезайти на текущий сервер",
         HopEmptyServerBtn = "Найти пустой сервер (1 человек)",
+        CreateNewPublicServerBtn = "Создать / найти пустой публичный сервер",
         SavedLocLabel = "Сохраненная точка: ",
         None = "Отсутствует",
 
@@ -932,6 +934,95 @@ local function JoinLowestPlayerServer()
             end
         end
         RejoinCurrentServer()
+    end)
+end
+
+-- Поиск самого свежего / почти пустого публичного сервера или попытка запуска нового публичного инстанса
+local function CreateOrJoinEmptyPublicServer()
+    local placeId = game.PlaceId
+    game:GetService("StarterGui"):SetCore("SendNotification", {
+        Title = "KRESTIK HUB",
+        Text = "Поиск нового / пустого публичного сервера...",
+        Duration = 4
+    })
+
+    task.spawn(function()
+        local bestServerId = nil
+        local lowestPlayers = math.huge
+        local cursor = ""
+
+        -- Сканируем до 4 страниц серверов с сортировкой по возрастанию игроков (1 чел., самый свежий инстанс)
+        for _ = 1, 4 do
+            local url = string.format(
+                "https://games.roblox.com/v1/games/%s/servers/Public?sortOrder=Asc&excludeFullGames=true&limit=100%s",
+                tostring(placeId),
+                cursor ~= "" and ("&cursor=" .. HttpService:UrlEncode(cursor)) or ""
+            )
+            local ok, raw = pcall(function()
+                return game:HttpGet(url)
+            end)
+            if not ok or not raw then break end
+
+            local okDec, data = pcall(function()
+                return HttpService:JSONDecode(raw)
+            end)
+            if not okDec or type(data) ~= "table" or type(data.data) ~= "table" then break end
+
+            for _, srv in ipairs(data.data) do
+                local playing = tonumber(srv.playing) or 999
+                local maxP = tonumber(srv.maxPlayers) or 0
+                if srv.id and srv.id ~= game.JobId and playing < maxP then
+                    if playing < lowestPlayers then
+                        lowestPlayers = playing
+                        bestServerId = srv.id
+                    end
+                    if playing <= 1 then
+                        break
+                    end
+                end
+            end
+
+            if bestServerId and lowestPlayers <= 1 then
+                break
+            end
+            if data.nextPageCursor and data.nextPageCursor ~= "" then
+                cursor = data.nextPageCursor
+            else
+                break
+            end
+        end
+
+        if bestServerId then
+            game:GetService("StarterGui"):SetCore("SendNotification", {
+                Title = "KRESTIK HUB",
+                Text = string.format("Найден пустой публичный сервер (%d чел.)! Переход...", lowestPlayers),
+                Duration = 3
+            })
+            task.wait(0.3)
+            TeleportService:TeleportToPlaceInstance(placeId, bestServerId, LocalPlayer)
+        else
+            -- Если в API нет пустых серверов, запрашиваем у матчмейкера новый чистый публичный сервер через TeleportOptions
+            game:GetService("StarterGui"):SetCore("SendNotification", {
+                Title = "KRESTIK HUB",
+                Text = "Запуск нового публичного сервера через матчмейкер...",
+                Duration = 3
+            })
+            local okOpt, tpOpts = pcall(function()
+                local opt = Instance.new("TeleportOptions")
+                opt.ShouldReserveServer = false
+                return opt
+            end)
+            if okOpt and tpOpts then
+                local okTp = pcall(function()
+                    TeleportService:TeleportAsync(placeId, {LocalPlayer}, tpOpts)
+                end)
+                if not okTp then
+                    TeleportService:Teleport(placeId, LocalPlayer)
+                end
+            else
+                TeleportService:Teleport(placeId, LocalPlayer)
+            end
+        end
     end)
 end
 
@@ -5212,6 +5303,10 @@ end)
 
 createButton(teleportTab, "HopEmptyServerBtn", function()
     JoinLowestPlayerServer()
+end)
+
+createButton(teleportTab, "CreateNewPublicServerBtn", function()
+    CreateOrJoinEmptyPublicServer()
 end)
 
 createFeatureCard(teleportTab, "OrbitPlayerOn", {
