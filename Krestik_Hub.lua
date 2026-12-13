@@ -1,1613 +1,1434 @@
 local _cloneref = (typeof(cloneref) == "function") and cloneref or function(obj) return obj end
 local function getSafeService(name)
-    local ok, svc = pcall(function()
-        return _cloneref(game:GetService(name))
-    end)
-    if ok and svc then return svc end
-    local okRaw, rawSvc = pcall(function()
-        return game:GetService(name)
-    end)
-    return okRaw and rawSvc or nil
+local ok, svc = pcall(function()
+return _cloneref(game:GetService(name))
+end)
+if ok and svc then return svc end
+local okRaw, rawSvc = pcall(function()
+return game:GetService(name)
+end)
+return okRaw and rawSvc or nil
 end
-
 local Svc = {
-    Players = getSafeService("Players"),
-    RunService = getSafeService("RunService"),
-    UserInputService = getSafeService("UserInputService"),
-    TweenService = getSafeService("TweenService"),
-    SoundService = getSafeService("SoundService"),
-    Workspace = getSafeService("Workspace"),
-    HttpService = getSafeService("HttpService"),
-    TeleportService = getSafeService("TeleportService"),
-    ReplicatedStorage = getSafeService("ReplicatedStorage"),
-    Lighting = getSafeService("Lighting"),
-    ProximityPromptService = getSafeService("ProximityPromptService"),
-    CollectionService = getSafeService("CollectionService"),
-    LogService = getSafeService("LogService"),
-    ScriptContext = getSafeService("ScriptContext"),
-    Stats = getSafeService("Stats")
+Players = getSafeService("Players"),
+RunService = getSafeService("RunService"),
+UserInputService = getSafeService("UserInputService"),
+TweenService = getSafeService("TweenService"),
+SoundService = getSafeService("SoundService"),
+Workspace = getSafeService("Workspace"),
+HttpService = getSafeService("HttpService"),
+TeleportService = getSafeService("TeleportService"),
+ReplicatedStorage = getSafeService("ReplicatedStorage"),
+Lighting = getSafeService("Lighting"),
+ProximityPromptService = getSafeService("ProximityPromptService"),
+CollectionService = getSafeService("CollectionService"),
+LogService = getSafeService("LogService"),
+ScriptContext = getSafeService("ScriptContext"),
+Stats = getSafeService("Stats")
 }
+setmetatable(Svc, {
+__index = function(tbl, key)
+local svc = getSafeService(key)
+if svc then
+rawset(tbl, key, svc)
+end
+return svc
+end
+})
 local LocalPlayer = Svc.Players.LocalPlayer
-
 local running = true
 local connections = {}
 local threads = {}
 local currentBind = Enum.KeyCode.RightShift
 local menuOpen = true
-
 local FeatureBinds = {}
 local ConfigKeyToBindName = {}
-
 local Config = {
-    Language = "RU",
-    LangLabel = "Русский",
-    AntiAFK = true,
-    AntiCheatBypass = true,
-    ACStealthLegitMode = true,
-    ActiveGameMode = "None",
-    ActiveGameModeLabel = "None", 
-
-    -- Neverlose Bento Style Config (#06B6D4)
-    ThemeColor = Color3.fromRGB(6, 182, 212),
-    ThemeAccent = Color3.fromRGB(56, 189, 248),
-    BGColor = Color3.fromRGB(14, 15, 20),
-    PanelColor = Color3.fromRGB(21, 22, 28),
-    BorderColor = Color3.fromRGB(22, 78, 99),
-    CornerRadius = 10,
-    BgOpacity = 0.96,
-    StrokeWidth = 1.0,
-    ItemPaddingY = 8,
-
-    SpeedOn = false,
-    SpeedPower = 48,
-    SpeedMethod = "Natural Velocity",
-    AdaptiveSpeed = true,
-    FlyOn = false,
-    FlySpeed = 70,
-    NoClipOn = false,
-    SmartNoClip = true,
-    InfJumpOn = false,
-    JumpOn = false,
-    JumpPower = 90,
-    AntiRagdoll = false,
-    AntiSlip = false,
-
-    AutoClickerOn = false,
-    AutoClickerCPS = 15,
-    AutoClickerButton = "LMB",
-
-    -- Настройки транспорта (Без проседания и поломки подвески)
-    VehicleSpeedOn = false,
-    VehicleSpeedMethod = "Suspension Safe",
-    VehicleSpeed = 65,
-    VehicleJumpOn = false,
-    VehicleJumpPower = 65,
-    VehicleFlyOn = false,
-    VehicleFlySpeed = 100,
-    VehicleNoFlip = false,
-    VehicleInstantBrake = false,
-
-    AimbotOn = false,
-    AimbotPart = "Head",
-    AimbotSmoothness = 0,
-    AimbotFOV = 150,
-    AimbotTeamCheck = true,
-    AimbotWallCheck = true,
-    AimbotPrediction = false,
-    AimbotPredictionPower = 1.2,
-    AimbotBind = "MouseButton2",
-    AimbotMethod = "Camera CFrame",
-    AimbotJitter = false,
-    Triggerbot = false,
-
-    ESPOn = false,
-    ESPTagsOn = true,
-    ESPShowTeamRole = true,
-    ESPColorMode = "Smart Role & Team",
-    ESPShowHP = true,
-    ESPBoxesOn = false,
-    ESPTracers = false,
-    ESPTeamCheck = false,
-    ESPDistanceLimit = 25000,
-    ShowFOV = false,
-    Fullbright = false,
-
-    TweenTP = false,
-    TweenTPSpeed = 120,
-    ClickTP = false,
-
-    -- Настройки Driving Empire
-    DERaceSelect = "Drag Race (Vine Hill)",
-    DERecordSeconds = 6,
-    DELapsCount = 0,
-    DEHoverHeight = 6,
-    DERecordActive = false,
-    DEAutoLoop = false,
-    DEShowCheckpointsESP = false,
-
-    -- Настройки Steal or Die
-    StealItemsESP = false,
-    StealMinRarity = "All (Common+)",
-    StealMonsterESP = false,
-    StealExitESP = false,
-    StealLootHUD = false,
-    StealAutoCollect = false,
-
-    -- Отдельная таблица/радар игроков (ESP HUD до 50 игроков)
-    ESPPlayersHUD = false,
-
-    -- Настройки Emergency Hamburg (Обновлённый щит анти-чита + точный ESP камер, лута и касс)
-    EHACShield = true,
-    EHCameraESP = true,
-    EHCameraLimit = true,
-    EHCameraAlertHUD = true,
-    EHCameraDist = 1800,
-
-    -- Новые функции: Movement (Air Walk, Bunny Hop, Desync)
-    AirWalkOn = false,
-    AirWalkOffset = 0,
-    BHopOn = false,
-    BHopSpeed = 52,
-    DesyncOn = false,
-    DesyncRate = 120,
-
-    -- Новые функции: Combat (Hitbox Expander, Auto Parry)
-    HitboxOn = false,
-    HitboxPart = "Head",
-    HitboxSize = 6,
-    HitboxTransparency = 0.7,
-    AutoParryOn = false,
-    AutoParryDist = 18,
-    AutoParryKey = "F",
-
-    -- Новые функции: Visuals (Chams, FreeCam, World Visuals)
-    ESPChams = false,
-    FreeCamOn = false,
-    FreeCamSpeed = 65,
-    WorldVisualsOn = false,
-    WorldTime = 14,
-    NoFogBlur = true,
-    WorldAmbient = "Default",
-
-    -- Новые функции: Emergency Hamburg (Item / Container Loot & Cash Register ESP)
-    EHItemESP = true,
-    EHItemRadius = 350,
-
-    -- Новые функции: System (Staff / Admin Detector)
-    StaffDetectorOn = true,
-    StaffAutoLeave = false,
-
-    -- Дополнительные полезные функции: Movement
-    DashOn = false,
-    DashPower = 95,
-    DashCooldown = 0.8,
-    WallClimbOn = false,
-    WallClimbSpeed = 38,
-    AntiVoidOn = false,
-    AntiVoidHeight = -60,
-    SwimInAirOn = false,
-    NoSlowdownOn = false,
-
-    -- Дополнительные полезные функции: Combat
-    SilentAimOn = false,
-    SilentAimFOV = 160,
-    SilentAimPart = "Head",
-    SilentAimHitChance = 85,
-    TargetHUDOn = false,
-    RapidFireOn = false,
-    RapidFireDelay = 0.05,
-    NoRecoilOn = false,
-    ReachOn = false,
-    ReachDistance = 14,
-
-    -- Дополнительные полезные функции: Vehicle
-    VehicleInfiniteNitro = false,
-    VehicleGodMode = false,
-    VehicleDriftTune = false,
-    VehicleDriftGrip = 0.35,
-    VehicleWaterDrive = false,
-
-    -- Дополнительные полезные функции: Visuals (вкл. обход StreamingEnabled > 2000m)
-    ESPStreamBypass = true,
-    ESPWeaponOn = true,
-    ESPSkeletonOn = false,
-    CrosshairOn = false,
-    CrosshairSize = 8,
-    CrosshairGap = 4,
-    CrosshairDynamic = true,
-    CameraFOVOn = false,
-    CameraFOVValue = 90,
-    ThirdPersonUnlock = false,
-
-    -- Дополнительные полезные функции: Teleport & World
-    OrbitPlayerOn = false,
-    OrbitRadius = 8,
-    OrbitSpeed = 4,
-    AutoCollectOrbs = false,
-    CollectRadius = 35,
-
-    -- Дополнительные полезные функции: Utilities & System
-    ClickDeleteTool = false,
-    AntiFlingOn = false,
-    ActiveArrayListOn = false,
-
-    -- Режим DOORS
-    DoorsACShield = true,
-    DoorsEntityAlert = true,
-    DoorsDoorESP = true,
-    DoorsAutoScreech = true,
-    DoorsAvoidEyes = true,
-    DoorsAutoCloset = false,
-    DoorsNoDarkness = true,
-
-    -- Режим BloxStrike
-    BloxStrikeACShield = true,
-    BSEnemyESP = true,
-    BSSilentAim = false,
-    BSFOV = 140,
-    BSHeadChance = 65,
-    BSNoRecoilSpread = true,
-    BSNoFlashSmoke = true,
-    BSBombESP = true,
-    BSBunnyHop = false,
-
-    -- Режим Murder Mystery 2 (MM2)
-    MM2ACShield = true,
-    MM2RoleESP = true,
-    MM2GunESP = true,
-    MM2CoinFarm = false,
-    MM2CoinDelay = 0.35,
-
-    -- Режим Zach's Service Station
-    ZSSTaskESP = true,
-    ZSSStatusHUD = true,
-    ZSSAutoWork = false,
-    ZSSWorkRadius = 22,
-    ZSSAutoRefuel = true,
-    ZSSAutoJanitor = true,
-    ZSSAutoCashierStock = true,
-    ZSSAutoRepair = true,
-    ZSSAutoWalkFarm = false,
-
-    SpinBot = false,
-    SpinSpeed = 20,
-    LowGravity = false,
-    GravityValue = 35,
-    InstantInteract = false,
-    ChatSpam = false,
-    SpamText = "KRESTIK HUB V0.9",
-    JesusWalk = false,
-    SitSpam = false,
-    RagdollSelf = false
+Language = "RU",
+LangLabel = "Русский",
+AntiAFK = true,
+AntiCheatBypass = true,
+ACStealthLegitMode = true,
+ActiveGameMode = "None",
+ActiveGameModeLabel = "None",
+ThemeColor = Color3.fromRGB(6, 182, 212),
+ThemeAccent = Color3.fromRGB(56, 189, 248),
+BGColor = Color3.fromRGB(14, 15, 20),
+PanelColor = Color3.fromRGB(21, 22, 28),
+BorderColor = Color3.fromRGB(22, 78, 99),
+CornerRadius = 10,
+BgOpacity = 0.96,
+StrokeWidth = 1.0,
+ItemPaddingY = 8,
+SpeedOn = false,
+SpeedPower = 48,
+SpeedMethod = "Natural Velocity",
+AdaptiveSpeed = true,
+FlyOn = false,
+FlySpeed = 70,
+NoClipOn = false,
+SmartNoClip = true,
+InfJumpOn = false,
+JumpOn = false,
+JumpPower = 90,
+AntiRagdoll = false,
+AntiSlip = false,
+AutoClickerOn = false,
+AutoClickerCPS = 15,
+AutoClickerButton = "LMB",
+VehicleSpeedOn = false,
+VehicleSpeedMethod = "Suspension Safe",
+VehicleSpeed = 65,
+VehicleJumpOn = false,
+VehicleJumpPower = 65,
+VehicleFlyOn = false,
+VehicleFlySpeed = 100,
+VehicleNoFlip = false,
+VehicleInstantBrake = false,
+AimbotOn = false,
+AimbotPart = "Head",
+AimbotSmoothness = 0,
+AimbotFOV = 150,
+AimbotTeamCheck = true,
+AimbotWallCheck = true,
+AimbotPrediction = false,
+AimbotPredictionPower = 1.2,
+AimbotBind = "MouseButton2",
+AimbotMethod = "Camera CFrame",
+AimbotJitter = false,
+Triggerbot = false,
+ESPOn = false,
+ESPTagsOn = true,
+ESPShowTeamRole = true,
+ESPColorMode = "Smart Role & Team",
+ESPShowHP = true,
+ESPBoxesOn = false,
+ESPTracers = false,
+ESPTeamCheck = false,
+ESPDistanceLimit = 25000,
+ShowFOV = false,
+Fullbright = false,
+TweenTP = false,
+TweenTPSpeed = 120,
+ClickTP = false,
+DERaceSelect = "Drag Race (Vine Hill)",
+DERecordSeconds = 6,
+DELapsCount = 0,
+DEHoverHeight = 6,
+DERecordActive = false,
+DEAutoLoop = false,
+DEShowCheckpointsESP = false,
+StealItemsESP = false,
+StealMinRarity = "All (Common+)",
+StealMonsterESP = false,
+StealExitESP = false,
+StealLootHUD = false,
+StealAutoCollect = false,
+ESPPlayersHUD = false,
+EHACShield = true,
+EHCameraESP = true,
+EHCameraLimit = true,
+EHCameraAlertHUD = true,
+EHCameraDist = 1800,
+AirWalkOn = false,
+AirWalkOffset = 0,
+BHopOn = false,
+BHopSpeed = 52,
+DesyncOn = false,
+DesyncRate = 120,
+HitboxOn = false,
+HitboxPart = "Head",
+HitboxSize = 6,
+HitboxTransparency = 0.7,
+AutoParryOn = false,
+AutoParryDist = 18,
+AutoParryKey = "F",
+ESPChams = false,
+FreeCamOn = false,
+FreeCamSpeed = 65,
+WorldVisualsOn = false,
+WorldTime = 14,
+NoFogBlur = true,
+WorldAmbient = "Default",
+EHItemESP = true,
+EHItemRadius = 350,
+StaffDetectorOn = true,
+StaffAutoLeave = false,
+DashOn = false,
+DashPower = 95,
+DashCooldown = 0.8,
+WallClimbOn = false,
+WallClimbSpeed = 38,
+AntiVoidOn = false,
+AntiVoidHeight = -60,
+SwimInAirOn = false,
+NoSlowdownOn = false,
+SilentAimOn = false,
+SilentAimFOV = 160,
+SilentAimPart = "Head",
+SilentAimHitChance = 85,
+TargetHUDOn = false,
+RapidFireOn = false,
+RapidFireDelay = 0.05,
+NoRecoilOn = false,
+ReachOn = false,
+ReachDistance = 14,
+VehicleInfiniteNitro = false,
+VehicleGodMode = false,
+VehicleDriftTune = false,
+VehicleDriftGrip = 0.35,
+VehicleWaterDrive = false,
+ESPStreamBypass = true,
+ESPWeaponOn = true,
+ESPSkeletonOn = false,
+CrosshairOn = false,
+CrosshairSize = 8,
+CrosshairGap = 4,
+CrosshairDynamic = true,
+CameraFOVOn = false,
+CameraFOVValue = 90,
+ThirdPersonUnlock = false,
+OrbitPlayerOn = false,
+OrbitRadius = 8,
+OrbitSpeed = 4,
+AutoCollectOrbs = false,
+CollectRadius = 35,
+ClickDeleteTool = false,
+AntiFlingOn = false,
+ActiveArrayListOn = false,
+DoorsACShield = true,
+DoorsEntityAlert = true,
+DoorsDoorESP = true,
+DoorsAutoScreech = true,
+DoorsAvoidEyes = true,
+DoorsAutoCloset = false,
+DoorsNoDarkness = true,
+BloxStrikeACShield = true,
+BSEnemyESP = true,
+BSSilentAim = false,
+BSFOV = 140,
+BSHeadChance = 65,
+BSNoRecoilSpread = true,
+BSNoFlashSmoke = true,
+BSBombESP = true,
+BSBunnyHop = false,
+MM2ACShield = true,
+MM2RoleESP = true,
+MM2GunESP = true,
+MM2CoinFarm = false,
+MM2CoinDelay = 0.35,
+ZSSTaskESP = true,
+ZSSStatusHUD = true,
+ZSSAutoWork = false,
+ZSSWorkRadius = 22,
+ZSSAutoRefuel = true,
+ZSSAutoJanitor = true,
+ZSSAutoCashierStock = true,
+ZSSAutoRepair = true,
+ZSSAutoWalkFarm = false,
+SpinBot = false,
+SpinSpeed = 20,
+LowGravity = false,
+GravityValue = 35,
+InstantInteract = false,
+ChatSpam = false,
+SpamText = "KRESTIK HUB V0.9",
+JesusWalk = false,
+SitSpam = false,
+RagdollSelf = false
 }
-
--- База редкостей предметов для Steal or Die (строго по возрастанию редкости)
 local StealRarityOrder = {
-    ["Common"]    = {rank = 1, label = "COMMON",    color = Color3.fromRGB(185, 192, 204), hex = "#B9C0CC"},
-    ["Uncommon"]  = {rank = 2, label = "UNCOMMON",  color = Color3.fromRGB(34, 197, 94),   hex = "#22C55E"},
-    ["Rare"]      = {rank = 3, label = "RARE",      color = Color3.fromRGB(59, 130, 246),  hex = "#3B82F6"},
-    ["Epic"]      = {rank = 4, label = "EPIC",      color = Color3.fromRGB(168, 85, 247),  hex = "#A855F7"},
-    ["Mythic"]    = {rank = 5, label = "MYTHIC",    color = Color3.fromRGB(239, 68, 68),   hex = "#EF4444"},
-    ["Legendary"] = {rank = 6, label = "LEGENDARY", color = Color3.fromRGB(245, 158, 11),  hex = "#F59E0B"},
-    ["Secret"]    = {rank = 7, label = "SECRET",    color = Color3.fromRGB(255, 0, 230),   hex = "#FF00E6"}
+["Common"]    = {rank = 1, label = "COMMON",    color = Color3.fromRGB(185, 192, 204), hex = "#B9C0CC"},
+["Uncommon"]  = {rank = 2, label = "UNCOMMON",  color = Color3.fromRGB(34, 197, 94),   hex = "#22C55E"},
+["Rare"]      = {rank = 3, label = "RARE",      color = Color3.fromRGB(59, 130, 246),  hex = "#3B82F6"},
+["Epic"]      = {rank = 4, label = "EPIC",      color = Color3.fromRGB(168, 85, 247),  hex = "#A855F7"},
+["Mythic"]    = {rank = 5, label = "MYTHIC",    color = Color3.fromRGB(239, 68, 68),   hex = "#EF4444"},
+["Legendary"] = {rank = 6, label = "LEGENDARY", color = Color3.fromRGB(245, 158, 11),  hex = "#F59E0B"},
+["Secret"]    = {rank = 7, label = "SECRET",    color = Color3.fromRGB(255, 0, 230),   hex = "#FF00E6"}
 }
-
 local StealMinRankMap = {
-    ["All (Common+)"] = 1,
-    ["Uncommon+"]     = 2,
-    ["Rare+"]         = 3,
-    ["Epic+"]         = 4,
-    ["Mythic+"]       = 5,
-    ["Legendary+"]    = 6,
-    ["Secret Only"]   = 7
+["All (Common+)"] = 1,
+["Uncommon+"]     = 2,
+["Rare+"]         = 3,
+["Epic+"]         = 4,
+["Mythic+"]       = 5,
+["Legendary+"]    = 6,
+["Secret Only"]   = 7
 }
-
 local Translations = {
-    EN = {
-        Title = "KRESTIK HUB V0.9",
-        TabMovement = "Movement",
-        TabCombat = "Combat",
-        TabVehicle = "Vehicle",
-        TabVisuals = "Visuals",
-        TabTeleport = "Teleport",
-        TabDynamic = "Game Mode", 
-        TabUtilities = "Utilities",
-        TabSystem = "System",
-        LangLabel = "Language",
-        ActiveGameModeLabel = "Active Game Mode",
-        AntiAfk = "Anti-AFK",
-        AntiAFK = "Anti-AFK",
-        AntiCheatBypass = "Roblox Anti-Cheat Bypass (v750 Shield)",
-        ACStealthLegitMode = "Legit Stealth Mode (Zero Metamethod Hooks when idle)",
-        ACShieldStatusLabel = "Roblox AC Shield: ACTIVE | Intercepted: ",
-        ACShieldOffLabel = "Roblox AC Shield: DISABLED",
-        ACReapplyBtn = "Refresh AC Bypass & Clean Hooks",
-        MenuBind = "Menu Key",
-        FpsBoost = "Ultra FPS Boost (Potato PC)",
-        Discord = "Copy Discord Link",
-        Unload = "Unload Hub",
-        SpeedOn = "Speed Hack (Anti T-Pose)",
-        SpeedMethod = "Speed Bypass Method",
-        SpeedPower = "Speed Power",
-        AdaptiveSpeed = "Wall & Step Slide Radar",
-        FlyOn = "Stealth Fly (No Instances)",
-        FlySpeed = "Fly Speed",
-        NoClipOn = "Persistent NoClip",
-        SmartNoClip = "Floor Guard (Prevent Falling)",
-        InfJumpOn = "Infinite Jump",
-        JumpOn = "Jump Power",
-        JumpPower = "Jump Height",
-        AntiRagdoll = "Anti-Ragdoll",
-        AntiSlip = "Anti-Slip",
-
-        AutoClickerOn = "Auto Clicker",
-        AutoClickerCPS = "Click Speed (CPS)",
-        AutoClickerButton = "Click Button",
-
-        VehicleSpeedOn = "Vehicle Boost (No Suspension Bug)",
-        VehicleSpeedMethod = "Vehicle Boost Mode",
-        VehicleSpeed = "Acceleration Power",
-        VehicleJumpOn = "Vehicle Jump",
-        VehicleJumpPower = "Vehicle Jump Height",
-        VehicleFlyOn = "Vehicle Fly",
-        VehicleFlySpeed = "Vehicle Fly Speed",
-        VehicleNoFlip = "Safe Auto-Flip (Suspension Safe)",
-        VehicleInstantBrake = "Instant Brake (Key B)",
-
-        AimbotOn = "Aimbot",
-        AimbotPart = "Target Part",
-        AimbotMethod = "Aimbot Method",
-        AimbotBind = "Activation Key",
-        AimbotFOV = "Aimbot FOV",
-        AimbotSmoothness = "Smoothness",
-        AimbotJitter = "Jitter Aim",
-        AimbotTeamCheck = "Team Check",
-        AimbotWallCheck = "Wall Check",
-        AimbotPrediction = "Prediction",
-        AimbotPredictionPower = "Prediction Power",
-        Triggerbot = "Triggerbot",
-        ESPOn = "ESP Highlight Enabled",
-        ESPTagsOn = "Name & Distance Tags",
-        ESPShowTeamRole = "Show Team / Role Name",
-        ESPColorMode = "ESP Color Mode",
-        ESPShowHP = "Show Health (HP) in Tags",
-        ESPBoxesOn = "3D ESP Boxes",
-        ESPTracers = "Tracers",
-        ShowFOV = "Show FOV Circle",
-        ESPTeamCheck = "Hide Teammates",
-        ESPDistanceLimit = "ESP Max Distance",
-        ESPPlayersHUD = "Players Radar Table (Up to 50)",
-        Fullbright = "Fullbright (Night Vision)",
-        TweenTP = "Tween Teleport",
-        TweenTPSpeed = "Tween Speed",
-        ClickTP = "Click Teleport (Ctrl + LMB)",
-        CoordsInput = "Target Coords",
-        CoordsPlaceholder = "120, 45, -340",
-        WarpCoordsBtn = "Teleport to Coords",
-        SaveCoordsBtn = "Save Position",
-        WarpSavedBtn = "Teleport Saved Position",
-        WarpRandomBtn = "Teleport to Random",
-        WarpClosestBtn = "Teleport to Closest",
-        RejoinBtn = "Rejoin Server",
-        HopEmptyServerBtn = "Join Lowest Player Server",
-        CreateNewPublicServerBtn = "Create / Join Empty Public Server",
-        SavedLocLabel = "Saved Location: ",
-        None = "None",
-
-        -- Driving Empire EN
-        DERaceSelect = "Select Race Track",
-        DERecordSeconds = "Desired Record (Seconds)",
-        DELapsCount = "Laps Count (0 = Auto by Track)",
-        DEHoverHeight = "Flight Height Above Road",
-        DERecordActive = "Fly Route & Set Record (Auto)",
-        DEAutoLoop = "Auto-Repeat Race (Money Farm)",
-        DEShowCheckpointsESP = "Race Checkpoints ESP",
-        DEShowTracksBtn = "Tracks, WR & Min Time Table",
-        DENotInCarAlert = "Sit in a vehicle before starting a race!",
-        DEMinClampAlert = "Time raised to safe track minimum: ",
-
-        -- Steal or Die EN
-        StealScanBtn = "Refresh Loot & Monster Scan",
-        StealItemsESP = "ESP Items",
-        StealMinRarity = "Min Rarity Filter",
-        StealMonsterESP = "ESP Monster / AI Entity",
-        StealExitESP = "ESP Exit & Vents",
-        StealLootHUD = "Loot Radar (HUD)",
-        StealAutoCollect = "Auto-Steal Nearby Items",
-        StealTpBestBtn = "Teleport to Rarest Item",
-        StealTpClosestBtn = "Teleport to Closest Item",
-        StealTpExitBtn = "Teleport to Escape Exit",
-        StealNoItemAlert = "No matching items found on map!",
-        StealNoExitAlert = "Escape Exit not found yet!",
-
-        -- Emergency Hamburg EN (Visual Speed Cameras Only)
-        EHScanBtn = "Refresh Speed Cameras Scan",
-        EHCameraESP = "Speed Cameras ESP (Radar Traps)",
-        EHCameraLimit = "Show Speed Limit (km/h) & Flash Alert",
-        EHCameraAlertHUD = "Nearest Speed Camera HUD",
-        EHCameraDist = "Camera ESP Max Distance",
-
-        SpinBot = "SpinBot",
-        SpinSpeed = "Spin Speed",
-        LowGravity = "Custom Gravity",
-        GravityValue = "Gravity Value",
-        InstantInteract = "Instant Interact (0s Hold E)",
-        ChatSpam = "Chat Spam",
-        JesusWalk = "Jesus Walk",
-        SitSpam = "Sit Spam",
-        RagdollSelf = "Ragdoll Self",
-        GetTpTool = "Get TP Tool",
-        ModalTitle = "Key Configurator",
-        ModalDesc = "Press key for",
-        ModalClear = "Clear Key",
-        ModalCancel = "Cancel",
-        ModalStatusBound = "Bound to: ",
-        ModalStatusNone = "No key bound",
-        SettingsBindLabel = "Activation Keybind",
-        SettingsBindListen = "Press any key...",
-        CoordsManagerTitle = "Game Waypoints Manager",
-        WaypointNamePh = "Waypoint name (e.g. Bank)",
-        WaypointSaveBtn = "+ Save Waypoint",
-        WaypointEmpty = "No waypoints saved for this game yet.",
-
-        -- Movement additions EN
-        AirWalkOn = "Air Walk (Invisible Platform)",
-        AirWalkOffset = "Platform Height Offset",
-        AirWalkInfo = "Spawns an invisible solid platform beneath your feet so you can walk across air/gaps safely. Hold Ctrl to lower, Shift to drop.",
-        BHopOn = "Bunny Hop (Auto Jump)",
-        BHopSpeed = "BHop Momentum Speed",
-        BHopInfo = "Hold Space to automatically jump the exact frame you touch the ground, preserving and boosting horizontal speed.",
-        DesyncOn = "Network Desync (Lag Peek)",
-        DesyncRate = "Desync Pulse (ms)",
-        DesyncInfo = "Briefly freezes your replicated network position on the server so you can peek corners and shoot before enemies see you move.",
-
-        -- Combat additions EN
-        HitboxOn = "Hitbox Expander",
-        HitboxPart = "Expanded Part",
-        HitboxSize = "Hitbox Size (Studs)",
-        HitboxTransparency = "Hitbox Transparency (0-1)",
-        AutoParryOn = "Auto Parry / Block",
-        AutoParryDist = "Parry Trigger Distance",
-        AutoParryKey = "Parry Key / Button",
-
-        -- Visuals additions EN
-        ESPChams = "Neon Chams Fill",
-        FreeCamOn = "FreeCam (Detached Camera)",
-        FreeCamSpeed = "FreeCam Speed",
-        WorldVisualsOn = "World Visuals (Time & Fog)",
-        WorldTime = "Time of Day (0-24)",
-        NoFogBlur = "Remove Fog & Blur",
-        WorldAmbient = "Ambient Color Theme",
-
-        -- Emergency Hamburg additions EN
-        EHACShield = "Emergency Hamburg AC Shield (Updated)",
-        EHItemESP = "Loot, Containers & Cash Register ESP",
-        EHItemRadius = "Loot Scan Radius (Studs)",
-
-        -- System additions EN
-        StaffDetectorOn = "Staff / Admin Detector",
-        StaffAutoLeave = "Auto-Leave on Staff Join",
-        SaveConfigBtn = "Save Config to File",
-        LoadConfigBtn = "Load Config from File",
-        ResetConfigBtn = "Reset Default Config",
-        SearchPlaceholder = "Search features across all tabs...",
-        ActiveArrayListOn = "Active Features List (HUD)",
-
-        -- Movement Extra EN
-        DashOn = "Forward Dash (Keybind)",
-        DashPower = "Dash Impulse Power",
-        DashCooldown = "Dash Cooldown (sec)",
-        DashInfo = "Launches your character forward in the direction your camera is facing when pressing the bound key.",
-        WallClimbOn = "Spider Wall Climb",
-        WallClimbSpeed = "Climb Speed",
-        WallClimbInfo = "Allows you to climb up any vertical wall simply by walking into it.",
-        AntiVoidOn = "Anti-Void (Fall Protection)",
-        AntiVoidHeight = "Void Trigger Y-Height",
-        AntiVoidInfo = "Automatically teleports you back to your last safe ground position if you fall below the void height.",
-        SwimInAirOn = "Swim In Air (Bypass Fly)",
-        NoSlowdownOn = "No Slowdown (Weapons / Water)",
-
-        -- Combat Extra EN
-        SilentAimOn = "Silent Aim (No Camera Snap)",
-        SilentAimFOV = "Silent Aim FOV",
-        SilentAimPart = "Target Hit Part",
-        SilentAimHitChance = "Hit Chance (%)",
-        TargetHUDOn = "Locked Target Card (HUD)",
-        RapidFireOn = "Rapid Fire / Fast Swing",
-        RapidFireDelay = "Attack Interval (sec)",
-        NoRecoilOn = "No Recoil / Camera Shake",
-        ReachOn = "Melee Weapon Reach",
-        ReachDistance = "Reach Radius (Studs)",
-
-        -- Vehicle Extra EN
-        VehicleInfiniteNitro = "Infinite Nitro / Boost",
-        VehicleGodMode = "Vehicle GodMode (Anti-Damage)",
-        VehicleDriftTune = "Drift Tuning",
-        VehicleDriftGrip = "Lateral Grip Factor",
-        VehicleWaterDrive = "Drive On Water",
-
-        -- Visuals Extra EN
-        ESPStreamBypass = "Far-Range Streaming Bypass (>2000m)",
-        ESPWeaponOn = "Show Equipped Weapon / Tool",
-        ESPSkeletonOn = "Skeleton Lines ESP",
-        CrosshairOn = "Custom Screen Crosshair",
-        CrosshairSize = "Crosshair Line Size",
-        CrosshairGap = "Center Gap",
-        CrosshairDynamic = "Dynamic Movement Spread",
-        CameraFOVOn = "Custom Camera FOV",
-        CameraFOVValue = "Field of View (70-120)",
-        ThirdPersonUnlock = "Unlock 3rd Person & Max Zoom",
-
-        -- Teleport & Utilities Extra EN
-        OrbitPlayerOn = "Orbit Closest Player",
-        OrbitRadius = "Orbit Radius (Studs)",
-        OrbitSpeed = "Orbit Speed",
-        AutoCollectOrbs = "Auto-Collect Coins & Drops",
-        CollectRadius = "Collection Radius",
-        ClickDeleteTool = "Click Delete (Alt + LMB)",
-        RestoreDeletedBtn = "Restore Deleted Parts",
-        AntiFlingOn = "Anti-Fling Protection",
-        ServerHopNewBtn = "Hop to Random Server",
-
-        -- Doors EN
-        DoorsACShield = "Doors Anti-Cheat Shield (Spoof)",
-        DoorsEntityAlert = "Entity Early Warning (Rush/Ambush/Eyes)",
-        DoorsDoorESP = "Doors, Keys, Levers & Books ESP",
-        DoorsAutoScreech = "Auto-Counter Screech",
-        DoorsAvoidEyes = "Auto-Avoid Eyes Damage",
-        DoorsAutoCloset = "Auto-Hide in Closet (Rush/Ambush)",
-        DoorsNoDarkness = "Remove Room Darkness",
-
-        -- BloxStrike EN
-        BloxStrikeACShield = "BloxStrike Anti-Cheat Shield",
-        BSEnemyESP = "Tactical Enemy ESP (Through Smoke)",
-        BSSilentAim = "Legit Silent Aim (Raycast Hook)",
-        BSFOV = "Silent Aim FOV",
-        BSHeadChance = "Headshot Chance (%)",
-        BSNoRecoilSpread = "No Recoil & No Spread",
-        BSNoFlashSmoke = "Anti-Flashbang & Clear Smoke",
-        BSBombESP = "Bomb (C4) ESP & Timer",
-        BSBunnyHop = "CS Auto-Strafe BunnyHop",
-
-        -- MM2 EN
-        MM2ACShield = "MM2 Anti-Cheat Shield (Safe Farm)",
-        MM2RoleESP = "Role ESP (Murderer / Sheriff / Innocent)",
-        MM2GunESP = "Dropped Gun ESP",
-        MM2GrabGunBtn = "Grab Dropped Gun Now",
-        MM2CoinFarm = "Safe Auto Coin Farm",
-        MM2CoinDelay = "Coin Step Delay (sec)",
-        MM2ShootMurdererBtn = "Shoot Murderer (Sheriff)",
-
-        -- Zach's Service Station EN
-        ZSSScanBtn = "Refresh Station Tasks Scan",
-        ZSSTaskESP = "Station Tasks ESP (Fuel / Clean / Repair)",
-        ZSSStatusHUD = "Station Tasks Radar (HUD)",
-        ZSSAutoWork = "Auto-Complete Nearby Station Tasks",
-        ZSSWorkRadius = "Auto-Work Radius (Studs)",
-        ZSSAutoRefuel = "Auto-Refuel & Clean Windshields",
-        ZSSAutoJanitor = "Auto-Janitor (Stains, Trash & Windows)",
-        ZSSAutoCashierStock = "Auto-Cashier & Shelf Restock",
-        ZSSAutoRepair = "Auto-Repair Pumps & Transformer",
-        ZSSAutoWalkFarm = "Auto-Walk to Tasks (AFK Farm)",
-        ZSSTpPumpBtn = "Teleport to Gas Pumps",
-        ZSSTpRegisterBtn = "Teleport to Cash Register",
-        ZSSTpGarageBtn = "Teleport to Car Repair / Wash"
-    },
-    RU = {
-        Title = "KRESTIK HUB V0.9",
-        TabMovement = "Движение",
-        TabCombat = "Бой",
-        TabVehicle = "Транспорт",
-        TabVisuals = "Визуалы",
-        TabTeleport = "Навигация",
-        TabDynamic = "Режим игры", 
-        TabUtilities = "Утилиты",
-        TabSystem = "Система",
-        LangLabel = "Язык интерфейса",
-        ActiveGameModeLabel = "Активный режим игры",
-        AntiAfk = "Защита от отключения (Anti-AFK)",
-        AntiAFK = "Защита от отключения (Anti-AFK)",
-        AntiCheatBypass = "Обход анти-чита Roblox (Обновлён под v750)",
-        ACStealthLegitMode = "Легит-стелс режим (Не трогать метаметоды в простое)",
-        ACShieldStatusLabel = "Щит Roblox AC: АКТИВЕН | Перехвачено: ",
-        ACShieldOffLabel = "Щит Roblox AC: ОТКЛЮЧЕН",
-        ACReapplyBtn = "Обновить обход и очистить ловушки AC",
-        MenuBind = "Клавиша консоли управления",
-        FpsBoost = "Макс. FPS Boost (Для слабых ПК)",
-        Discord = "Скопировать ссылку Discord",
-        Unload = "Полностью выгрузить хаб",
-        SpeedOn = "Скоростной режим (Без T-Pose)",
-        SpeedMethod = "Метод обхода скорости",
-        SpeedPower = "Скорость движения",
-        AdaptiveSpeed = "Умное скольжение вдоль стен",
-        FlyOn = "Скрытый полет (Без объектов)",
-        FlySpeed = "Скорость перемещения в полете",
-        NoClipOn = "Усиленный NoClip (Анти-сброс)",
-        SmartNoClip = "Защита от провала под пол",
-        InfJumpOn = "Бесконечный прыжок",
-        JumpOn = "Модификатор импульса прыжка",
-        JumpPower = "Высота импульса прыжка",
-        AntiRagdoll = "Исключить падение (Anti-Ragdoll)",
-        AntiSlip = "Подавление скольжения (Anti-Slip)",
-
-        AutoClickerOn = "Авто-кликер (Auto Clicker)",
-        AutoClickerCPS = "Кликов в секунду (CPS)",
-        AutoClickerButton = "Кнопка клика",
-
-        VehicleSpeedOn = "Ускорение машины (Без проседания)",
-        VehicleSpeedMethod = "Режим ускорения тачки",
-        VehicleSpeed = "Сила разгона тачки",
-        VehicleJumpOn = "Прыжок машины",
-        VehicleJumpPower = "Высота прыжка тачки",
-        VehicleFlyOn = "Полет на машине",
-        VehicleFlySpeed = "Скорость полета тачки",
-        VehicleNoFlip = "Мягкий авто-переворот (Без бага подвески)",
-        VehicleInstantBrake = "Мгновенный тормоз (Клавиша B)",
-
-        AimbotOn = "Автоматическая наводка (Aimbot)",
-        AimbotPart = "Приоритетная часть тела",
-        AimbotMethod = "Метод наведения прицела",
-        AimbotBind = "Клавиша активации аима",
-        AimbotFOV = "Радиус захвата цели (FOV)",
-        AimbotSmoothness = "Сглаживание наводки",
-        AimbotJitter = "Микро-дрожание прицела (Jitter)",
-        AimbotTeamCheck = "Исключать союзников из целей",
-        AimbotWallCheck = "Проверка преград (Raycast)",
-        AimbotPrediction = "Предугадывание движения цели",
-        AimbotPredictionPower = "Множитель предугадывания",
-        Triggerbot = "Автоматический выстрел (Trigger)",
-        ESPOn = "Подсветка игроков (Highlight)",
-        ESPTagsOn = "Имена, дистанция и статус",
-        ESPShowTeamRole = "Показывать название команды / роли",
-        ESPColorMode = "Режим расцветки ESP",
-        ESPShowHP = "Отображать здоровье (HP)",
-        ESPBoxesOn = "3D Границы объектов (Боксы)",
-        ESPTracers = "Линии до целей (Трассеры)",
-        ShowFOV = "Отображать радиус захвата аима",
-        ESPTeamCheck = "Скрывать союзников",
-        ESPDistanceLimit = "Макс. дальность прорисовки ESP",
-        ESPPlayersHUD = "Таблица игроков ESP (до 50 чел.)",
-        Fullbright = "Ночное зрение (Fullbright)",
-        TweenTP = "Безопасный телепорт (Tween)",
-        TweenTPSpeed = "Скорость безопасного телепорта",
-        ClickTP = "Телепорт по клику (Ctrl+ЛКМ)",
-        CoordsInput = "Координаты вектора (X, Y, Z)",
-        CoordsPlaceholder = "Пример: 120, 45, -340",
-        WarpCoordsBtn = "Телепортироваться по вектору",
-        SaveCoordsBtn = "Запомнить текущие координаты",
-        WarpSavedBtn = "Телепорт на сохраненную точку",
-        WarpRandomBtn = "Телепорт к случайному игроку",
-        WarpClosestBtn = "Телепорт к ближайшему игроку",
-        RejoinBtn = "Перезайти на текущий сервер",
-        HopEmptyServerBtn = "Найти пустой сервер (1 человек)",
-        CreateNewPublicServerBtn = "Создать / найти пустой публичный сервер",
-        SavedLocLabel = "Сохраненная точка: ",
-        None = "Отсутствует",
-
-        -- Driving Empire RU
-        DERaceSelect = "Выбор гонки",
-        DERecordSeconds = "Желаемый рекорд (в секундах)",
-        DELapsCount = "Кол-во кругов (0 = Авто)",
-        DEHoverHeight = "Высота полета над дорогой",
-        DERecordActive = "Полет по чекпоинтам (Рекорд)",
-        DEAutoLoop = "Авто-повтор гонки (Фарм денег)",
-        DEShowCheckpointsESP = "Подсветка чекпоинтов гонки (ESP)",
-        DEShowTracksBtn = "Таблица гонок, WR и минимумов",
-        DENotInCarAlert = "Сядьте в машину перед запуском рекорда!",
-        DEMinClampAlert = "Время поднято до безопасного минимума трассы: ",
-
-        -- Steal or Die RU
-        StealScanBtn = "Обновить скан лута и монстра",
-        StealItemsESP = "ESP Предметов",
-        StealMinRarity = "Мин. редкость для ESP",
-        StealMonsterESP = "ESP Монстра (ИИ)",
-        StealExitESP = "ESP Выхода и Вентиляций",
-        StealLootHUD = "Радар лута (HUD)",
-        StealAutoCollect = "Авто-кража предметов рядом",
-        StealTpBestBtn = "Телепорт к самому редкому предмету",
-        StealTpClosestBtn = "Телепорт к ближайшему предмету",
-        StealTpExitBtn = "Телепорт к Выходу (Побег)",
-        StealNoItemAlert = "Подходящие предметы на карте не найдены!",
-        StealNoExitAlert = "Выход с карты пока не найден!",
-
-        -- Emergency Hamburg RU (Только визуальный ESP камер)
-        EHScanBtn = "Обновить скан камер скорости",
-        EHCameraESP = "ESP Камер скорости (Радары)",
-        EHCameraLimit = "Лимит скорости (км/ч) и зона вспышки",
-        EHCameraAlertHUD = "HUD Ближайшей камеры и скорости",
-        EHCameraDist = "Макс. дальность ESP камер",
-
-        SpinBot = "Вращение корпуса (SpinBot)",
-        SpinSpeed = "Угловая скорость вращения",
-        LowGravity = "Переопределение гравитации",
-        GravityValue = "Сила гравитации плейса",
-        InstantInteract = "Мгновенное действие (Без зажатия E)",
-        ChatSpam = "Автоматический спам в чат",
-        JesusWalk = "Хождение по поверхности воды",
-        SitSpam = "Быстрое приседание (T-Bag)",
-        RagdollSelf = "Симулировать перелом костей",
-        GetTpTool = "Выдать инструмент телепортации",
-        ModalTitle = "Настройка клавиши",
-        ModalDesc = "Нажмите клавишу для привязки функции",
-        ModalClear = "Очистить клавишу",
-        ModalCancel = "Отмена",
-        ModalStatusBound = "Привязано к: ",
-        ModalStatusNone = "Клавиша не задана",
-        SettingsBindLabel = "Клавиша активации (Bind)",
-        SettingsBindListen = "Нажмите клавишу...",
-        CoordsManagerTitle = "Менеджер точек для этой игры",
-        WaypointNamePh = "Название (напр. Банк / База)",
-        WaypointSaveBtn = "+ Сохранить точку",
-        WaypointEmpty = "Для этой игры пока нет сохранённых точек.",
-
-        -- Movement additions RU
-        AirWalkOn = "Ходьба по воздуху (Air Walk)",
-        AirWalkOffset = "Смещение высоты платформы",
-        AirWalkInfo = "Создаёт невидимую твёрдую платформу прямо под ногами, позволяя идти по воздуху без палевного полёта. Ctrl — ниже, Shift — спрыгнуть.",
-        BHopOn = "Авто-распрыжка (Bunny Hop)",
-        BHopSpeed = "Скорость инерции BHop",
-        BHopInfo = "При зажатом Пробеле автоматически прыгает в момент касания земли, сохраняя и разгоняя горизонтальную инерцию.",
-        DesyncOn = "Рассинхрон позиции (Desync)",
-        DesyncRate = "Импульс рассинхрона (мс)",
-        DesyncInfo = "Кратковременно замораживает твою сетевую позицию для других игроков, позволяя выходить из-за угла и стрелять первым.",
-
-        -- Combat additions RU
-        HitboxOn = "Расширитель хитбоксов (Hitbox)",
-        HitboxPart = "Часть тела для хитбокса",
-        HitboxSize = "Размер хитбокса (Studs)",
-        HitboxTransparency = "Прозрачность (0 - виден, 1 - скрыт)",
-        AutoParryOn = "Авто-парирование (Auto Parry)",
-        AutoParryDist = "Дистанция срабатывания",
-        AutoParryKey = "Клавиша блока / удара",
-
-        -- Visuals additions RU
-        ESPChams = "Неоновые Чамсы (Chams)",
-        FreeCamOn = "Свободная камера (FreeCam)",
-        FreeCamSpeed = "Скорость свободной камеры",
-        WorldVisualsOn = "Атмосфера мира (World Visuals)",
-        WorldTime = "Время суток (0-24)",
-        NoFogBlur = "Убрать туман и размытие",
-        WorldAmbient = "Цветовой фильтр мира",
-
-        -- Emergency Hamburg additions RU
-        EHACShield = "Жёсткий обход анти-чита EH (Обновлён)",
-        EHItemESP = "ESP Лута контейнеров и Касс ($)",
-        EHItemRadius = "Радиус поиска лута (Studs)",
-
-        -- System additions RU
-        StaffDetectorOn = "Детектор админов и модераторов",
-        StaffAutoLeave = "Авто-выход при входе админа",
-        SaveConfigBtn = "Сохранить конфиг в файл",
-        LoadConfigBtn = "Загрузить конфиг из файла",
-        ResetConfigBtn = "Сбросить конфиг по умолчанию",
-        SearchPlaceholder = "Поиск по всем функциям меню...",
-        ActiveArrayListOn = "Список активных функций (HUD)",
-
-        -- Movement Extra RU
-        DashOn = "Рывок вперёд по бинду (Dash)",
-        DashPower = "Сила импульса рывка",
-        DashCooldown = "Перезарядка рывка (сек)",
-        DashInfo = "Делает резкий рывок вперёд по направлению взгляда камеры при нажатии заданной клавиши.",
-        WallClimbOn = "Паркур по стенам (Wall Climb)",
-        WallClimbSpeed = "Скорость подъёма по стене",
-        WallClimbInfo = "Позволяет взбираться вверх по любым вертикальным стенам, просто упираясь в них при ходьбе.",
-        AntiVoidOn = "Защита от пропасти (Anti-Void)",
-        AntiVoidHeight = "Высота срабатывания (Y)",
-        AntiVoidInfo = "Мгновенно возвращает персонажа на последнюю твёрдую поверхность, если ты упал ниже заданной высоты.",
-        SwimInAirOn = "Плавание в воздухе (Swim Fly)",
-        NoSlowdownOn = "Без замедления (No Slowdown)",
-
-        -- Combat Extra RU
-        SilentAimOn = "Тихий аим (Silent Aim)",
-        SilentAimFOV = "Радиус Silent Aim (FOV)",
-        SilentAimPart = "Часть тела для попадания",
-        SilentAimHitChance = "Шанс попадания (%)",
-        TargetHUDOn = "Карточка цели (Target HUD)",
-        RapidFireOn = "Быстрая стрельба / удары (Rapid Fire)",
-        RapidFireDelay = "Задержка между ударами (сек)",
-        NoRecoilOn = "Убрать отдачу и тряску (No Recoil)",
-        ReachOn = "Дальность ближнего боя (Reach)",
-        ReachDistance = "Радиус удара (Studs)",
-
-        -- Vehicle Extra RU
-        VehicleInfiniteNitro = "Бесконечное нитро / ускорение",
-        VehicleGodMode = "Бессмертие машины (Anti-Damage)",
-        VehicleDriftTune = "Настройка дрифта (Drift Tune)",
-        VehicleDriftGrip = "Сцепление колёс (0.1 - 1.0)",
-        VehicleWaterDrive = "Езда по воде на машине",
-
-        -- Visuals Extra RU
-        ESPStreamBypass = "Обход лимита дальности (>2000m)",
-        ESPWeaponOn = "Отображать оружие / предмет в руках",
-        ESPSkeletonOn = "Скелет игроков (Skeleton ESP)",
-        CrosshairOn = "Кастомный прицел (Crosshair)",
-        CrosshairSize = "Длина линий прицела",
-        CrosshairGap = "Зазор по центру",
-        CrosshairDynamic = "Динамическое расширение при беге",
-        CameraFOVOn = "Угол обзора камеры (Camera FOV)",
-        CameraFOVValue = "Значение FOV (70-120)",
-        ThirdPersonUnlock = "Разблокировать 3-е лицо и зум",
-
-        -- Teleport & Utilities Extra RU
-        OrbitPlayerOn = "Вращение вокруг игрока (Orbit)",
-        OrbitRadius = "Радиус орбиты (Studs)",
-        OrbitSpeed = "Скорость вращения",
-        AutoCollectOrbs = "Авто-сбор монет и дропов рядом",
-        CollectRadius = "Радиус сбора (Studs)",
-        ClickDeleteTool = "Удаление стен по клику (Alt + ЛКМ)",
-        RestoreDeletedBtn = "Вернуть удалённые стены",
-        AntiFlingOn = "Защита от отбрасывания (Anti-Fling)",
-        ServerHopNewBtn = "Перейти на другой сервер",
-
-        -- Doors RU
-        DoorsACShield = "Жёсткий обход анти-чита DOORS",
-        DoorsEntityAlert = "Радар монстров (Rush/Ambush/Eyes/Figure)",
-        DoorsDoorESP = "ESP Дверей, Ключей, Рычагов и Книг",
-        DoorsAutoScreech = "Авто-отпугивание Screech",
-        DoorsAvoidEyes = "Авто-защита от Eyes",
-        DoorsAutoCloset = "Авто-прятки в шкаф (Rush/Ambush)",
-        DoorsNoDarkness = "Убрать темноту в комнатах",
-
-        -- BloxStrike RU
-        BloxStrikeACShield = "Жёсткий обход анти-чита BloxStrike",
-        BSEnemyESP = "Тактический ESP врагов (сквозь дым)",
-        BSSilentAim = "Легит Silent Aim (Raycast Hook)",
-        BSFOV = "Радиус захвата (FOV)",
-        BSHeadChance = "Шанс хэдшота (%)",
-        BSNoRecoilSpread = "Без отдачи и разброса (No Recoil)",
-        BSNoFlashSmoke = "Анти-флешка и прозрачный дым",
-        BSBombESP = "ESP Бомбы (C4) и таймер",
-        BSBunnyHop = "Авто-распрыжка (CS BunnyHop)",
-
-        -- MM2 RU
-        MM2ACShield = "Жёсткий обход анти-чита MM2",
-        MM2RoleESP = "ESP Ролей (Убийца / Шериф / Мирный)",
-        MM2GunESP = "ESP Упавшего пистолета",
-        MM2GrabGunBtn = "Подобрать пистолет сейчас",
-        MM2CoinFarm = "Безопасный авто-фарм монет",
-        MM2CoinDelay = "Интервал сбора монет (сек)",
-        MM2ShootMurdererBtn = "Выстрелить в Убийцу (Шериф)",
-
-        -- Zach's Service Station RU
-        ZSSScanBtn = "Обновить скан задач заправки",
-        ZSSTaskESP = "ESP Задач заправки (Бензин / Грязь / Ремонт)",
-        ZSSStatusHUD = "Радар задач заправки (HUD)",
-        ZSSAutoWork = "Авто-выполнение задач рядом",
-        ZSSWorkRadius = "Радиус авто-работы (Studs)",
-        ZSSAutoRefuel = "Авто-заправка машин и мойка стёкол",
-        ZSSAutoJanitor = "Авто-уборщик (Пятна, мусор и окна)",
-        ZSSAutoCashierStock = "Авто-кассир и пополнение полок",
-        ZSSAutoRepair = "Авто-ремонт колонок и трансформатора",
-        ZSSAutoWalkFarm = "Авто-ходьба по задачам (AFK Фарм)",
-        ZSSTpPumpBtn = "Телепорт к бензоколонкам",
-        ZSSTpRegisterBtn = "Телепорт к кассе магазина",
-        ZSSTpGarageBtn = "Телепорт к автомойке / ремонту"
-    }
+EN = {
+Title = "KRESTIK HUB V0.9",
+TabMovement = "Movement",
+TabCombat = "Combat",
+TabVehicle = "Vehicle",
+TabVisuals = "Visuals",
+TabTeleport = "Teleport",
+TabDynamic = "Game Mode",
+TabUtilities = "Utilities",
+TabSystem = "System",
+LangLabel = "Language",
+ActiveGameModeLabel = "Active Game Mode",
+AntiAfk = "Anti-AFK",
+AntiAFK = "Anti-AFK",
+AntiCheatBypass = "Roblox Anti-Cheat Bypass (v750 Shield)",
+ACStealthLegitMode = "Legit Stealth Mode (Zero Metamethod Hooks when idle)",
+ACShieldStatusLabel = "Roblox AC Shield: ACTIVE | Intercepted: ",
+ACShieldOffLabel = "Roblox AC Shield: DISABLED",
+ACReapplyBtn = "Refresh AC Bypass & Clean Hooks",
+MenuBind = "Menu Key",
+FpsBoost = "Ultra FPS Boost (Potato PC)",
+Discord = "Copy Discord Link",
+Unload = "Unload Hub",
+SpeedOn = "Speed Hack (Anti T-Pose)",
+SpeedMethod = "Speed Bypass Method",
+SpeedPower = "Speed Power",
+AdaptiveSpeed = "Wall & Step Slide Radar",
+FlyOn = "Stealth Fly (No Instances)",
+FlySpeed = "Fly Speed",
+NoClipOn = "Persistent NoClip",
+SmartNoClip = "Floor Guard (Prevent Falling)",
+InfJumpOn = "Infinite Jump",
+JumpOn = "Jump Power",
+JumpPower = "Jump Height",
+AntiRagdoll = "Anti-Ragdoll",
+AntiSlip = "Anti-Slip",
+AutoClickerOn = "Auto Clicker",
+AutoClickerCPS = "Click Speed (CPS)",
+AutoClickerButton = "Click Button",
+VehicleSpeedOn = "Vehicle Boost (No Suspension Bug)",
+VehicleSpeedMethod = "Vehicle Boost Mode",
+VehicleSpeed = "Acceleration Power",
+VehicleJumpOn = "Vehicle Jump",
+VehicleJumpPower = "Vehicle Jump Height",
+VehicleFlyOn = "Vehicle Fly",
+VehicleFlySpeed = "Vehicle Fly Speed",
+VehicleNoFlip = "Safe Auto-Flip (Suspension Safe)",
+VehicleInstantBrake = "Instant Brake (Key B)",
+AimbotOn = "Aimbot",
+AimbotPart = "Target Part",
+AimbotMethod = "Aimbot Method",
+AimbotBind = "Activation Key",
+AimbotFOV = "Aimbot FOV",
+AimbotSmoothness = "Smoothness",
+AimbotJitter = "Jitter Aim",
+AimbotTeamCheck = "Team Check",
+AimbotWallCheck = "Wall Check",
+AimbotPrediction = "Prediction",
+AimbotPredictionPower = "Prediction Power",
+Triggerbot = "Triggerbot",
+ESPOn = "ESP Highlight Enabled",
+ESPTagsOn = "Name & Distance Tags",
+ESPShowTeamRole = "Show Team / Role Name",
+ESPColorMode = "ESP Color Mode",
+ESPShowHP = "Show Health (HP) in Tags",
+ESPBoxesOn = "3D ESP Boxes",
+ESPTracers = "Tracers",
+ShowFOV = "Show FOV Circle",
+ESPTeamCheck = "Hide Teammates",
+ESPDistanceLimit = "ESP Max Distance",
+ESPPlayersHUD = "Players Radar Table (Up to 50)",
+Fullbright = "Fullbright (Night Vision)",
+TweenTP = "Tween Teleport",
+TweenTPSpeed = "Tween Speed",
+ClickTP = "Click Teleport (Ctrl + LMB)",
+CoordsInput = "Target Coords",
+CoordsPlaceholder = "120, 45, -340",
+WarpCoordsBtn = "Teleport to Coords",
+SaveCoordsBtn = "Save Position",
+WarpSavedBtn = "Teleport Saved Position",
+WarpRandomBtn = "Teleport to Random",
+WarpClosestBtn = "Teleport to Closest",
+RejoinBtn = "Rejoin Server",
+HopEmptyServerBtn = "Join Lowest Player Server",
+CreateNewPublicServerBtn = "Create / Join Empty Public Server",
+SavedLocLabel = "Saved Location: ",
+None = "None",
+DERaceSelect = "Select Race Track",
+DERecordSeconds = "Desired Record (Seconds)",
+DELapsCount = "Laps Count (0 = Auto by Track)",
+DEHoverHeight = "Flight Height Above Road",
+DERecordActive = "Fly Route & Set Record (Auto)",
+DEAutoLoop = "Auto-Repeat Race (Money Farm)",
+DEShowCheckpointsESP = "Race Checkpoints ESP",
+DEShowTracksBtn = "Tracks, WR & Min Time Table",
+DENotInCarAlert = "Sit in a vehicle before starting a race!",
+DEMinClampAlert = "Time raised to safe track minimum: ",
+StealScanBtn = "Refresh Loot & Monster Scan",
+StealItemsESP = "ESP Items",
+StealMinRarity = "Min Rarity Filter",
+StealMonsterESP = "ESP Monster / AI Entity",
+StealExitESP = "ESP Exit & Vents",
+StealLootHUD = "Loot Radar (HUD)",
+StealAutoCollect = "Auto-Steal Nearby Items",
+StealTpBestBtn = "Teleport to Rarest Item",
+StealTpClosestBtn = "Teleport to Closest Item",
+StealTpExitBtn = "Teleport to Escape Exit",
+StealNoItemAlert = "No matching items found on map!",
+StealNoExitAlert = "Escape Exit not found yet!",
+EHScanBtn = "Refresh Speed Cameras Scan",
+EHCameraESP = "Speed Cameras ESP (Radar Traps)",
+EHCameraLimit = "Show Speed Limit (km/h) & Flash Alert",
+EHCameraAlertHUD = "Nearest Speed Camera HUD",
+EHCameraDist = "Camera ESP Max Distance",
+SpinBot = "SpinBot",
+SpinSpeed = "Spin Speed",
+LowGravity = "Custom Gravity",
+GravityValue = "Gravity Value",
+InstantInteract = "Instant Interact (0s Hold E)",
+ChatSpam = "Chat Spam",
+JesusWalk = "Jesus Walk",
+SitSpam = "Sit Spam",
+RagdollSelf = "Ragdoll Self",
+GetTpTool = "Get TP Tool",
+ModalTitle = "Key Configurator",
+ModalDesc = "Press key for",
+ModalClear = "Clear Key",
+ModalCancel = "Cancel",
+ModalStatusBound = "Bound to: ",
+ModalStatusNone = "No key bound",
+SettingsBindLabel = "Activation Keybind",
+SettingsBindListen = "Press any key...",
+CoordsManagerTitle = "Game Waypoints Manager",
+WaypointNamePh = "Waypoint name (e.g. Bank)",
+WaypointSaveBtn = "+ Save Waypoint",
+WaypointEmpty = "No waypoints saved for this game yet.",
+AirWalkOn = "Air Walk (Invisible Platform)",
+AirWalkOffset = "Platform Height Offset",
+AirWalkInfo = "Spawns an invisible solid platform beneath your feet so you can walk across air/gaps safely. Hold Ctrl to lower, Shift to drop.",
+BHopOn = "Bunny Hop (Auto Jump)",
+BHopSpeed = "BHop Momentum Speed",
+BHopInfo = "Hold Space to automatically jump the exact frame you touch the ground, preserving and boosting horizontal speed.",
+DesyncOn = "Network Desync (Lag Peek)",
+DesyncRate = "Desync Pulse (ms)",
+DesyncInfo = "Briefly freezes your replicated network position on the server so you can peek corners and shoot before enemies see you move.",
+HitboxOn = "Hitbox Expander",
+HitboxPart = "Expanded Part",
+HitboxSize = "Hitbox Size (Studs)",
+HitboxTransparency = "Hitbox Transparency (0-1)",
+AutoParryOn = "Auto Parry / Block",
+AutoParryDist = "Parry Trigger Distance",
+AutoParryKey = "Parry Key / Button",
+ESPChams = "Neon Chams Fill",
+FreeCamOn = "FreeCam (Detached Camera)",
+FreeCamSpeed = "FreeCam Speed",
+WorldVisualsOn = "World Visuals (Time & Fog)",
+WorldTime = "Time of Day (0-24)",
+NoFogBlur = "Remove Fog & Blur",
+WorldAmbient = "Ambient Color Theme",
+EHACShield = "Emergency Hamburg AC Shield (Updated)",
+EHItemESP = "Loot, Containers & Cash Register ESP",
+EHItemRadius = "Loot Scan Radius (Studs)",
+StaffDetectorOn = "Staff / Admin Detector",
+StaffAutoLeave = "Auto-Leave on Staff Join",
+SaveConfigBtn = "Save Config to File",
+LoadConfigBtn = "Load Config from File",
+ResetConfigBtn = "Reset Default Config",
+SearchPlaceholder = "Search features across all tabs...",
+ActiveArrayListOn = "Active Features List (HUD)",
+DashOn = "Forward Dash (Keybind)",
+DashPower = "Dash Impulse Power",
+DashCooldown = "Dash Cooldown (sec)",
+DashInfo = "Launches your character forward in the direction your camera is facing when pressing the bound key.",
+WallClimbOn = "Spider Wall Climb",
+WallClimbSpeed = "Climb Speed",
+WallClimbInfo = "Allows you to climb up any vertical wall simply by walking into it.",
+AntiVoidOn = "Anti-Void (Fall Protection)",
+AntiVoidHeight = "Void Trigger Y-Height",
+AntiVoidInfo = "Automatically teleports you back to your last safe ground position if you fall below the void height.",
+SwimInAirOn = "Swim In Air (Bypass Fly)",
+NoSlowdownOn = "No Slowdown (Weapons / Water)",
+SilentAimOn = "Silent Aim (No Camera Snap)",
+SilentAimFOV = "Silent Aim FOV",
+SilentAimPart = "Target Hit Part",
+SilentAimHitChance = "Hit Chance (%)",
+TargetHUDOn = "Locked Target Card (HUD)",
+RapidFireOn = "Rapid Fire / Fast Swing",
+RapidFireDelay = "Attack Interval (sec)",
+NoRecoilOn = "No Recoil / Camera Shake",
+ReachOn = "Melee Weapon Reach",
+ReachDistance = "Reach Radius (Studs)",
+VehicleInfiniteNitro = "Infinite Nitro / Boost",
+VehicleGodMode = "Vehicle GodMode (Anti-Damage)",
+VehicleDriftTune = "Drift Tuning",
+VehicleDriftGrip = "Lateral Grip Factor",
+VehicleWaterDrive = "Drive On Water",
+ESPStreamBypass = "Far-Range Streaming Bypass (>2000m)",
+ESPWeaponOn = "Show Equipped Weapon / Tool",
+ESPSkeletonOn = "Skeleton Lines ESP",
+CrosshairOn = "Custom Screen Crosshair",
+CrosshairSize = "Crosshair Line Size",
+CrosshairGap = "Center Gap",
+CrosshairDynamic = "Dynamic Movement Spread",
+CameraFOVOn = "Custom Camera FOV",
+CameraFOVValue = "Field of View (70-120)",
+ThirdPersonUnlock = "Unlock 3rd Person & Max Zoom",
+OrbitPlayerOn = "Orbit Closest Player",
+OrbitRadius = "Orbit Radius (Studs)",
+OrbitSpeed = "Orbit Speed",
+AutoCollectOrbs = "Auto-Collect Coins & Drops",
+CollectRadius = "Collection Radius",
+ClickDeleteTool = "Click Delete (Alt + LMB)",
+RestoreDeletedBtn = "Restore Deleted Parts",
+AntiFlingOn = "Anti-Fling Protection",
+ServerHopNewBtn = "Hop to Random Server",
+DoorsACShield = "Doors Anti-Cheat Shield (Spoof)",
+DoorsEntityAlert = "Entity Early Warning (Rush/Ambush/Eyes)",
+DoorsDoorESP = "Doors, Keys, Levers & Books ESP",
+DoorsAutoScreech = "Auto-Counter Screech",
+DoorsAvoidEyes = "Auto-Avoid Eyes Damage",
+DoorsAutoCloset = "Auto-Hide in Closet (Rush/Ambush)",
+DoorsNoDarkness = "Remove Room Darkness",
+BloxStrikeACShield = "BloxStrike Anti-Cheat Shield",
+BSEnemyESP = "Tactical Enemy ESP (Through Smoke)",
+BSSilentAim = "Legit Silent Aim (Raycast Hook)",
+BSFOV = "Silent Aim FOV",
+BSHeadChance = "Headshot Chance (%)",
+BSNoRecoilSpread = "No Recoil & No Spread",
+BSNoFlashSmoke = "Anti-Flashbang & Clear Smoke",
+BSBombESP = "Bomb (C4) ESP & Timer",
+BSBunnyHop = "CS Auto-Strafe BunnyHop",
+MM2ACShield = "MM2 Anti-Cheat Shield (Safe Farm)",
+MM2RoleESP = "Role ESP (Murderer / Sheriff / Innocent)",
+MM2GunESP = "Dropped Gun ESP",
+MM2GrabGunBtn = "Grab Dropped Gun Now",
+MM2CoinFarm = "Safe Auto Coin Farm",
+MM2CoinDelay = "Coin Step Delay (sec)",
+MM2ShootMurdererBtn = "Shoot Murderer (Sheriff)",
+ZSSScanBtn = "Refresh Station Tasks Scan",
+ZSSTaskESP = "Station Tasks ESP (Fuel / Clean / Repair)",
+ZSSStatusHUD = "Station Tasks Radar (HUD)",
+ZSSAutoWork = "Auto-Complete Nearby Station Tasks",
+ZSSWorkRadius = "Auto-Work Radius (Studs)",
+ZSSAutoRefuel = "Auto-Refuel & Clean Windshields",
+ZSSAutoJanitor = "Auto-Janitor (Stains, Trash & Windows)",
+ZSSAutoCashierStock = "Auto-Cashier & Shelf Restock",
+ZSSAutoRepair = "Auto-Repair Pumps & Transformer",
+ZSSAutoWalkFarm = "Auto-Walk to Tasks (AFK Farm)",
+ZSSTpPumpBtn = "Teleport to Gas Pumps",
+ZSSTpRegisterBtn = "Teleport to Cash Register",
+ZSSTpGarageBtn = "Teleport to Car Repair / Wash"
+},
+RU = {
+Title = "KRESTIK HUB V0.9",
+TabMovement = "Движение",
+TabCombat = "Бой",
+TabVehicle = "Транспорт",
+TabVisuals = "Визуалы",
+TabTeleport = "Навигация",
+TabDynamic = "Режим игры",
+TabUtilities = "Утилиты",
+TabSystem = "Система",
+LangLabel = "Язык интерфейса",
+ActiveGameModeLabel = "Активный режим игры",
+AntiAfk = "Защита от отключения (Anti-AFK)",
+AntiAFK = "Защита от отключения (Anti-AFK)",
+AntiCheatBypass = "Обход анти-чита Roblox (Обновлён под v750)",
+ACStealthLegitMode = "Легит-стелс режим (Не трогать метаметоды в простое)",
+ACShieldStatusLabel = "Щит Roblox AC: АКТИВЕН | Перехвачено: ",
+ACShieldOffLabel = "Щит Roblox AC: ОТКЛЮЧЕН",
+ACReapplyBtn = "Обновить обход и очистить ловушки AC",
+MenuBind = "Клавиша консоли управления",
+FpsBoost = "Макс. FPS Boost (Для слабых ПК)",
+Discord = "Скопировать ссылку Discord",
+Unload = "Полностью выгрузить хаб",
+SpeedOn = "Скоростной режим (Без T-Pose)",
+SpeedMethod = "Метод обхода скорости",
+SpeedPower = "Скорость движения",
+AdaptiveSpeed = "Умное скольжение вдоль стен",
+FlyOn = "Скрытый полет (Без объектов)",
+FlySpeed = "Скорость перемещения в полете",
+NoClipOn = "Усиленный NoClip (Анти-сброс)",
+SmartNoClip = "Защита от провала под пол",
+InfJumpOn = "Бесконечный прыжок",
+JumpOn = "Модификатор импульса прыжка",
+JumpPower = "Высота импульса прыжка",
+AntiRagdoll = "Исключить падение (Anti-Ragdoll)",
+AntiSlip = "Подавление скольжения (Anti-Slip)",
+AutoClickerOn = "Авто-кликер (Auto Clicker)",
+AutoClickerCPS = "Кликов в секунду (CPS)",
+AutoClickerButton = "Кнопка клика",
+VehicleSpeedOn = "Ускорение машины (Без проседания)",
+VehicleSpeedMethod = "Режим ускорения тачки",
+VehicleSpeed = "Сила разгона тачки",
+VehicleJumpOn = "Прыжок машины",
+VehicleJumpPower = "Высота прыжка тачки",
+VehicleFlyOn = "Полет на машине",
+VehicleFlySpeed = "Скорость полета тачки",
+VehicleNoFlip = "Мягкий авто-переворот (Без бага подвески)",
+VehicleInstantBrake = "Мгновенный тормоз (Клавиша B)",
+AimbotOn = "Автоматическая наводка (Aimbot)",
+AimbotPart = "Приоритетная часть тела",
+AimbotMethod = "Метод наведения прицела",
+AimbotBind = "Клавиша активации аима",
+AimbotFOV = "Радиус захвата цели (FOV)",
+AimbotSmoothness = "Сглаживание наводки",
+AimbotJitter = "Микро-дрожание прицела (Jitter)",
+AimbotTeamCheck = "Исключать союзников из целей",
+AimbotWallCheck = "Проверка преград (Raycast)",
+AimbotPrediction = "Предугадывание движения цели",
+AimbotPredictionPower = "Множитель предугадывания",
+Triggerbot = "Автоматический выстрел (Trigger)",
+ESPOn = "Подсветка игроков (Highlight)",
+ESPTagsOn = "Имена, дистанция и статус",
+ESPShowTeamRole = "Показывать название команды / роли",
+ESPColorMode = "Режим расцветки ESP",
+ESPShowHP = "Отображать здоровье (HP)",
+ESPBoxesOn = "3D Границы объектов (Боксы)",
+ESPTracers = "Линии до целей (Трассеры)",
+ShowFOV = "Отображать радиус захвата аима",
+ESPTeamCheck = "Скрывать союзников",
+ESPDistanceLimit = "Макс. дальность прорисовки ESP",
+ESPPlayersHUD = "Таблица игроков ESP (до 50 чел.)",
+Fullbright = "Ночное зрение (Fullbright)",
+TweenTP = "Безопасный телепорт (Tween)",
+TweenTPSpeed = "Скорость безопасного телепорта",
+ClickTP = "Телепорт по клику (Ctrl+ЛКМ)",
+CoordsInput = "Координаты вектора (X, Y, Z)",
+CoordsPlaceholder = "Пример: 120, 45, -340",
+WarpCoordsBtn = "Телепортироваться по вектору",
+SaveCoordsBtn = "Запомнить текущие координаты",
+WarpSavedBtn = "Телепорт на сохраненную точку",
+WarpRandomBtn = "Телепорт к случайному игроку",
+WarpClosestBtn = "Телепорт к ближайшему игроку",
+RejoinBtn = "Перезайти на текущий сервер",
+HopEmptyServerBtn = "Найти пустой сервер (1 человек)",
+CreateNewPublicServerBtn = "Создать / найти пустой публичный сервер",
+SavedLocLabel = "Сохраненная точка: ",
+None = "Отсутствует",
+DERaceSelect = "Выбор гонки",
+DERecordSeconds = "Желаемый рекорд (в секундах)",
+DELapsCount = "Кол-во кругов (0 = Авто)",
+DEHoverHeight = "Высота полета над дорогой",
+DERecordActive = "Полет по чекпоинтам (Рекорд)",
+DEAutoLoop = "Авто-повтор гонки (Фарм денег)",
+DEShowCheckpointsESP = "Подсветка чекпоинтов гонки (ESP)",
+DEShowTracksBtn = "Таблица гонок, WR и минимумов",
+DENotInCarAlert = "Сядьте в машину перед запуском рекорда!",
+DEMinClampAlert = "Время поднято до безопасного минимума трассы: ",
+StealScanBtn = "Обновить скан лута и монстра",
+StealItemsESP = "ESP Предметов",
+StealMinRarity = "Мин. редкость для ESP",
+StealMonsterESP = "ESP Монстра (ИИ)",
+StealExitESP = "ESP Выхода и Вентиляций",
+StealLootHUD = "Радар лута (HUD)",
+StealAutoCollect = "Авто-кража предметов рядом",
+StealTpBestBtn = "Телепорт к самому редкому предмету",
+StealTpClosestBtn = "Телепорт к ближайшему предмету",
+StealTpExitBtn = "Телепорт к Выходу (Побег)",
+StealNoItemAlert = "Подходящие предметы на карте не найдены!",
+StealNoExitAlert = "Выход с карты пока не найден!",
+EHScanBtn = "Обновить скан камер скорости",
+EHCameraESP = "ESP Камер скорости (Радары)",
+EHCameraLimit = "Лимит скорости (км/ч) и зона вспышки",
+EHCameraAlertHUD = "HUD Ближайшей камеры и скорости",
+EHCameraDist = "Макс. дальность ESP камер",
+SpinBot = "Вращение корпуса (SpinBot)",
+SpinSpeed = "Угловая скорость вращения",
+LowGravity = "Переопределение гравитации",
+GravityValue = "Сила гравитации плейса",
+InstantInteract = "Мгновенное действие (Без зажатия E)",
+ChatSpam = "Автоматический спам в чат",
+JesusWalk = "Хождение по поверхности воды",
+SitSpam = "Быстрое приседание (T-Bag)",
+RagdollSelf = "Симулировать перелом костей",
+GetTpTool = "Выдать инструмент телепортации",
+ModalTitle = "Настройка клавиши",
+ModalDesc = "Нажмите клавишу для привязки функции",
+ModalClear = "Очистить клавишу",
+ModalCancel = "Отмена",
+ModalStatusBound = "Привязано к: ",
+ModalStatusNone = "Клавиша не задана",
+SettingsBindLabel = "Клавиша активации (Bind)",
+SettingsBindListen = "Нажмите клавишу...",
+CoordsManagerTitle = "Менеджер точек для этой игры",
+WaypointNamePh = "Название (напр. Банк / База)",
+WaypointSaveBtn = "+ Сохранить точку",
+WaypointEmpty = "Для этой игры пока нет сохранённых точек.",
+AirWalkOn = "Ходьба по воздуху (Air Walk)",
+AirWalkOffset = "Смещение высоты платформы",
+AirWalkInfo = "Создаёт невидимую твёрдую платформу прямо под ногами, позволяя идти по воздуху без палевного полёта. Ctrl — ниже, Shift — спрыгнуть.",
+BHopOn = "Авто-распрыжка (Bunny Hop)",
+BHopSpeed = "Скорость инерции BHop",
+BHopInfo = "При зажатом Пробеле автоматически прыгает в момент касания земли, сохраняя и разгоняя горизонтальную инерцию.",
+DesyncOn = "Рассинхрон позиции (Desync)",
+DesyncRate = "Импульс рассинхрона (мс)",
+DesyncInfo = "Кратковременно замораживает твою сетевую позицию для других игроков, позволяя выходить из-за угла и стрелять первым.",
+HitboxOn = "Расширитель хитбоксов (Hitbox)",
+HitboxPart = "Часть тела для хитбокса",
+HitboxSize = "Размер хитбокса (Studs)",
+HitboxTransparency = "Прозрачность (0 - виден, 1 - скрыт)",
+AutoParryOn = "Авто-парирование (Auto Parry)",
+AutoParryDist = "Дистанция срабатывания",
+AutoParryKey = "Клавиша блока / удара",
+ESPChams = "Неоновые Чамсы (Chams)",
+FreeCamOn = "Свободная камера (FreeCam)",
+FreeCamSpeed = "Скорость свободной камеры",
+WorldVisualsOn = "Атмосфера мира (World Visuals)",
+WorldTime = "Время суток (0-24)",
+NoFogBlur = "Убрать туман и размытие",
+WorldAmbient = "Цветовой фильтр мира",
+EHACShield = "Жёсткий обход анти-чита EH (Обновлён)",
+EHItemESP = "ESP Лута контейнеров и Касс ($)",
+EHItemRadius = "Радиус поиска лута (Studs)",
+StaffDetectorOn = "Детектор админов и модераторов",
+StaffAutoLeave = "Авто-выход при входе админа",
+SaveConfigBtn = "Сохранить конфиг в файл",
+LoadConfigBtn = "Загрузить конфиг из файла",
+ResetConfigBtn = "Сбросить конфиг по умолчанию",
+SearchPlaceholder = "Поиск по всем функциям меню...",
+ActiveArrayListOn = "Список активных функций (HUD)",
+DashOn = "Рывок вперёд по бинду (Dash)",
+DashPower = "Сила импульса рывка",
+DashCooldown = "Перезарядка рывка (сек)",
+DashInfo = "Делает резкий рывок вперёд по направлению взгляда камеры при нажатии заданной клавиши.",
+WallClimbOn = "Паркур по стенам (Wall Climb)",
+WallClimbSpeed = "Скорость подъёма по стене",
+WallClimbInfo = "Позволяет взбираться вверх по любым вертикальным стенам, просто упираясь в них при ходьбе.",
+AntiVoidOn = "Защита от пропасти (Anti-Void)",
+AntiVoidHeight = "Высота срабатывания (Y)",
+AntiVoidInfo = "Мгновенно возвращает персонажа на последнюю твёрдую поверхность, если ты упал ниже заданной высоты.",
+SwimInAirOn = "Плавание в воздухе (Swim Fly)",
+NoSlowdownOn = "Без замедления (No Slowdown)",
+SilentAimOn = "Тихий аим (Silent Aim)",
+SilentAimFOV = "Радиус Silent Aim (FOV)",
+SilentAimPart = "Часть тела для попадания",
+SilentAimHitChance = "Шанс попадания (%)",
+TargetHUDOn = "Карточка цели (Target HUD)",
+RapidFireOn = "Быстрая стрельба / удары (Rapid Fire)",
+RapidFireDelay = "Задержка между ударами (сек)",
+NoRecoilOn = "Убрать отдачу и тряску (No Recoil)",
+ReachOn = "Дальность ближнего боя (Reach)",
+ReachDistance = "Радиус удара (Studs)",
+VehicleInfiniteNitro = "Бесконечное нитро / ускорение",
+VehicleGodMode = "Бессмертие машины (Anti-Damage)",
+VehicleDriftTune = "Настройка дрифта (Drift Tune)",
+VehicleDriftGrip = "Сцепление колёс (0.1 - 1.0)",
+VehicleWaterDrive = "Езда по воде на машине",
+ESPStreamBypass = "Обход лимита дальности (>2000m)",
+ESPWeaponOn = "Отображать оружие / предмет в руках",
+ESPSkeletonOn = "Скелет игроков (Skeleton ESP)",
+CrosshairOn = "Кастомный прицел (Crosshair)",
+CrosshairSize = "Длина линий прицела",
+CrosshairGap = "Зазор по центру",
+CrosshairDynamic = "Динамическое расширение при беге",
+CameraFOVOn = "Угол обзора камеры (Camera FOV)",
+CameraFOVValue = "Значение FOV (70-120)",
+ThirdPersonUnlock = "Разблокировать 3-е лицо и зум",
+OrbitPlayerOn = "Вращение вокруг игрока (Orbit)",
+OrbitRadius = "Радиус орбиты (Studs)",
+OrbitSpeed = "Скорость вращения",
+AutoCollectOrbs = "Авто-сбор монет и дропов рядом",
+CollectRadius = "Радиус сбора (Studs)",
+ClickDeleteTool = "Удаление стен по клику (Alt + ЛКМ)",
+RestoreDeletedBtn = "Вернуть удалённые стены",
+AntiFlingOn = "Защита от отбрасывания (Anti-Fling)",
+ServerHopNewBtn = "Перейти на другой сервер",
+DoorsACShield = "Жёсткий обход анти-чита DOORS",
+DoorsEntityAlert = "Радар монстров (Rush/Ambush/Eyes/Figure)",
+DoorsDoorESP = "ESP Дверей, Ключей, Рычагов и Книг",
+DoorsAutoScreech = "Авто-отпугивание Screech",
+DoorsAvoidEyes = "Авто-защита от Eyes",
+DoorsAutoCloset = "Авто-прятки в шкаф (Rush/Ambush)",
+DoorsNoDarkness = "Убрать темноту в комнатах",
+BloxStrikeACShield = "Жёсткий обход анти-чита BloxStrike",
+BSEnemyESP = "Тактический ESP врагов (сквозь дым)",
+BSSilentAim = "Легит Silent Aim (Raycast Hook)",
+BSFOV = "Радиус захвата (FOV)",
+BSHeadChance = "Шанс хэдшота (%)",
+BSNoRecoilSpread = "Без отдачи и разброса (No Recoil)",
+BSNoFlashSmoke = "Анти-флешка и прозрачный дым",
+BSBombESP = "ESP Бомбы (C4) и таймер",
+BSBunnyHop = "Авто-распрыжка (CS BunnyHop)",
+MM2ACShield = "Жёсткий обход анти-чита MM2",
+MM2RoleESP = "ESP Ролей (Убийца / Шериф / Мирный)",
+MM2GunESP = "ESP Упавшего пистолета",
+MM2GrabGunBtn = "Подобрать пистолет сейчас",
+MM2CoinFarm = "Безопасный авто-фарм монет",
+MM2CoinDelay = "Интервал сбора монет (сек)",
+MM2ShootMurdererBtn = "Выстрелить в Убийцу (Шериф)",
+ZSSScanBtn = "Обновить скан задач заправки",
+ZSSTaskESP = "ESP Задач заправки (Бензин / Грязь / Ремонт)",
+ZSSStatusHUD = "Радар задач заправки (HUD)",
+ZSSAutoWork = "Авто-выполнение задач рядом",
+ZSSWorkRadius = "Радиус авто-работы (Studs)",
+ZSSAutoRefuel = "Авто-заправка машин и мойка стёкол",
+ZSSAutoJanitor = "Авто-уборщик (Пятна, мусор и окна)",
+ZSSAutoCashierStock = "Авто-кассир и пополнение полок",
+ZSSAutoRepair = "Авто-ремонт колонок и трансформатора",
+ZSSAutoWalkFarm = "Авто-ходьба по задачам (AFK Фарм)",
+ZSSTpPumpBtn = "Телепорт к бензоколонкам",
+ZSSTpRegisterBtn = "Телепорт к кассе магазина",
+ZSSTpGarageBtn = "Телепорт к автомойке / ремонту"
 }
-
+}
 local function langStr(key)
-    local dict = Translations[Config.Language] or Translations.RU
-    return dict[key] or key
+local dict = Translations[Config.Language] or Translations.RU
+return dict[key] or key
 end
-
 local function playClickSound()
-    pcall(function()
-        local sound = Instance.new("Sound", Svc.SoundService)
-        sound.SoundId = "rbxassetid://8233519154"
-        sound.Volume = 0.08
-        sound:Play()
-        sound.Ended:Connect(function() sound:Destroy() end)
-    end)
+pcall(function()
+local sound = Instance.new("Sound", Svc.SoundService)
+sound.SoundId = "rbxassetid://8233519154"
+sound.Volume = 0.08
+sound:Play()
+sound.Ended:Connect(function() sound:Destroy() end)
+end)
 end
-
 local function triggerPrompt(prompt)
-    if not prompt or not prompt.Parent or not prompt.Enabled then return false end
-    if fireproximityprompt then
-        local ok = pcall(function()
-            fireproximityprompt(prompt)
-        end)
-        if ok then return true end
-    end
-    pcall(function()
-        local oldHold = prompt.HoldDuration
-        prompt.HoldDuration = 0
-        prompt:InputHoldBegin()
-        task.wait(0.02)
-        prompt:InputHoldEnd()
-        prompt.HoldDuration = oldHold
-    end)
-    return true
+if not prompt or not prompt.Parent or not prompt.Enabled then return false end
+if fireproximityprompt then
+local ok = pcall(function()
+fireproximityprompt(prompt)
+end)
+if ok then return true end
 end
-
+pcall(function()
+local oldHold = prompt.HoldDuration
+prompt.HoldDuration = 0
+prompt:InputHoldBegin()
+task.wait(0.02)
+prompt:InputHoldEnd()
+prompt.HoldDuration = oldHold
+end)
+return true
+end
 local function performMouseClick(isRight)
-    if isRight then
-        if mouse2click then
-            pcall(mouse2click)
-            return
-        end
-    else
-        if mouse1click then
-            pcall(mouse1click)
-            return
-        end
-    end
-    task.spawn(function()
-        pcall(function()
-            local vim = game:GetService("VirtualInputManager")
-            local pos = Svc.UserInputService:GetMouseLocation()
-            local btn = isRight and 1 or 0
-            vim:SendMouseButtonEvent(pos.X, pos.Y, btn, true, game, 1)
-            task.wait(0.01)
-            vim:SendMouseButtonEvent(pos.X, pos.Y, btn, false, game, 1)
-        end)
-    end)
+if isRight then
+if mouse2click then
+pcall(mouse2click)
+return
 end
-
+else
+if mouse1click then
+pcall(mouse1click)
+return
+end
+end
+task.spawn(function()
+pcall(function()
+local vim = game:GetService("VirtualInputManager")
+local pos = Svc.UserInputService:GetMouseLocation()
+local btn = isRight and 1 or 0
+vim:SendMouseButtonEvent(pos.X, pos.Y, btn, true, game, 1)
+task.wait(0.01)
+vim:SendMouseButtonEvent(pos.X, pos.Y, btn, false, game, 1)
+end)
+end)
+end
 local function RejoinCurrentServer()
-    Svc.TeleportService:Teleport(game.PlaceId, LocalPlayer)
+Svc.TeleportService:Teleport(game.PlaceId, LocalPlayer)
 end
-
 local function HopToRandomServer()
-    local placeId = game.PlaceId
-    local url = string.format("https://games.roblox.com/v1/games/%s/servers/Public?sortOrder=Desc&excludeFullGames=true&limit=100", tostring(placeId))
-    game:GetService("StarterGui"):SetCore("SendNotification", {
-        Title = "KRESTIK HUB",
-        Text = langStr("ServerHopNewBtn") .. "...",
-        Duration = 3
-    })
-    task.spawn(function()
-        local ok, raw = pcall(function() return game:HttpGet(url) end)
-        if ok and raw then
-            local okDec, data = pcall(function() return Svc.HttpService:JSONDecode(raw) end)
-            if okDec and type(data) == "table" and type(data.data) == "table" then
-                local candidates = {}
-                for _, srv in ipairs(data.data) do
-                    if srv.id and srv.id ~= game.JobId and (tonumber(srv.playing) or 0) < (tonumber(srv.maxPlayers) or 0) then
-                        table.insert(candidates, srv.id)
-                    end
-                end
-                if #candidates > 0 then
-                    local chosen = candidates[math.random(1, #candidates)]
-                    Svc.TeleportService:TeleportToPlaceInstance(placeId, chosen, LocalPlayer)
-                    return
-                end
-            end
-        end
-        RejoinCurrentServer()
-    end)
+local placeId = game.PlaceId
+local url = string.format("https://games.roblox.com/v1/games/%s/servers/Public?sortOrder=Desc&excludeFullGames=true&limit=100", tostring(placeId))
+game:GetService("StarterGui"):SetCore("SendNotification", {
+Title = "KRESTIK HUB",
+Text = langStr("ServerHopNewBtn") .. "...",
+Duration = 3
+})
+task.spawn(function()
+local ok, raw = pcall(function() return game:HttpGet(url) end)
+if ok and raw then
+local okDec, data = pcall(function() return Svc.HttpService:JSONDecode(raw) end)
+if okDec and type(data) == "table" and type(data.data) == "table" then
+local candidates = {}
+for _, srv in ipairs(data.data) do
+if srv.id and srv.id ~= game.JobId and (tonumber(srv.playing) or 0) < (tonumber(srv.maxPlayers) or 0) then
+table.insert(candidates, srv.id)
 end
-
+end
+if #candidates > 0 then
+local chosen = candidates[math.random(1, #candidates)]
+Svc.TeleportService:TeleportToPlaceInstance(placeId, chosen, LocalPlayer)
+return
+end
+end
+end
+RejoinCurrentServer()
+end)
+end
 local function JoinLowestPlayerServer()
-    local placeId = game.PlaceId
-    local url = string.format("https://games.roblox.com/v1/games/%s/servers/0?sortOrder=Asc&limit=100", tostring(placeId))
-    
-    game:GetService("StarterGui"):SetCore("SendNotification", {
-        Title = "KRESTIK HUB",
-        Text = langStr("HopEmptyServerBtn") .. "...",
-        Duration = 3
-    })
-
-    task.spawn(function()
-        local success, result = pcall(function() return game:HttpGet(url) end)
-        if success and result then
-            local data = Svc.HttpService:JSONDecode(result)
-            if data and data.data then
-                for _, server in ipairs(data.data) do
-                    if server.playing < server.maxPlayers and server.id ~= game.JobId then
-                        Svc.TeleportService:TeleportToPlaceInstance(placeId, server.id, LocalPlayer)
-                        return
-                    end
-                end
-            end
-        end
-        RejoinCurrentServer()
-    end)
+local placeId = game.PlaceId
+local url = string.format("https://games.roblox.com/v1/games/%s/servers/0?sortOrder=Asc&limit=100", tostring(placeId))
+game:GetService("StarterGui"):SetCore("SendNotification", {
+Title = "KRESTIK HUB",
+Text = langStr("HopEmptyServerBtn") .. "...",
+Duration = 3
+})
+task.spawn(function()
+local success, result = pcall(function() return game:HttpGet(url) end)
+if success and result then
+local data = Svc.HttpService:JSONDecode(result)
+if data and data.data then
+for _, server in ipairs(data.data) do
+if server.playing < server.maxPlayers and server.id ~= game.JobId then
+Svc.TeleportService:TeleportToPlaceInstance(placeId, server.id, LocalPlayer)
+return
 end
-
--- Поиск самого свежего / почти пустого публичного сервера или попытка запуска нового публичного инстанса
+end
+end
+end
+RejoinCurrentServer()
+end)
+end
 local function CreateOrJoinEmptyPublicServer()
-    local placeId = game.PlaceId
-    game:GetService("StarterGui"):SetCore("SendNotification", {
-        Title = "KRESTIK HUB",
-        Text = "Поиск нового / пустого публичного сервера...",
-        Duration = 4
-    })
-
-    task.spawn(function()
-        local bestServerId = nil
-        local lowestPlayers = math.huge
-        local cursor = ""
-
-        for _ = 1, 4 do
-            local url = string.format(
-                "https://games.roblox.com/v1/games/%s/servers/Public?sortOrder=Asc&excludeFullGames=true&limit=100%s",
-                tostring(placeId),
-                cursor ~= "" and ("&cursor=" .. HttpService:UrlEncode(cursor)) or ""
-            )
-            local ok, raw = pcall(function()
-                return game:HttpGet(url)
-            end)
-            if not ok or not raw then break end
-
-            local okDec, data = pcall(function()
-                return Svc.HttpService:JSONDecode(raw)
-            end)
-            if not okDec or type(data) ~= "table" or type(data.data) ~= "table" then break end
-
-            for _, srv in ipairs(data.data) do
-                local playing = tonumber(srv.playing) or 999
-                local maxP = tonumber(srv.maxPlayers) or 0
-                if srv.id and srv.id ~= game.JobId and playing < maxP then
-                    if playing < lowestPlayers then
-                        lowestPlayers = playing
-                        bestServerId = srv.id
-                    end
-                    if playing <= 1 then
-                        break
-                    end
-                end
-            end
-
-            if bestServerId and lowestPlayers <= 1 then
-                break
-            end
-            if data.nextPageCursor and data.nextPageCursor ~= "" then
-                cursor = data.nextPageCursor
-            else
-                break
-            end
-        end
-
-        if bestServerId then
-            game:GetService("StarterGui"):SetCore("SendNotification", {
-                Title = "KRESTIK HUB",
-                Text = string.format("Найден пустой публичный сервер (%d чел.)! Переход...", lowestPlayers),
-                Duration = 3
-            })
-            task.wait(0.3)
-            Svc.TeleportService:TeleportToPlaceInstance(placeId, bestServerId, LocalPlayer)
-        else
-            game:GetService("StarterGui"):SetCore("SendNotification", {
-                Title = "KRESTIK HUB",
-                Text = "Запуск нового публичного сервера через матчмейкер...",
-                Duration = 3
-            })
-            local okOpt, tpOpts = pcall(function()
-                local opt = Instance.new("TeleportOptions")
-                opt.ShouldReserveServer = false
-                return opt
-            end)
-            if okOpt and tpOpts then
-                local okTp = pcall(function()
-                    Svc.TeleportService:TeleportAsync(placeId, {LocalPlayer}, tpOpts)
-                end)
-                if not okTp then
-                    Svc.TeleportService:Teleport(placeId, LocalPlayer)
-                end
-            else
-                Svc.TeleportService:Teleport(placeId, LocalPlayer)
-            end
-        end
-    end)
+local placeId = game.PlaceId
+game:GetService("StarterGui"):SetCore("SendNotification", {
+Title = "KRESTIK HUB",
+Text = "Поиск нового / пустого публичного сервера...",
+Duration = 4
+})
+task.spawn(function()
+local bestServerId = nil
+local lowestPlayers = math.huge
+local cursor = ""
+for _ = 1, 4 do
+local url = string.format(
+"https://games.roblox.com/v1/games/%s/servers/Public?sortOrder=Asc&excludeFullGames=true&limit=100%s",
+tostring(placeId),
+cursor ~= "" and ("&cursor=" .. HttpService:UrlEncode(cursor)) or ""
+)
+local ok, raw = pcall(function()
+return game:HttpGet(url)
+end)
+if not ok or not raw then break end
+local okDec, data = pcall(function()
+return Svc.HttpService:JSONDecode(raw)
+end)
+if not okDec or type(data) ~= "table" or type(data.data) ~= "table" then break end
+for _, srv in ipairs(data.data) do
+local playing = tonumber(srv.playing) or 999
+local maxP = tonumber(srv.maxPlayers) or 0
+if srv.id and srv.id ~= game.JobId and playing < maxP then
+if playing < lowestPlayers then
+lowestPlayers = playing
+bestServerId = srv.id
 end
-
+if playing <= 1 then
+break
+end
+end
+end
+if bestServerId and lowestPlayers <= 1 then
+break
+end
+if data.nextPageCursor and data.nextPageCursor ~= "" then
+cursor = data.nextPageCursor
+else
+break
+end
+end
+if bestServerId then
+game:GetService("StarterGui"):SetCore("SendNotification", {
+Title = "KRESTIK HUB",
+Text = string.format("Найден пустой публичный сервер (%d чел.)! Переход...", lowestPlayers),
+Duration = 3
+})
+task.wait(0.3)
+Svc.TeleportService:TeleportToPlaceInstance(placeId, bestServerId, LocalPlayer)
+else
+game:GetService("StarterGui"):SetCore("SendNotification", {
+Title = "KRESTIK HUB",
+Text = "Запуск нового публичного сервера через матчмейкер...",
+Duration = 3
+})
+local okOpt, tpOpts = pcall(function()
+local opt = Instance.new("TeleportOptions")
+opt.ShouldReserveServer = false
+return opt
+end)
+if okOpt and tpOpts then
+local okTp = pcall(function()
+Svc.TeleportService:TeleportAsync(placeId, {LocalPlayer}, tpOpts)
+end)
+if not okTp then
+Svc.TeleportService:Teleport(placeId, LocalPlayer)
+end
+else
+Svc.TeleportService:Teleport(placeId, LocalPlayer)
+end
+end
+end)
+end
 local targetCoords = {x = 0, y = 0, z = 0}
 local savedCoords = nil
-
 local HiddenInstances = setmetatable({}, {__mode = "k"})
 local ACBlockedCount = 0
-
 local function markStealthInstance(inst)
-    if inst then
-        HiddenInstances[inst] = true
-    end
-    return inst
+if inst then
+HiddenInstances[inst] = true
 end
-
+return inst
+end
 local function isStealthInstance(inst)
-    if not inst then return false end
-    if HiddenInstances[inst] then return true end
-    local p = inst.Parent
-    while p do
-        if HiddenInstances[p] then
-            HiddenInstances[inst] = true
-            return true
-        end
-        p = p.Parent
-    end
-    return false
+if not inst then return false end
+if HiddenInstances[inst] then return true end
+local p = inst.Parent
+while p do
+if HiddenInstances[p] then
+HiddenInstances[inst] = true
+return true
 end
-
+p = p.Parent
+end
+return false
+end
 local function protectStealthGui(guiObj)
-    markStealthInstance(guiObj)
-    pcall(function()
-        if syn and syn.protect_gui then
-            syn.protect_gui(guiObj)
-        elseif protect_gui then
-            protect_gui(guiObj)
-        elseif gethiddenui then
-            guiObj.Parent = gethiddenui()
-        end
-    end)
-end
-
-local function generateNativeStealthName(prefix)
-    return (prefix or "RobloxGui_") .. HttpService:GenerateGUID(false):gsub("-", ""):sub(1, 10)
-end
-
--- Безопасная выгрузка предыдущей копии хаба через Lua-среду
+markStealthInstance(guiObj)
 pcall(function()
-    local env = (getgenv and getgenv()) or _G
-    if env and type(env._KrestikHubCleanup) == "function" then
-        pcall(env._KrestikHubCleanup)
-    end
+if syn and syn.protect_gui then
+syn.protect_gui(guiObj)
+elseif protect_gui then
+protect_gui(guiObj)
+elseif gethiddenui then
+guiObj.Parent = gethiddenui()
+end
 end)
-
+end
+local function generateNativeStealthName(prefix)
+local pfx = prefix or "RobloxGui_"
+local okGuid, guid = pcall(function()
+local hs = Svc.HttpService or game:GetService("HttpService")
+return hs:GenerateGUID(false):gsub("-", ""):sub(1, 10)
+end)
+if okGuid and type(guid) == "string" and #guid > 0 then
+return pfx .. guid
+end
+return pfx .. string.format("%05X%05X", math.random(0, 1048575), math.random(0, 1048575))
+end
+pcall(function()
+local env = (getgenv and getgenv()) or _G
+if env and type(env._KrestikHubCleanup) == "function" then
+pcall(env._KrestikHubCleanup)
+end
+end)
 local targetParent = nil
 local successParent = pcall(function()
-    targetParent = (gethui and gethui()) or getSafeService("CoreGui")
+targetParent = (gethui and gethui()) or getSafeService("CoreGui")
 end)
 if not successParent or not targetParent then
-    targetParent = LocalPlayer:WaitForChild("PlayerGui")
+targetParent = LocalPlayer:WaitForChild("PlayerGui")
 end
-
 for _, child in ipairs(targetParent:GetChildren()) do
-    if child.Name == "KrestikHubV3_Final" or child.Name == "KrestikHub_UI" or child:GetAttribute("IsKrestikHub") then
-        pcall(function() child:Destroy() end)
-    end
+if child.Name == "KrestikHubV3_Final" or child.Name == "KrestikHub_UI" or child:GetAttribute("IsKrestikHub") then
+pcall(function() child:Destroy() end)
 end
-
+end
 local EspContainer = markStealthInstance(Instance.new("Folder"))
 EspContainer.Name = generateNativeStealthName("CoreRender_")
 local okEspP = pcall(function()
-    EspContainer.Parent = targetParent
+EspContainer.Parent = targetParent
 end)
 if not okEspP or not EspContainer.Parent then
-    targetParent = LocalPlayer:WaitForChild("PlayerGui")
-    EspContainer.Parent = targetParent
+targetParent = LocalPlayer:WaitForChild("PlayerGui")
+EspContainer.Parent = targetParent
 end
-
 local CharacterCacheMap = setmetatable({}, {__mode = "k"})
 local function getCharacter(player)
-    if not player then return nil end
-    local direct = player.Character
-    if direct and direct.Parent then
-        CharacterCacheMap[player] = direct
-        return direct
-    end
-    local cached = CharacterCacheMap[player]
-    if cached and cached.Parent then
-        return cached
-    end
-    return nil
+if not player then return nil end
+local direct = player.Character
+if direct and direct.Parent then
+CharacterCacheMap[player] = direct
+return direct
 end
-
+local cached = CharacterCacheMap[player]
+if cached and cached.Parent then
+return cached
+end
+return nil
+end
 local CachedLocalVehicleModel = nil
 local CachedVehiclePartSet = {}
 local CachedVehiclePartsList = {}
-
 local function rebuildVehiclePartCache(vehModel)
-    if CachedLocalVehicleModel == vehModel and #CachedVehiclePartsList > 0 then
-        return
-    end
-    CachedLocalVehicleModel = vehModel
-    table.clear(CachedVehiclePartSet)
-    table.clear(CachedVehiclePartsList)
-    if vehModel and vehModel.Parent then
-        for _, d in ipairs(vehModel:GetDescendants()) do
-            if d:IsA("BasePart") then
-                CachedVehiclePartSet[d] = true
-                table.insert(CachedVehiclePartsList, d)
-            end
-        end
-    end
+if CachedLocalVehicleModel == vehModel and #CachedVehiclePartsList > 0 then
+return
 end
-
+CachedLocalVehicleModel = vehModel
+table.clear(CachedVehiclePartSet)
+table.clear(CachedVehiclePartsList)
+if vehModel and vehModel.Parent then
+for _, d in ipairs(vehModel:GetDescendants()) do
+if d:IsA("BasePart") then
+CachedVehiclePartSet[d] = true
+table.insert(CachedVehiclePartsList, d)
+end
+end
+end
+end
 local function isLocalCharPart(inst)
-    local char = LocalPlayer and LocalPlayer.Character
-    return char and (inst == char or inst:IsDescendantOf(char))
+local char = LocalPlayer and LocalPlayer.Character
+return char and (inst == char or inst:IsDescendantOf(char))
 end
-
 local function isLocalVehiclePart(inst)
-    if CachedVehiclePartSet[inst] then return true end
-    local veh = CachedLocalVehicleModel
-    return veh and veh.Parent and (inst == veh or inst:IsDescendantOf(veh))
+if CachedVehiclePartSet[inst] then return true end
+local veh = CachedLocalVehicleModel
+return veh and veh.Parent and (inst == veh or inst:IsDescendantOf(veh))
 end
-
------------------------------------------------------------
--- УНИВЕРСАЛЬНЫЙ ОБХОД ROBLOX ANTI-CHEAT (v750 LEGIT STEALTH SHIELD)
------------------------------------------------------------
 local function isSuspiciousACName(rawName)
-    local name = tostring(rawName):lower()
-    return name:find("anticheat") or name:find("anti_cheat") or name:find("anti%-cheat")
-        or name:find("ac_check") or name:find("ac_detect") or name:find("ac_log") or name:find("ac_report")
-        or name:find("cheatdetect") or name:find("exploitdetect") or name:find("securitycheck")
-        or name:find("tamper") or name:find("integrity") or name:find("flagplayer")
-        or name:find("speedhack") or name:find("noclip") or name:find("flydetect")
-        or name:find("verifypos") or name:find("positioncheck") or name:find("rubberband")
-        or name:find("telemetry") or name:find("banremote") or name:find("kickremote")
-        or name:find("logerror") or name:find("clienterror") or name:find("scripterror")
-        or name:find("stacktrace") or name:find("violat") or name:find("punish")
-        or name:find("hyperion") or name:find("byfron") or name:find("adonis")
-        or name:find("clientflag") or name:find("hitverify") or name:find("recoilcheck")
-        or name:find("spreadcheck") or name:find("coinfarm") or name:find("nocliptrap")
-        or name:find("emoteglitch") or name:find("votekicklog") or name:find("speedexploit")
-        or name:find("eh_ac") or name:find("securityreport") or name:find("anticheatreport")
-        or name:find("exploitlog") or name:find("clientcheck") or name:find("integritycheck")
+local name = tostring(rawName):lower()
+return name:find("anticheat") or name:find("anti_cheat") or name:find("anti%-cheat")
+or name:find("ac_check") or name:find("ac_detect") or name:find("ac_log") or name:find("ac_report")
+or name:find("cheatdetect") or name:find("exploitdetect") or name:find("securitycheck")
+or name:find("tamper") or name:find("integrity") or name:find("flagplayer")
+or name:find("speedhack") or name:find("noclip") or name:find("flydetect")
+or name:find("verifypos") or name:find("positioncheck") or name:find("rubberband")
+or name:find("telemetry") or name:find("banremote") or name:find("kickremote")
+or name:find("logerror") or name:find("clienterror") or name:find("scripterror")
+or name:find("stacktrace") or name:find("violat") or name:find("punish")
+or name:find("hyperion") or name:find("byfron") or name:find("adonis")
+or name:find("clientflag") or name:find("hitverify") or name:find("recoilcheck")
+or name:find("spreadcheck") or name:find("coinfarm") or name:find("nocliptrap")
+or name:find("emoteglitch") or name:find("votekicklog") or name:find("speedexploit")
+or name:find("eh_ac") or name:find("securityreport") or name:find("anticheatreport")
+or name:find("exploitlog") or name:find("clientcheck") or name:find("integritycheck")
 end
-
 local function sanitizeAntiCheatConnections()
-    if not getconnections then return end
-    local signalsToClean = {
-        LocalPlayer and LocalPlayer.Idled,
-        Svc.LogService and Svc.LogService.MessageOut,
-        Svc.ScriptContext and Svc.ScriptContext.Error
-    }
-
-    local char = getCharacter(LocalPlayer)
-    if char then
-        local hum = char:FindFirstChildOfClass("Humanoid")
-        local root = char:FindFirstChild("HumanoidRootPart")
-        if hum then
-            table.insert(signalsToClean, hum.StateChanged)
-            pcall(function() table.insert(signalsToClean, hum:GetPropertyChangedSignal("WalkSpeed")) end)
-            pcall(function() table.insert(signalsToClean, hum:GetPropertyChangedSignal("JumpPower")) end)
-            pcall(function() table.insert(signalsToClean, hum:GetPropertyChangedSignal("JumpHeight")) end)
-            pcall(function() table.insert(signalsToClean, hum:GetPropertyChangedSignal("PlatformStand")) end)
-        end
-        if root then
-            pcall(function() table.insert(signalsToClean, root:GetPropertyChangedSignal("CanCollide")) end)
-            pcall(function() table.insert(signalsToClean, root:GetPropertyChangedSignal("AssemblyLinearVelocity")) end)
-        end
-    end
-
-    for _, sig in ipairs(signalsToClean) do
-        if sig then
-            pcall(function()
-                for _, conn in ipairs(getconnections(sig)) do
-                    if conn.Function and (not isourclosure or not isourclosure(conn.Function)) then
-                        local info = debug and debug.getinfo and debug.getinfo(conn.Function)
-                        local src = info and tostring(info.source):lower() or ""
-                        if src:find("anticheat") or src:find("anti_cheat") or src:find("exploit")
-                            or src:find("adonis") or src:find("byfron") or src:find("hyperion") then
-                            conn:Disable()
-                            ACBlockedCount = ACBlockedCount + 1
-                        end
-                    end
-                end
-            end)
-        end
-    end
+if not getconnections then return end
+local signalsToClean = {
+LocalPlayer and LocalPlayer.Idled,
+Svc.LogService and Svc.LogService.MessageOut,
+Svc.ScriptContext and Svc.ScriptContext.Error
+}
+local char = getCharacter(LocalPlayer)
+if char then
+local hum = char:FindFirstChildOfClass("Humanoid")
+local root = char:FindFirstChild("HumanoidRootPart")
+if hum then
+table.insert(signalsToClean, hum.StateChanged)
+pcall(function() table.insert(signalsToClean, hum:GetPropertyChangedSignal("WalkSpeed")) end)
+pcall(function() table.insert(signalsToClean, hum:GetPropertyChangedSignal("JumpPower")) end)
+pcall(function() table.insert(signalsToClean, hum:GetPropertyChangedSignal("JumpHeight")) end)
+pcall(function() table.insert(signalsToClean, hum:GetPropertyChangedSignal("PlatformStand")) end)
 end
-
-local function hasAggressivePhysicsFeatureEnabled()
-    return Config.SpeedOn or Config.FlyOn or Config.NoClipOn or Config.JumpOn or Config.InfJumpOn
-        or Config.VehicleSpeedOn or Config.VehicleFlyOn or Config.DERecordActive
-        or Config.SilentAimOn or Config.HitboxOn or Config.LowGravity or Config.SpinBot or Config.JesusWalk
-        or (Config.ActiveGameMode == "BloxStrike" and Config.BSSilentAim)
+if root then
+pcall(function() table.insert(signalsToClean, root:GetPropertyChangedSignal("CanCollide")) end)
+pcall(function() table.insert(signalsToClean, root:GetPropertyChangedSignal("AssemblyLinearVelocity")) end)
 end
-
-local function grantClientPhysicsAuthority()
-    if Config.ACStealthLegitMode and not hasAggressivePhysicsFeatureEnabled() then
-        return
-    end
-    pcall(function()
-        if setsimulationradius then
-            setsimulationradius(1000, 1000)
-        elseif sethiddenproperty then
-            sethiddenproperty(LocalPlayer, "MaximumSimulationRadius", 1000)
-            sethiddenproperty(LocalPlayer, "SimulationRadius", 1000)
-        end
-    end)
 end
-
+for _, sig in ipairs(signalsToClean) do
+if sig then
 pcall(function()
-    if hookmetamethod and newcclosure and getnamecallmethod and checkcaller then
-        local dummyKickFn = newcclosure(function()
-            ACBlockedCount = ACBlockedCount + 1
-            return nil
-        end)
-
-        if hookfunction then
-            pcall(function()
-                local origKick = LocalPlayer.Kick
-                if origKick then
-                    hookfunction(origKick, newcclosure(function(self, ...)
-                        if running and Config.AntiCheatBypass and not checkcaller() and self == LocalPlayer then
-                            ACBlockedCount = ACBlockedCount + 1
-                            return nil
-                        end
-                        return origKick(self, ...)
-                    end))
-                end
-            end)
-        end
-
-        local old_index
-        old_index = hookmetamethod(game, "__index", newcclosure(function(self, key)
-            if running and (Config.AntiCheatBypass or (Config.ActiveGameMode == "EmergencyHamburg" and Config.EHACShield)) and (not Config.ACStealthLegitMode or hasAggressivePhysicsFeatureEnabled()) and not checkcaller() then
-                if self == LocalPlayer and (key == "Kick" or key == "kick") then
-                    ACBlockedCount = ACBlockedCount + 1
-                    return dummyKickFn
-                elseif key == "WalkSpeed" or key == "JumpPower" or key == "JumpHeight" or key == "HipHeight" or key == "PlatformStand" or key == "Sit" or key == "AutoRotate" then
-                    if typeof(self) == "Instance" and self:IsA("Humanoid") and isLocalCharPart(self) then
-                        if key == "WalkSpeed" then
-                            if Config.ActiveGameMode == "BloxStrike" then return 15.5 end
-                            return 16
-                        end
-                        if key == "JumpPower" then return 50 end
-                        if key == "JumpHeight" then return 7.2 end
-                        if key == "HipHeight" then return 2.0 end
-                        if key == "PlatformStand" and (Config.FlyOn or Config.DERecordActive) then return false end
-                        if key == "Sit" and Config.SitSpam then return false end
-                        if key == "AutoRotate" and Config.SpinBot then return true end
-                    end
-                elseif key == "CanCollide" or key == "AssemblyLinearVelocity" or key == "Velocity" or key == "AssemblyAngularVelocity" or key == "RotVelocity" then
-                    if typeof(self) == "Instance" then
-                        if (Config.DERecordActive or Config.VehicleFlyOn or Config.VehicleSpeedOn or Config.VehicleNoFlip) and CachedVehiclePartSet[self] then
-                            if key == "CanCollide" then
-                                return true
-                            elseif key == "AssemblyAngularVelocity" or key == "RotVelocity" then
-                                return Vector3.zero
-                            else
-                                local realVel = old_index(self, key)
-                                if realVel.Magnitude > 165 then
-                                    return realVel.Unit * 155
-                                end
-                            end
-                        elseif self:IsA("BasePart") and isLocalCharPart(self) then
-                            if key == "CanCollide" and Config.NoClipOn then
-                                return true
-                            elseif (key == "AssemblyAngularVelocity" or key == "RotVelocity") and Config.SpinBot then
-                                return Vector3.zero
-                            elseif (key == "AssemblyLinearVelocity" or key == "Velocity") and (Config.SpeedOn or Config.FlyOn or Config.JumpOn or Config.InfJumpOn or Config.JesusWalk or Config.TweenTP) then
-                                local callerScript = getcallingscript and getcallingscript()
-                                if callerScript and callerScript.Name == "Animate" then
-                                    return old_index(self, key)
-                                end
-                                local realVel = old_index(self, key)
-                                local horiz = Vector3.new(realVel.X, 0, realVel.Z)
-                                local clampedY = math.clamp(realVel.Y, -55, 52)
-                                if horiz.Magnitude > 18 then
-                                    local clamped = horiz.Unit * 16
-                                    return Vector3.new(clamped.X, clampedY, clamped.Z)
-                                elseif realVel.Y ~= clampedY then
-                                    return Vector3.new(realVel.X, clampedY, realVel.Z)
-                                end
-                            end
-                        end
-                    end
-                elseif key == "Size" and Config.HitboxOn and typeof(self) == "Instance" and self:IsA("BasePart") and (self.Name == "Head" or self.Name == "HumanoidRootPart") and not isLocalCharPart(self) then
-                    if self.Parent and self.Parent:FindFirstChildOfClass("Humanoid") then
-                        if self.Name == "Head" then
-                            return Vector3.new(2, 1, 1)
-                        else
-                            return Vector3.new(2, 2, 1)
-                        end
-                    end
-                elseif key == "FieldOfView" and typeof(self) == "Instance" and self:IsA("Camera") then
-                    if (Config.ActiveGameMode == "BloxStrike" and Config.BloxStrikeACShield) or Config.CameraFOVOn then
-                        return 70
-                    end
-                elseif (key == "Hit" or key == "Target") and typeof(self) == "Instance" and self:IsA("Mouse") then
-                    if (Config.SilentAimOn or (Config.ActiveGameMode == "BloxStrike" and Config.BSSilentAim)) and _G._KrestikGetSilentTarget then
-                        local stPart = _G._KrestikGetSilentTarget()
-                        if stPart then
-                            if key == "Hit" then return stPart.CFrame end
-                            if key == "Target" then return stPart end
-                        end
-                    end
-                elseif key == "Gravity" and self == Svc.Workspace then
-                    return 196.2
-                end
-            end
-            return old_index(self, key)
-        end))
-
-        local old_newindex
-        old_newindex = hookmetamethod(game, "__newindex", newcclosure(function(self, key, value)
-            if running and (Config.AntiCheatBypass or (Config.ActiveGameMode == "EmergencyHamburg" and Config.EHACShield)) and (not Config.ACStealthLegitMode or hasAggressivePhysicsFeatureEnabled()) and not checkcaller() then
-                if key == "CanCollide" and value == true then
-                    if (Config.DERecordActive or Config.VehicleFlyOn) and CachedVehiclePartSet[self] then
-                        return
-                    elseif typeof(self) == "Instance" and self:IsA("BasePart") and isLocalCharPart(self) and Config.NoClipOn then
-                        return
-                    end
-                elseif (key == "WalkSpeed" or key == "JumpPower" or key == "JumpHeight" or key == "PlatformStand") then
-                    if typeof(self) == "Instance" and self:IsA("Humanoid") and isLocalCharPart(self) then
-                        if key == "WalkSpeed" and Config.SpeedOn then return end
-                        if key == "JumpPower" and Config.JumpOn then return end
-                        if key == "JumpHeight" and Config.JumpOn then return end
-                        if key == "PlatformStand" and value == true and (Config.FlyOn or Config.AntiRagdoll) then return end
-                    end
-                elseif key == "Gravity" and self == Svc.Workspace and Config.LowGravity then
-                    return
-                end
-            end
-            return old_newindex(self, key, value)
-        end))
-
-        local old_namecall
-        old_namecall = hookmetamethod(game, "__namecall", newcclosure(function(self, ...)
-            local method = getnamecallmethod()
-            if running and (Config.AntiCheatBypass or (Config.ActiveGameMode == "EmergencyHamburg" and Config.EHACShield)) and (not Config.ACStealthLegitMode or hasAggressivePhysicsFeatureEnabled()) and not checkcaller() then
-                if typeof(self) == "Instance" then
-                    if self == LocalPlayer and (method == "Kick" or method == "kick") then
-                        ACBlockedCount = ACBlockedCount + 1
-                        return nil
-                    end
-
-                    if method == "GetChildren" and (self == targetParent or self == EspContainer) then
-                        local res = old_namecall(self, ...)
-                        if type(res) == "table" then
-                            local filtered = {}
-                            for i = 1, #res do
-                                local item = res[i]
-                                if not HiddenInstances[item] then
-                                    filtered[#filtered + 1] = item
-                                end
-                            end
-                            return filtered
-                        end
-                        return res
-                    elseif (method == "FindFirstChild" or method == "FindFirstChildWhichIsA" or method == "FindFirstChildOfClass") and (self == targetParent or self == EspContainer) then
-                        local found = old_namecall(self, ...)
-                        if found and HiddenInstances[found] then
-                            return nil
-                        end
-                        return found
-                    end
-
-                    if method == "GetState" and self:IsA("Humanoid") and isLocalCharPart(self) then
-                        local st = old_namecall(self, ...)
-                        if (Config.FlyOn or Config.NoClipOn or Config.DERecordActive) and (st == Enum.HumanoidStateType.PlatformStanding or st == Enum.HumanoidStateType.Physics or st == Enum.HumanoidStateType.StrafingNoPhysics) then
-                            return Enum.HumanoidStateType.Running
-                        end
-                        if Config.AntiRagdoll and (st == Enum.HumanoidStateType.Ragdoll or st == Enum.HumanoidStateType.FallingDown) then
-                            return Enum.HumanoidStateType.Running
-                        end
-                        return st
-                    end
-
-                    if (method == "Raycast" and self == Svc.Workspace) or method == "FindPartOnRay" or method == "FindPartOnRayWithIgnoreList" or method == "FindPartOnRayWithWhitelist" then
-                        if (Config.SilentAimOn or (Config.ActiveGameMode == "BloxStrike" and Config.BSSilentAim)) and _G._KrestikGetSilentTarget then
-                            local stPart = _G._KrestikGetSilentTarget()
-                            if stPart and stPart.Parent then
-                                if method == "Raycast" then
-                                    local origin, dir, rParams = ...
-                                    if typeof(origin) == "Vector3" and typeof(dir) == "Vector3" then
-                                        local newDir = (stPart.Position - origin).Unit * dir.Magnitude
-                                        return old_namecall(self, origin, newDir, rParams)
-                                    end
-                                else
-                                    local ray, arg2, arg3, arg4 = ...
-                                    if typeof(ray) == "Ray" then
-                                        local newRay = Ray.new(ray.Origin, (stPart.Position - ray.Origin).Unit * ray.Direction.Magnitude)
-                                        return old_namecall(self, newRay, arg2, arg3, arg4)
-                                    end
-                                end
-                            end
-                        end
-                    end
-
-                    if method == "FireServer" or method == "Fire" then
-                        if isSuspiciousACName(self.Name) then
-                            ACBlockedCount = ACBlockedCount + 1
-                            return nil
-                        end
-                        local firstArg = select(1, ...)
-                        if type(firstArg) == "string" then
-                            local lowArg = firstArg:lower()
-                            if lowArg:find("exploit") or lowArg:find("anticheat") or lowArg:find("speedhack") or lowArg:find("flyhack") or lowArg:find("noclip") then
-                                ACBlockedCount = ACBlockedCount + 1
-                                return nil
-                            end
-                        end
-                    end
-                end
-            end
-            return old_namecall(self, ...)
-        end))
-    end
+for _, conn in ipairs(getconnections(sig)) do
+if conn.Function and (not isourclosure or not isourclosure(conn.Function)) then
+local info = debug and debug.getinfo and debug.getinfo(conn.Function)
+local src = info and tostring(info.source):lower() or ""
+if src:find("anticheat") or src:find("anti_cheat") or src:find("exploit")
+or src:find("adonis") or src:find("byfron") or src:find("hyperion") then
+conn:Disable()
+ACBlockedCount = ACBlockedCount + 1
+end
+end
+end
 end)
-
+end
+end
+end
+local function hasAggressivePhysicsFeatureEnabled()
+return Config.SpeedOn or Config.FlyOn or Config.NoClipOn or Config.JumpOn or Config.InfJumpOn
+or Config.VehicleSpeedOn or Config.VehicleFlyOn or Config.DERecordActive
+or Config.SilentAimOn or Config.HitboxOn or Config.LowGravity or Config.SpinBot or Config.JesusWalk
+or (Config.ActiveGameMode == "BloxStrike" and Config.BSSilentAim)
+end
+local function grantClientPhysicsAuthority()
+if Config.ACStealthLegitMode and not hasAggressivePhysicsFeatureEnabled() then
+return
+end
+pcall(function()
+if setsimulationradius then
+setsimulationradius(1000, 1000)
+elseif sethiddenproperty then
+sethiddenproperty(LocalPlayer, "MaximumSimulationRadius", 1000)
+sethiddenproperty(LocalPlayer, "SimulationRadius", 1000)
+end
+end)
+end
+pcall(function()
+if hookmetamethod and newcclosure and getnamecallmethod and checkcaller then
+local dummyKickFn = newcclosure(function()
+ACBlockedCount = ACBlockedCount + 1
+return nil
+end)
+if hookfunction then
+pcall(function()
+local origKick = LocalPlayer.Kick
+if origKick then
+hookfunction(origKick, newcclosure(function(self, ...)
+if running and Config.AntiCheatBypass and not checkcaller() and self == LocalPlayer then
+ACBlockedCount = ACBlockedCount + 1
+return nil
+end
+return origKick(self, ...)
+end))
+end
+end)
+end
+local old_index
+old_index = hookmetamethod(game, "__index", newcclosure(function(self, key)
+if running and (Config.AntiCheatBypass or (Config.ActiveGameMode == "EmergencyHamburg" and Config.EHACShield)) and (not Config.ACStealthLegitMode or hasAggressivePhysicsFeatureEnabled()) and not checkcaller() then
+if self == LocalPlayer and (key == "Kick" or key == "kick") then
+ACBlockedCount = ACBlockedCount + 1
+return dummyKickFn
+elseif key == "WalkSpeed" or key == "JumpPower" or key == "JumpHeight" or key == "HipHeight" or key == "PlatformStand" or key == "Sit" or key == "AutoRotate" then
+if typeof(self) == "Instance" and self:IsA("Humanoid") and isLocalCharPart(self) then
+if key == "WalkSpeed" then
+if Config.ActiveGameMode == "BloxStrike" then return 15.5 end
+return 16
+end
+if key == "JumpPower" then return 50 end
+if key == "JumpHeight" then return 7.2 end
+if key == "HipHeight" then return 2.0 end
+if key == "PlatformStand" and (Config.FlyOn or Config.DERecordActive) then return false end
+if key == "Sit" and Config.SitSpam then return false end
+if key == "AutoRotate" and Config.SpinBot then return true end
+end
+elseif key == "CanCollide" or key == "AssemblyLinearVelocity" or key == "Velocity" or key == "AssemblyAngularVelocity" or key == "RotVelocity" then
+if typeof(self) == "Instance" then
+if (Config.DERecordActive or Config.VehicleFlyOn or Config.VehicleSpeedOn or Config.VehicleNoFlip) and CachedVehiclePartSet[self] then
+if key == "CanCollide" then
+return true
+elseif key == "AssemblyAngularVelocity" or key == "RotVelocity" then
+return Vector3.zero
+else
+local realVel = old_index(self, key)
+if realVel.Magnitude > 165 then
+return realVel.Unit * 155
+end
+end
+elseif self:IsA("BasePart") and isLocalCharPart(self) then
+if key == "CanCollide" and Config.NoClipOn then
+return true
+elseif (key == "AssemblyAngularVelocity" or key == "RotVelocity") and Config.SpinBot then
+return Vector3.zero
+elseif (key == "AssemblyLinearVelocity" or key == "Velocity") and (Config.SpeedOn or Config.FlyOn or Config.JumpOn or Config.InfJumpOn or Config.JesusWalk or Config.TweenTP) then
+local callerScript = getcallingscript and getcallingscript()
+if callerScript and callerScript.Name == "Animate" then
+return old_index(self, key)
+end
+local realVel = old_index(self, key)
+local horiz = Vector3.new(realVel.X, 0, realVel.Z)
+local clampedY = math.clamp(realVel.Y, -55, 52)
+if horiz.Magnitude > 18 then
+local clamped = horiz.Unit * 16
+return Vector3.new(clamped.X, clampedY, clamped.Z)
+elseif realVel.Y ~= clampedY then
+return Vector3.new(realVel.X, clampedY, realVel.Z)
+end
+end
+end
+end
+elseif key == "Size" and Config.HitboxOn and typeof(self) == "Instance" and self:IsA("BasePart") and (self.Name == "Head" or self.Name == "HumanoidRootPart") and not isLocalCharPart(self) then
+if self.Parent and self.Parent:FindFirstChildOfClass("Humanoid") then
+if self.Name == "Head" then
+return Vector3.new(2, 1, 1)
+else
+return Vector3.new(2, 2, 1)
+end
+end
+elseif key == "FieldOfView" and typeof(self) == "Instance" and self:IsA("Camera") then
+if (Config.ActiveGameMode == "BloxStrike" and Config.BloxStrikeACShield) or Config.CameraFOVOn then
+return 70
+end
+elseif (key == "Hit" or key == "Target") and typeof(self) == "Instance" and self:IsA("Mouse") then
+if (Config.SilentAimOn or (Config.ActiveGameMode == "BloxStrike" and Config.BSSilentAim)) and _G._KrestikGetSilentTarget then
+local stPart = _G._KrestikGetSilentTarget()
+if stPart then
+if key == "Hit" then return stPart.CFrame end
+if key == "Target" then return stPart end
+end
+end
+elseif key == "Gravity" and self == Svc.Workspace then
+return 196.2
+end
+end
+return old_index(self, key)
+end))
+local old_newindex
+old_newindex = hookmetamethod(game, "__newindex", newcclosure(function(self, key, value)
+if running and (Config.AntiCheatBypass or (Config.ActiveGameMode == "EmergencyHamburg" and Config.EHACShield)) and (not Config.ACStealthLegitMode or hasAggressivePhysicsFeatureEnabled()) and not checkcaller() then
+if key == "CanCollide" and value == true then
+if (Config.DERecordActive or Config.VehicleFlyOn) and CachedVehiclePartSet[self] then
+return
+elseif typeof(self) == "Instance" and self:IsA("BasePart") and isLocalCharPart(self) and Config.NoClipOn then
+return
+end
+elseif (key == "WalkSpeed" or key == "JumpPower" or key == "JumpHeight" or key == "PlatformStand") then
+if typeof(self) == "Instance" and self:IsA("Humanoid") and isLocalCharPart(self) then
+if key == "WalkSpeed" and Config.SpeedOn then return end
+if key == "JumpPower" and Config.JumpOn then return end
+if key == "JumpHeight" and Config.JumpOn then return end
+if key == "PlatformStand" and value == true and (Config.FlyOn or Config.AntiRagdoll) then return end
+end
+elseif key == "Gravity" and self == Svc.Workspace and Config.LowGravity then
+return
+end
+end
+return old_newindex(self, key, value)
+end))
+local old_namecall
+old_namecall = hookmetamethod(game, "__namecall", newcclosure(function(self, ...)
+local method = getnamecallmethod()
+if running and (Config.AntiCheatBypass or (Config.ActiveGameMode == "EmergencyHamburg" and Config.EHACShield)) and (not Config.ACStealthLegitMode or hasAggressivePhysicsFeatureEnabled()) and not checkcaller() then
+if typeof(self) == "Instance" then
+if self == LocalPlayer and (method == "Kick" or method == "kick") then
+ACBlockedCount = ACBlockedCount + 1
+return nil
+end
+if method == "GetChildren" and (self == targetParent or self == EspContainer) then
+local res = old_namecall(self, ...)
+if type(res) == "table" then
+local filtered = {}
+for i = 1, #res do
+local item = res[i]
+if not HiddenInstances[item] then
+filtered[#filtered + 1] = item
+end
+end
+return filtered
+end
+return res
+elseif (method == "FindFirstChild" or method == "FindFirstChildWhichIsA" or method == "FindFirstChildOfClass") and (self == targetParent or self == EspContainer) then
+local found = old_namecall(self, ...)
+if found and HiddenInstances[found] then
+return nil
+end
+return found
+end
+if method == "GetState" and self:IsA("Humanoid") and isLocalCharPart(self) then
+local st = old_namecall(self, ...)
+if (Config.FlyOn or Config.NoClipOn or Config.DERecordActive) and (st == Enum.HumanoidStateType.PlatformStanding or st == Enum.HumanoidStateType.Physics or st == Enum.HumanoidStateType.StrafingNoPhysics) then
+return Enum.HumanoidStateType.Running
+end
+if Config.AntiRagdoll and (st == Enum.HumanoidStateType.Ragdoll or st == Enum.HumanoidStateType.FallingDown) then
+return Enum.HumanoidStateType.Running
+end
+return st
+end
+if (method == "Raycast" and self == Svc.Workspace) or method == "FindPartOnRay" or method == "FindPartOnRayWithIgnoreList" or method == "FindPartOnRayWithWhitelist" then
+if (Config.SilentAimOn or (Config.ActiveGameMode == "BloxStrike" and Config.BSSilentAim)) and _G._KrestikGetSilentTarget then
+local stPart = _G._KrestikGetSilentTarget()
+if stPart and stPart.Parent then
+if method == "Raycast" then
+local origin, dir, rParams = ...
+if typeof(origin) == "Vector3" and typeof(dir) == "Vector3" then
+local newDir = (stPart.Position - origin).Unit * dir.Magnitude
+return old_namecall(self, origin, newDir, rParams)
+end
+else
+local ray, arg2, arg3, arg4 = ...
+if typeof(ray) == "Ray" then
+local newRay = Ray.new(ray.Origin, (stPart.Position - ray.Origin).Unit * ray.Direction.Magnitude)
+return old_namecall(self, newRay, arg2, arg3, arg4)
+end
+end
+end
+end
+end
+if method == "FireServer" or method == "Fire" then
+if isSuspiciousACName(self.Name) then
+ACBlockedCount = ACBlockedCount + 1
+return nil
+end
+local firstArg = select(1, ...)
+if type(firstArg) == "string" then
+local lowArg = firstArg:lower()
+if lowArg:find("exploit") or lowArg:find("anticheat") or lowArg:find("speedhack") or lowArg:find("flyhack") or lowArg:find("noclip") then
+ACBlockedCount = ACBlockedCount + 1
+return nil
+end
+end
+end
+end
+end
+return old_namecall(self, ...)
+end))
+end
+end)
 sanitizeAntiCheatConnections()
 grantClientPhysicsAuthority()
-
 table.insert(connections, LocalPlayer.CharacterAdded:Connect(function()
-    task.wait(0.4)
-    if running and Config.AntiCheatBypass then
-        sanitizeAntiCheatConnections()
-        grantClientPhysicsAuthority()
-    end
-end))
-
-table.insert(threads, task.spawn(function()
-    while running do
-        task.wait(4.0)
-        if Config.AntiCheatBypass then
-            sanitizeAntiCheatConnections()
-            grantClientPhysicsAuthority()
-        end
-    end
-end))
-
-local function getVehicleData()
-    local char = getCharacter(LocalPlayer)
-    if not char then return nil, nil, nil end
-    local hum = char:FindFirstChildOfClass("Humanoid")
-    if not hum or not hum.SeatPart then return nil, nil, nil end
-
-    local seat = nil
-    if hum.SeatPart:IsA("VehicleSeat") then
-        seat = hum.SeatPart
-    elseif hum.SeatPart.Parent then
-        seat = hum.SeatPart.Parent:FindFirstChildOfClass("VehicleSeat") or hum.SeatPart
-    end
-
-    if not seat then
-        CachedLocalVehicleModel = nil
-        table.clear(CachedVehiclePartSet)
-        table.clear(CachedVehiclePartsList)
-        return nil, nil, nil
-    end
-    local rootPart = seat.AssemblyRootPart or seat
-    local vehicleModel = seat:FindFirstAncestorOfClass("Model")
-    if vehicleModel ~= CachedLocalVehicleModel then
-        rebuildVehiclePartCache(vehicleModel)
-    end
-    return seat, rootPart, vehicleModel
+task.wait(0.4)
+if running and Config.AntiCheatBypass then
+sanitizeAntiCheatConnections()
+grantClientPhysicsAuthority()
 end
-
+end))
+table.insert(threads, task.spawn(function()
+while running do
+task.wait(4.0)
+if Config.AntiCheatBypass then
+sanitizeAntiCheatConnections()
+grantClientPhysicsAuthority()
+end
+end
+end))
+local function getVehicleData()
+local char = getCharacter(LocalPlayer)
+if not char then return nil, nil, nil end
+local hum = char:FindFirstChildOfClass("Humanoid")
+if not hum or not hum.SeatPart then return nil, nil, nil end
+local seat = nil
+if hum.SeatPart:IsA("VehicleSeat") then
+seat = hum.SeatPart
+elseif hum.SeatPart.Parent then
+seat = hum.SeatPart.Parent:FindFirstChildOfClass("VehicleSeat") or hum.SeatPart
+end
+if not seat then
+CachedLocalVehicleModel = nil
+table.clear(CachedVehiclePartSet)
+table.clear(CachedVehiclePartsList)
+return nil, nil, nil
+end
+local rootPart = seat.AssemblyRootPart or seat
+local vehicleModel = seat:FindFirstAncestorOfClass("Model")
+if vehicleModel ~= CachedLocalVehicleModel then
+rebuildVehiclePartCache(vehicleModel)
+end
+return seat, rootPart, vehicleModel
+end
 local gui = markStealthInstance(Instance.new("ScreenGui"))
 gui.Name = generateNativeStealthName("RobloxGui_")
 gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = true
 protectStealthGui(gui)
 if not gui.Parent then
-    local okGuiP = pcall(function()
-        gui.Parent = targetParent
-    end)
-    if not okGuiP or not gui.Parent then
-        gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
-    end
+local okGuiP = pcall(function()
+gui.Parent = targetParent
+end)
+if not okGuiP or not gui.Parent then
+gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 end
-
+end
 local function applyCyanDarkGradient(parentObj, rotationDeg, isHeader)
-    local grad = Instance.new("UIGradient")
-    grad.Rotation = rotationDeg or 135
-    if isHeader then
-        grad.Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0.0, Color3.fromRGB(14, 116, 144)),
-            ColorSequenceKeypoint.new(0.5, Color3.fromRGB(17, 36, 48)),
-            ColorSequenceKeypoint.new(1.0, Color3.fromRGB(13, 15, 20))
-        })
-    else
-        grad.Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0.0, Color3.fromRGB(16, 36, 48)),
-            ColorSequenceKeypoint.new(0.35, Color3.fromRGB(14, 16, 22)),
-            ColorSequenceKeypoint.new(1.0, Color3.fromRGB(11, 12, 16))
-        })
-    end
-    grad.Parent = parentObj
-    return grad
+local grad = Instance.new("UIGradient")
+grad.Rotation = rotationDeg or 135
+if isHeader then
+grad.Color = ColorSequence.new({
+ColorSequenceKeypoint.new(0.0, Color3.fromRGB(14, 116, 144)),
+ColorSequenceKeypoint.new(0.5, Color3.fromRGB(17, 36, 48)),
+ColorSequenceKeypoint.new(1.0, Color3.fromRGB(13, 15, 20))
+})
+else
+grad.Color = ColorSequence.new({
+ColorSequenceKeypoint.new(0.0, Color3.fromRGB(16, 36, 48)),
+ColorSequenceKeypoint.new(0.35, Color3.fromRGB(14, 16, 22)),
+ColorSequenceKeypoint.new(1.0, Color3.fromRGB(11, 12, 16))
+})
 end
-
+grad.Parent = parentObj
+return grad
+end
 local function applyCyanStrokeGradient(strokeObj, rotationDeg)
-    local grad = Instance.new("UIGradient")
-    grad.Rotation = rotationDeg or 45
-    grad.Color = ColorSequence.new({
-        ColorSequenceKeypoint.new(0.0, Color3.fromRGB(6, 182, 212)),
-        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(14, 116, 144)),
-        ColorSequenceKeypoint.new(1.0, Color3.fromRGB(24, 34, 46))
-    })
-    grad.Parent = strokeObj
-    return grad
+local grad = Instance.new("UIGradient")
+grad.Rotation = rotationDeg or 45
+grad.Color = ColorSequence.new({
+ColorSequenceKeypoint.new(0.0, Color3.fromRGB(6, 182, 212)),
+ColorSequenceKeypoint.new(0.5, Color3.fromRGB(14, 116, 144)),
+ColorSequenceKeypoint.new(1.0, Color3.fromRGB(24, 34, 46))
+})
+grad.Parent = strokeObj
+return grad
 end
-
------------------------------------------------------------
--- NEVERLOSE BENTO MAIN WINDOW (LEFT SIDEBAR + ACCOUNT + 2-COL BENTO)
------------------------------------------------------------
 local mainFrame = Instance.new("Frame", gui)
 mainFrame.Size = UDim2.new(0, 680, 0, 445)
 mainFrame.Position = UDim2.new(0.5, -340, 0.5, -222)
@@ -1616,80 +1437,66 @@ mainFrame.BackgroundTransparency = 0.04
 mainFrame.BorderSizePixel = 0
 mainFrame.Active = true
 mainFrame.ClipsDescendants = true
-
 do
 local mainCorner = Instance.new("UICorner", mainFrame)
 mainCorner.CornerRadius = UDim.new(0, 10)
-
 local mainStroke = Instance.new("UIStroke", mainFrame)
 mainStroke.Color = Color3.fromRGB(255, 255, 255)
 mainStroke.Thickness = 1.2
 applyCyanStrokeGradient(mainStroke, 135)
-
 local function makeDraggable(dragHandle, targetFrame)
-    local dragging = false
-    local dragInput, dragStart, startPos
-
-    dragHandle.InputBegan:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-            dragging = true
-            dragStart = input.Position
-            startPos = targetFrame.Position
-
-            input.Changed:Connect(function()
-                if input.UserInputState == Enum.UserInputState.End then
-                    dragging = false
-                end
-            end)
-        end
-    end)
-
-    dragHandle.InputChanged:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-            dragInput = input
-        end
-    end)
-
-    table.insert(connections, Svc.UserInputService.InputChanged:Connect(function(input)
-        if input == dragInput and dragging then
-            local delta = input.Position - dragStart
-            targetFrame.Position = UDim2.new(
-                startPos.X.Scale,
-                startPos.X.Offset + delta.X,
-                startPos.Y.Scale,
-                startPos.Y.Offset + delta.Y
-            )
-        end
-    end))
+local dragging = false
+local dragInput, dragStart, startPos
+dragHandle.InputBegan:Connect(function(input)
+if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+dragging = true
+dragStart = input.Position
+startPos = targetFrame.Position
+input.Changed:Connect(function()
+if input.UserInputState == Enum.UserInputState.End then
+dragging = false
 end
-
--- LEFT VERTICAL SIDEBAR (158px)
+end)
+end
+end)
+dragHandle.InputChanged:Connect(function(input)
+if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+dragInput = input
+end
+end)
+table.insert(connections, Svc.UserInputService.InputChanged:Connect(function(input)
+if input == dragInput and dragging then
+local delta = input.Position - dragStart
+targetFrame.Position = UDim2.new(
+startPos.X.Scale,
+startPos.X.Offset + delta.X,
+startPos.Y.Scale,
+startPos.Y.Offset + delta.Y
+)
+end
+end))
+end
 local leftSidebar = Instance.new("Frame", mainFrame)
 leftSidebar.Name = "NeverloseSidebar"
 leftSidebar.Size = UDim2.new(0, 158, 1, 0)
 leftSidebar.Position = UDim2.new(0, 0, 0, 0)
 leftSidebar.BackgroundColor3 = Color3.fromRGB(11, 12, 16)
 leftSidebar.BorderSizePixel = 0
-
 local sidebarDivider = Instance.new("Frame", leftSidebar)
 sidebarDivider.Size = UDim2.new(0, 1, 1, 0)
 sidebarDivider.Position = UDim2.new(1, -1, 0, 0)
 sidebarDivider.BackgroundColor3 = Color3.fromRGB(34, 42, 54)
 sidebarDivider.BorderSizePixel = 0
-
--- Brand Header inside Left Sidebar
 local brandHeader = Instance.new("Frame", leftSidebar)
 brandHeader.Size = UDim2.new(1, 0, 0, 48)
 brandHeader.BackgroundTransparency = 1
 makeDraggable(brandHeader, mainFrame)
-
 local logoBox = Instance.new("Frame", brandHeader)
 logoBox.Size = UDim2.new(0, 26, 0, 26)
 logoBox.Position = UDim2.new(0, 12, 0.5, -13)
 logoBox.BackgroundColor3 = Color3.fromRGB(6, 182, 212)
 logoBox.BorderSizePixel = 0
 Instance.new("UICorner", logoBox).CornerRadius = UDim.new(0, 6)
-
 local logoTxt = Instance.new("TextLabel", logoBox)
 logoTxt.Size = UDim2.new(1, 0, 1, 0)
 logoTxt.BackgroundTransparency = 1
@@ -1697,7 +1504,6 @@ logoTxt.Text = "K"
 logoTxt.TextColor3 = Color3.fromRGB(255, 255, 255)
 logoTxt.Font = Enum.Font.GothamBlack
 logoTxt.TextSize = 13
-
 local titleLabel = Instance.new("TextLabel", brandHeader)
 titleLabel.Size = UDim2.new(1, -46, 0, 16)
 titleLabel.Position = UDim2.new(0, 44, 0, 10)
@@ -1707,7 +1513,6 @@ titleLabel.Font = Enum.Font.GothamBold
 titleLabel.TextSize = 11
 titleLabel.TextXAlignment = Enum.TextXAlignment.Left
 titleLabel.BackgroundTransparency = 1
-
 local subBrandLabel = Instance.new("TextLabel", brandHeader)
 subBrandLabel.Size = UDim2.new(1, -46, 0, 12)
 subBrandLabel.Position = UDim2.new(0, 44, 0, 26)
@@ -1717,8 +1522,6 @@ subBrandLabel.Font = Enum.Font.Code
 subBrandLabel.TextSize = 8.5
 subBrandLabel.TextXAlignment = Enum.TextXAlignment.Left
 subBrandLabel.BackgroundTransparency = 1
-
--- Vertical Category Navigation List
 local categoryScroll = Instance.new("ScrollingFrame", leftSidebar)
 categoryScroll.Size = UDim2.new(1, -12, 1, -116)
 categoryScroll.Position = UDim2.new(0, 6, 0, 52)
@@ -1728,14 +1531,11 @@ categoryScroll.ScrollBarThickness = 2
 categoryScroll.ScrollBarImageColor3 = Color3.fromRGB(6, 182, 212)
 categoryScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
 categoryScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
-
 local categoryLayout = Instance.new("UIListLayout", categoryScroll)
 categoryLayout.FillDirection = Enum.FillDirection.Vertical
 categoryLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 categoryLayout.Padding = UDim.new(0, 4)
 categoryLayout.SortOrder = Enum.SortOrder.LayoutOrder
-
--- REAL ROBLOX ACCOUNT PROFILE CARD AT BOTTOM OF SIDEBAR
 local accountCard = Instance.new("Frame", leftSidebar)
 accountCard.Name = "RobloxAccountCard"
 accountCard.Size = UDim2.new(1, -14, 0, 52)
@@ -1746,7 +1546,6 @@ Instance.new("UICorner", accountCard).CornerRadius = UDim.new(0, 8)
 local accStroke = Instance.new("UIStroke", accountCard)
 accStroke.Color = Color3.fromRGB(22, 78, 99)
 accStroke.Thickness = 1
-
 local avatarFrame = Instance.new("Frame", accountCard)
 avatarFrame.Size = UDim2.new(0, 34, 0, 34)
 avatarFrame.Position = UDim2.new(0, 8, 0.5, -17)
@@ -1756,26 +1555,22 @@ Instance.new("UICorner", avatarFrame).CornerRadius = UDim.new(1, 0)
 local avStroke = Instance.new("UIStroke", avatarFrame)
 avStroke.Color = Color3.fromRGB(6, 182, 212)
 avStroke.Thickness = 1.2
-
 local avatarImg = Instance.new("ImageLabel", avatarFrame)
 avatarImg.Size = UDim2.new(1, 0, 1, 0)
 avatarImg.BackgroundTransparency = 1
 avatarImg.ScaleType = Enum.ScaleType.Crop
 Instance.new("UICorner", avatarImg).CornerRadius = UDim.new(1, 0)
-
--- Подгружаем реальную аватарку игрока из Roblox
 if LocalPlayer and LocalPlayer.UserId then
-    avatarImg.Image = string.format("rbxthumb://type=AvatarHeadShot&id=%d&w=100&h=100", LocalPlayer.UserId)
-    task.spawn(function()
-        local okThumb, thumbUrl, isReady = pcall(function()
-            return Svc.Players:GetUserThumbnailAsync(LocalPlayer.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
-        end)
-        if okThumb and isReady and thumbUrl and thumbUrl ~= "" and avatarImg and avatarImg.Parent then
-            avatarImg.Image = thumbUrl
-        end
-    end)
+avatarImg.Image = string.format("rbxthumb://type=AvatarHeadShot&id=%d&w=100&h=100", LocalPlayer.UserId)
+task.spawn(function()
+local okThumb, thumbUrl, isReady = pcall(function()
+return Svc.Players:GetUserThumbnailAsync(LocalPlayer.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
+end)
+if okThumb and isReady and thumbUrl and thumbUrl ~= "" and avatarImg and avatarImg.Parent then
+avatarImg.Image = thumbUrl
 end
-
+end)
+end
 local onlineDot = Instance.new("Frame", avatarFrame)
 onlineDot.Size = UDim2.new(0, 8, 0, 8)
 onlineDot.Position = UDim2.new(1, -8, 1, -8)
@@ -1786,7 +1581,6 @@ Instance.new("UICorner", onlineDot).CornerRadius = UDim.new(1, 0)
 local dotStroke = Instance.new("UIStroke", onlineDot)
 dotStroke.Color = Color3.fromRGB(16, 18, 25)
 dotStroke.Thickness = 1.5
-
 local accDisplayName = Instance.new("TextLabel", accountCard)
 accDisplayName.Size = UDim2.new(1, -50, 0, 15)
 accDisplayName.Position = UDim2.new(0, 48, 0, 7)
@@ -1797,7 +1591,6 @@ accDisplayName.TextColor3 = Color3.fromRGB(244, 246, 250)
 accDisplayName.TextXAlignment = Enum.TextXAlignment.Left
 accDisplayName.TextTruncate = Enum.TextTruncate.AtEnd
 accDisplayName.Text = (LocalPlayer and LocalPlayer.DisplayName) or "Player"
-
 local accUsername = Instance.new("TextLabel", accountCard)
 accUsername.Size = UDim2.new(1, -50, 0, 12)
 accUsername.Position = UDim2.new(0, 48, 0, 21)
@@ -1808,7 +1601,6 @@ accUsername.TextColor3 = Color3.fromRGB(148, 163, 184)
 accUsername.TextXAlignment = Enum.TextXAlignment.Left
 accUsername.TextTruncate = Enum.TextTruncate.AtEnd
 accUsername.Text = "@" .. ((LocalPlayer and LocalPlayer.Name) or "user")
-
 local accShieldBadge = Instance.new("TextLabel", accountCard)
 accShieldBadge.Size = UDim2.new(1, -50, 0, 12)
 accShieldBadge.Position = UDim2.new(0, 48, 0, 34)
@@ -1818,18 +1610,14 @@ accShieldBadge.TextSize = 8
 accShieldBadge.TextColor3 = Color3.fromRGB(52, 211, 153)
 accShieldBadge.TextXAlignment = Enum.TextXAlignment.Left
 accShieldBadge.Text = "AC Shield: v750"
-
--- RIGHT MAIN WORKSPACE (Top Search Header + 2-Column Bento Grid)
 local rightWorkspace = Instance.new("Frame", mainFrame)
 rightWorkspace.Size = UDim2.new(1, -158, 1, 0)
 rightWorkspace.Position = UDim2.new(0, 158, 0, 0)
 rightWorkspace.BackgroundTransparency = 1
-
 local topBar = Instance.new("Frame", rightWorkspace)
 topBar.Size = UDim2.new(1, 0, 0, 44)
 topBar.BackgroundTransparency = 1
 makeDraggable(topBar, mainFrame)
-
 local searchBarFrame = Instance.new("Frame", topBar)
 searchBarFrame.Size = UDim2.new(1, -92, 0, 26)
 searchBarFrame.Position = UDim2.new(0, 12, 0.5, -13)
@@ -1838,7 +1626,6 @@ searchBarFrame.BorderSizePixel = 0
 Instance.new("UICorner", searchBarFrame).CornerRadius = UDim.new(0, 7)
 local searchStroke = Instance.new("UIStroke", searchBarFrame)
 searchStroke.Color = Color3.fromRGB(36, 44, 58)
-
 local searchIcon = Instance.new("TextLabel", searchBarFrame)
 searchIcon.Size = UDim2.new(0, 24, 1, 0)
 searchIcon.Position = UDim2.new(0, 4, 0, 0)
@@ -1847,7 +1634,6 @@ searchIcon.Text = "🔍"
 searchIcon.TextColor3 = Color3.fromRGB(6, 182, 212)
 searchIcon.Font = Enum.Font.GothamBold
 searchIcon.TextSize = 10
-
 local searchBox = Instance.new("TextBox", searchBarFrame)
 searchBox.Size = UDim2.new(1, -54, 1, 0)
 searchBox.Position = UDim2.new(0, 28, 0, 0)
@@ -1859,7 +1645,6 @@ searchBox.Font = Enum.Font.GothamMedium
 searchBox.TextSize = 10
 searchBox.TextXAlignment = Enum.TextXAlignment.Left
 searchBox.ClearTextOnFocus = false
-
 local searchClearBtn = Instance.new("TextButton", searchBarFrame)
 searchClearBtn.Size = UDim2.new(0, 20, 0, 18)
 searchClearBtn.Position = UDim2.new(1, -24, 0.5, -9)
@@ -1870,7 +1655,6 @@ searchClearBtn.Font = Enum.Font.GothamBold
 searchClearBtn.TextSize = 9
 searchClearBtn.Visible = false
 Instance.new("UICorner", searchClearBtn).CornerRadius = UDim.new(0, 4)
-
 local verBadge = Instance.new("TextLabel", topBar)
 verBadge.Size = UDim2.new(0, 34, 0, 24)
 verBadge.Position = UDim2.new(1, -72, 0.5, -12)
@@ -1881,7 +1665,6 @@ verBadge.Font = Enum.Font.Code
 verBadge.TextSize = 9.5
 Instance.new("UICorner", verBadge).CornerRadius = UDim.new(0, 6)
 Instance.new("UIStroke", verBadge).Color = Color3.fromRGB(36, 44, 58)
-
 local closeBtn = Instance.new("TextButton", topBar)
 closeBtn.Size = UDim2.new(0, 24, 0, 24)
 closeBtn.Position = UDim2.new(1, -34, 0.5, -12)
@@ -1893,2558 +1676,2279 @@ closeBtn.TextSize = 10
 Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 6)
 local closeStroke = Instance.new("UIStroke", closeBtn)
 closeStroke.Color = Color3.fromRGB(36, 44, 58)
-
 end
 local OpenDropdowns = {}
 local function closeAllDropdowns(exceptContainer)
-    for cont, setClosed in pairs(OpenDropdowns) do
-        if cont ~= exceptContainer and cont.Visible then
-            setClosed()
-        end
-    end
+for cont, setClosed in pairs(OpenDropdowns) do
+if cont ~= exceptContainer and cont.Visible then
+setClosed()
 end
-
+end
+end
 local OpenSettingsDrawers = {}
 local function closeAllSettingsDrawers(exceptDrawer)
-    for drawer, closeFn in pairs(OpenSettingsDrawers) do
-        if drawer ~= exceptDrawer and drawer.Visible then
-            closeFn()
-        end
-    end
+for drawer, closeFn in pairs(OpenSettingsDrawers) do
+if drawer ~= exceptDrawer and drawer.Visible then
+closeFn()
 end
-
+end
+end
 local function toggleMenu()
-    menuOpen = not menuOpen
-    mainFrame.Visible = menuOpen
-    if not menuOpen then
-        closeAllDropdowns(nil)
-    end
+menuOpen = not menuOpen
+mainFrame.Visible = menuOpen
+if not menuOpen then
+closeAllDropdowns(nil)
 end
-
+end
 closeBtn.MouseEnter:Connect(function()
-    closeBtn.BackgroundColor3 = Color3.fromRGB(6, 182, 212)
-    closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    closeStroke.Color = Color3.fromRGB(103, 232, 249)
+closeBtn.BackgroundColor3 = Color3.fromRGB(6, 182, 212)
+closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeStroke.Color = Color3.fromRGB(103, 232, 249)
 end)
 closeBtn.MouseLeave:Connect(function()
-    closeBtn.BackgroundColor3 = Color3.fromRGB(20, 22, 29)
-    closeBtn.TextColor3 = Color3.fromRGB(185, 195, 210)
-    closeStroke.Color = Color3.fromRGB(36, 44, 58)
+closeBtn.BackgroundColor3 = Color3.fromRGB(20, 22, 29)
+closeBtn.TextColor3 = Color3.fromRGB(185, 195, 210)
+closeStroke.Color = Color3.fromRGB(36, 44, 58)
 end)
-
 closeBtn.MouseButton1Click:Connect(function()
-    playClickSound()
-    toggleMenu()
+playClickSound()
+toggleMenu()
 end)
-
--- Основная 2-колоночная Bento-область контента
 local tabsContainer = Instance.new("Frame", rightWorkspace)
 tabsContainer.Size = UDim2.new(1, -20, 1, -52)
 tabsContainer.Position = UDim2.new(0, 12, 0, 44)
 tabsContainer.BackgroundTransparency = 1
-
 local function createBentoTwoColScroll(parentObj, name)
-    local sc = Instance.new("ScrollingFrame", parentObj)
-    sc.Name = name
-    sc.Size = UDim2.new(1, 0, 1, 0)
-    sc.BackgroundTransparency = 1
-    sc.ScrollBarThickness = 3
-    sc.ScrollBarImageColor3 = Config.ThemeColor
-    sc.Visible = false
-    sc.CanvasSize = UDim2.new(0, 0, 0, 0)
-    sc.AutomaticCanvasSize = Enum.AutomaticSize.Y
-
-    local pad = Instance.new("UIPadding", sc)
-    pad.PaddingTop = UDim.new(0, 2)
-    pad.PaddingBottom = UDim.new(0, 8)
-    pad.PaddingRight = UDim.new(0, 6)
-
-    local colLeft = Instance.new("Frame", sc)
-    colLeft.Name = "ColLeft"
-    colLeft.Size = UDim2.new(0.5, -4, 0, 0)
-    colLeft.Position = UDim2.new(0, 0, 0, 0)
-    colLeft.AutomaticSize = Enum.AutomaticSize.Y
-    colLeft.BackgroundTransparency = 1
-
-    local lLayout = Instance.new("UIListLayout", colLeft)
-    lLayout.Padding = UDim.new(0, 8)
-    lLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-    lLayout.SortOrder = Enum.SortOrder.LayoutOrder
-
-    local colRight = Instance.new("Frame", sc)
-    colRight.Name = "ColRight"
-    colRight.Size = UDim2.new(0.5, -4, 0, 0)
-    colRight.Position = UDim2.new(0.5, 4, 0, 0)
-    colRight.AutomaticSize = Enum.AutomaticSize.Y
-    colRight.BackgroundTransparency = 1
-
-    local rLayout = Instance.new("UIListLayout", colRight)
-    rLayout.Padding = UDim.new(0, 8)
-    rLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-    rLayout.SortOrder = Enum.SortOrder.LayoutOrder
-
-    sc:SetAttribute("CardCount", 0)
-    return sc
+local sc = Instance.new("ScrollingFrame", parentObj)
+sc.Name = name
+sc.Size = UDim2.new(1, 0, 1, 0)
+sc.BackgroundTransparency = 1
+sc.ScrollBarThickness = 3
+sc.ScrollBarImageColor3 = Config.ThemeColor
+sc.Visible = false
+sc.CanvasSize = UDim2.new(0, 0, 0, 0)
+sc.AutomaticCanvasSize = Enum.AutomaticSize.Y
+local pad = Instance.new("UIPadding", sc)
+pad.PaddingTop = UDim.new(0, 2)
+pad.PaddingBottom = UDim.new(0, 8)
+pad.PaddingRight = UDim.new(0, 6)
+local colLeft = Instance.new("Frame", sc)
+colLeft.Name = "ColLeft"
+colLeft.Size = UDim2.new(0.5, -4, 0, 0)
+colLeft.Position = UDim2.new(0, 0, 0, 0)
+colLeft.AutomaticSize = Enum.AutomaticSize.Y
+colLeft.BackgroundTransparency = 1
+local lLayout = Instance.new("UIListLayout", colLeft)
+lLayout.Padding = UDim.new(0, 8)
+lLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+lLayout.SortOrder = Enum.SortOrder.LayoutOrder
+local colRight = Instance.new("Frame", sc)
+colRight.Name = "ColRight"
+colRight.Size = UDim2.new(0.5, -4, 0, 0)
+colRight.Position = UDim2.new(0.5, 4, 0, 0)
+colRight.AutomaticSize = Enum.AutomaticSize.Y
+colRight.BackgroundTransparency = 1
+local rLayout = Instance.new("UIListLayout", colRight)
+rLayout.Padding = UDim.new(0, 8)
+rLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+rLayout.SortOrder = Enum.SortOrder.LayoutOrder
+sc:SetAttribute("CardCount", 0)
+return sc
 end
-
 local function getNextBentoColumn(tabOrCol)
-    if not tabOrCol then return nil end
-    local colL = tabOrCol:FindFirstChild("ColLeft")
-    local colR = tabOrCol:FindFirstChild("ColRight")
-    if colL and colR then
-        local cnt = (tabOrCol:GetAttribute("CardCount") or 0) + 1
-        tabOrCol:SetAttribute("CardCount", cnt)
-        return (cnt % 2 == 1) and colL or colR
-    end
-    return tabOrCol
+if not tabOrCol then return nil end
+local colL = tabOrCol:FindFirstChild("ColLeft")
+local colR = tabOrCol:FindFirstChild("ColRight")
+if colL and colR then
+local cnt = (tabOrCol:GetAttribute("CardCount") or 0) + 1
+tabOrCol:SetAttribute("CardCount", cnt)
+return (cnt % 2 == 1) and colL or colR
 end
-
+return tabOrCol
+end
 local searchResultsScroll = createBentoTwoColScroll(tabsContainer, "SearchResultsTab")
-
 local tabs = {}
 local tabButtons = {}
 local activeTab = nil
-
 local OriginalCardParents = {}
 local function applyMenuSearchFilter(queryText)
-    local q = tostring(queryText or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
-    searchClearBtn.Visible = (q ~= "")
-
-    if q == "" then
-        for card, origParent in pairs(OriginalCardParents) do
-            if card and card.Parent and origParent and origParent.Parent then
-                card.Parent = origParent
-            end
-        end
-        table.clear(OriginalCardParents)
-        searchResultsScroll.Visible = false
-        for tName, tFrame in pairs(tabs) do
-            tFrame.Visible = (tName == activeTab)
-        end
-        return
-    end
-
-    for _, tFrame in pairs(tabs) do
-        tFrame.Visible = false
-    end
-    searchResultsScroll.Visible = true
-
-    local sColL = searchResultsScroll:FindFirstChild("ColLeft")
-    local sColR = searchResultsScroll:FindFirstChild("ColRight")
-    local idx = 0
-
-    for _, tFrame in pairs(tabs) do
-        for _, colName in ipairs({"ColLeft", "ColRight"}) do
-            local col = tFrame:FindFirstChild(colName)
-            if col then
-                for _, child in ipairs(col:GetChildren()) do
-                    if child:IsA("Frame") and child.Name ~= "" then
-                        local combinedText = child.Name:lower()
-                        for _, desc in ipairs(child:GetDescendants()) do
-                            if desc:IsA("TextLabel") and desc.Text ~= "" then
-                                combinedText = combinedText .. " " .. desc.Text:lower()
-                            end
-                        end
-                        if combinedText:find(q, 1, true) then
-                            if not OriginalCardParents[child] then
-                                OriginalCardParents[child] = col
-                            end
-                            idx = idx + 1
-                            child.Parent = (idx % 2 == 1) and sColL or sColR
-                        end
-                    end
-                end
-            end
-        end
-    end
-
-    for _, sCol in ipairs({sColL, sColR}) do
-        if sCol then
-            for _, child in ipairs(sCol:GetChildren()) do
-                if child:IsA("Frame") and OriginalCardParents[child] then
-                    local combinedText = child.Name:lower()
-                    for _, desc in ipairs(child:GetDescendants()) do
-                        if desc:IsA("TextLabel") and desc.Text ~= "" then
-                            combinedText = combinedText .. " " .. desc.Text:lower()
-                        end
-                    end
-                    if not combinedText:find(q, 1, true) then
-                        child.Parent = OriginalCardParents[child]
-                        OriginalCardParents[child] = nil
-                    end
-                end
-            end
-        end
-    end
+local q = tostring(queryText or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
+searchClearBtn.Visible = (q ~= "")
+if q == "" then
+for card, origParent in pairs(OriginalCardParents) do
+if card and card.Parent and origParent and origParent.Parent then
+card.Parent = origParent
 end
-
+end
+table.clear(OriginalCardParents)
+searchResultsScroll.Visible = false
+for tName, tFrame in pairs(tabs) do
+tFrame.Visible = (tName == activeTab)
+end
+return
+end
+for _, tFrame in pairs(tabs) do
+tFrame.Visible = false
+end
+searchResultsScroll.Visible = true
+local sColL = searchResultsScroll:FindFirstChild("ColLeft")
+local sColR = searchResultsScroll:FindFirstChild("ColRight")
+local idx = 0
+for _, tFrame in pairs(tabs) do
+for _, colName in ipairs({"ColLeft", "ColRight"}) do
+local col = tFrame:FindFirstChild(colName)
+if col then
+for _, child in ipairs(col:GetChildren()) do
+if child:IsA("Frame") and child.Name ~= "" then
+local combinedText = child.Name:lower()
+for _, desc in ipairs(child:GetDescendants()) do
+if desc:IsA("TextLabel") and desc.Text ~= "" then
+combinedText = combinedText .. " " .. desc.Text:lower()
+end
+end
+if combinedText:find(q, 1, true) then
+if not OriginalCardParents[child] then
+OriginalCardParents[child] = col
+end
+idx = idx + 1
+child.Parent = (idx % 2 == 1) and sColL or sColR
+end
+end
+end
+end
+end
+end
+for _, sCol in ipairs({sColL, sColR}) do
+if sCol then
+for _, child in ipairs(sCol:GetChildren()) do
+if child:IsA("Frame") and OriginalCardParents[child] then
+local combinedText = child.Name:lower()
+for _, desc in ipairs(child:GetDescendants()) do
+if desc:IsA("TextLabel") and desc.Text ~= "" then
+combinedText = combinedText .. " " .. desc.Text:lower()
+end
+end
+if not combinedText:find(q, 1, true) then
+child.Parent = OriginalCardParents[child]
+OriginalCardParents[child] = nil
+end
+end
+end
+end
+end
+end
 searchBox:GetPropertyChangedSignal("Text"):Connect(function()
-    applyMenuSearchFilter(searchBox.Text)
+applyMenuSearchFilter(searchBox.Text)
 end)
-
 searchClearBtn.MouseButton1Click:Connect(function()
-    playClickSound()
-    searchBox.Text = ""
-    applyMenuSearchFilter("")
+playClickSound()
+searchBox.Text = ""
+applyMenuSearchFilter("")
 end)
-
 local activeBindingKey = nil
 local activeBindingType = nil
 local activeBindingCallback = nil
 local activeBindingStatusUpdater = nil
 local isListeningForBind = false
-
 local UI_Elements = {}
-
 local function registerText(obj, translationKey, suffix)
-    table.insert(UI_Elements, {instance = obj, key = translationKey, suffix = suffix or ""})
-    obj.Text = langStr(translationKey) .. (suffix or "")
+table.insert(UI_Elements, {instance = obj, key = translationKey, suffix = suffix or ""})
+obj.Text = langStr(translationKey) .. (suffix or "")
 end
-
 local function refreshAllTranslations()
-    titleLabel.Text = langStr("Title")
-    if searchBox then
-        searchBox.PlaceholderText = langStr("SearchPlaceholder")
-    end
-    for _, item in ipairs(UI_Elements) do
-        if item.instance and item.instance.Parent then
-            if item.updateFunc then
-                item.updateFunc()
-            else
-                item.instance.Text = langStr(item.key) .. (item.suffix or "")
-            end
-        end
-    end
+titleLabel.Text = langStr("Title")
+if searchBox then
+searchBox.PlaceholderText = langStr("SearchPlaceholder")
 end
-
+for _, item in ipairs(UI_Elements) do
+if item.instance and item.instance.Parent then
+if item.updateFunc then
+item.updateFunc()
+else
+item.instance.Text = langStr(item.key) .. (item.suffix or "")
+end
+end
+end
+end
 local isConfiguringMenuBind = false
 local FeatureCallbacks = {}
-
 table.insert(connections, Svc.UserInputService.InputBegan:Connect(function(input, gpe)
-    if isConfiguringMenuBind then
-        return
-    end
-    if input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode == currentBind then
-        toggleMenu()
-        return
-    end
-
-    if isListeningForBind then
-        if input.UserInputType == Enum.UserInputType.Keyboard then
-            local code = input.KeyCode
-            if code ~= Enum.KeyCode.Unknown and code ~= Enum.KeyCode.Escape then
-                for oldKey, data in pairs(FeatureBinds) do
-                    if data.configKey == activeBindingKey then
-                        FeatureBinds[oldKey] = nil
-                    end
-                end
-
-                FeatureBinds[code] = {
-                    type = activeBindingType,
-                    configKey = activeBindingKey,
-                    callback = activeBindingCallback
-                }
-
-                ConfigKeyToBindName[activeBindingKey] = code.Name
-                isListeningForBind = false
-                if activeBindingStatusUpdater then
-                    activeBindingStatusUpdater()
-                end
-                refreshAllTranslations()
-            elseif code == Enum.KeyCode.Escape then
-                isListeningForBind = false
-                if activeBindingStatusUpdater then
-                    activeBindingStatusUpdater()
-                end
-            end
-        end
-        return
-    end
-
-    if gpe then return end
-
-    local bound = FeatureBinds[input.KeyCode]
-    if bound then
-        playClickSound()
-        if bound.type == "toggle" then
-            Config[bound.configKey] = not Config[bound.configKey]
-            local toggleRef = tabsContainer:FindFirstChild(bound.configKey, true)
-            local switch = toggleRef and toggleRef:FindFirstChild("Switch", true)
-            local dot = switch and switch:FindFirstChild("Dot")
-            if switch and dot then
-                switch.BackgroundColor3 = Config[bound.configKey] and Config.ThemeColor or Color3.fromRGB(38, 42, 52)
-                dot.Position = Config[bound.configKey] and UDim2.new(1, -11, 0.5, -4) or UDim2.new(0, 3, 0.5, -4)
-            end
-            if bound.callback then bound.callback(Config[bound.configKey]) end
-        elseif bound.type == "button" then
-            if bound.callback then bound.callback() end
-        end
-    end
+if isConfiguringMenuBind then
+return
+end
+if input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode == currentBind then
+toggleMenu()
+return
+end
+if isListeningForBind then
+if input.UserInputType == Enum.UserInputType.Keyboard then
+local code = input.KeyCode
+if code ~= Enum.KeyCode.Unknown and code ~= Enum.KeyCode.Escape then
+for oldKey, data in pairs(FeatureBinds) do
+if data.configKey == activeBindingKey then
+FeatureBinds[oldKey] = nil
+end
+end
+FeatureBinds[code] = {
+type = activeBindingType,
+configKey = activeBindingKey,
+callback = activeBindingCallback
+}
+ConfigKeyToBindName[activeBindingKey] = code.Name
+isListeningForBind = false
+if activeBindingStatusUpdater then
+activeBindingStatusUpdater()
+end
+refreshAllTranslations()
+elseif code == Enum.KeyCode.Escape then
+isListeningForBind = false
+if activeBindingStatusUpdater then
+activeBindingStatusUpdater()
+end
+end
+end
+return
+end
+if gpe then return end
+local bound = FeatureBinds[input.KeyCode]
+if bound then
+playClickSound()
+if bound.type == "toggle" then
+Config[bound.configKey] = not Config[bound.configKey]
+local toggleRef = tabsContainer:FindFirstChild(bound.configKey, true)
+local switch = toggleRef and toggleRef:FindFirstChild("Switch", true)
+local dot = switch and switch:FindFirstChild("Dot")
+if switch and dot then
+switch.BackgroundColor3 = Config[bound.configKey] and Config.ThemeColor or Color3.fromRGB(38, 42, 52)
+dot.Position = Config[bound.configKey] and UDim2.new(1, -11, 0.5, -4) or UDim2.new(0, 3, 0.5, -4)
+end
+if bound.callback then bound.callback(Config[bound.configKey]) end
+elseif bound.type == "button" then
+if bound.callback then bound.callback() end
+end
+end
 end))
-
 local function updateTabPositions()
 end
-
 local CategoryIcons = {
-    Movement = "⚡",
-    Combat = "🎯",
-    Vehicle = "🏎",
-    Visuals = "👁",
-    Teleport = "📍",
-    Dynamic = "🎮",
-    Fun = "🛠",
-    System = "🛡"
+Movement = "⚡",
+Combat = "🎯",
+Vehicle = "🏎",
+Visuals = "👁",
+Teleport = "📍",
+Dynamic = "🎮",
+Fun = "🛠",
+System = "🛡"
 }
-
 local function activateTabByName(name)
-    if searchBox and searchBox.Text ~= "" then
-        searchBox.Text = ""
-        applyMenuSearchFilter("")
-    end
-    closeAllDropdowns(nil)
-    closeAllSettingsDrawers(nil)
-    for _, otherBtn in ipairs(tabButtons) do
-        otherBtn.BackgroundColor3 = Color3.fromRGB(16, 18, 24)
-        otherBtn.BackgroundTransparency = 0.6
-        local lbl = otherBtn:FindFirstChild("TabText")
-        if lbl then lbl.TextColor3 = Color3.fromRGB(156, 163, 175) end
-        local bar = otherBtn:FindFirstChild("ActiveBar")
-        if bar then bar.Visible = false end
-    end
-    for _, otherTab in pairs(tabs) do
-        otherTab.Visible = false
-    end
-
-    local targetBtn = categoryScroll:FindFirstChild("TabBtn_" .. name)
-    local targetTab = tabs[name]
-    if targetBtn and targetTab then
-        targetBtn.BackgroundColor3 = Color3.fromRGB(6, 182, 212)
-        targetBtn.BackgroundTransparency = 0.82
-        local lbl = targetBtn:FindFirstChild("TabText")
-        if lbl then lbl.TextColor3 = Color3.fromRGB(255, 255, 255) end
-        local bar = targetBtn:FindFirstChild("ActiveBar")
-        if bar then bar.Visible = true end
-        targetTab.Visible = true
-        activeTab = name
-    end
+if searchBox and searchBox.Text ~= "" then
+searchBox.Text = ""
+applyMenuSearchFilter("")
 end
-
+closeAllDropdowns(nil)
+closeAllSettingsDrawers(nil)
+for _, otherBtn in ipairs(tabButtons) do
+otherBtn.BackgroundColor3 = Color3.fromRGB(16, 18, 24)
+otherBtn.BackgroundTransparency = 0.6
+local lbl = otherBtn:FindFirstChild("TabText")
+if lbl then lbl.TextColor3 = Color3.fromRGB(156, 163, 175) end
+local bar = otherBtn:FindFirstChild("ActiveBar")
+if bar then bar.Visible = false end
+end
+for _, otherTab in pairs(tabs) do
+otherTab.Visible = false
+end
+local targetBtn = categoryScroll:FindFirstChild("TabBtn_" .. name)
+local targetTab = tabs[name]
+if targetBtn and targetTab then
+targetBtn.BackgroundColor3 = Color3.fromRGB(6, 182, 212)
+targetBtn.BackgroundTransparency = 0.82
+local lbl = targetBtn:FindFirstChild("TabText")
+if lbl then lbl.TextColor3 = Color3.fromRGB(255, 255, 255) end
+local bar = targetBtn:FindFirstChild("ActiveBar")
+if bar then bar.Visible = true end
+targetTab.Visible = true
+activeTab = name
+end
+end
 local function createTab(name, displayNameKey)
-    local tabFrame = createBentoTwoColScroll(tabsContainer, "Tab_" .. name)
-    tabs[name] = tabFrame
-
-    local btn = Instance.new("TextButton", categoryScroll)
-    btn.Name = "TabBtn_" .. name
-    btn.Size = UDim2.new(1, -4, 0, 28)
-    btn.BackgroundColor3 = Color3.fromRGB(16, 18, 24)
-    btn.BackgroundTransparency = 0.6
-    btn.Text = ""
-    btn.BorderSizePixel = 0
-    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 7)
-
-    local activeBar = Instance.new("Frame", btn)
-    activeBar.Name = "ActiveBar"
-    activeBar.Size = UDim2.new(0, 3, 0.65, 0)
-    activeBar.Position = UDim2.new(0, 0, 0.175, 0)
-    activeBar.BackgroundColor3 = Color3.fromRGB(6, 182, 212)
-    activeBar.BorderSizePixel = 0
-    activeBar.Visible = false
-    Instance.new("UICorner", activeBar).CornerRadius = UDim.new(1, 0)
-
-    local iconLbl = Instance.new("TextLabel", btn)
-    iconLbl.Size = UDim2.new(0, 20, 1, 0)
-    iconLbl.Position = UDim2.new(0, 8, 0, 0)
-    iconLbl.BackgroundTransparency = 1
-    iconLbl.Text = CategoryIcons[name] or "◈"
-    iconLbl.TextColor3 = Color3.fromRGB(56, 189, 248)
-    iconLbl.Font = Enum.Font.GothamBold
-    iconLbl.TextSize = 11
-
-    local txtLbl = Instance.new("TextLabel", btn)
-    txtLbl.Name = "TabText"
-    txtLbl.Size = UDim2.new(1, -32, 1, 0)
-    txtLbl.Position = UDim2.new(0, 30, 0, 0)
-    txtLbl.BackgroundTransparency = 1
-    txtLbl.TextColor3 = Color3.fromRGB(156, 163, 175)
-    txtLbl.Font = Enum.Font.GothamBold
-    txtLbl.TextSize = 10
-    txtLbl.TextXAlignment = Enum.TextXAlignment.Left
-    registerText(txtLbl, displayNameKey)
-
-    btn.MouseEnter:Connect(function()
-        if activeTab ~= name then
-            btn.BackgroundTransparency = 0.2
-            txtLbl.TextColor3 = Color3.fromRGB(226, 232, 240)
-        end
-    end)
-    btn.MouseLeave:Connect(function()
-        if activeTab ~= name then
-            btn.BackgroundTransparency = 0.6
-            txtLbl.TextColor3 = Color3.fromRGB(156, 163, 175)
-        end
-    end)
-
-    btn.MouseButton1Click:Connect(function()
-        playClickSound()
-        activateTabByName(name)
-    end)
-
-    table.insert(tabButtons, btn)
-    updateTabPositions()
-    return tabFrame
+local tabFrame = createBentoTwoColScroll(tabsContainer, "Tab_" .. name)
+tabs[name] = tabFrame
+local btn = Instance.new("TextButton", categoryScroll)
+btn.Name = "TabBtn_" .. name
+btn.Size = UDim2.new(1, -4, 0, 28)
+btn.BackgroundColor3 = Color3.fromRGB(16, 18, 24)
+btn.BackgroundTransparency = 0.6
+btn.Text = ""
+btn.BorderSizePixel = 0
+Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 7)
+local activeBar = Instance.new("Frame", btn)
+activeBar.Name = "ActiveBar"
+activeBar.Size = UDim2.new(0, 3, 0.65, 0)
+activeBar.Position = UDim2.new(0, 0, 0.175, 0)
+activeBar.BackgroundColor3 = Color3.fromRGB(6, 182, 212)
+activeBar.BorderSizePixel = 0
+activeBar.Visible = false
+Instance.new("UICorner", activeBar).CornerRadius = UDim.new(1, 0)
+local iconLbl = Instance.new("TextLabel", btn)
+iconLbl.Size = UDim2.new(0, 20, 1, 0)
+iconLbl.Position = UDim2.new(0, 8, 0, 0)
+iconLbl.BackgroundTransparency = 1
+iconLbl.Text = CategoryIcons[name] or "◈"
+iconLbl.TextColor3 = Color3.fromRGB(56, 189, 248)
+iconLbl.Font = Enum.Font.GothamBold
+iconLbl.TextSize = 11
+local txtLbl = Instance.new("TextLabel", btn)
+txtLbl.Name = "TabText"
+txtLbl.Size = UDim2.new(1, -32, 1, 0)
+txtLbl.Position = UDim2.new(0, 30, 0, 0)
+txtLbl.BackgroundTransparency = 1
+txtLbl.TextColor3 = Color3.fromRGB(156, 163, 175)
+txtLbl.Font = Enum.Font.GothamBold
+txtLbl.TextSize = 10
+txtLbl.TextXAlignment = Enum.TextXAlignment.Left
+registerText(txtLbl, displayNameKey)
+btn.MouseEnter:Connect(function()
+if activeTab ~= name then
+btn.BackgroundTransparency = 0.2
+txtLbl.TextColor3 = Color3.fromRGB(226, 232, 240)
 end
-
--- Вспомогательные компактные контролы ВНУТРИ выпадающих настроек («Н»)
+end)
+btn.MouseLeave:Connect(function()
+if activeTab ~= name then
+btn.BackgroundTransparency = 0.6
+txtLbl.TextColor3 = Color3.fromRGB(156, 163, 175)
+end
+end)
+btn.MouseButton1Click:Connect(function()
+playClickSound()
+activateTabByName(name)
+end)
+table.insert(tabButtons, btn)
+updateTabPositions()
+return tabFrame
+end
 local function addSubToggle(container, featureKey, callback)
-    local row = Instance.new("Frame", container)
-    row.Name = featureKey
-    row.Size = UDim2.new(1, 0, 0, 26)
-    row.BackgroundColor3 = Color3.fromRGB(15, 16, 21)
-    Instance.new("UICorner", row).CornerRadius = UDim.new(0, 6)
-    Instance.new("UIStroke", row).Color = Color3.fromRGB(34, 40, 52)
-
-    local lbl = Instance.new("TextLabel", row)
-    lbl.Size = UDim2.new(0.75, 0, 1, 0)
-    lbl.Position = UDim2.new(0.03, 0, 0, 0)
-    lbl.BackgroundTransparency = 1
-    lbl.TextColor3 = Color3.fromRGB(205, 212, 224)
-    lbl.Font = Enum.Font.GothamMedium
-    lbl.TextSize = 9
-    lbl.TextXAlignment = Enum.TextXAlignment.Left
-    lbl.TextTruncate = Enum.TextTruncate.AtEnd
-    registerText(lbl, featureKey)
-
-    local sw = Instance.new("TextButton", row)
-    sw.Name = "Switch"
-    sw.Size = UDim2.new(0, 26, 0, 13)
-    sw.Position = UDim2.new(0.97, -26, 0.5, -6.5)
-    sw.BackgroundColor3 = Config[featureKey] and Config.ThemeColor or Color3.fromRGB(38, 42, 52)
-    sw.Text = ""
-    Instance.new("UICorner", sw).CornerRadius = UDim.new(1, 0)
-
-    local dot = Instance.new("Frame", sw)
-    dot.Name = "Dot"
-    dot.Size = UDim2.new(0, 7, 0, 7)
-    dot.Position = Config[featureKey] and UDim2.new(1, -10, 0.5, -3.5) or UDim2.new(0, 3, 0.5, -3.5)
-    dot.BackgroundColor3 = Color3.fromRGB(252, 252, 254)
-    Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
-
-    sw.MouseButton1Click:Connect(function()
-        playClickSound()
-        Config[featureKey] = not Config[featureKey]
-        sw.BackgroundColor3 = Config[featureKey] and Config.ThemeColor or Color3.fromRGB(38, 42, 52)
-        dot.Position = Config[featureKey] and UDim2.new(1, -10, 0.5, -3.5) or UDim2.new(0, 3, 0.5, -3.5)
-        if callback then callback(Config[featureKey]) end
-    end)
+local row = Instance.new("Frame", container)
+row.Name = featureKey
+row.Size = UDim2.new(1, 0, 0, 26)
+row.BackgroundColor3 = Color3.fromRGB(15, 16, 21)
+Instance.new("UICorner", row).CornerRadius = UDim.new(0, 6)
+Instance.new("UIStroke", row).Color = Color3.fromRGB(34, 40, 52)
+local lbl = Instance.new("TextLabel", row)
+lbl.Size = UDim2.new(0.75, 0, 1, 0)
+lbl.Position = UDim2.new(0.03, 0, 0, 0)
+lbl.BackgroundTransparency = 1
+lbl.TextColor3 = Color3.fromRGB(205, 212, 224)
+lbl.Font = Enum.Font.GothamMedium
+lbl.TextSize = 9
+lbl.TextXAlignment = Enum.TextXAlignment.Left
+lbl.TextTruncate = Enum.TextTruncate.AtEnd
+registerText(lbl, featureKey)
+local sw = Instance.new("TextButton", row)
+sw.Name = "Switch"
+sw.Size = UDim2.new(0, 26, 0, 13)
+sw.Position = UDim2.new(0.97, -26, 0.5, -6.5)
+sw.BackgroundColor3 = Config[featureKey] and Config.ThemeColor or Color3.fromRGB(38, 42, 52)
+sw.Text = ""
+Instance.new("UICorner", sw).CornerRadius = UDim.new(1, 0)
+local dot = Instance.new("Frame", sw)
+dot.Name = "Dot"
+dot.Size = UDim2.new(0, 7, 0, 7)
+dot.Position = Config[featureKey] and UDim2.new(1, -10, 0.5, -3.5) or UDim2.new(0, 3, 0.5, -3.5)
+dot.BackgroundColor3 = Color3.fromRGB(252, 252, 254)
+Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
+sw.MouseButton1Click:Connect(function()
+playClickSound()
+Config[featureKey] = not Config[featureKey]
+sw.BackgroundColor3 = Config[featureKey] and Config.ThemeColor or Color3.fromRGB(38, 42, 52)
+dot.Position = Config[featureKey] and UDim2.new(1, -10, 0.5, -3.5) or UDim2.new(0, 3, 0.5, -3.5)
+if callback then callback(Config[featureKey]) end
+end)
 end
-
 local function addSubNumberInput(container, featureKey, minVal, maxVal, callback)
-    minVal = minVal or 0
-    maxVal = maxVal or 100000
-
-    local row = Instance.new("Frame", container)
-    row.Size = UDim2.new(1, 0, 0, 26)
-    row.BackgroundColor3 = Color3.fromRGB(15, 16, 21)
-    Instance.new("UICorner", row).CornerRadius = UDim.new(0, 6)
-    Instance.new("UIStroke", row).Color = Color3.fromRGB(34, 40, 52)
-
-    local lbl = Instance.new("TextLabel", row)
-    lbl.Size = UDim2.new(0.62, 0, 1, 0)
-    lbl.Position = UDim2.new(0.03, 0, 0, 0)
-    lbl.BackgroundTransparency = 1
-    lbl.TextColor3 = Color3.fromRGB(205, 212, 224)
-    lbl.Font = Enum.Font.GothamMedium
-    lbl.TextSize = 9
-    lbl.TextXAlignment = Enum.TextXAlignment.Left
-    lbl.TextTruncate = Enum.TextTruncate.AtEnd
-
-    local box
-    local function upd()
-        lbl.Text = langStr(featureKey)
-        if box and not box:IsFocused() then
-            box.Text = tostring(Config[featureKey])
-        end
-    end
-    lbl.Text = langStr(featureKey)
-    table.insert(UI_Elements, {instance = lbl, key = featureKey, updateFunc = upd})
-
-    box = Instance.new("TextBox", row)
-    box.Size = UDim2.new(0, 64, 0, 18)
-    box.Position = UDim2.new(0.97, -64, 0.5, -9)
-    box.BackgroundColor3 = Color3.fromRGB(11, 12, 16)
-    box.Text = tostring(Config[featureKey])
-    box.TextColor3 = Config.ThemeAccent
-    box.Font = Enum.Font.Code
-    box.TextSize = 9
-    Instance.new("UICorner", box).CornerRadius = UDim.new(0, 4)
-    Instance.new("UIStroke", box).Color = Color3.fromRGB(45, 55, 72)
-
-    box.FocusLost:Connect(function()
-        local num = tonumber(box.Text)
-        if num then
-            num = math.clamp(num, minVal, maxVal)
-            Config[featureKey] = num
-            box.Text = tostring(num)
-            if callback then callback(num) end
-        else
-            box.Text = tostring(Config[featureKey])
-        end
-    end)
+minVal = minVal or 0
+maxVal = maxVal or 100000
+local row = Instance.new("Frame", container)
+row.Size = UDim2.new(1, 0, 0, 26)
+row.BackgroundColor3 = Color3.fromRGB(15, 16, 21)
+Instance.new("UICorner", row).CornerRadius = UDim.new(0, 6)
+Instance.new("UIStroke", row).Color = Color3.fromRGB(34, 40, 52)
+local lbl = Instance.new("TextLabel", row)
+lbl.Size = UDim2.new(0.62, 0, 1, 0)
+lbl.Position = UDim2.new(0.03, 0, 0, 0)
+lbl.BackgroundTransparency = 1
+lbl.TextColor3 = Color3.fromRGB(205, 212, 224)
+lbl.Font = Enum.Font.GothamMedium
+lbl.TextSize = 9
+lbl.TextXAlignment = Enum.TextXAlignment.Left
+lbl.TextTruncate = Enum.TextTruncate.AtEnd
+local box
+local function upd()
+lbl.Text = langStr(featureKey)
+if box and not box:IsFocused() then
+box.Text = tostring(Config[featureKey])
 end
-
+end
+lbl.Text = langStr(featureKey)
+table.insert(UI_Elements, {instance = lbl, key = featureKey, updateFunc = upd})
+box = Instance.new("TextBox", row)
+box.Size = UDim2.new(0, 64, 0, 18)
+box.Position = UDim2.new(0.97, -64, 0.5, -9)
+box.BackgroundColor3 = Color3.fromRGB(11, 12, 16)
+box.Text = tostring(Config[featureKey])
+box.TextColor3 = Config.ThemeAccent
+box.Font = Enum.Font.Code
+box.TextSize = 9
+Instance.new("UICorner", box).CornerRadius = UDim.new(0, 4)
+Instance.new("UIStroke", box).Color = Color3.fromRGB(45, 55, 72)
+box.FocusLost:Connect(function()
+local num = tonumber(box.Text)
+if num then
+num = math.clamp(num, minVal, maxVal)
+Config[featureKey] = num
+box.Text = tostring(num)
+if callback then callback(num) end
+else
+box.Text = tostring(Config[featureKey])
+end
+end)
+end
 local function addSubDropdown(container, featureKey, options, callback)
-    local row = Instance.new("Frame", container)
-    row.Size = UDim2.new(1, 0, 0, 26)
-    row.BackgroundColor3 = Color3.fromRGB(15, 16, 21)
-    Instance.new("UICorner", row).CornerRadius = UDim.new(0, 6)
-    Instance.new("UIStroke", row).Color = Color3.fromRGB(34, 40, 52)
-
-    local lbl = Instance.new("TextLabel", row)
-    lbl.Size = UDim2.new(0.48, 0, 1, 0)
-    lbl.Position = UDim2.new(0.03, 0, 0, 0)
-    lbl.BackgroundTransparency = 1
-    lbl.TextColor3 = Color3.fromRGB(205, 212, 224)
-    lbl.Font = Enum.Font.GothamMedium
-    lbl.TextSize = 9
-    lbl.TextXAlignment = Enum.TextXAlignment.Left
-    lbl.TextTruncate = Enum.TextTruncate.AtEnd
-    registerText(lbl, featureKey)
-
-    local button = Instance.new("TextButton", row)
-    button.Name = "SubDropdownValueBtn"
-    button.Size = UDim2.new(0, 102, 0, 18)
-    button.Position = UDim2.new(0.97, -102, 0.5, -9)
-    button.BackgroundColor3 = Color3.fromRGB(11, 12, 16)
-    button.Text = tostring(Config[featureKey] or options[1] or "")
-    button.TextColor3 = Color3.fromRGB(235, 240, 248)
-    button.Font = Enum.Font.GothamBold
-    button.TextSize = 8.5
-    button.TextTruncate = Enum.TextTruncate.AtEnd
-    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 4)
-    Instance.new("UIStroke", button).Color = Color3.fromRGB(45, 55, 72)
-
-    local function syncSubDropdownDisplay()
-        if button and button.Parent and Config[featureKey] ~= nil then
-            button.Text = tostring(Config[featureKey])
-        end
-    end
-    table.insert(UI_Elements, {instance = button, key = featureKey, updateFunc = syncSubDropdownDisplay})
-
-    local listActive = false
-    local listFrame = Instance.new("Frame", gui)
-    listFrame.Size = UDim2.new(0, 118, 0, #options * 18)
-    listFrame.BackgroundColor3 = Color3.fromRGB(14, 15, 20)
-    listFrame.BorderSizePixel = 0
-    listFrame.Visible = false
-    listFrame.ZIndex = 130
-    Instance.new("UICorner", listFrame).CornerRadius = UDim.new(0, 6)
-    Instance.new("UIStroke", listFrame).Color = Config.ThemeColor
-    Instance.new("UIListLayout", listFrame)
-
-    local function closeList()
-        listFrame.Visible = false
-        listActive = false
-    end
-    OpenDropdowns[listFrame] = closeList
-
-    row.AncestryChanged:Connect(function(_, newParent)
-        if not newParent then
-            OpenDropdowns[listFrame] = nil
-            pcall(function() listFrame:Destroy() end)
-        end
-    end)
-
-    for _, opt in ipairs(options) do
-        local optBtn = Instance.new("TextButton", listFrame)
-        optBtn.Size = UDim2.new(1, 0, 0, 18)
-        optBtn.BackgroundTransparency = 1
-        optBtn.Text = tostring(opt)
-        optBtn.TextColor3 = Color3.fromRGB(185, 195, 210)
-        optBtn.Font = Enum.Font.GothamMedium
-        optBtn.TextSize = 8.5
-        optBtn.ZIndex = 131
-        optBtn.MouseEnter:Connect(function() optBtn.TextColor3 = Config.ThemeAccent end)
-        optBtn.MouseLeave:Connect(function() optBtn.TextColor3 = Color3.fromRGB(185, 195, 210) end)
-        optBtn.MouseButton1Click:Connect(function()
-            playClickSound()
-            Config[featureKey] = opt
-            button.Text = tostring(opt)
-            closeList()
-            if callback then callback(opt) end
-        end)
-    end
-
-    button.MouseButton1Click:Connect(function()
-        playClickSound()
-        listActive = not listActive
-        if listActive then
-            closeAllDropdowns(listFrame)
-            listFrame.Position = UDim2.new(0, button.AbsolutePosition.X, 0, button.AbsolutePosition.Y + button.AbsoluteSize.Y)
-            listFrame.Visible = true
-        else
-            closeList()
-        end
-    end)
+local row = Instance.new("Frame", container)
+row.Size = UDim2.new(1, 0, 0, 26)
+row.BackgroundColor3 = Color3.fromRGB(15, 16, 21)
+Instance.new("UICorner", row).CornerRadius = UDim.new(0, 6)
+Instance.new("UIStroke", row).Color = Color3.fromRGB(34, 40, 52)
+local lbl = Instance.new("TextLabel", row)
+lbl.Size = UDim2.new(0.48, 0, 1, 0)
+lbl.Position = UDim2.new(0.03, 0, 0, 0)
+lbl.BackgroundTransparency = 1
+lbl.TextColor3 = Color3.fromRGB(205, 212, 224)
+lbl.Font = Enum.Font.GothamMedium
+lbl.TextSize = 9
+lbl.TextXAlignment = Enum.TextXAlignment.Left
+lbl.TextTruncate = Enum.TextTruncate.AtEnd
+registerText(lbl, featureKey)
+local button = Instance.new("TextButton", row)
+button.Name = "SubDropdownValueBtn"
+button.Size = UDim2.new(0, 102, 0, 18)
+button.Position = UDim2.new(0.97, -102, 0.5, -9)
+button.BackgroundColor3 = Color3.fromRGB(11, 12, 16)
+button.Text = tostring(Config[featureKey] or options[1] or "")
+button.TextColor3 = Color3.fromRGB(235, 240, 248)
+button.Font = Enum.Font.GothamBold
+button.TextSize = 8.5
+button.TextTruncate = Enum.TextTruncate.AtEnd
+Instance.new("UICorner", button).CornerRadius = UDim.new(0, 4)
+Instance.new("UIStroke", button).Color = Color3.fromRGB(45, 55, 72)
+local function syncSubDropdownDisplay()
+if button and button.Parent and Config[featureKey] ~= nil then
+button.Text = tostring(Config[featureKey])
 end
-
--- Bento-карточка функции в 2-колоночной сетке с выпадающим инлайн-ящиком настроек («Н»)
+end
+table.insert(UI_Elements, {instance = button, key = featureKey, updateFunc = syncSubDropdownDisplay})
+local listActive = false
+local listFrame = Instance.new("Frame", gui)
+listFrame.Size = UDim2.new(0, 118, 0, #options * 18)
+listFrame.BackgroundColor3 = Color3.fromRGB(14, 15, 20)
+listFrame.BorderSizePixel = 0
+listFrame.Visible = false
+listFrame.ZIndex = 130
+Instance.new("UICorner", listFrame).CornerRadius = UDim.new(0, 6)
+Instance.new("UIStroke", listFrame).Color = Config.ThemeColor
+Instance.new("UIListLayout", listFrame)
+local function closeList()
+listFrame.Visible = false
+listActive = false
+end
+OpenDropdowns[listFrame] = closeList
+row.AncestryChanged:Connect(function(_, newParent)
+if not newParent then
+OpenDropdowns[listFrame] = nil
+pcall(function() listFrame:Destroy() end)
+end
+end)
+for _, opt in ipairs(options) do
+local optBtn = Instance.new("TextButton", listFrame)
+optBtn.Size = UDim2.new(1, 0, 0, 18)
+optBtn.BackgroundTransparency = 1
+optBtn.Text = tostring(opt)
+optBtn.TextColor3 = Color3.fromRGB(185, 195, 210)
+optBtn.Font = Enum.Font.GothamMedium
+optBtn.TextSize = 8.5
+optBtn.ZIndex = 131
+optBtn.MouseEnter:Connect(function() optBtn.TextColor3 = Config.ThemeAccent end)
+optBtn.MouseLeave:Connect(function() optBtn.TextColor3 = Color3.fromRGB(185, 195, 210) end)
+optBtn.MouseButton1Click:Connect(function()
+playClickSound()
+Config[featureKey] = opt
+button.Text = tostring(opt)
+closeList()
+if callback then callback(opt) end
+end)
+end
+button.MouseButton1Click:Connect(function()
+playClickSound()
+listActive = not listActive
+if listActive then
+closeAllDropdowns(listFrame)
+listFrame.Position = UDim2.new(0, button.AbsolutePosition.X, 0, button.AbsolutePosition.Y + button.AbsoluteSize.Y)
+listFrame.Visible = true
+else
+closeList()
+end
+end)
+end
 local function createFeatureCard(parent, featureKey, opts)
-    opts = opts or {}
-    local targetCol = getNextBentoColumn(parent)
-    local cardWrapper = Instance.new("Frame", targetCol)
-    cardWrapper.Name = featureKey
-    cardWrapper.Size = UDim2.new(1, 0, 0, 36)
-    cardWrapper.AutomaticSize = Enum.AutomaticSize.Y
-    cardWrapper.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
-    cardWrapper.BorderSizePixel = 0
-    Instance.new("UICorner", cardWrapper).CornerRadius = UDim.new(0, 8)
-    local cardStroke = Instance.new("UIStroke", cardWrapper)
-    cardStroke.Color = Color3.fromRGB(36, 42, 54)
-    cardStroke.Thickness = 1.0
-
-    local cardLayout = Instance.new("UIListLayout", cardWrapper)
-    cardLayout.SortOrder = Enum.SortOrder.LayoutOrder
-    cardLayout.Padding = UDim.new(0, 0)
-
-    local headerRow = Instance.new("Frame", cardWrapper)
-    headerRow.Name = "Header"
-    headerRow.Size = UDim2.new(1, 0, 0, 36)
-    headerRow.BackgroundTransparency = 1
-    headerRow.LayoutOrder = 1
-
-    local statusDot = Instance.new("Frame", headerRow)
-    statusDot.Name = "StatusDot"
-    statusDot.Size = UDim2.new(0, 5, 0, 5)
-    statusDot.Position = UDim2.new(0, 9, 0.5, -2.5)
-    statusDot.BackgroundColor3 = Config[featureKey] and Config.ThemeColor or Color3.fromRGB(63, 68, 82)
-    statusDot.BorderSizePixel = 0
-    Instance.new("UICorner", statusDot).CornerRadius = UDim.new(1, 0)
-
-    local rightControlsWidth = opts.isButton and 94 or 66
-    local infoReserve = opts.infoKey and 22 or 0
-
-    local label = Instance.new("TextLabel", headerRow)
-    label.Size = UDim2.new(1, -(22 + rightControlsWidth + infoReserve), 1, 0)
-    label.Position = UDim2.new(0, 19, 0, 0)
-    label.TextColor3 = Color3.fromRGB(235, 240, 248)
-    label.Font = Enum.Font.GothamMedium
-    label.TextSize = 9.5
-    label.TextXAlignment = Enum.TextXAlignment.Left
-    label.TextTruncate = Enum.TextTruncate.AtEnd
-    label.BackgroundTransparency = 1
-    registerText(label, featureKey)
-
-    local infoBanner = nil
-    if opts.infoKey then
-        local infoBtn = Instance.new("TextButton", headerRow)
-        infoBtn.Name = "InfoBtn"
-        infoBtn.Size = UDim2.new(0, 15, 0, 15)
-        infoBtn.Position = UDim2.new(1, -(rightControlsWidth + 20), 0.5, -7.5)
-        infoBtn.BackgroundColor3 = Color3.fromRGB(22, 34, 46)
-        infoBtn.Text = "?"
-        infoBtn.TextColor3 = Color3.fromRGB(56, 189, 248)
-        infoBtn.Font = Enum.Font.GothamBold
-        infoBtn.TextSize = 9
-        Instance.new("UICorner", infoBtn).CornerRadius = UDim.new(1, 0)
-        local infoStroke = Instance.new("UIStroke", infoBtn)
-        infoStroke.Color = Color3.fromRGB(14, 116, 144)
-        infoStroke.Thickness = 1.0
-
-        infoBanner = Instance.new("Frame", cardWrapper)
-        infoBanner.Name = "InfoBanner"
-        infoBanner.Size = UDim2.new(1, 0, 0, 0)
-        infoBanner.AutomaticSize = Enum.AutomaticSize.Y
-        infoBanner.BackgroundColor3 = Color3.fromRGB(16, 28, 38)
-        infoBanner.BorderSizePixel = 0
-        infoBanner.Visible = false
-        infoBanner.LayoutOrder = 1
-
-        local infoPad = Instance.new("UIPadding", infoBanner)
-        infoPad.PaddingTop = UDim.new(0, 5)
-        infoPad.PaddingBottom = UDim.new(0, 6)
-        infoPad.PaddingLeft = UDim.new(0, 10)
-        infoPad.PaddingRight = UDim.new(0, 10)
-
-        local infoText = Instance.new("TextLabel", infoBanner)
-        infoText.Size = UDim2.new(1, 0, 0, 0)
-        infoText.AutomaticSize = Enum.AutomaticSize.Y
-        infoText.BackgroundTransparency = 1
-        infoText.Font = Enum.Font.Gotham
-        infoText.TextSize = 9
-        infoText.TextColor3 = Color3.fromRGB(205, 232, 245)
-        infoText.TextXAlignment = Enum.TextXAlignment.Left
-        infoText.TextWrapped = true
-        registerText(infoText, opts.infoKey)
-
-        infoBtn.MouseButton1Click:Connect(function()
-            playClickSound()
-            infoBanner.Visible = not infoBanner.Visible
-            infoBtn.BackgroundColor3 = infoBanner.Visible and Config.ThemeColor or Color3.fromRGB(22, 34, 46)
-            infoBtn.TextColor3 = infoBanner.Visible and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(56, 189, 248)
-        end)
-    end
-
-    -- Кнопка настроек «Н» справа
-    local settingsBtn = Instance.new("TextButton", headerRow)
-    settingsBtn.Name = "SettingsBtn"
-    settingsBtn.Size = UDim2.new(0, 22, 0, 20)
-    settingsBtn.Position = UDim2.new(1, -28, 0.5, -10)
-    settingsBtn.BackgroundColor3 = Color3.fromRGB(26, 29, 38)
-    settingsBtn.Text = "Н"
-    settingsBtn.TextColor3 = Color3.fromRGB(170, 180, 195)
-    settingsBtn.Font = Enum.Font.GothamBold
-    settingsBtn.TextSize = 9.5
-    Instance.new("UICorner", settingsBtn).CornerRadius = UDim.new(0, 5)
-    local settingsBtnStroke = Instance.new("UIStroke", settingsBtn)
-    settingsBtnStroke.Color = Color3.fromRGB(45, 54, 68)
-
-    local mainCallback = opts.callback
-    if mainCallback then
-        FeatureCallbacks[featureKey] = mainCallback
-    end
-    if opts.isButton then
-        local runBtn = Instance.new("TextButton", headerRow)
-        runBtn.Size = UDim2.new(0, 56, 0, 20)
-        runBtn.Position = UDim2.new(1, -88, 0.5, -10)
-        runBtn.BackgroundColor3 = Color3.fromRGB(16, 42, 54)
-        runBtn.Text = "▶ RUN"
-        runBtn.TextColor3 = Color3.fromRGB(56, 189, 248)
-        runBtn.Font = Enum.Font.GothamBold
-        runBtn.TextSize = 8.5
-        Instance.new("UICorner", runBtn).CornerRadius = UDim.new(0, 5)
-        Instance.new("UIStroke", runBtn).Color = Color3.fromRGB(14, 116, 144)
-        runBtn.MouseButton1Click:Connect(function()
-            playClickSound()
-            if mainCallback then mainCallback() end
-        end)
-    else
-        local switch = Instance.new("TextButton", headerRow)
-        switch.Name = "Switch"
-        switch.Size = UDim2.new(0, 28, 0, 14)
-        switch.Position = UDim2.new(1, -60, 0.5, -7)
-        switch.BackgroundColor3 = Config[featureKey] and Config.ThemeColor or Color3.fromRGB(38, 42, 52)
-        switch.Text = ""
-        Instance.new("UICorner", switch).CornerRadius = UDim.new(1, 0)
-
-        local dot = Instance.new("Frame", switch)
-        dot.Name = "Dot"
-        dot.Size = UDim2.new(0, 8, 0, 8)
-        dot.Position = Config[featureKey] and UDim2.new(1, -11, 0.5, -4) or UDim2.new(0, 3, 0.5, -4)
-        dot.BackgroundColor3 = Color3.fromRGB(252, 252, 254)
-        Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
-
-        switch.MouseButton1Click:Connect(function()
-            playClickSound()
-            Config[featureKey] = not Config[featureKey]
-            switch.BackgroundColor3 = Config[featureKey] and Config.ThemeColor or Color3.fromRGB(38, 42, 52)
-            dot.Position = Config[featureKey] and UDim2.new(1, -11, 0.5, -4) or UDim2.new(0, 3, 0.5, -4)
-            statusDot.BackgroundColor3 = Config[featureKey] and Config.ThemeColor or Color3.fromRGB(63, 68, 82)
-            if mainCallback then mainCallback(Config[featureKey]) end
-        end)
-    end
-
-    -- Выпадающий блок настроек функции (inline)
-    local drawer = Instance.new("Frame", cardWrapper)
-    drawer.Name = "SettingsDrawer"
-    drawer.Size = UDim2.new(1, 0, 0, 0)
-    drawer.AutomaticSize = Enum.AutomaticSize.Y
-    drawer.BackgroundColor3 = Color3.fromRGB(13, 15, 20)
-    drawer.BorderSizePixel = 0
-    drawer.Visible = false
-    drawer.LayoutOrder = 2
-
-    local drawerDiv = Instance.new("Frame", drawer)
-    drawerDiv.Size = UDim2.new(0.92, 0, 0, 1)
-    drawerDiv.Position = UDim2.new(0.04, 0, 0, 0)
-    drawerDiv.BackgroundColor3 = Color3.fromRGB(36, 44, 58)
-    drawerDiv.BorderSizePixel = 0
-
-    local drawerBody = Instance.new("Frame", drawer)
-    drawerBody.Size = UDim2.new(1, 0, 0, 0)
-    drawerBody.AutomaticSize = Enum.AutomaticSize.Y
-    drawerBody.BackgroundTransparency = 1
-
-    local drawerLayout = Instance.new("UIListLayout", drawerBody)
-    drawerLayout.Padding = UDim.new(0, 4)
-    drawerLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-    drawerLayout.SortOrder = Enum.SortOrder.LayoutOrder
-
-    local drawerPad = Instance.new("UIPadding", drawerBody)
-    drawerPad.PaddingTop = UDim.new(0, 6)
-    drawerPad.PaddingBottom = UDim.new(0, 7)
-    drawerPad.PaddingLeft = UDim.new(0, 8)
-    drawerPad.PaddingRight = UDim.new(0, 8)
-
-    local bindRow = Instance.new("Frame", drawerBody)
-    bindRow.Size = UDim2.new(1, 0, 0, 26)
-    bindRow.BackgroundColor3 = Color3.fromRGB(16, 24, 34)
-    bindRow.LayoutOrder = 0
-    Instance.new("UICorner", bindRow).CornerRadius = UDim.new(0, 6)
-    Instance.new("UIStroke", bindRow).Color = Color3.fromRGB(22, 78, 99)
-
-    local bindLbl = Instance.new("TextLabel", bindRow)
-    bindLbl.Size = UDim2.new(0.52, 0, 1, 0)
-    bindLbl.Position = UDim2.new(0.03, 0, 0, 0)
-    bindLbl.BackgroundTransparency = 1
-    bindLbl.TextColor3 = Color3.fromRGB(186, 230, 253)
-    bindLbl.Font = Enum.Font.GothamBold
-    bindLbl.TextSize = 8.5
-    bindLbl.TextXAlignment = Enum.TextXAlignment.Left
-    bindLbl.TextTruncate = Enum.TextTruncate.AtEnd
-    registerText(bindLbl, "SettingsBindLabel")
-
-    local clearBindBtn = Instance.new("TextButton", bindRow)
-    clearBindBtn.Size = UDim2.new(0, 18, 0, 18)
-    clearBindBtn.Position = UDim2.new(0.97, -18, 0.5, -9)
-    clearBindBtn.BackgroundColor3 = Color3.fromRGB(45, 20, 24)
-    clearBindBtn.Text = "✕"
-    clearBindBtn.TextColor3 = Color3.fromRGB(248, 113, 113)
-    clearBindBtn.Font = Enum.Font.GothamBold
-    clearBindBtn.TextSize = 8.5
-    Instance.new("UICorner", clearBindBtn).CornerRadius = UDim.new(0, 4)
-
-    local bindKeyBtn = Instance.new("TextButton", bindRow)
-    bindKeyBtn.Size = UDim2.new(0, 68, 0, 18)
-    bindKeyBtn.Position = UDim2.new(0.97, -90, 0.5, -9)
-    bindKeyBtn.BackgroundColor3 = Color3.fromRGB(11, 12, 16)
-    bindKeyBtn.TextColor3 = Config.ThemeAccent
-    bindKeyBtn.Font = Enum.Font.Code
-    bindKeyBtn.TextSize = 8.5
-    Instance.new("UICorner", bindKeyBtn).CornerRadius = UDim.new(0, 4)
-    Instance.new("UIStroke", bindKeyBtn).Color = Color3.fromRGB(22, 78, 99)
-
-    local function updateBindBadge()
-        local kName = ConfigKeyToBindName[featureKey]
-        if isListeningForBind and activeBindingKey == featureKey then
-            bindKeyBtn.Text = "[ ... ]"
-            bindKeyBtn.TextColor3 = Color3.fromRGB(251, 191, 36)
-        elseif kName then
-            bindKeyBtn.Text = "[" .. kName .. "]"
-            bindKeyBtn.TextColor3 = Config.ThemeAccent
-        else
-            bindKeyBtn.Text = "[ NONE ]"
-            bindKeyBtn.TextColor3 = Color3.fromRGB(130, 140, 155)
-        end
-        clearBindBtn.Visible = (kName ~= nil)
-        if not drawer.Visible then
-            settingsBtn.TextColor3 = kName and Config.ThemeAccent or Color3.fromRGB(170, 180, 195)
-        end
-    end
-    updateBindBadge()
-    table.insert(UI_Elements, {instance = bindKeyBtn, key = featureKey, updateFunc = updateBindBadge})
-
-    bindKeyBtn.MouseButton1Click:Connect(function()
-        playClickSound()
-        if isListeningForBind and activeBindingKey == featureKey then
-            isListeningForBind = false
-            updateBindBadge()
-            return
-        end
-        activeBindingKey = featureKey
-        activeBindingType = opts.isButton and "button" or "toggle"
-        activeBindingCallback = mainCallback
-        activeBindingStatusUpdater = updateBindBadge
-        isListeningForBind = true
-        updateBindBadge()
-    end)
-
-    clearBindBtn.MouseButton1Click:Connect(function()
-        playClickSound()
-        for oldKey, data in pairs(FeatureBinds) do
-            if data.configKey == featureKey then
-                FeatureBinds[oldKey] = nil
-            end
-        end
-        ConfigKeyToBindName[featureKey] = nil
-        if isListeningForBind and activeBindingKey == featureKey then
-            isListeningForBind = false
-        end
-        updateBindBadge()
-    end)
-
-    if opts.sub then
-        for _, subItem in ipairs(opts.sub) do
-            if subItem.type == "number" then
-                addSubNumberInput(drawerBody, subItem.key, subItem.min, subItem.max, subItem.callback)
-            elseif subItem.type == "dropdown" then
-                addSubDropdown(drawerBody, subItem.key, subItem.options, subItem.callback)
-            elseif subItem.type == "toggle" then
-                addSubToggle(drawerBody, subItem.key, subItem.callback)
-            end
-        end
-    end
-
-    local function setDrawerOpen(openState)
-        drawer.Visible = openState
-        if openState then
-            settingsBtn.BackgroundColor3 = Config.ThemeColor
-            settingsBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-            settingsBtnStroke.Color = Color3.fromRGB(103, 232, 249)
-            cardStroke.Color = Color3.fromRGB(6, 182, 212)
-        else
-            settingsBtn.BackgroundColor3 = Color3.fromRGB(26, 29, 38)
-            settingsBtn.TextColor3 = ConfigKeyToBindName[featureKey] and Config.ThemeAccent or Color3.fromRGB(170, 180, 195)
-            settingsBtnStroke.Color = Color3.fromRGB(45, 54, 68)
-            cardStroke.Color = Color3.fromRGB(36, 42, 54)
-            closeAllDropdowns(nil)
-        end
-    end
-    OpenSettingsDrawers[drawer] = function()
-        setDrawerOpen(false)
-    end
-
-    settingsBtn.MouseButton1Click:Connect(function()
-        playClickSound()
-        local nextState = not drawer.Visible
-        if nextState then
-            closeAllSettingsDrawers(drawer)
-        end
-        setDrawerOpen(nextState)
-    end)
-
-    return cardWrapper, drawerBody
+opts = opts or {}
+local targetCol = getNextBentoColumn(parent)
+local cardWrapper = Instance.new("Frame", targetCol)
+cardWrapper.Name = featureKey
+cardWrapper.Size = UDim2.new(1, 0, 0, 36)
+cardWrapper.AutomaticSize = Enum.AutomaticSize.Y
+cardWrapper.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
+cardWrapper.BorderSizePixel = 0
+Instance.new("UICorner", cardWrapper).CornerRadius = UDim.new(0, 8)
+local cardStroke = Instance.new("UIStroke", cardWrapper)
+cardStroke.Color = Color3.fromRGB(36, 42, 54)
+cardStroke.Thickness = 1.0
+local cardLayout = Instance.new("UIListLayout", cardWrapper)
+cardLayout.SortOrder = Enum.SortOrder.LayoutOrder
+cardLayout.Padding = UDim.new(0, 0)
+local headerRow = Instance.new("Frame", cardWrapper)
+headerRow.Name = "Header"
+headerRow.Size = UDim2.new(1, 0, 0, 36)
+headerRow.BackgroundTransparency = 1
+headerRow.LayoutOrder = 1
+local statusDot = Instance.new("Frame", headerRow)
+statusDot.Name = "StatusDot"
+statusDot.Size = UDim2.new(0, 5, 0, 5)
+statusDot.Position = UDim2.new(0, 9, 0.5, -2.5)
+statusDot.BackgroundColor3 = Config[featureKey] and Config.ThemeColor or Color3.fromRGB(63, 68, 82)
+statusDot.BorderSizePixel = 0
+Instance.new("UICorner", statusDot).CornerRadius = UDim.new(1, 0)
+local rightControlsWidth = opts.isButton and 94 or 66
+local infoReserve = opts.infoKey and 22 or 0
+local label = Instance.new("TextLabel", headerRow)
+label.Size = UDim2.new(1, -(22 + rightControlsWidth + infoReserve), 1, 0)
+label.Position = UDim2.new(0, 19, 0, 0)
+label.TextColor3 = Color3.fromRGB(235, 240, 248)
+label.Font = Enum.Font.GothamMedium
+label.TextSize = 9.5
+label.TextXAlignment = Enum.TextXAlignment.Left
+label.TextTruncate = Enum.TextTruncate.AtEnd
+label.BackgroundTransparency = 1
+registerText(label, featureKey)
+local infoBanner = nil
+if opts.infoKey then
+local infoBtn = Instance.new("TextButton", headerRow)
+infoBtn.Name = "InfoBtn"
+infoBtn.Size = UDim2.new(0, 15, 0, 15)
+infoBtn.Position = UDim2.new(1, -(rightControlsWidth + 20), 0.5, -7.5)
+infoBtn.BackgroundColor3 = Color3.fromRGB(22, 34, 46)
+infoBtn.Text = "?"
+infoBtn.TextColor3 = Color3.fromRGB(56, 189, 248)
+infoBtn.Font = Enum.Font.GothamBold
+infoBtn.TextSize = 9
+Instance.new("UICorner", infoBtn).CornerRadius = UDim.new(1, 0)
+local infoStroke = Instance.new("UIStroke", infoBtn)
+infoStroke.Color = Color3.fromRGB(14, 116, 144)
+infoStroke.Thickness = 1.0
+infoBanner = Instance.new("Frame", cardWrapper)
+infoBanner.Name = "InfoBanner"
+infoBanner.Size = UDim2.new(1, 0, 0, 0)
+infoBanner.AutomaticSize = Enum.AutomaticSize.Y
+infoBanner.BackgroundColor3 = Color3.fromRGB(16, 28, 38)
+infoBanner.BorderSizePixel = 0
+infoBanner.Visible = false
+infoBanner.LayoutOrder = 1
+local infoPad = Instance.new("UIPadding", infoBanner)
+infoPad.PaddingTop = UDim.new(0, 5)
+infoPad.PaddingBottom = UDim.new(0, 6)
+infoPad.PaddingLeft = UDim.new(0, 10)
+infoPad.PaddingRight = UDim.new(0, 10)
+local infoText = Instance.new("TextLabel", infoBanner)
+infoText.Size = UDim2.new(1, 0, 0, 0)
+infoText.AutomaticSize = Enum.AutomaticSize.Y
+infoText.BackgroundTransparency = 1
+infoText.Font = Enum.Font.Gotham
+infoText.TextSize = 9
+infoText.TextColor3 = Color3.fromRGB(205, 232, 245)
+infoText.TextXAlignment = Enum.TextXAlignment.Left
+infoText.TextWrapped = true
+registerText(infoText, opts.infoKey)
+infoBtn.MouseButton1Click:Connect(function()
+playClickSound()
+infoBanner.Visible = not infoBanner.Visible
+infoBtn.BackgroundColor3 = infoBanner.Visible and Config.ThemeColor or Color3.fromRGB(22, 34, 46)
+infoBtn.TextColor3 = infoBanner.Visible and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(56, 189, 248)
+end)
 end
-
+local settingsBtn = Instance.new("TextButton", headerRow)
+settingsBtn.Name = "SettingsBtn"
+settingsBtn.Size = UDim2.new(0, 22, 0, 20)
+settingsBtn.Position = UDim2.new(1, -28, 0.5, -10)
+settingsBtn.BackgroundColor3 = Color3.fromRGB(26, 29, 38)
+settingsBtn.Text = "Н"
+settingsBtn.TextColor3 = Color3.fromRGB(170, 180, 195)
+settingsBtn.Font = Enum.Font.GothamBold
+settingsBtn.TextSize = 9.5
+Instance.new("UICorner", settingsBtn).CornerRadius = UDim.new(0, 5)
+local settingsBtnStroke = Instance.new("UIStroke", settingsBtn)
+settingsBtnStroke.Color = Color3.fromRGB(45, 54, 68)
+local mainCallback = opts.callback
+if mainCallback then
+FeatureCallbacks[featureKey] = mainCallback
+end
+if opts.isButton then
+local runBtn = Instance.new("TextButton", headerRow)
+runBtn.Size = UDim2.new(0, 56, 0, 20)
+runBtn.Position = UDim2.new(1, -88, 0.5, -10)
+runBtn.BackgroundColor3 = Color3.fromRGB(16, 42, 54)
+runBtn.Text = "▶ RUN"
+runBtn.TextColor3 = Color3.fromRGB(56, 189, 248)
+runBtn.Font = Enum.Font.GothamBold
+runBtn.TextSize = 8.5
+Instance.new("UICorner", runBtn).CornerRadius = UDim.new(0, 5)
+Instance.new("UIStroke", runBtn).Color = Color3.fromRGB(14, 116, 144)
+runBtn.MouseButton1Click:Connect(function()
+playClickSound()
+if mainCallback then mainCallback() end
+end)
+else
+local switch = Instance.new("TextButton", headerRow)
+switch.Name = "Switch"
+switch.Size = UDim2.new(0, 28, 0, 14)
+switch.Position = UDim2.new(1, -60, 0.5, -7)
+switch.BackgroundColor3 = Config[featureKey] and Config.ThemeColor or Color3.fromRGB(38, 42, 52)
+switch.Text = ""
+Instance.new("UICorner", switch).CornerRadius = UDim.new(1, 0)
+local dot = Instance.new("Frame", switch)
+dot.Name = "Dot"
+dot.Size = UDim2.new(0, 8, 0, 8)
+dot.Position = Config[featureKey] and UDim2.new(1, -11, 0.5, -4) or UDim2.new(0, 3, 0.5, -4)
+dot.BackgroundColor3 = Color3.fromRGB(252, 252, 254)
+Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
+switch.MouseButton1Click:Connect(function()
+playClickSound()
+Config[featureKey] = not Config[featureKey]
+switch.BackgroundColor3 = Config[featureKey] and Config.ThemeColor or Color3.fromRGB(38, 42, 52)
+dot.Position = Config[featureKey] and UDim2.new(1, -11, 0.5, -4) or UDim2.new(0, 3, 0.5, -4)
+statusDot.BackgroundColor3 = Config[featureKey] and Config.ThemeColor or Color3.fromRGB(63, 68, 82)
+if mainCallback then mainCallback(Config[featureKey]) end
+end)
+end
+local drawer = Instance.new("Frame", cardWrapper)
+drawer.Name = "SettingsDrawer"
+drawer.Size = UDim2.new(1, 0, 0, 0)
+drawer.AutomaticSize = Enum.AutomaticSize.Y
+drawer.BackgroundColor3 = Color3.fromRGB(13, 15, 20)
+drawer.BorderSizePixel = 0
+drawer.Visible = false
+drawer.LayoutOrder = 2
+local drawerDiv = Instance.new("Frame", drawer)
+drawerDiv.Size = UDim2.new(0.92, 0, 0, 1)
+drawerDiv.Position = UDim2.new(0.04, 0, 0, 0)
+drawerDiv.BackgroundColor3 = Color3.fromRGB(36, 44, 58)
+drawerDiv.BorderSizePixel = 0
+local drawerBody = Instance.new("Frame", drawer)
+drawerBody.Size = UDim2.new(1, 0, 0, 0)
+drawerBody.AutomaticSize = Enum.AutomaticSize.Y
+drawerBody.BackgroundTransparency = 1
+local drawerLayout = Instance.new("UIListLayout", drawerBody)
+drawerLayout.Padding = UDim.new(0, 4)
+drawerLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+drawerLayout.SortOrder = Enum.SortOrder.LayoutOrder
+local drawerPad = Instance.new("UIPadding", drawerBody)
+drawerPad.PaddingTop = UDim.new(0, 6)
+drawerPad.PaddingBottom = UDim.new(0, 7)
+drawerPad.PaddingLeft = UDim.new(0, 8)
+drawerPad.PaddingRight = UDim.new(0, 8)
+local bindRow = Instance.new("Frame", drawerBody)
+bindRow.Size = UDim2.new(1, 0, 0, 26)
+bindRow.BackgroundColor3 = Color3.fromRGB(16, 24, 34)
+bindRow.LayoutOrder = 0
+Instance.new("UICorner", bindRow).CornerRadius = UDim.new(0, 6)
+Instance.new("UIStroke", bindRow).Color = Color3.fromRGB(22, 78, 99)
+local bindLbl = Instance.new("TextLabel", bindRow)
+bindLbl.Size = UDim2.new(0.52, 0, 1, 0)
+bindLbl.Position = UDim2.new(0.03, 0, 0, 0)
+bindLbl.BackgroundTransparency = 1
+bindLbl.TextColor3 = Color3.fromRGB(186, 230, 253)
+bindLbl.Font = Enum.Font.GothamBold
+bindLbl.TextSize = 8.5
+bindLbl.TextXAlignment = Enum.TextXAlignment.Left
+bindLbl.TextTruncate = Enum.TextTruncate.AtEnd
+registerText(bindLbl, "SettingsBindLabel")
+local clearBindBtn = Instance.new("TextButton", bindRow)
+clearBindBtn.Size = UDim2.new(0, 18, 0, 18)
+clearBindBtn.Position = UDim2.new(0.97, -18, 0.5, -9)
+clearBindBtn.BackgroundColor3 = Color3.fromRGB(45, 20, 24)
+clearBindBtn.Text = "✕"
+clearBindBtn.TextColor3 = Color3.fromRGB(248, 113, 113)
+clearBindBtn.Font = Enum.Font.GothamBold
+clearBindBtn.TextSize = 8.5
+Instance.new("UICorner", clearBindBtn).CornerRadius = UDim.new(0, 4)
+local bindKeyBtn = Instance.new("TextButton", bindRow)
+bindKeyBtn.Size = UDim2.new(0, 68, 0, 18)
+bindKeyBtn.Position = UDim2.new(0.97, -90, 0.5, -9)
+bindKeyBtn.BackgroundColor3 = Color3.fromRGB(11, 12, 16)
+bindKeyBtn.TextColor3 = Config.ThemeAccent
+bindKeyBtn.Font = Enum.Font.Code
+bindKeyBtn.TextSize = 8.5
+Instance.new("UICorner", bindKeyBtn).CornerRadius = UDim.new(0, 4)
+Instance.new("UIStroke", bindKeyBtn).Color = Color3.fromRGB(22, 78, 99)
+local function updateBindBadge()
+local kName = ConfigKeyToBindName[featureKey]
+if isListeningForBind and activeBindingKey == featureKey then
+bindKeyBtn.Text = "[ ... ]"
+bindKeyBtn.TextColor3 = Color3.fromRGB(251, 191, 36)
+elseif kName then
+bindKeyBtn.Text = "[" .. kName .. "]"
+bindKeyBtn.TextColor3 = Config.ThemeAccent
+else
+bindKeyBtn.Text = "[ NONE ]"
+bindKeyBtn.TextColor3 = Color3.fromRGB(130, 140, 155)
+end
+clearBindBtn.Visible = (kName ~= nil)
+if not drawer.Visible then
+settingsBtn.TextColor3 = kName and Config.ThemeAccent or Color3.fromRGB(170, 180, 195)
+end
+end
+updateBindBadge()
+table.insert(UI_Elements, {instance = bindKeyBtn, key = featureKey, updateFunc = updateBindBadge})
+bindKeyBtn.MouseButton1Click:Connect(function()
+playClickSound()
+if isListeningForBind and activeBindingKey == featureKey then
+isListeningForBind = false
+updateBindBadge()
+return
+end
+activeBindingKey = featureKey
+activeBindingType = opts.isButton and "button" or "toggle"
+activeBindingCallback = mainCallback
+activeBindingStatusUpdater = updateBindBadge
+isListeningForBind = true
+updateBindBadge()
+end)
+clearBindBtn.MouseButton1Click:Connect(function()
+playClickSound()
+for oldKey, data in pairs(FeatureBinds) do
+if data.configKey == featureKey then
+FeatureBinds[oldKey] = nil
+end
+end
+ConfigKeyToBindName[featureKey] = nil
+if isListeningForBind and activeBindingKey == featureKey then
+isListeningForBind = false
+end
+updateBindBadge()
+end)
+if opts.sub then
+for _, subItem in ipairs(opts.sub) do
+if subItem.type == "number" then
+addSubNumberInput(drawerBody, subItem.key, subItem.min, subItem.max, subItem.callback)
+elseif subItem.type == "dropdown" then
+addSubDropdown(drawerBody, subItem.key, subItem.options, subItem.callback)
+elseif subItem.type == "toggle" then
+addSubToggle(drawerBody, subItem.key, subItem.callback)
+end
+end
+end
+local function setDrawerOpen(openState)
+drawer.Visible = openState
+if openState then
+settingsBtn.BackgroundColor3 = Config.ThemeColor
+settingsBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+settingsBtnStroke.Color = Color3.fromRGB(103, 232, 249)
+cardStroke.Color = Color3.fromRGB(6, 182, 212)
+else
+settingsBtn.BackgroundColor3 = Color3.fromRGB(26, 29, 38)
+settingsBtn.TextColor3 = ConfigKeyToBindName[featureKey] and Config.ThemeAccent or Color3.fromRGB(170, 180, 195)
+settingsBtnStroke.Color = Color3.fromRGB(45, 54, 68)
+cardStroke.Color = Color3.fromRGB(36, 42, 54)
+closeAllDropdowns(nil)
+end
+end
+OpenSettingsDrawers[drawer] = function()
+setDrawerOpen(false)
+end
+settingsBtn.MouseButton1Click:Connect(function()
+playClickSound()
+local nextState = not drawer.Visible
+if nextState then
+closeAllSettingsDrawers(drawer)
+end
+setDrawerOpen(nextState)
+end)
+return cardWrapper, drawerBody
+end
 local function createToggle(parent, featureKey, callback)
-    return createFeatureCard(parent, featureKey, { callback = callback })
+return createFeatureCard(parent, featureKey, { callback = callback })
 end
-
 local function createDropdown(parent, featureKey, options, callback)
-    local targetCol = getNextBentoColumn(parent)
-    local dropFrame = Instance.new("Frame", targetCol)
-    dropFrame.Size = UDim2.new(1, 0, 0, 36)
-    dropFrame.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
-    Instance.new("UICorner", dropFrame).CornerRadius = UDim.new(0, 8)
-    Instance.new("UIStroke", dropFrame).Color = Color3.fromRGB(36, 42, 54)
-
-    local label = Instance.new("TextLabel", dropFrame)
-    label.Size = UDim2.new(0.46, 0, 1, 0)
-    label.Position = UDim2.new(0.04, 0, 0, 0)
-    label.TextColor3 = Color3.fromRGB(235, 240, 248)
-    label.Font = Enum.Font.GothamMedium
-    label.TextSize = 9.5
-    label.TextXAlignment = Enum.TextXAlignment.Left
-    label.TextTruncate = Enum.TextTruncate.AtEnd
-    label.BackgroundTransparency = 1
-    registerText(label, featureKey)
-
-    local button = Instance.new("TextButton", dropFrame)
-    button.Name = "DropdownValueBtn"
-    button.Size = UDim2.new(0, 108, 0, 21)
-    button.Position = UDim2.new(0.96, -108, 0.5, -10.5)
-    button.BackgroundColor3 = Color3.fromRGB(13, 15, 20)
-    button.Text = tostring(Config[featureKey] or options[1] or "")
-    button.TextColor3 = Color3.fromRGB(235, 240, 248)
-    button.Font = Enum.Font.GothamBold
-    button.TextSize = 8.5
-    button.TextTruncate = Enum.TextTruncate.AtEnd
-    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 5)
-    Instance.new("UIStroke", button).Color = Color3.fromRGB(45, 55, 72)
-
-    local function syncDropdownDisplay()
-        if button and button.Parent and Config[featureKey] ~= nil then
-            button.Text = tostring(Config[featureKey])
-        end
-    end
-    table.insert(UI_Elements, {instance = button, key = featureKey, updateFunc = syncDropdownDisplay})
-
-    local listActive = false
-    local container = Instance.new("Frame", gui)
-    container.Size = UDim2.new(0, 128, 0, #options * 19)
-    container.BackgroundColor3 = Color3.fromRGB(14, 15, 20)
-    container.BorderSizePixel = 0
-    container.Visible = false
-    container.ZIndex = 120
-    Instance.new("UICorner", container).CornerRadius = UDim.new(0, 6)
-    Instance.new("UIStroke", container).Color = Config.ThemeColor
-    Instance.new("UIListLayout", container)
-
-    local function closeList()
-        container.Visible = false
-        listActive = false
-    end
-    OpenDropdowns[container] = closeList
-
-    dropFrame.AncestryChanged:Connect(function(_, newParent)
-        if not newParent then
-            OpenDropdowns[container] = nil
-            pcall(function() container:Destroy() end)
-        end
-    end)
-
-    for _, opt in ipairs(options) do
-        local optBtn = Instance.new("TextButton", container)
-        optBtn.Size = UDim2.new(1, 0, 0, 19)
-        optBtn.BackgroundTransparency = 1
-        optBtn.Text = tostring(opt)
-        optBtn.TextColor3 = Color3.fromRGB(185, 195, 210)
-        optBtn.Font = Enum.Font.GothamMedium
-        optBtn.TextSize = 8.5
-        optBtn.ZIndex = 121
-        
-        optBtn.MouseEnter:Connect(function()
-            optBtn.TextColor3 = Config.ThemeAccent
-        end)
-        optBtn.MouseLeave:Connect(function()
-            optBtn.TextColor3 = Color3.fromRGB(185, 195, 210)
-        end)
-
-        optBtn.MouseButton1Click:Connect(function()
-            playClickSound()
-            Config[featureKey] = opt
-            button.Text = tostring(opt)
-            closeList()
-            if callback then callback(opt) end
-        end)
-    end
-
-    button.MouseButton1Click:Connect(function()
-        playClickSound()
-        listActive = not listActive
-        if listActive then
-            closeAllDropdowns(container)
-            container.Position = UDim2.new(0, button.AbsolutePosition.X, 0, button.AbsolutePosition.Y + button.AbsoluteSize.Y)
-            container.Visible = true
-        else
-            closeList()
-        end
-    end)
+local targetCol = getNextBentoColumn(parent)
+local dropFrame = Instance.new("Frame", targetCol)
+dropFrame.Size = UDim2.new(1, 0, 0, 36)
+dropFrame.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
+Instance.new("UICorner", dropFrame).CornerRadius = UDim.new(0, 8)
+Instance.new("UIStroke", dropFrame).Color = Color3.fromRGB(36, 42, 54)
+local label = Instance.new("TextLabel", dropFrame)
+label.Size = UDim2.new(0.46, 0, 1, 0)
+label.Position = UDim2.new(0.04, 0, 0, 0)
+label.TextColor3 = Color3.fromRGB(235, 240, 248)
+label.Font = Enum.Font.GothamMedium
+label.TextSize = 9.5
+label.TextXAlignment = Enum.TextXAlignment.Left
+label.TextTruncate = Enum.TextTruncate.AtEnd
+label.BackgroundTransparency = 1
+registerText(label, featureKey)
+local button = Instance.new("TextButton", dropFrame)
+button.Name = "DropdownValueBtn"
+button.Size = UDim2.new(0, 108, 0, 21)
+button.Position = UDim2.new(0.96, -108, 0.5, -10.5)
+button.BackgroundColor3 = Color3.fromRGB(13, 15, 20)
+button.Text = tostring(Config[featureKey] or options[1] or "")
+button.TextColor3 = Color3.fromRGB(235, 240, 248)
+button.Font = Enum.Font.GothamBold
+button.TextSize = 8.5
+button.TextTruncate = Enum.TextTruncate.AtEnd
+Instance.new("UICorner", button).CornerRadius = UDim.new(0, 5)
+Instance.new("UIStroke", button).Color = Color3.fromRGB(45, 55, 72)
+local function syncDropdownDisplay()
+if button and button.Parent and Config[featureKey] ~= nil then
+button.Text = tostring(Config[featureKey])
 end
-
+end
+table.insert(UI_Elements, {instance = button, key = featureKey, updateFunc = syncDropdownDisplay})
+local listActive = false
+local container = Instance.new("Frame", gui)
+container.Size = UDim2.new(0, 128, 0, #options * 19)
+container.BackgroundColor3 = Color3.fromRGB(14, 15, 20)
+container.BorderSizePixel = 0
+container.Visible = false
+container.ZIndex = 120
+Instance.new("UICorner", container).CornerRadius = UDim.new(0, 6)
+Instance.new("UIStroke", container).Color = Config.ThemeColor
+Instance.new("UIListLayout", container)
+local function closeList()
+container.Visible = false
+listActive = false
+end
+OpenDropdowns[container] = closeList
+dropFrame.AncestryChanged:Connect(function(_, newParent)
+if not newParent then
+OpenDropdowns[container] = nil
+pcall(function() container:Destroy() end)
+end
+end)
+for _, opt in ipairs(options) do
+local optBtn = Instance.new("TextButton", container)
+optBtn.Size = UDim2.new(1, 0, 0, 19)
+optBtn.BackgroundTransparency = 1
+optBtn.Text = tostring(opt)
+optBtn.TextColor3 = Color3.fromRGB(185, 195, 210)
+optBtn.Font = Enum.Font.GothamMedium
+optBtn.TextSize = 8.5
+optBtn.ZIndex = 121
+optBtn.MouseEnter:Connect(function()
+optBtn.TextColor3 = Config.ThemeAccent
+end)
+optBtn.MouseLeave:Connect(function()
+optBtn.TextColor3 = Color3.fromRGB(185, 195, 210)
+end)
+optBtn.MouseButton1Click:Connect(function()
+playClickSound()
+Config[featureKey] = opt
+button.Text = tostring(opt)
+closeList()
+if callback then callback(opt) end
+end)
+end
+button.MouseButton1Click:Connect(function()
+playClickSound()
+listActive = not listActive
+if listActive then
+closeAllDropdowns(container)
+container.Position = UDim2.new(0, button.AbsolutePosition.X, 0, button.AbsolutePosition.Y + button.AbsoluteSize.Y)
+container.Visible = true
+else
+closeList()
+end
+end)
+end
 local function createTextBox(parent, textKey, placeholderKey, callback)
-    local targetCol = getNextBentoColumn(parent)
-    local boxFrame = Instance.new("Frame", targetCol)
-    boxFrame.Size = UDim2.new(1, 0, 0, 36)
-    boxFrame.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
-    Instance.new("UICorner", boxFrame).CornerRadius = UDim.new(0, 8)
-    Instance.new("UIStroke", boxFrame).Color = Color3.fromRGB(36, 42, 54)
-
-    local label = Instance.new("TextLabel", boxFrame)
-    label.Size = UDim2.new(0.45, 0, 1, 0)
-    label.Position = UDim2.new(0.04, 0, 0, 0)
-    label.TextColor3 = Color3.fromRGB(235, 240, 248)
-    label.Font = Enum.Font.GothamMedium
-    label.TextSize = 9.5
-    label.TextXAlignment = Enum.TextXAlignment.Left
-    label.TextTruncate = Enum.TextTruncate.AtEnd
-    label.BackgroundTransparency = 1
-    registerText(label, textKey)
-
-    local textBox = Instance.new("TextBox", boxFrame)
-    textBox.Size = UDim2.new(0, 112, 0, 21)
-    textBox.Position = UDim2.new(0.96, -112, 0.5, -10.5)
-    textBox.BackgroundColor3 = Color3.fromRGB(13, 15, 20)
-    textBox.Text = ""
-    textBox.TextColor3 = Color3.fromRGB(238, 242, 248)
-    textBox.Font = Enum.Font.GothamBold
-    textBox.TextSize = 8.5
-    Instance.new("UICorner", textBox).CornerRadius = UDim.new(0, 5)
-    Instance.new("UIStroke", textBox).Color = Color3.fromRGB(45, 55, 72)
-
-    local function updatePlaceholder()
-        textBox.PlaceholderText = langStr(placeholderKey)
-    end
-    updatePlaceholder()
-    table.insert(UI_Elements, {instance = textBox, key = placeholderKey, updateFunc = updatePlaceholder})
-
-    textBox.FocusLost:Connect(function()
-        if callback then callback(textBox.Text) end
-    end)
+local targetCol = getNextBentoColumn(parent)
+local boxFrame = Instance.new("Frame", targetCol)
+boxFrame.Size = UDim2.new(1, 0, 0, 36)
+boxFrame.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
+Instance.new("UICorner", boxFrame).CornerRadius = UDim.new(0, 8)
+Instance.new("UIStroke", boxFrame).Color = Color3.fromRGB(36, 42, 54)
+local label = Instance.new("TextLabel", boxFrame)
+label.Size = UDim2.new(0.45, 0, 1, 0)
+label.Position = UDim2.new(0.04, 0, 0, 0)
+label.TextColor3 = Color3.fromRGB(235, 240, 248)
+label.Font = Enum.Font.GothamMedium
+label.TextSize = 9.5
+label.TextXAlignment = Enum.TextXAlignment.Left
+label.TextTruncate = Enum.TextTruncate.AtEnd
+label.BackgroundTransparency = 1
+registerText(label, textKey)
+local textBox = Instance.new("TextBox", boxFrame)
+textBox.Size = UDim2.new(0, 112, 0, 21)
+textBox.Position = UDim2.new(0.96, -112, 0.5, -10.5)
+textBox.BackgroundColor3 = Color3.fromRGB(13, 15, 20)
+textBox.Text = ""
+textBox.TextColor3 = Color3.fromRGB(238, 242, 248)
+textBox.Font = Enum.Font.GothamBold
+textBox.TextSize = 8.5
+Instance.new("UICorner", textBox).CornerRadius = UDim.new(0, 5)
+Instance.new("UIStroke", textBox).Color = Color3.fromRGB(45, 55, 72)
+local function updatePlaceholder()
+textBox.PlaceholderText = langStr(placeholderKey)
 end
-
+updatePlaceholder()
+table.insert(UI_Elements, {instance = textBox, key = placeholderKey, updateFunc = updatePlaceholder})
+textBox.FocusLost:Connect(function()
+if callback then callback(textBox.Text) end
+end)
+end
 local function createButton(parent, textKey, callback)
-    return createFeatureCard(parent, textKey, { isButton = true, callback = callback })
+return createFeatureCard(parent, textKey, { isButton = true, callback = callback })
 end
-
 local speedTab = createTab("Movement", "TabMovement")
 local aimTab = createTab("Combat", "TabCombat")
 local vehicleTab = createTab("Vehicle", "TabVehicle")
 local espTab = createTab("Visuals", "TabVisuals")
 local teleportTab = createTab("Teleport", "TabTeleport")
-
------------------------------------------------------------
--- MOVEMENT СЕКЦИЯ
------------------------------------------------------------
 local OriginalCollideCache = {}
-
 local function restoreOriginalCollisions()
-    local char = getCharacter(LocalPlayer)
-    if char then
-        for _, part in ipairs(char:GetDescendants()) do
-            if part:IsA("BasePart") then
-                if OriginalCollideCache[part] ~= nil then
-                    part.CanCollide = OriginalCollideCache[part]
-                elseif part.Name == "HumanoidRootPart" or part.Name == "Torso" or part.Name == "UpperTorso" or part.Name == "LowerTorso" then
-                    part.CanCollide = true
-                end
-            end
-        end
-    end
-    table.clear(OriginalCollideCache)
+local char = getCharacter(LocalPlayer)
+if char then
+for _, part in ipairs(char:GetDescendants()) do
+if part:IsA("BasePart") then
+if OriginalCollideCache[part] ~= nil then
+part.CanCollide = OriginalCollideCache[part]
+elseif part.Name == "HumanoidRootPart" or part.Name == "Torso" or part.Name == "UpperTorso" or part.Name == "LowerTorso" then
+part.CanCollide = true
 end
-
+end
+end
+end
+table.clear(OriginalCollideCache)
+end
 local function ensureNaturalRunAnimation(char, hum)
-    if not char or not hum then return end
-    if hum.PlatformStand then
-        hum.PlatformStand = false
-    end
-    local animateScript = char:FindFirstChild("Animate")
-    if animateScript and animateScript:IsA("LocalScript") and not animateScript.Enabled then
-        animateScript.Enabled = true
-    end
-    local animator = hum:FindFirstChildOfClass("Animator")
-    if animator then
-        local hasRunTrack = false
-        for _, track in ipairs(animator:GetPlayingAnimationTracks()) do
-            local tName = track.Name:lower()
-            local aName = (track.Animation and track.Animation.Name or ""):lower()
-            if tName:find("run") or tName:find("walk") or aName:find("run") or aName:find("walk") then
-                hasRunTrack = true
-                break
-            end
-        end
-        if not hasRunTrack and hum.FloorMaterial ~= Enum.Material.Air then
-            pcall(function()
-                hum:ChangeState(Enum.HumanoidStateType.Running)
-            end)
-        end
-    end
+if not char or not hum then return end
+if hum.PlatformStand then
+hum.PlatformStand = false
 end
-
+local animateScript = char:FindFirstChild("Animate")
+if animateScript and animateScript:IsA("LocalScript") and not animateScript.Enabled then
+animateScript.Enabled = true
+end
+local animator = hum:FindFirstChildOfClass("Animator")
+if animator then
+local hasRunTrack = false
+for _, track in ipairs(animator:GetPlayingAnimationTracks()) do
+local tName = track.Name:lower()
+local aName = (track.Animation and track.Animation.Name or ""):lower()
+if tName:find("run") or tName:find("walk") or aName:find("run") or aName:find("walk") then
+hasRunTrack = true
+break
+end
+end
+if not hasRunTrack and hum.FloorMaterial ~= Enum.Material.Air then
+pcall(function()
+hum:ChangeState(Enum.HumanoidStateType.Running)
+end)
+end
+end
+end
 createFeatureCard(speedTab, "SpeedOn", {
-    sub = {
-        { type = "number", key = "SpeedPower", min = 1, max = 100000 },
-        { type = "dropdown", key = "SpeedMethod", options = {"Natural Velocity", "CFrame Hybrid"} },
-        { type = "toggle", key = "AdaptiveSpeed" },
-        { type = "toggle", key = "AntiSlip" }
-    }
+sub = {
+{ type = "number", key = "SpeedPower", min = 1, max = 100000 },
+{ type = "dropdown", key = "SpeedMethod", options = {"Natural Velocity", "CFrame Hybrid"} },
+{ type = "toggle", key = "AdaptiveSpeed" },
+{ type = "toggle", key = "AntiSlip" }
+}
 })
 createFeatureCard(speedTab, "FlyOn", {
-    sub = {
-        { type = "number", key = "FlySpeed", min = 1, max = 100000 }
-    }
+sub = {
+{ type = "number", key = "FlySpeed", min = 1, max = 100000 }
+}
 })
 createFeatureCard(speedTab, "NoClipOn", {
-    callback = function(state)
-        if not state then
-            restoreOriginalCollisions()
-        end
-    end,
-    sub = {
-        { type = "toggle", key = "SmartNoClip" }
-    }
+callback = function(state)
+if not state then
+restoreOriginalCollisions()
+end
+end,
+sub = {
+{ type = "toggle", key = "SmartNoClip" }
+}
 })
 createFeatureCard(speedTab, "JumpOn", {
-    sub = {
-        { type = "number", key = "JumpPower", min = 1, max = 100000 },
-        { type = "toggle", key = "InfJumpOn" }
-    }
+sub = {
+{ type = "number", key = "JumpPower", min = 1, max = 100000 },
+{ type = "toggle", key = "InfJumpOn" }
+}
 })
 createFeatureCard(speedTab, "AntiRagdoll")
 createFeatureCard(speedTab, "AirWalkOn", {
-    infoKey = "AirWalkInfo",
-    sub = {
-        { type = "number", key = "AirWalkOffset", min = -15, max = 15 }
-    }
+infoKey = "AirWalkInfo",
+sub = {
+{ type = "number", key = "AirWalkOffset", min = -15, max = 15 }
+}
 })
 createFeatureCard(speedTab, "BHopOn", {
-    infoKey = "BHopInfo",
-    sub = {
-        { type = "number", key = "BHopSpeed", min = 16, max = 500 }
-    }
+infoKey = "BHopInfo",
+sub = {
+{ type = "number", key = "BHopSpeed", min = 16, max = 500 }
+}
 })
 createFeatureCard(speedTab, "DesyncOn", {
-    infoKey = "DesyncInfo",
-    sub = {
-        { type = "number", key = "DesyncRate", min = 20, max = 1000 }
-    }
+infoKey = "DesyncInfo",
+sub = {
+{ type = "number", key = "DesyncRate", min = 20, max = 1000 }
+}
 })
-
 local performForwardDash
 createFeatureCard(speedTab, "DashOn", {
-    infoKey = "DashInfo",
-    isButton = true,
-    callback = function()
-        if performForwardDash then performForwardDash() end
-    end,
-    sub = {
-        { type = "number", key = "DashPower", min = 20, max = 400 },
-        { type = "number", key = "DashCooldown", min = 0.1, max = 10 }
-    }
+infoKey = "DashInfo",
+isButton = true,
+callback = function()
+if performForwardDash then performForwardDash() end
+end,
+sub = {
+{ type = "number", key = "DashPower", min = 20, max = 400 },
+{ type = "number", key = "DashCooldown", min = 0.1, max = 10 }
+}
 })
-
 createFeatureCard(speedTab, "WallClimbOn", {
-    infoKey = "WallClimbInfo",
-    sub = {
-        { type = "number", key = "WallClimbSpeed", min = 10, max = 200 }
-    }
+infoKey = "WallClimbInfo",
+sub = {
+{ type = "number", key = "WallClimbSpeed", min = 10, max = 200 }
+}
 })
-
 createFeatureCard(speedTab, "AntiVoidOn", {
-    infoKey = "AntiVoidInfo",
-    sub = {
-        { type = "number", key = "AntiVoidHeight", min = -5000, max = 500 }
-    }
+infoKey = "AntiVoidInfo",
+sub = {
+{ type = "number", key = "AntiVoidHeight", min = -5000, max = 500 }
+}
 })
-
 createFeatureCard(speedTab, "SwimInAirOn", {
-    callback = function(state)
-        local char = getCharacter(LocalPlayer)
-        local hum = char and char:FindFirstChildOfClass("Humanoid")
-        if hum then
-            hum:SetStateEnabled(Enum.HumanoidStateType.GettingUp, not state)
-            if state then
-                hum:ChangeState(Enum.HumanoidStateType.Swimming)
-            else
-                hum:ChangeState(Enum.HumanoidStateType.Running)
-            end
-        end
-    end
-})
-
-createFeatureCard(speedTab, "NoSlowdownOn")
-
-do
-    local lastDashTick = 0
-    local lastSafeGroundCF = nil
-
-    performForwardDash = function()
-        local now = tick()
-        if (now - lastDashTick) < (Config.DashCooldown or 0.8) then return end
-        lastDashTick = now
-        local char = getCharacter(LocalPlayer)
-        local root = char and char:FindFirstChild("HumanoidRootPart")
-        local cam = Svc.Workspace.CurrentCamera
-        if root and cam then
-            local look = Vector3.new(cam.CFrame.LookVector.X, 0.15, cam.CFrame.LookVector.Z)
-            if look.Magnitude > 0.01 then
-                root.AssemblyLinearVelocity = look.Unit * (Config.DashPower or 95)
-            end
-        end
-    end
-
-    table.insert(connections, Svc.RunService.Heartbeat:Connect(function()
-        if not running then return end
-        local char = getCharacter(LocalPlayer)
-        local root = char and char:FindFirstChild("HumanoidRootPart")
-        local hum = char and char:FindFirstChildOfClass("Humanoid")
-        if not root or not hum then return end
-
-        if hum.FloorMaterial ~= Enum.Material.Air and root.Position.Y > (Config.AntiVoidHeight or -60) + 5 then
-            lastSafeGroundCF = root.CFrame
-        end
-
-        if Config.AntiVoidOn and root.Position.Y < (Config.AntiVoidHeight or -60) then
-            root.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
-            if lastSafeGroundCF then
-                root.CFrame = lastSafeGroundCF + Vector3.new(0, 4, 0)
-            else
-                root.CFrame = CFrame.new(root.Position.X, 50, root.Position.Z)
-            end
-        end
-
-        if Config.WallClimbOn and hum.MoveDirection.Magnitude > 0.1 then
-            local rayP = RaycastParams.new()
-            rayP.FilterType = Enum.RaycastFilterType.Exclude
-            rayP.FilterDescendantsInstances = {char}
-            local wallHit = Svc.Workspace:Raycast(root.Position, root.CFrame.LookVector * 2.6, rayP)
-            if wallHit and wallHit.Instance and wallHit.Instance.CanCollide and math.abs(wallHit.Normal.Y) < 0.4 then
-                local curV = root.AssemblyLinearVelocity
-                root.AssemblyLinearVelocity = Vector3.new(curV.X, Config.WallClimbSpeed or 38, curV.Z)
-            end
-        end
-
-        if Config.SwimInAirOn then
-            if hum:GetState() ~= Enum.HumanoidStateType.Swimming then
-                hum:ChangeState(Enum.HumanoidStateType.Swimming)
-            end
-        end
-
-        if Config.NoSlowdownOn and not Config.SpeedOn then
-            if hum.WalkSpeed < 16 then
-                hum.WalkSpeed = 16
-            end
-        end
-    end))
+callback = function(state)
+local char = getCharacter(LocalPlayer)
+local hum = char and char:FindFirstChildOfClass("Humanoid")
+if hum then
+hum:SetStateEnabled(Enum.HumanoidStateType.GettingUp, not state)
+if state then
+hum:ChangeState(Enum.HumanoidStateType.Swimming)
+else
+hum:ChangeState(Enum.HumanoidStateType.Running)
 end
-
+end
+end
+})
+createFeatureCard(speedTab, "NoSlowdownOn")
+do
+local lastDashTick = 0
+local lastSafeGroundCF = nil
+performForwardDash = function()
+local now = tick()
+if (now - lastDashTick) < (Config.DashCooldown or 0.8) then return end
+lastDashTick = now
+local char = getCharacter(LocalPlayer)
+local root = char and char:FindFirstChild("HumanoidRootPart")
+local cam = Svc.Workspace.CurrentCamera
+if root and cam then
+local look = Vector3.new(cam.CFrame.LookVector.X, 0.15, cam.CFrame.LookVector.Z)
+if look.Magnitude > 0.01 then
+root.AssemblyLinearVelocity = look.Unit * (Config.DashPower or 95)
+end
+end
+end
+table.insert(connections, Svc.RunService.Heartbeat:Connect(function()
+if not running then return end
+local char = getCharacter(LocalPlayer)
+local root = char and char:FindFirstChild("HumanoidRootPart")
+local hum = char and char:FindFirstChildOfClass("Humanoid")
+if not root or not hum then return end
+if hum.FloorMaterial ~= Enum.Material.Air and root.Position.Y > (Config.AntiVoidHeight or -60) + 5 then
+lastSafeGroundCF = root.CFrame
+end
+if Config.AntiVoidOn and root.Position.Y < (Config.AntiVoidHeight or -60) then
+root.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+if lastSafeGroundCF then
+root.CFrame = lastSafeGroundCF + Vector3.new(0, 4, 0)
+else
+root.CFrame = CFrame.new(root.Position.X, 50, root.Position.Z)
+end
+end
+if Config.WallClimbOn and hum.MoveDirection.Magnitude > 0.1 then
+local rayP = RaycastParams.new()
+rayP.FilterType = Enum.RaycastFilterType.Exclude
+rayP.FilterDescendantsInstances = {char}
+local wallHit = Svc.Workspace:Raycast(root.Position, root.CFrame.LookVector * 2.6, rayP)
+if wallHit and wallHit.Instance and wallHit.Instance.CanCollide and math.abs(wallHit.Normal.Y) < 0.4 then
+local curV = root.AssemblyLinearVelocity
+root.AssemblyLinearVelocity = Vector3.new(curV.X, Config.WallClimbSpeed or 38, curV.Z)
+end
+end
+if Config.SwimInAirOn then
+if hum:GetState() ~= Enum.HumanoidStateType.Swimming then
+hum:ChangeState(Enum.HumanoidStateType.Swimming)
+end
+end
+if Config.NoSlowdownOn and not Config.SpeedOn then
+if hum.WalkSpeed < 16 then
+hum.WalkSpeed = 16
+end
+end
+end))
+end
 local destroyAirWalkPlatform
 do
-    local airWalkPart = nil
-    local airWalkY = nil
-
-    destroyAirWalkPlatform = function()
-        if airWalkPart then
-            pcall(function() airWalkPart:Destroy() end)
-            airWalkPart = nil
-        end
-        airWalkY = nil
-    end
-
-    table.insert(connections, Svc.RunService.Heartbeat:Connect(function(dt)
-        if not running then return end
-        local char = getCharacter(LocalPlayer)
-        local root = char and char:FindFirstChild("HumanoidRootPart")
-        local hum = char and char:FindFirstChildOfClass("Humanoid")
-        if not root or not hum then
-            destroyAirWalkPlatform()
-            return
-        end
-
-        if Config.AirWalkOn and not Config.FlyOn then
-            if not airWalkPart or not airWalkPart.Parent then
-                airWalkPart = markStealthInstance(Instance.new("Part"))
-                airWalkPart.Name = generateNativeStealthName("TerrainStep_")
-                airWalkPart.Size = Vector3.new(14, 1, 14)
-                airWalkPart.Anchored = true
-                airWalkPart.CanCollide = true
-                airWalkPart.Transparency = 1
-                airWalkPart.Material = Enum.Material.SmoothPlastic
-                airWalkPart.Parent = Svc.Workspace
-                airWalkY = root.Position.Y - 3.5 + (Config.AirWalkOffset or 0)
-            end
-
-            if Svc.UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
-                airWalkPart.CanCollide = false
-                airWalkY = root.Position.Y - 3.5 + (Config.AirWalkOffset or 0)
-            else
-                airWalkPart.CanCollide = true
-                if Svc.UserInputService:IsKeyDown(Enum.KeyCode.Space) then
-                    airWalkY = math.max(airWalkY or (root.Position.Y - 3.5), root.Position.Y - 3.5 + (Config.AirWalkOffset or 0))
-                elseif Svc.UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
-                    airWalkY = (airWalkY or (root.Position.Y - 3.5)) - (18 * math.clamp(dt, 0.001, 0.1))
-                end
-            end
-
-            local targetY = (airWalkY or (root.Position.Y - 3.5)) + (Config.AirWalkOffset or 0)
-            airWalkPart.CFrame = CFrame.new(root.Position.X, targetY, root.Position.Z)
-        else
-            if airWalkPart then
-                destroyAirWalkPlatform()
-            end
-        end
-
-        if Config.BHopOn and not Config.FlyOn and Svc.UserInputService:IsKeyDown(Enum.KeyCode.Space) then
-            if hum.FloorMaterial ~= Enum.Material.Air then
-                hum:ChangeState(Enum.HumanoidStateType.Jumping)
-            end
-            local moveDir = hum.MoveDirection
-            if moveDir.Magnitude > 0.05 then
-                local flatDir = Vector3.new(moveDir.X, 0, moveDir.Z).Unit
-                local curVel = root.AssemblyLinearVelocity
-                local bSpeed = math.max(Config.BHopSpeed or 52, Vector3.new(curVel.X, 0, curVel.Z).Magnitude)
-                root.AssemblyLinearVelocity = Vector3.new(flatDir.X * bSpeed, curVel.Y, flatDir.Z * bSpeed)
-            end
-        end
-    end))
-
-    table.insert(threads, task.spawn(function()
-        while running do
-            if Config.DesyncOn then
-                local char = getCharacter(LocalPlayer)
-                local root = char and char:FindFirstChild("HumanoidRootPart")
-                local rateSec = math.clamp((Config.DesyncRate or 120) / 1000, 0.02, 1.0)
-                if root and sethiddenproperty then
-                    pcall(function()
-                        sethiddenproperty(root, "NetworkIsSleeping", true)
-                    end)
-                    task.wait(rateSec)
-                    if root and root.Parent then
-                        pcall(function()
-                            sethiddenproperty(root, "NetworkIsSleeping", false)
-                        end)
-                    end
-                    task.wait(0.03)
-                else
-                    task.wait(0.1)
-                end
-            else
-                task.wait(0.2)
-            end
-        end
-    end))
+local airWalkPart = nil
+local airWalkY = nil
+destroyAirWalkPlatform = function()
+if airWalkPart then
+pcall(function() airWalkPart:Destroy() end)
+airWalkPart = nil
 end
-
+airWalkY = nil
+end
 table.insert(connections, Svc.RunService.Heartbeat:Connect(function(dt)
-    if not running then return end
-    local char = getCharacter(LocalPlayer)
-    local root = char and char:FindFirstChild("HumanoidRootPart")
-    local hum = char and char:FindFirstChildOfClass("Humanoid")
-    if not root or not hum then return end
-
-    dt = math.clamp(dt, 0.001, 0.1)
-
-    if Config.FlyOn then
-        local camera = Svc.Workspace.CurrentCamera
-        local moveDir = Vector3.new(0, 0, 0)
-
-        if Svc.UserInputService:IsKeyDown(Enum.KeyCode.W) then moveDir = moveDir + camera.CFrame.LookVector end
-        if Svc.UserInputService:IsKeyDown(Enum.KeyCode.S) then moveDir = moveDir - camera.CFrame.LookVector end
-        if Svc.UserInputService:IsKeyDown(Enum.KeyCode.A) then moveDir = moveDir - camera.CFrame.RightVector end
-        if Svc.UserInputService:IsKeyDown(Enum.KeyCode.D) then moveDir = moveDir + camera.CFrame.RightVector end
-        if Svc.UserInputService:IsKeyDown(Enum.KeyCode.Space) then moveDir = moveDir + Vector3.new(0, 1, 0) end
-        if Svc.UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then moveDir = moveDir - Vector3.new(0, 1, 0) end
-
-        if moveDir.Magnitude > 0 then
-            moveDir = moveDir.Unit
-        end
-
-        root.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
-        root.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
-
-        local nextPos = root.Position + (moveDir * Config.FlySpeed * dt)
-        local lookAt = nextPos + camera.CFrame.LookVector
-        root.CFrame = CFrame.new(nextPos, Vector3.new(lookAt.X, nextPos.Y, lookAt.Z))
-        return
-    end
-
-    local isClimbing = (hum:GetState() == Enum.HumanoidStateType.Climbing)
-    if Config.SpeedOn then
-        if isClimbing then
-            local climbSpeed = math.clamp(Config.SpeedPower * 0.45, 20, 120)
-            local yVel = 0
-            if Svc.UserInputService:IsKeyDown(Enum.KeyCode.W) then
-                yVel = climbSpeed
-            elseif Svc.UserInputService:IsKeyDown(Enum.KeyCode.S) then
-                yVel = -climbSpeed
-            end
-            if yVel ~= 0 then
-                root.AssemblyLinearVelocity = Vector3.new(root.AssemblyLinearVelocity.X, yVel, root.AssemblyLinearVelocity.Z)
-            end
-        else
-            local moveDir = hum.MoveDirection
-            if moveDir.Magnitude > 0.05 then
-                local flatDir = Vector3.new(moveDir.X, 0, moveDir.Z).Unit
-                local targetSpeed = Config.SpeedPower
-                local slideDir = flatDir
-
-                if Config.AdaptiveSpeed and not Config.NoClipOn then
-                    local rayParams = RaycastParams.new()
-                    rayParams.FilterType = Enum.RaycastFilterType.Exclude
-                    rayParams.FilterDescendantsInstances = {char}
-                    rayParams.IgnoreWater = true
-
-                    local chestOrigin = root.Position + Vector3.new(0, 0.5, 0)
-                    local checkDist = math.clamp(targetSpeed * dt + 2.2, 2.5, 6.0)
-                    local hit = Svc.Workspace:Raycast(chestOrigin, flatDir * checkDist, rayParams)
-
-                    if hit and hit.Instance and hit.Instance.CanCollide then
-                        local normal = hit.Normal
-                        if math.abs(normal.Y) < 0.65 then
-                            local headOrigin = root.Position + Vector3.new(0, 2.4, 0)
-                            local upperHit = Svc.Workspace:Raycast(headOrigin, flatDir * checkDist, rayParams)
-                            if not upperHit then
-                                root.CFrame = root.CFrame + Vector3.new(0, 0.35, 0)
-                            else
-                                local tangent = flatDir - (flatDir:Dot(normal) * normal)
-                                if tangent.Magnitude > 0.1 then
-                                    slideDir = tangent.Unit
-                                    targetSpeed = math.min(targetSpeed, 28)
-                                else
-                                    targetSpeed = 16
-                                end
-                            end
-                        end
-                    end
-                end
-
-                ensureNaturalRunAnimation(char, hum)
-
-                if Config.SpeedMethod == "Natural Velocity" then
-                    local curVel = root.AssemblyLinearVelocity
-                    root.AssemblyLinearVelocity = Vector3.new(slideDir.X * targetSpeed, curVel.Y, slideDir.Z * targetSpeed)
-                else
-                    local baseWalk = math.min(targetSpeed, hum.WalkSpeed)
-                    local curVel = root.AssemblyLinearVelocity
-                    root.AssemblyLinearVelocity = Vector3.new(slideDir.X * baseWalk, curVel.Y, slideDir.Z * baseWalk)
-                    local extraSpeed = math.max(0, targetSpeed - baseWalk)
-                    if extraSpeed > 0 then
-                        root.CFrame = root.CFrame + (slideDir * extraSpeed * dt)
-                    end
-                end
-            else
-                if Config.AntiSlip then
-                    root.AssemblyLinearVelocity = Vector3.new(0, root.AssemblyLinearVelocity.Y, 0)
-                end
-            end
-        end
-    end
-end))
-
-local function applyPersistentNoClip()
-    if not running or not Config.NoClipOn then return end
-    local char = getCharacter(LocalPlayer)
-    if not char then return end
-
-    local root = char:FindFirstChild("HumanoidRootPart")
-    local keepFloorSolid = false
-
-    if Config.SmartNoClip and not Config.FlyOn and root and not Svc.UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
-        local rayParams = RaycastParams.new()
-        rayParams.FilterType = Enum.RaycastFilterType.Exclude
-        rayParams.FilterDescendantsInstances = {char}
-        rayParams.IgnoreWater = true
-
-        local floorHit = Svc.Workspace:Raycast(root.Position, Vector3.new(0, -4.2, 0), rayParams)
-        if floorHit and floorHit.Instance and floorHit.Instance.CanCollide and floorHit.Normal.Y > 0.65 then
-            keepFloorSolid = true
-        end
-    end
-
-    for _, part in ipairs(char:GetDescendants()) do
-        if part:IsA("BasePart") then
-            if OriginalCollideCache[part] == nil then
-                OriginalCollideCache[part] = part.CanCollide
-            end
-
-            if keepFloorSolid and (part.Name == "LeftFoot" or part.Name == "RightFoot" or part.Name == "Left Leg" or part.Name == "Right Leg") then
-                part.CanCollide = true
-            else
-                if part.CanCollide then
-                    part.CanCollide = false
-                end
-            end
-        end
-    end
+if not running then return end
+local char = getCharacter(LocalPlayer)
+local root = char and char:FindFirstChild("HumanoidRootPart")
+local hum = char and char:FindFirstChildOfClass("Humanoid")
+if not root or not hum then
+destroyAirWalkPlatform()
+return
 end
-
+if Config.AirWalkOn and not Config.FlyOn then
+if not airWalkPart or not airWalkPart.Parent then
+airWalkPart = markStealthInstance(Instance.new("Part"))
+airWalkPart.Name = generateNativeStealthName("TerrainStep_")
+airWalkPart.Size = Vector3.new(14, 1, 14)
+airWalkPart.Anchored = true
+airWalkPart.CanCollide = true
+airWalkPart.Transparency = 1
+airWalkPart.Material = Enum.Material.SmoothPlastic
+airWalkPart.Parent = Svc.Workspace
+airWalkY = root.Position.Y - 3.5 + (Config.AirWalkOffset or 0)
+end
+if Svc.UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
+airWalkPart.CanCollide = false
+airWalkY = root.Position.Y - 3.5 + (Config.AirWalkOffset or 0)
+else
+airWalkPart.CanCollide = true
+if Svc.UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+airWalkY = math.max(airWalkY or (root.Position.Y - 3.5), root.Position.Y - 3.5 + (Config.AirWalkOffset or 0))
+elseif Svc.UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
+airWalkY = (airWalkY or (root.Position.Y - 3.5)) - (18 * math.clamp(dt, 0.001, 0.1))
+end
+end
+local targetY = (airWalkY or (root.Position.Y - 3.5)) + (Config.AirWalkOffset or 0)
+airWalkPart.CFrame = CFrame.new(root.Position.X, targetY, root.Position.Z)
+else
+if airWalkPart then
+destroyAirWalkPlatform()
+end
+end
+if Config.BHopOn and not Config.FlyOn and Svc.UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+if hum.FloorMaterial ~= Enum.Material.Air then
+hum:ChangeState(Enum.HumanoidStateType.Jumping)
+end
+local moveDir = hum.MoveDirection
+if moveDir.Magnitude > 0.05 then
+local flatDir = Vector3.new(moveDir.X, 0, moveDir.Z).Unit
+local curVel = root.AssemblyLinearVelocity
+local bSpeed = math.max(Config.BHopSpeed or 52, Vector3.new(curVel.X, 0, curVel.Z).Magnitude)
+root.AssemblyLinearVelocity = Vector3.new(flatDir.X * bSpeed, curVel.Y, flatDir.Z * bSpeed)
+end
+end
+end))
+table.insert(threads, task.spawn(function()
+while running do
+if Config.DesyncOn then
+local char = getCharacter(LocalPlayer)
+local root = char and char:FindFirstChild("HumanoidRootPart")
+local rateSec = math.clamp((Config.DesyncRate or 120) / 1000, 0.02, 1.0)
+if root and sethiddenproperty then
+pcall(function()
+sethiddenproperty(root, "NetworkIsSleeping", true)
+end)
+task.wait(rateSec)
+if root and root.Parent then
+pcall(function()
+sethiddenproperty(root, "NetworkIsSleeping", false)
+end)
+end
+task.wait(0.03)
+else
+task.wait(0.1)
+end
+else
+task.wait(0.2)
+end
+end
+end))
+end
+table.insert(connections, Svc.RunService.Heartbeat:Connect(function(dt)
+if not running then return end
+local char = getCharacter(LocalPlayer)
+local root = char and char:FindFirstChild("HumanoidRootPart")
+local hum = char and char:FindFirstChildOfClass("Humanoid")
+if not root or not hum then return end
+dt = math.clamp(dt, 0.001, 0.1)
+if Config.FlyOn then
+local camera = Svc.Workspace.CurrentCamera
+local moveDir = Vector3.new(0, 0, 0)
+if Svc.UserInputService:IsKeyDown(Enum.KeyCode.W) then moveDir = moveDir + camera.CFrame.LookVector end
+if Svc.UserInputService:IsKeyDown(Enum.KeyCode.S) then moveDir = moveDir - camera.CFrame.LookVector end
+if Svc.UserInputService:IsKeyDown(Enum.KeyCode.A) then moveDir = moveDir - camera.CFrame.RightVector end
+if Svc.UserInputService:IsKeyDown(Enum.KeyCode.D) then moveDir = moveDir + camera.CFrame.RightVector end
+if Svc.UserInputService:IsKeyDown(Enum.KeyCode.Space) then moveDir = moveDir + Vector3.new(0, 1, 0) end
+if Svc.UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then moveDir = moveDir - Vector3.new(0, 1, 0) end
+if moveDir.Magnitude > 0 then
+moveDir = moveDir.Unit
+end
+root.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+root.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
+local nextPos = root.Position + (moveDir * Config.FlySpeed * dt)
+local lookAt = nextPos + camera.CFrame.LookVector
+root.CFrame = CFrame.new(nextPos, Vector3.new(lookAt.X, nextPos.Y, lookAt.Z))
+return
+end
+local isClimbing = (hum:GetState() == Enum.HumanoidStateType.Climbing)
+if Config.SpeedOn then
+if isClimbing then
+local climbSpeed = math.clamp(Config.SpeedPower * 0.45, 20, 120)
+local yVel = 0
+if Svc.UserInputService:IsKeyDown(Enum.KeyCode.W) then
+yVel = climbSpeed
+elseif Svc.UserInputService:IsKeyDown(Enum.KeyCode.S) then
+yVel = -climbSpeed
+end
+if yVel ~= 0 then
+root.AssemblyLinearVelocity = Vector3.new(root.AssemblyLinearVelocity.X, yVel, root.AssemblyLinearVelocity.Z)
+end
+else
+local moveDir = hum.MoveDirection
+if moveDir.Magnitude > 0.05 then
+local flatDir = Vector3.new(moveDir.X, 0, moveDir.Z).Unit
+local targetSpeed = Config.SpeedPower
+local slideDir = flatDir
+if Config.AdaptiveSpeed and not Config.NoClipOn then
+local rayParams = RaycastParams.new()
+rayParams.FilterType = Enum.RaycastFilterType.Exclude
+rayParams.FilterDescendantsInstances = {char}
+rayParams.IgnoreWater = true
+local chestOrigin = root.Position + Vector3.new(0, 0.5, 0)
+local checkDist = math.clamp(targetSpeed * dt + 2.2, 2.5, 6.0)
+local hit = Svc.Workspace:Raycast(chestOrigin, flatDir * checkDist, rayParams)
+if hit and hit.Instance and hit.Instance.CanCollide then
+local normal = hit.Normal
+if math.abs(normal.Y) < 0.65 then
+local headOrigin = root.Position + Vector3.new(0, 2.4, 0)
+local upperHit = Svc.Workspace:Raycast(headOrigin, flatDir * checkDist, rayParams)
+if not upperHit then
+root.CFrame = root.CFrame + Vector3.new(0, 0.35, 0)
+else
+local tangent = flatDir - (flatDir:Dot(normal) * normal)
+if tangent.Magnitude > 0.1 then
+slideDir = tangent.Unit
+targetSpeed = math.min(targetSpeed, 28)
+else
+targetSpeed = 16
+end
+end
+end
+end
+end
+ensureNaturalRunAnimation(char, hum)
+if Config.SpeedMethod == "Natural Velocity" then
+local curVel = root.AssemblyLinearVelocity
+root.AssemblyLinearVelocity = Vector3.new(slideDir.X * targetSpeed, curVel.Y, slideDir.Z * targetSpeed)
+else
+local baseWalk = math.min(targetSpeed, hum.WalkSpeed)
+local curVel = root.AssemblyLinearVelocity
+root.AssemblyLinearVelocity = Vector3.new(slideDir.X * baseWalk, curVel.Y, slideDir.Z * baseWalk)
+local extraSpeed = math.max(0, targetSpeed - baseWalk)
+if extraSpeed > 0 then
+root.CFrame = root.CFrame + (slideDir * extraSpeed * dt)
+end
+end
+else
+if Config.AntiSlip then
+root.AssemblyLinearVelocity = Vector3.new(0, root.AssemblyLinearVelocity.Y, 0)
+end
+end
+end
+end
+end))
+local function applyPersistentNoClip()
+if not running or not Config.NoClipOn then return end
+local char = getCharacter(LocalPlayer)
+if not char then return end
+local root = char:FindFirstChild("HumanoidRootPart")
+local keepFloorSolid = false
+if Config.SmartNoClip and not Config.FlyOn and root and not Svc.UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
+local rayParams = RaycastParams.new()
+rayParams.FilterType = Enum.RaycastFilterType.Exclude
+rayParams.FilterDescendantsInstances = {char}
+rayParams.IgnoreWater = true
+local floorHit = Svc.Workspace:Raycast(root.Position, Vector3.new(0, -4.2, 0), rayParams)
+if floorHit and floorHit.Instance and floorHit.Instance.CanCollide and floorHit.Normal.Y > 0.65 then
+keepFloorSolid = true
+end
+end
+for _, part in ipairs(char:GetDescendants()) do
+if part:IsA("BasePart") then
+if OriginalCollideCache[part] == nil then
+OriginalCollideCache[part] = part.CanCollide
+end
+if keepFloorSolid and (part.Name == "LeftFoot" or part.Name == "RightFoot" or part.Name == "Left Leg" or part.Name == "Right Leg") then
+part.CanCollide = true
+else
+if part.CanCollide then
+part.CanCollide = false
+end
+end
+end
+end
+end
 table.insert(connections, Svc.RunService.Stepped:Connect(applyPersistentNoClip))
 table.insert(connections, Svc.RunService.PreSimulation:Connect(applyPersistentNoClip))
-
 table.insert(connections, Svc.UserInputService.JumpRequest:Connect(function()
-    if not running then return end
-    pcall(function()
-        local char = getCharacter(LocalPlayer)
-        local root = char and char:FindFirstChild("HumanoidRootPart")
-        local hum = char and char:FindFirstChildOfClass("Humanoid")
-
-        if hum then
-            if Config.InfJumpOn then
-                hum:ChangeState(Enum.HumanoidStateType.Jumping)
-            end
-            if Config.JumpOn and root and (hum:GetState() == Enum.HumanoidStateType.Running or hum:GetState() == Enum.HumanoidStateType.Jumping) then
-                task.wait(0.015)
-                root.AssemblyLinearVelocity = Vector3.new(root.AssemblyLinearVelocity.X, Config.JumpPower, root.AssemblyLinearVelocity.Z)
-            end
-        end
-    end)
-end))
-
--- Combat Секция
-createFeatureCard(aimTab, "AutoClickerOn", {
-    sub = {
-        { type = "number", key = "AutoClickerCPS", min = 1, max = 100 },
-        { type = "dropdown", key = "AutoClickerButton", options = {"LMB", "RMB"} }
-    }
-})
-
-createFeatureCard(aimTab, "AimbotOn", {
-    sub = {
-        { type = "dropdown", key = "AimbotPart", options = {"Head", "HumanoidRootPart", "Torso"} },
-        { type = "dropdown", key = "AimbotMethod", options = {"Camera CFrame", "Mouse Emulation"} },
-        { type = "dropdown", key = "AimbotBind", options = {"MouseButton2", "MouseButton1", "E", "Q"} },
-        { type = "number", key = "AimbotFOV", min = 1, max = 100000 },
-        { type = "number", key = "AimbotSmoothness", min = 0, max = 2000 },
-        { type = "toggle", key = "AimbotTeamCheck" },
-        { type = "toggle", key = "AimbotWallCheck" },
-        { type = "toggle", key = "AimbotPrediction" },
-        { type = "number", key = "AimbotPredictionPower", min = 1, max = 2000 },
-        { type = "toggle", key = "AimbotJitter" }
-    }
-})
-
-createFeatureCard(aimTab, "Triggerbot")
-
-createFeatureCard(aimTab, "HitboxOn", {
-    sub = {
-        { type = "dropdown", key = "HitboxPart", options = {"Head", "HumanoidRootPart"} },
-        { type = "number", key = "HitboxSize", min = 2, max = 35 },
-        { type = "number", key = "HitboxTransparency", min = 0, max = 1 }
-    }
-})
-
-createFeatureCard(aimTab, "AutoParryOn", {
-    sub = {
-        { type = "number", key = "AutoParryDist", min = 4, max = 60 },
-        { type = "dropdown", key = "AutoParryKey", options = {"F", "MouseButton1", "MouseButton2", "Q", "E"} }
-    }
-})
-
-createFeatureCard(aimTab, "SilentAimOn", {
-    sub = {
-        { type = "number", key = "SilentAimFOV", min = 10, max = 1000 },
-        { type = "dropdown", key = "SilentAimPart", options = {"Head", "HumanoidRootPart", "Torso"} },
-        { type = "number", key = "SilentAimHitChance", min = 1, max = 100 }
-    }
-})
-
-createFeatureCard(aimTab, "TargetHUDOn")
-
-createFeatureCard(aimTab, "RapidFireOn", {
-    sub = {
-        { type = "number", key = "RapidFireDelay", min = 0.01, max = 1 }
-    }
-})
-
-createFeatureCard(aimTab, "NoRecoilOn")
-
-createFeatureCard(aimTab, "ReachOn", {
-    sub = {
-        { type = "number", key = "ReachDistance", min = 4, max = 50 }
-    }
-})
-
--- Модуль Silent Aim + Target HUD + RapidFire + NoRecoil + Reach
-do
-    local targetHUDFrame = Instance.new("Frame", gui)
-    targetHUDFrame.Name = "KrestikTargetHUD"
-    targetHUDFrame.Size = UDim2.new(0, 235, 0, 58)
-    targetHUDFrame.Position = UDim2.new(0.5, -117, 0.72, 0)
-    targetHUDFrame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-    targetHUDFrame.BorderSizePixel = 0
-    targetHUDFrame.Visible = false
-    targetHUDFrame.ZIndex = 46
-    applyCyanDarkGradient(targetHUDFrame, 135, false)
-    Instance.new("UICorner", targetHUDFrame).CornerRadius = UDim.new(0, 8)
-    local tHudStroke = Instance.new("UIStroke", targetHUDFrame)
-    tHudStroke.Color = Color3.fromRGB(6, 182, 212)
-    tHudStroke.Thickness = 1.2
-    makeDraggable(targetHUDFrame, targetHUDFrame)
-
-    local tHudName = Instance.new("TextLabel", targetHUDFrame)
-    tHudName.Size = UDim2.new(0.92, 0, 0, 20)
-    tHudName.Position = UDim2.new(0.04, 0, 0, 4)
-    tHudName.BackgroundTransparency = 1
-    tHudName.Font = Enum.Font.GothamBold
-    tHudName.TextSize = 10
-    tHudName.TextColor3 = Color3.fromRGB(245, 248, 252)
-    tHudName.TextXAlignment = Enum.TextXAlignment.Left
-    tHudName.ZIndex = 47
-
-    local tHudSub = Instance.new("TextLabel", targetHUDFrame)
-    tHudSub.Size = UDim2.new(0.92, 0, 0, 16)
-    tHudSub.Position = UDim2.new(0.04, 0, 0, 22)
-    tHudSub.BackgroundTransparency = 1
-    tHudSub.Font = Enum.Font.Code
-    tHudSub.TextSize = 9
-    tHudSub.TextColor3 = Color3.fromRGB(56, 189, 248)
-    tHudSub.TextXAlignment = Enum.TextXAlignment.Left
-    tHudSub.ZIndex = 47
-
-    local tHudHpBg = Instance.new("Frame", targetHUDFrame)
-    tHudHpBg.Size = UDim2.new(0.92, 0, 0, 6)
-    tHudHpBg.Position = UDim2.new(0.04, 0, 0, 44)
-    tHudHpBg.BackgroundColor3 = Color3.fromRGB(20, 30, 42)
-    tHudHpBg.BorderSizePixel = 0
-    tHudHpBg.ZIndex = 47
-    Instance.new("UICorner", tHudHpBg).CornerRadius = UDim.new(1, 0)
-
-    local tHudHpFill = Instance.new("Frame", tHudHpBg)
-    tHudHpFill.Size = UDim2.new(1, 0, 1, 0)
-    tHudHpFill.BackgroundColor3 = Color3.fromRGB(6, 182, 212)
-    tHudHpFill.BorderSizePixel = 0
-    tHudHpFill.ZIndex = 48
-    Instance.new("UICorner", tHudHpFill).CornerRadius = UDim.new(1, 0)
-
-    local function getBestSilentAimTarget()
-        local isBS = (Config.ActiveGameMode == "BloxStrike" and Config.BSSilentAim)
-        if not Config.SilentAimOn and not isBS then return nil, nil end
-
-        local chance = isBS and (Config.BSHeadChance or 65) or (Config.SilentAimHitChance or 85)
-        if math.random(1, 100) > chance then return nil, nil end
-
-        local fovLimit = isBS and (Config.BSFOV or 140) or (Config.SilentAimFOV or 160)
-        local partPref = isBS and "Head" or (Config.SilentAimPart or "Head")
-        local cam = Svc.Workspace.CurrentCamera
-        if not cam then return nil, nil end
-        local mousePos = Svc.UserInputService:GetMouseLocation()
-
-        local bestPart, bestPlayer, bestDist = nil, nil, fovLimit
-        for _, p in ipairs(Svc.Players:GetPlayers()) do
-            if p ~= LocalPlayer then
-                local isTeam = (Config.AimbotTeamCheck and LocalPlayer.Team ~= nil and p.Team == LocalPlayer.Team)
-                if not isTeam then
-                    local char = getCharacter(p)
-                    local hum = char and char:FindFirstChildOfClass("Humanoid")
-                    if hum and hum.Health > 0 then
-                        local part = char:FindFirstChild(partPref) or char:FindFirstChild("HumanoidRootPart")
-                        if part then
-                            local sp, onScreen = cam:WorldToViewportPoint(part.Position)
-                            if onScreen then
-                                local d = (Vector2.new(sp.X, sp.Y) - mousePos).Magnitude
-                                if d < bestDist then
-                                    bestDist = d
-                                    bestPart = part
-                                    bestPlayer = p
-                                end
-                            end
-                        end
-                    end
-                end
-            end
-        end
-        return bestPart, bestPlayer
-    end
-
-    _G._KrestikGetSilentTarget = function()
-        local part = getBestSilentAimTarget()
-        return part
-    end
-
-    table.insert(threads, task.spawn(function()
-        while running do
-            task.wait(0.12)
-            if Config.TargetHUDOn then
-                local part, targetPlr = getBestSilentAimTarget()
-                if part and targetPlr and part.Parent then
-                    local hum = part.Parent:FindFirstChildOfClass("Humanoid")
-                    local myChar = getCharacter(LocalPlayer)
-                    local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
-                    local dist = myRoot and math.floor((part.Position - myRoot.Position).Magnitude) or 0
-                    local hp = hum and math.max(0, math.floor(hum.Health)) or 0
-                    local maxHp = (hum and hum.MaxHealth > 0) and math.floor(hum.MaxHealth) or 100
-                    tHudName.Text = "🎯 " .. targetPlr.DisplayName
-                    tHudSub.Text = string.format("HP: %d/%d  |  Dist: %dm", hp, maxHp, dist)
-                    tHudHpFill.Size = UDim2.new(math.clamp(hp / maxHp, 0, 1), 0, 1, 0)
-                    targetHUDFrame.Visible = true
-                else
-                    targetHUDFrame.Visible = false
-                end
-            elseif targetHUDFrame.Visible then
-                targetHUDFrame.Visible = false
-            end
-
-            if Config.ReachOn or Config.RapidFireOn then
-                local char = getCharacter(LocalPlayer)
-                local tool = char and char:FindFirstChildOfClass("Tool")
-                if tool then
-                    if Config.ReachOn then
-                        local handle = tool:FindFirstChild("Handle")
-                        if handle and handle:IsA("BasePart") then
-                            local rDist = Config.ReachDistance or 14
-                            handle.Size = Vector3.new(rDist, rDist, rDist)
-                            handle.Massless = true
-                        end
-                    end
-                    if Config.RapidFireOn and Svc.UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) then
-                        pcall(function() tool:Activate() end)
-                    end
-                end
-            end
-        end
-    end))
-
-    local prevCamLook = nil
-    table.insert(connections, Svc.RunService.RenderStepped:Connect(function()
-        if not running then return end
-        if Config.NoRecoilOn or (Config.ActiveGameMode == "BloxStrike" and Config.BSNoRecoilSpread) then
-            local cam = Svc.Workspace.CurrentCamera
-            if cam and Svc.UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) then
-                if prevCamLook then
-                    local curLook = cam.CFrame.LookVector
-                    if (curLook.Y - prevCamLook.Y) > 0.002 and (curLook.Y - prevCamLook.Y) < 0.08 then
-                        local fixedLook = Vector3.new(curLook.X, prevCamLook.Y, curLook.Z).Unit
-                        cam.CFrame = CFrame.new(cam.CFrame.Position, cam.CFrame.Position + fixedLook)
-                    end
-                end
-                prevCamLook = cam.CFrame.LookVector
-            else
-                prevCamLook = nil
-            end
-        end
-    end))
+if not running then return end
+pcall(function()
+local char = getCharacter(LocalPlayer)
+local root = char and char:FindFirstChild("HumanoidRootPart")
+local hum = char and char:FindFirstChildOfClass("Humanoid")
+if hum then
+if Config.InfJumpOn then
+hum:ChangeState(Enum.HumanoidStateType.Jumping)
 end
-
--- Модуль Hitbox Expander + Auto Parry
+if Config.JumpOn and root and (hum:GetState() == Enum.HumanoidStateType.Running or hum:GetState() == Enum.HumanoidStateType.Jumping) then
+task.wait(0.015)
+root.AssemblyLinearVelocity = Vector3.new(root.AssemblyLinearVelocity.X, Config.JumpPower, root.AssemblyLinearVelocity.Z)
+end
+end
+end)
+end))
+createFeatureCard(aimTab, "AutoClickerOn", {
+sub = {
+{ type = "number", key = "AutoClickerCPS", min = 1, max = 100 },
+{ type = "dropdown", key = "AutoClickerButton", options = {"LMB", "RMB"} }
+}
+})
+createFeatureCard(aimTab, "AimbotOn", {
+sub = {
+{ type = "dropdown", key = "AimbotPart", options = {"Head", "HumanoidRootPart", "Torso"} },
+{ type = "dropdown", key = "AimbotMethod", options = {"Camera CFrame", "Mouse Emulation"} },
+{ type = "dropdown", key = "AimbotBind", options = {"MouseButton2", "MouseButton1", "E", "Q"} },
+{ type = "number", key = "AimbotFOV", min = 1, max = 100000 },
+{ type = "number", key = "AimbotSmoothness", min = 0, max = 2000 },
+{ type = "toggle", key = "AimbotTeamCheck" },
+{ type = "toggle", key = "AimbotWallCheck" },
+{ type = "toggle", key = "AimbotPrediction" },
+{ type = "number", key = "AimbotPredictionPower", min = 1, max = 2000 },
+{ type = "toggle", key = "AimbotJitter" }
+}
+})
+createFeatureCard(aimTab, "Triggerbot")
+createFeatureCard(aimTab, "HitboxOn", {
+sub = {
+{ type = "dropdown", key = "HitboxPart", options = {"Head", "HumanoidRootPart"} },
+{ type = "number", key = "HitboxSize", min = 2, max = 35 },
+{ type = "number", key = "HitboxTransparency", min = 0, max = 1 }
+}
+})
+createFeatureCard(aimTab, "AutoParryOn", {
+sub = {
+{ type = "number", key = "AutoParryDist", min = 4, max = 60 },
+{ type = "dropdown", key = "AutoParryKey", options = {"F", "MouseButton1", "MouseButton2", "Q", "E"} }
+}
+})
+createFeatureCard(aimTab, "SilentAimOn", {
+sub = {
+{ type = "number", key = "SilentAimFOV", min = 10, max = 1000 },
+{ type = "dropdown", key = "SilentAimPart", options = {"Head", "HumanoidRootPart", "Torso"} },
+{ type = "number", key = "SilentAimHitChance", min = 1, max = 100 }
+}
+})
+createFeatureCard(aimTab, "TargetHUDOn")
+createFeatureCard(aimTab, "RapidFireOn", {
+sub = {
+{ type = "number", key = "RapidFireDelay", min = 0.01, max = 1 }
+}
+})
+createFeatureCard(aimTab, "NoRecoilOn")
+createFeatureCard(aimTab, "ReachOn", {
+sub = {
+{ type = "number", key = "ReachDistance", min = 4, max = 50 }
+}
+})
+do
+local targetHUDFrame = Instance.new("Frame", gui)
+targetHUDFrame.Name = "KrestikTargetHUD"
+targetHUDFrame.Size = UDim2.new(0, 235, 0, 58)
+targetHUDFrame.Position = UDim2.new(0.5, -117, 0.72, 0)
+targetHUDFrame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+targetHUDFrame.BorderSizePixel = 0
+targetHUDFrame.Visible = false
+targetHUDFrame.ZIndex = 46
+applyCyanDarkGradient(targetHUDFrame, 135, false)
+Instance.new("UICorner", targetHUDFrame).CornerRadius = UDim.new(0, 8)
+local tHudStroke = Instance.new("UIStroke", targetHUDFrame)
+tHudStroke.Color = Color3.fromRGB(6, 182, 212)
+tHudStroke.Thickness = 1.2
+makeDraggable(targetHUDFrame, targetHUDFrame)
+local tHudName = Instance.new("TextLabel", targetHUDFrame)
+tHudName.Size = UDim2.new(0.92, 0, 0, 20)
+tHudName.Position = UDim2.new(0.04, 0, 0, 4)
+tHudName.BackgroundTransparency = 1
+tHudName.Font = Enum.Font.GothamBold
+tHudName.TextSize = 10
+tHudName.TextColor3 = Color3.fromRGB(245, 248, 252)
+tHudName.TextXAlignment = Enum.TextXAlignment.Left
+tHudName.ZIndex = 47
+local tHudSub = Instance.new("TextLabel", targetHUDFrame)
+tHudSub.Size = UDim2.new(0.92, 0, 0, 16)
+tHudSub.Position = UDim2.new(0.04, 0, 0, 22)
+tHudSub.BackgroundTransparency = 1
+tHudSub.Font = Enum.Font.Code
+tHudSub.TextSize = 9
+tHudSub.TextColor3 = Color3.fromRGB(56, 189, 248)
+tHudSub.TextXAlignment = Enum.TextXAlignment.Left
+tHudSub.ZIndex = 47
+local tHudHpBg = Instance.new("Frame", targetHUDFrame)
+tHudHpBg.Size = UDim2.new(0.92, 0, 0, 6)
+tHudHpBg.Position = UDim2.new(0.04, 0, 0, 44)
+tHudHpBg.BackgroundColor3 = Color3.fromRGB(20, 30, 42)
+tHudHpBg.BorderSizePixel = 0
+tHudHpBg.ZIndex = 47
+Instance.new("UICorner", tHudHpBg).CornerRadius = UDim.new(1, 0)
+local tHudHpFill = Instance.new("Frame", tHudHpBg)
+tHudHpFill.Size = UDim2.new(1, 0, 1, 0)
+tHudHpFill.BackgroundColor3 = Color3.fromRGB(6, 182, 212)
+tHudHpFill.BorderSizePixel = 0
+tHudHpFill.ZIndex = 48
+Instance.new("UICorner", tHudHpFill).CornerRadius = UDim.new(1, 0)
+local function getBestSilentAimTarget()
+local isBS = (Config.ActiveGameMode == "BloxStrike" and Config.BSSilentAim)
+if not Config.SilentAimOn and not isBS then return nil, nil end
+local chance = isBS and (Config.BSHeadChance or 65) or (Config.SilentAimHitChance or 85)
+if math.random(1, 100) > chance then return nil, nil end
+local fovLimit = isBS and (Config.BSFOV or 140) or (Config.SilentAimFOV or 160)
+local partPref = isBS and "Head" or (Config.SilentAimPart or "Head")
+local cam = Svc.Workspace.CurrentCamera
+if not cam then return nil, nil end
+local mousePos = Svc.UserInputService:GetMouseLocation()
+local bestPart, bestPlayer, bestDist = nil, nil, fovLimit
+for _, p in ipairs(Svc.Players:GetPlayers()) do
+if p ~= LocalPlayer then
+local isTeam = (Config.AimbotTeamCheck and LocalPlayer.Team ~= nil and p.Team == LocalPlayer.Team)
+if not isTeam then
+local char = getCharacter(p)
+local hum = char and char:FindFirstChildOfClass("Humanoid")
+if hum and hum.Health > 0 then
+local part = char:FindFirstChild(partPref) or char:FindFirstChild("HumanoidRootPart")
+if part then
+local sp, onScreen = cam:WorldToViewportPoint(part.Position)
+if onScreen then
+local d = (Vector2.new(sp.X, sp.Y) - mousePos).Magnitude
+if d < bestDist then
+bestDist = d
+bestPart = part
+bestPlayer = p
+end
+end
+end
+end
+end
+end
+end
+return bestPart, bestPlayer
+end
+_G._KrestikGetSilentTarget = function()
+local part = getBestSilentAimTarget()
+return part
+end
+table.insert(threads, task.spawn(function()
+while running do
+task.wait(0.12)
+if Config.TargetHUDOn then
+local part, targetPlr = getBestSilentAimTarget()
+if part and targetPlr and part.Parent then
+local hum = part.Parent:FindFirstChildOfClass("Humanoid")
+local myChar = getCharacter(LocalPlayer)
+local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+local dist = myRoot and math.floor((part.Position - myRoot.Position).Magnitude) or 0
+local hp = hum and math.max(0, math.floor(hum.Health)) or 0
+local maxHp = (hum and hum.MaxHealth > 0) and math.floor(hum.MaxHealth) or 100
+tHudName.Text = "🎯 " .. targetPlr.DisplayName
+tHudSub.Text = string.format("HP: %d/%d  |  Dist: %dm", hp, maxHp, dist)
+tHudHpFill.Size = UDim2.new(math.clamp(hp / maxHp, 0, 1), 0, 1, 0)
+targetHUDFrame.Visible = true
+else
+targetHUDFrame.Visible = false
+end
+elseif targetHUDFrame.Visible then
+targetHUDFrame.Visible = false
+end
+if Config.ReachOn or Config.RapidFireOn then
+local char = getCharacter(LocalPlayer)
+local tool = char and char:FindFirstChildOfClass("Tool")
+if tool then
+if Config.ReachOn then
+local handle = tool:FindFirstChild("Handle")
+if handle and handle:IsA("BasePart") then
+local rDist = Config.ReachDistance or 14
+handle.Size = Vector3.new(rDist, rDist, rDist)
+handle.Massless = true
+end
+end
+if Config.RapidFireOn and Svc.UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) then
+pcall(function() tool:Activate() end)
+end
+end
+end
+end
+end))
+local prevCamLook = nil
+table.insert(connections, Svc.RunService.RenderStepped:Connect(function()
+if not running then return end
+if Config.NoRecoilOn or (Config.ActiveGameMode == "BloxStrike" and Config.BSNoRecoilSpread) then
+local cam = Svc.Workspace.CurrentCamera
+if cam and Svc.UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) then
+if prevCamLook then
+local curLook = cam.CFrame.LookVector
+if (curLook.Y - prevCamLook.Y) > 0.002 and (curLook.Y - prevCamLook.Y) < 0.08 then
+local fixedLook = Vector3.new(curLook.X, prevCamLook.Y, curLook.Z).Unit
+cam.CFrame = CFrame.new(cam.CFrame.Position, cam.CFrame.Position + fixedLook)
+end
+end
+prevCamLook = cam.CFrame.LookVector
+else
+prevCamLook = nil
+end
+end
+end))
+end
 local restoreAllExpandedHitboxes
 do
-    local ExpandedHitboxCache = {}
-
-    restoreAllExpandedHitboxes = function()
-        for part, orig in pairs(ExpandedHitboxCache) do
-            if part and part.Parent then
-                pcall(function()
-                    part.Size = orig.Size
-                    part.Transparency = orig.Transparency
-                    part.CanCollide = orig.CanCollide
-                end)
-            end
-        end
-        table.clear(ExpandedHitboxCache)
-    end
-
-    table.insert(threads, task.spawn(function()
-        while running do
-            task.wait(0.25)
-            if not Config.HitboxOn then
-                if next(ExpandedHitboxCache) ~= nil then
-                    restoreAllExpandedHitboxes()
-                end
-            else
-                local targetPartName = Config.HitboxPart or "Head"
-                local sz = math.clamp(tonumber(Config.HitboxSize) or 6, 2, 35)
-                local transp = math.clamp(tonumber(Config.HitboxTransparency) or 0.7, 0, 1)
-                local targetVec = Vector3.new(sz, sz, sz)
-
-                for _, p in ipairs(Svc.Players:GetPlayers()) do
-                    if p ~= LocalPlayer then
-                        local isTeam = (Config.AimbotTeamCheck and LocalPlayer.Team ~= nil and p.Team == LocalPlayer.Team)
-                        local char = getCharacter(p)
-                        local hum = char and char:FindFirstChildOfClass("Humanoid")
-                        local part = char and char:FindFirstChild(targetPartName)
-
-                        if part and part:IsA("BasePart") and hum and hum.Health > 0 and not isTeam then
-                            if not ExpandedHitboxCache[part] then
-                                ExpandedHitboxCache[part] = {
-                                    Size = part.Size,
-                                    Transparency = part.Transparency,
-                                    CanCollide = part.CanCollide
-                                }
-                            end
-                            if part.Size ~= targetVec then
-                                part.Size = targetVec
-                            end
-                            part.Transparency = transp
-                            part.CanCollide = false
-                            part.Massless = true
-                        elseif part and ExpandedHitboxCache[part] then
-                            local orig = ExpandedHitboxCache[part]
-                            pcall(function()
-                                part.Size = orig.Size
-                                part.Transparency = orig.Transparency
-                                part.CanCollide = orig.CanCollide
-                            end)
-                            ExpandedHitboxCache[part] = nil
-                        end
-                    end
-                end
-            end
-        end
-    end))
-
-    local lastParryTick = 0
-    local function triggerParryInput()
-        local now = tick()
-        if (now - lastParryTick) < 0.35 then return end
-        lastParryTick = now
-
-        local bindName = Config.AutoParryKey or "F"
-        if bindName == "MouseButton1" then
-            performMouseClick(false)
-        elseif bindName == "MouseButton2" then
-            performMouseClick(true)
-        else
-            pcall(function()
-                local vim = game:GetService("VirtualInputManager")
-                local code = Enum.KeyCode[bindName] or Enum.KeyCode.F
-                vim:SendKeyEvent(true, code, false, game)
-                task.wait(0.02)
-                vim:SendKeyEvent(false, code, false, game)
-            end)
-        end
-    end
-
-    table.insert(connections, Svc.RunService.Heartbeat:Connect(function()
-        if not running or not Config.AutoParryOn then return end
-        local myChar = getCharacter(LocalPlayer)
-        local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
-        if not myRoot then return end
-
-        local maxDist = Config.AutoParryDist or 18
-
-        for _, obj in ipairs(Svc.Workspace:GetChildren()) do
-            if obj:IsA("BasePart") and not obj.Anchored and not isLocalCharPart(obj) then
-                local vel = obj.AssemblyLinearVelocity
-                local speed = vel.Magnitude
-                if speed > 32 then
-                    local toMe = myRoot.Position - obj.Position
-                    local dist = toMe.Magnitude
-                    if dist <= maxDist and vel.Unit:Dot(toMe.Unit) > 0.72 then
-                        triggerParryInput()
-                        return
-                    end
-                end
-            elseif obj:IsA("Folder") or obj:IsA("Model") then
-                local nl = obj.Name:lower()
-                if nl:find("ball") or nl:find("proj") or nl:find("arrow") or nl:find("bullet") then
-                    for _, part in ipairs(obj:GetChildren()) do
-                        if part:IsA("BasePart") and not part.Anchored then
-                            local vel = part.AssemblyLinearVelocity
-                            if vel.Magnitude > 30 then
-                                local toMe = myRoot.Position - part.Position
-                                if toMe.Magnitude <= maxDist and vel.Unit:Dot(toMe.Unit) > 0.72 then
-                                    triggerParryInput()
-                                    return
-                                end
-                            end
-                        end
-                    end
-                end
-            end
-        end
-
-        for _, p in ipairs(Svc.Players:GetPlayers()) do
-            if p ~= LocalPlayer then
-                local isTeam = (Config.AimbotTeamCheck and LocalPlayer.Team ~= nil and p.Team == LocalPlayer.Team)
-                if not isTeam then
-                    local char = getCharacter(p)
-                    local eRoot = char and char:FindFirstChild("HumanoidRootPart")
-                    local eHum = char and char:FindFirstChildOfClass("Humanoid")
-                    if eRoot and eHum and eHum.Health > 0 then
-                        local dist = (eRoot.Position - myRoot.Position).Magnitude
-                        if dist <= math.min(maxDist, 14) then
-                            local tool = char:FindFirstChildOfClass("Tool")
-                            if tool then
-                                local animator = eHum:FindFirstChildOfClass("Animator")
-                                if animator then
-                                    for _, tr in ipairs(animator:GetPlayingAnimationTracks()) do
-                                        local tn = (tr.Name .. " " .. (tr.Animation and tr.Animation.Name or "")):lower()
-                                        if tn:find("slash") or tn:find("swing") or tn:find("attack") or tn:find("hit") or tn:find("punch") or tn:find("strike") then
-                                            triggerParryInput()
-                                            return
-                                        end
-                                    end
-                                end
-                            end
-                        end
-                    end
-                end
-            end
-        end
-    end))
+local ExpandedHitboxCache = {}
+restoreAllExpandedHitboxes = function()
+for part, orig in pairs(ExpandedHitboxCache) do
+if part and part.Parent then
+pcall(function()
+part.Size = orig.Size
+part.Transparency = orig.Transparency
+part.CanCollide = orig.CanCollide
+end)
 end
-
------------------------------------------------------------
--- VEHICLE СЕКЦИЯ
------------------------------------------------------------
+end
+table.clear(ExpandedHitboxCache)
+end
+table.insert(threads, task.spawn(function()
+while running do
+task.wait(0.25)
+if not Config.HitboxOn then
+if next(ExpandedHitboxCache) ~= nil then
+restoreAllExpandedHitboxes()
+end
+else
+local targetPartName = Config.HitboxPart or "Head"
+local sz = math.clamp(tonumber(Config.HitboxSize) or 6, 2, 35)
+local transp = math.clamp(tonumber(Config.HitboxTransparency) or 0.7, 0, 1)
+local targetVec = Vector3.new(sz, sz, sz)
+for _, p in ipairs(Svc.Players:GetPlayers()) do
+if p ~= LocalPlayer then
+local isTeam = (Config.AimbotTeamCheck and LocalPlayer.Team ~= nil and p.Team == LocalPlayer.Team)
+local char = getCharacter(p)
+local hum = char and char:FindFirstChildOfClass("Humanoid")
+local part = char and char:FindFirstChild(targetPartName)
+if part and part:IsA("BasePart") and hum and hum.Health > 0 and not isTeam then
+if not ExpandedHitboxCache[part] then
+ExpandedHitboxCache[part] = {
+Size = part.Size,
+Transparency = part.Transparency,
+CanCollide = part.CanCollide
+}
+end
+if part.Size ~= targetVec then
+part.Size = targetVec
+end
+part.Transparency = transp
+part.CanCollide = false
+part.Massless = true
+elseif part and ExpandedHitboxCache[part] then
+local orig = ExpandedHitboxCache[part]
+pcall(function()
+part.Size = orig.Size
+part.Transparency = orig.Transparency
+part.CanCollide = orig.CanCollide
+end)
+ExpandedHitboxCache[part] = nil
+end
+end
+end
+end
+end
+end))
+local lastParryTick = 0
+local function triggerParryInput()
+local now = tick()
+if (now - lastParryTick) < 0.35 then return end
+lastParryTick = now
+local bindName = Config.AutoParryKey or "F"
+if bindName == "MouseButton1" then
+performMouseClick(false)
+elseif bindName == "MouseButton2" then
+performMouseClick(true)
+else
+pcall(function()
+local vim = game:GetService("VirtualInputManager")
+local code = Enum.KeyCode[bindName] or Enum.KeyCode.F
+vim:SendKeyEvent(true, code, false, game)
+task.wait(0.02)
+vim:SendKeyEvent(false, code, false, game)
+end)
+end
+end
+table.insert(connections, Svc.RunService.Heartbeat:Connect(function()
+if not running or not Config.AutoParryOn then return end
+local myChar = getCharacter(LocalPlayer)
+local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+if not myRoot then return end
+local maxDist = Config.AutoParryDist or 18
+for _, obj in ipairs(Svc.Workspace:GetChildren()) do
+if obj:IsA("BasePart") and not obj.Anchored and not isLocalCharPart(obj) then
+local vel = obj.AssemblyLinearVelocity
+local speed = vel.Magnitude
+if speed > 32 then
+local toMe = myRoot.Position - obj.Position
+local dist = toMe.Magnitude
+if dist <= maxDist and vel.Unit:Dot(toMe.Unit) > 0.72 then
+triggerParryInput()
+return
+end
+end
+elseif obj:IsA("Folder") or obj:IsA("Model") then
+local nl = obj.Name:lower()
+if nl:find("ball") or nl:find("proj") or nl:find("arrow") or nl:find("bullet") then
+for _, part in ipairs(obj:GetChildren()) do
+if part:IsA("BasePart") and not part.Anchored then
+local vel = part.AssemblyLinearVelocity
+if vel.Magnitude > 30 then
+local toMe = myRoot.Position - part.Position
+if toMe.Magnitude <= maxDist and vel.Unit:Dot(toMe.Unit) > 0.72 then
+triggerParryInput()
+return
+end
+end
+end
+end
+end
+end
+end
+for _, p in ipairs(Svc.Players:GetPlayers()) do
+if p ~= LocalPlayer then
+local isTeam = (Config.AimbotTeamCheck and LocalPlayer.Team ~= nil and p.Team == LocalPlayer.Team)
+if not isTeam then
+local char = getCharacter(p)
+local eRoot = char and char:FindFirstChild("HumanoidRootPart")
+local eHum = char and char:FindFirstChildOfClass("Humanoid")
+if eRoot and eHum and eHum.Health > 0 then
+local dist = (eRoot.Position - myRoot.Position).Magnitude
+if dist <= math.min(maxDist, 14) then
+local tool = char:FindFirstChildOfClass("Tool")
+if tool then
+local animator = eHum:FindFirstChildOfClass("Animator")
+if animator then
+for _, tr in ipairs(animator:GetPlayingAnimationTracks()) do
+local tn = (tr.Name .. " " .. (tr.Animation and tr.Animation.Name or "")):lower()
+if tn:find("slash") or tn:find("swing") or tn:find("attack") or tn:find("hit") or tn:find("punch") or tn:find("strike") then
+triggerParryInput()
+return
+end
+end
+end
+end
+end
+end
+end
+end
+end
+end))
+end
 local OriginalSeatStats = {}
 local lastVehicleFlipTick = 0
-
 createFeatureCard(vehicleTab, "VehicleSpeedOn", {
-    callback = function(state)
-        if not state then
-            for seat, orig in pairs(OriginalSeatStats) do
-                if seat and seat.Parent and seat:IsA("VehicleSeat") then
-                    pcall(function()
-                        seat.MaxSpeed = orig.MaxSpeed
-                        seat.Torque = orig.Torque
-                    end)
-                end
-            end
-            table.clear(OriginalSeatStats)
-        end
-    end,
-    sub = {
-        { type = "number", key = "VehicleSpeed", min = 1, max = 2000 },
-        { type = "dropdown", key = "VehicleSpeedMethod", options = {"Suspension Safe", "Seat Tune + Boost"} }
-    }
+callback = function(state)
+if not state then
+for seat, orig in pairs(OriginalSeatStats) do
+if seat and seat.Parent and seat:IsA("VehicleSeat") then
+pcall(function()
+seat.MaxSpeed = orig.MaxSpeed
+seat.Torque = orig.Torque
+end)
+end
+end
+table.clear(OriginalSeatStats)
+end
+end,
+sub = {
+{ type = "number", key = "VehicleSpeed", min = 1, max = 2000 },
+{ type = "dropdown", key = "VehicleSpeedMethod", options = {"Suspension Safe", "Seat Tune + Boost"} }
+}
 })
 createFeatureCard(vehicleTab, "VehicleJumpOn", {
-    sub = {
-        { type = "number", key = "VehicleJumpPower", min = 1, max = 1000 }
-    }
+sub = {
+{ type = "number", key = "VehicleJumpPower", min = 1, max = 1000 }
+}
 })
 createFeatureCard(vehicleTab, "VehicleFlyOn", {
-    sub = {
-        { type = "number", key = "VehicleFlySpeed", min = 1, max = 2000 }
-    }
+sub = {
+{ type = "number", key = "VehicleFlySpeed", min = 1, max = 2000 }
+}
 })
 createFeatureCard(vehicleTab, "VehicleNoFlip")
 createFeatureCard(vehicleTab, "VehicleInstantBrake")
 createFeatureCard(vehicleTab, "VehicleInfiniteNitro")
 createFeatureCard(vehicleTab, "VehicleGodMode")
 createFeatureCard(vehicleTab, "VehicleDriftTune", {
-    sub = {
-        { type = "number", key = "VehicleDriftGrip", min = 0.05, max = 1 }
-    }
+sub = {
+{ type = "number", key = "VehicleDriftGrip", min = 0.05, max = 1 }
+}
 })
 createFeatureCard(vehicleTab, "VehicleWaterDrive")
-
 table.insert(connections, Svc.RunService.Heartbeat:Connect(function(dt)
-    if not running then return end
-    if not Config.VehicleInfiniteNitro and not Config.VehicleGodMode and not Config.VehicleDriftTune and not Config.VehicleWaterDrive then
-        return
-    end
-    dt = math.clamp(dt, 0.001, 0.1)
-    pcall(function()
-        local seat, rootPart, vehicleModel = getVehicleData()
-        if not seat or not rootPart or not vehicleModel then return end
-
-        if Config.VehicleInfiniteNitro then
-            for _, attrName in ipairs({"Nitro", "Boost", "NOS", "Stamina", "Fuel"}) do
-                if vehicleModel:GetAttribute(attrName) ~= nil then
-                    vehicleModel:SetAttribute(attrName, 100)
-                end
-            end
-            for _, d in ipairs(vehicleModel:GetDescendants()) do
-                if (d:IsA("NumberValue") or d:IsA("IntValue")) then
-                    local nl = d.Name:lower()
-                    if nl:find("nitro") or nl:find("boost") or nl:find("nos") or nl:find("fuel") then
-                        d.Value = 100
-                    end
-                end
-            end
-        end
-
-        if Config.VehicleGodMode then
-            for _, attrName in ipairs({"Health", "Durability", "EngineHealth"}) do
-                if vehicleModel:GetAttribute(attrName) ~= nil then
-                    vehicleModel:SetAttribute(attrName, 1000)
-                end
-            end
-            for _, d in ipairs(vehicleModel:GetDescendants()) do
-                if (d:IsA("NumberValue") or d:IsA("IntValue")) then
-                    local nl = d.Name:lower()
-                    if nl:find("health") or nl:find("hp") or nl:find("durab") then
-                        d.Value = 1000
-                    end
-                elseif d:IsA("BoolValue") and d.Name:lower():find("popped") then
-                    d.Value = false
-                end
-            end
-        end
-
-        if Config.VehicleDriftTune and (Svc.UserInputService:IsKeyDown(Enum.KeyCode.A) or Svc.UserInputService:IsKeyDown(Enum.KeyCode.D)) then
-            local rawLook = seat.CFrame.LookVector
-            local flatLook = Vector3.new(rawLook.X, 0, rawLook.Z)
-            if flatLook.Magnitude > 0.01 then
-                flatLook = flatLook.Unit
-                local curVel = rootPart.AssemblyLinearVelocity
-                local horiz = Vector3.new(curVel.X, 0, curVel.Z)
-                local fwd = flatLook * horiz:Dot(flatLook)
-                local lat = (horiz - fwd) * (1 - (Config.VehicleDriftGrip or 0.35) * dt * 2)
-                rootPart.AssemblyLinearVelocity = Vector3.new((fwd + lat).X, curVel.Y, (fwd + lat).Z)
-            end
-        end
-
-        if Config.VehicleWaterDrive and rootPart.Position.Y < 2.5 then
-            local curVel = rootPart.AssemblyLinearVelocity
-            rootPart.AssemblyLinearVelocity = Vector3.new(curVel.X, math.max(0, curVel.Y), curVel.Z)
-            rootPart.CFrame = CFrame.new(rootPart.Position.X, 2.5, rootPart.Position.Z) * rootPart.CFrame.Rotation
-        end
-    end)
-end))
-
-table.insert(connections, Svc.RunService.Heartbeat:Connect(function(dt)
-    if not running then return end
-    if not Config.VehicleFlyOn and not Config.VehicleSpeedOn and not Config.VehicleNoFlip and not Config.VehicleInstantBrake then
-        return
-    end
-
-    dt = math.clamp(dt, 0.001, 0.1)
-
-    pcall(function()
-        local seat, rootPart, vehicleModel = getVehicleData()
-        if not seat or not rootPart then return end
-
-        if Config.VehicleFlyOn then
-            local camera = Svc.Workspace.CurrentCamera
-            local moveDir = Vector3.new(0, 0, 0)
-
-            if Svc.UserInputService:IsKeyDown(Enum.KeyCode.W) then moveDir = moveDir + camera.CFrame.LookVector end
-            if Svc.UserInputService:IsKeyDown(Enum.KeyCode.S) then moveDir = moveDir - camera.CFrame.LookVector end
-            if Svc.UserInputService:IsKeyDown(Enum.KeyCode.A) then moveDir = moveDir - camera.CFrame.RightVector end
-            if Svc.UserInputService:IsKeyDown(Enum.KeyCode.D) then moveDir = moveDir + camera.CFrame.RightVector end
-            if Svc.UserInputService:IsKeyDown(Enum.KeyCode.Space) then moveDir = moveDir + Vector3.new(0, 1, 0) end
-            if Svc.UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then moveDir = moveDir - Vector3.new(0, 1, 0) end
-
-            if moveDir.Magnitude > 0 then
-                moveDir = moveDir.Unit
-            end
-
-            rootPart.AssemblyLinearVelocity = (moveDir * Config.VehicleFlySpeed) + Vector3.new(0, Svc.Workspace.Gravity * dt * 0.5, 0)
-            rootPart.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
-            return
-        end
-
-        if Config.VehicleInstantBrake and Svc.UserInputService:IsKeyDown(Enum.KeyCode.B) then
-            local curVel = rootPart.AssemblyLinearVelocity
-            rootPart.AssemblyLinearVelocity = Vector3.new(curVel.X * 0.72, curVel.Y, curVel.Z * 0.72)
-            rootPart.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
-            return
-        end
-
-        if Config.VehicleSpeedOn then
-            if Config.VehicleSpeedMethod == "Seat Tune + Boost" and seat:IsA("VehicleSeat") then
-                if not OriginalSeatStats[seat] then
-                    OriginalSeatStats[seat] = {MaxSpeed = seat.MaxSpeed, Torque = seat.Torque}
-                end
-                seat.MaxSpeed = math.max(OriginalSeatStats[seat].MaxSpeed, Config.VehicleSpeed * 6, 600)
-                seat.Torque = math.max(OriginalSeatStats[seat].Torque, Config.VehicleSpeed * 350)
-            end
-
-            local throttle = 0
-            if seat:IsA("VehicleSeat") and seat.ThrottleFloat ~= 0 then
-                throttle = seat.ThrottleFloat
-            else
-                if Svc.UserInputService:IsKeyDown(Enum.KeyCode.W) then throttle = throttle + 1 end
-                if Svc.UserInputService:IsKeyDown(Enum.KeyCode.S) then throttle = throttle - 1 end
-            end
-
-            if math.abs(throttle) > 0.05 then
-                local rawLook = seat.CFrame.LookVector
-                local flatLook = Vector3.new(rawLook.X, 0, rawLook.Z)
-                if flatLook.Magnitude > 0.01 then
-                    flatLook = flatLook.Unit
-                    local curVel = rootPart.AssemblyLinearVelocity
-                    local horizVel = Vector3.new(curVel.X, 0, curVel.Z)
-                    local forwardSpeed = horizVel:Dot(flatLook)
-                    local lateralVel = horizVel - (flatLook * forwardSpeed)
-
-                    local accel = Config.VehicleSpeed * 2.2 * dt
-                    local newForwardSpeed = forwardSpeed
-                    if throttle > 0 then
-                        newForwardSpeed = math.min(3000, forwardSpeed + (accel * throttle))
-                    else
-                        newForwardSpeed = math.max(-450, forwardSpeed + (accel * throttle * 1.2))
-                    end
-
-                    local finalHoriz = (flatLook * newForwardSpeed) + lateralVel
-                    rootPart.AssemblyLinearVelocity = Vector3.new(finalHoriz.X, curVel.Y, finalHoriz.Z)
-                end
-            end
-        end
-
-        if Config.VehicleNoFlip and (tick() - lastVehicleFlipTick) > 0.8 then
-            local upDot = seat.CFrame.UpVector.Y
-            if upDot < 0.25 then
-                lastVehicleFlipTick = tick()
-                local _, ry, _ = seat.CFrame:ToOrientation()
-                rootPart.AssemblyLinearVelocity = Vector3.new(0, 6, 0)
-                rootPart.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
-                if vehicleModel and vehicleModel.PrimaryPart then
-                    local pivotPos = vehicleModel:GetPivot().Position + Vector3.new(0, 3.5, 0)
-                    vehicleModel:PivotTo(CFrame.new(pivotPos) * CFrame.Angles(0, ry, 0))
-                else
-                    rootPart.CFrame = CFrame.new(rootPart.Position + Vector3.new(0, 3.5, 0)) * CFrame.Angles(0, ry, 0)
-                end
-            end
-        end
-    end)
-end))
-
-table.insert(connections, Svc.UserInputService.InputBegan:Connect(function(input, gpe)
-    if gpe or not running then return end
-    if input.KeyCode == Enum.KeyCode.Space and Config.VehicleJumpOn then
-        pcall(function()
-            local _, rootPart = getVehicleData()
-            if rootPart then
-                local curVel = rootPart.AssemblyLinearVelocity
-                rootPart.AssemblyLinearVelocity = Vector3.new(
-                    curVel.X,
-                    Config.VehicleJumpPower,
-                    curVel.Z
-                )
-            end
-        end)
-    end
-end))
-
-table.insert(threads, task.spawn(function()
-    while running do
-        if Config.AutoClickerOn then
-            pcall(function()
-                performMouseClick(Config.AutoClickerButton == "RMB")
-                task.wait(1 / math.clamp(Config.AutoClickerCPS, 1, 100))
-            end)
-        else
-            task.wait(0.15)
-        end
-    end
-end))
-
-do
-    local fovCircle = Instance.new("Frame", gui)
-    fovCircle.AnchorPoint = Vector2.new(0.5, 0.5)
-    fovCircle.BackgroundTransparency = 1
-    fovCircle.ZIndex = 0
-    fovCircle.Visible = false
-
-    local fovCorner = Instance.new("UICorner", fovCircle)
-    fovCorner.CornerRadius = UDim.new(1, 0)
-
-    local fovStroke = Instance.new("UIStroke", fovCircle)
-    fovStroke.Color = Config.ThemeColor
-    fovStroke.Thickness = 1.0
-    fovStroke.Transparency = 0.5
-
-    local function isPartVisible(part, char)
-        local camera = Svc.Workspace.CurrentCamera
-        local origin = camera.CFrame.Position
-        local destination = part.Position
-        local direction = destination - origin
-
-        local raycastParams = RaycastParams.new()
-        raycastParams.FilterType = Enum.RaycastFilterType.Exclude
-        raycastParams.FilterDescendantsInstances = {getCharacter(LocalPlayer), char}
-        raycastParams.IgnoreWater = true
-
-        local result = workspace:Raycast(origin, direction, raycastParams)
-        if not result then return true end
-        if result.Instance and (not result.Instance.CanCollide or result.Instance.Transparency > 0.6) then
-            return true
-        end
-        return false
-    end
-
-    local targetLockedPlayer = nil
-
-    local function getClosestPlayerToMouse()
-        if targetLockedPlayer and targetLockedPlayer.Parent and targetLockedPlayer.Parent:FindFirstChild("Humanoid") then
-            local hum = targetLockedPlayer.Parent.Humanoid
-            if hum.Health > 0 then
-                local camera = Svc.Workspace.CurrentCamera
-                local targetPart = targetLockedPlayer.Parent:FindFirstChild(Config.AimbotPart) or targetLockedPlayer
-                local screenPos, onScreen = camera:WorldToViewportPoint(targetPart.Position)
-
-                if onScreen then
-                    local mousePos = Svc.UserInputService:GetMouseLocation()
-                    local dist = (Vector2.new(screenPos.X, screenPos.Y) - mousePos).Magnitude
-
-                    if dist <= Config.AimbotFOV then
-                        if not Config.AimbotWallCheck or isPartVisible(targetPart, targetLockedPlayer.Parent) then
-                            return targetPart
-                        end
-                    end
-                end
-            end
-        end
-
-        targetLockedPlayer = nil
-
-        local closest = nil
-        local maxDistance = Config.AimbotFOV
-        local camera = Svc.Workspace.CurrentCamera
-        local mousePos = Svc.UserInputService:GetMouseLocation()
-
-        for _, p in ipairs(Svc.Players:GetPlayers()) do
-            if p ~= LocalPlayer then
-                local char = getCharacter(p)
-                if char and char:FindFirstChild("Humanoid") then
-                    local hum = char.Humanoid
-                    if hum.Health <= 0 then continue end
-                    if Config.AimbotTeamCheck and LocalPlayer.Team ~= nil and p.Team == LocalPlayer.Team then continue end
-
-                    local targetPart = char:FindFirstChild(Config.AimbotPart)
-                    if targetPart then
-                        if Config.AimbotWallCheck and not isPartVisible(targetPart, char) then continue end
-
-                        local screenPos, onScreen = camera:WorldToViewportPoint(targetPart.Position)
-                        if onScreen then
-                            local dist = (Vector2.new(screenPos.X, screenPos.Y) - mousePos).Magnitude
-                            if dist < maxDistance then
-                                closest = targetPart
-                                maxDistance = dist
-                            end
-                        end
-                    end
-                end
-            end
-        end
-
-        if closest then
-            targetLockedPlayer = closest
-        end
-        return closest
-    end
-
-    table.insert(connections, Svc.RunService.RenderStepped:Connect(function()
-        if not running then return end
-
-        if Config.AntiRagdoll then
-            local char = getCharacter(LocalPlayer)
-            local hum = char and char:FindFirstChildOfClass("Humanoid")
-            if hum then
-                hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
-                hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
-                if hum:GetState() == Enum.HumanoidStateType.FallingDown or hum:GetState() == Enum.HumanoidStateType.Ragdoll then
-                    hum:ChangeState(Enum.HumanoidStateType.GettingUp)
-                end
-            end
-        end
-
-        fovCircle.Visible = Config.ShowFOV
-        if Config.ShowFOV then
-            local mousePos = Svc.UserInputService:GetMouseLocation()
-            local targetSize = Config.AimbotFOV * 2
-            fovCircle.Size = UDim2.new(0, targetSize, 0, targetSize)
-            fovCircle.Position = UDim2.new(0, mousePos.X, 0, mousePos.Y)
-        end
-
-        if not Config.AimbotOn then
-            targetLockedPlayer = nil
-            return
-        end
-
-        local isPressed = false
-        if Config.AimbotBind == "MouseButton2" then
-            isPressed = Svc.UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2)
-        elseif Config.AimbotBind == "MouseButton1" then
-            isPressed = Svc.UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1)
-        else
-            local success, code = pcall(function() return Enum.KeyCode[Config.AimbotBind] end)
-            if success and code then 
-                isPressed = Svc.UserInputService:IsKeyDown(code) 
-            end
-        end
-
-        if isPressed then
-            local target = getClosestPlayerToMouse()
-            if target then
-                local camera = Svc.Workspace.CurrentCamera
-                local targetPos = target.Position
-
-                if Config.AimbotPrediction then
-                    local velocity = target.AssemblyLinearVelocity
-                    if velocity.Magnitude > 150 then
-                        velocity = velocity.Unit * 150
-                    end
-                    local dist = (target.Position - camera.CFrame.Position).Magnitude
-                    local travelTime = dist / 1200
-                    targetPos = targetPos + (velocity * travelTime * Config.AimbotPredictionPower)
-                end
-
-                if Config.AimbotJitter then
-                    local jitterFactor = 0.15
-                    targetPos = targetPos + Vector3.new(
-                        math.random(-100, 100)/1000 * jitterFactor,
-                        math.random(-100, 100)/1000 * jitterFactor,
-                        math.random(-100, 100)/1000 * jitterFactor
-                    )
-                end
-
-                if Config.AimbotMethod == "Camera CFrame" then
-                    local targetCFrame = CFrame.new(camera.CFrame.Position, targetPos)
-                    if Config.AimbotSmoothness <= 0 then
-                        camera.CFrame = targetCFrame
-                    else
-                        local smoothness = math.clamp(Config.AimbotSmoothness, 1, 100000)
-                        camera.CFrame = camera.CFrame:Lerp(targetCFrame, 1 / smoothness)
-                    end
-                elseif Config.AimbotMethod == "Mouse Emulation" and mousemoverel then
-                    local screenPos, onScreen = camera:WorldToViewportPoint(targetPos)
-                    if onScreen then
-                        local mousePos = Svc.UserInputService:GetMouseLocation()
-                        if Config.AimbotSmoothness <= 0 then
-                            mousemoverel(screenPos.X - mousePos.X, screenPos.Y - mousePos.Y)
-                        else
-                            local deltaX = (screenPos.X - mousePos.X) / math.clamp(Config.AimbotSmoothness, 1.2, 100000)
-                            local deltaY = (screenPos.Y - mousePos.Y) / math.clamp(Config.AimbotSmoothness, 1.2, 100000)
-                            mousemoverel(deltaX, deltaY)
-                        end
-                    end
-                end
-            end
-        else
-            targetLockedPlayer = nil
-        end
-
-        if Config.Triggerbot and (tick() - (Config._lastTriggerTick or 0)) >= 0.065 then
-            local mouse = LocalPlayer:GetMouse()
-            local target = mouse.Target
-            if target and target.Parent and target.Parent:FindFirstChildOfClass("Humanoid") then
-                local targetPlayer = Svc.Players:GetPlayerFromCharacter(target.Parent)
-                if targetPlayer and targetPlayer ~= LocalPlayer then
-                    if not (Config.AimbotTeamCheck and LocalPlayer.Team ~= nil and targetPlayer.Team == LocalPlayer.Team) then
-                        Config._lastTriggerTick = tick()
-                        performMouseClick(false)
-                    end
-                end
-            end
-        end
-    end))
+if not running then return end
+if not Config.VehicleInfiniteNitro and not Config.VehicleGodMode and not Config.VehicleDriftTune and not Config.VehicleWaterDrive then
+return
 end
-
------------------------------------------------------------
--- VISUALS СЕКЦИЯ
------------------------------------------------------------
+dt = math.clamp(dt, 0.001, 0.1)
+pcall(function()
+local seat, rootPart, vehicleModel = getVehicleData()
+if not seat or not rootPart or not vehicleModel then return end
+if Config.VehicleInfiniteNitro then
+for _, attrName in ipairs({"Nitro", "Boost", "NOS", "Stamina", "Fuel"}) do
+if vehicleModel:GetAttribute(attrName) ~= nil then
+vehicleModel:SetAttribute(attrName, 100)
+end
+end
+for _, d in ipairs(vehicleModel:GetDescendants()) do
+if (d:IsA("NumberValue") or d:IsA("IntValue")) then
+local nl = d.Name:lower()
+if nl:find("nitro") or nl:find("boost") or nl:find("nos") or nl:find("fuel") then
+d.Value = 100
+end
+end
+end
+end
+if Config.VehicleGodMode then
+for _, attrName in ipairs({"Health", "Durability", "EngineHealth"}) do
+if vehicleModel:GetAttribute(attrName) ~= nil then
+vehicleModel:SetAttribute(attrName, 1000)
+end
+end
+for _, d in ipairs(vehicleModel:GetDescendants()) do
+if (d:IsA("NumberValue") or d:IsA("IntValue")) then
+local nl = d.Name:lower()
+if nl:find("health") or nl:find("hp") or nl:find("durab") then
+d.Value = 1000
+end
+elseif d:IsA("BoolValue") and d.Name:lower():find("popped") then
+d.Value = false
+end
+end
+end
+if Config.VehicleDriftTune and (Svc.UserInputService:IsKeyDown(Enum.KeyCode.A) or Svc.UserInputService:IsKeyDown(Enum.KeyCode.D)) then
+local rawLook = seat.CFrame.LookVector
+local flatLook = Vector3.new(rawLook.X, 0, rawLook.Z)
+if flatLook.Magnitude > 0.01 then
+flatLook = flatLook.Unit
+local curVel = rootPart.AssemblyLinearVelocity
+local horiz = Vector3.new(curVel.X, 0, curVel.Z)
+local fwd = flatLook * horiz:Dot(flatLook)
+local lat = (horiz - fwd) * (1 - (Config.VehicleDriftGrip or 0.35) * dt * 2)
+rootPart.AssemblyLinearVelocity = Vector3.new((fwd + lat).X, curVel.Y, (fwd + lat).Z)
+end
+end
+if Config.VehicleWaterDrive and rootPart.Position.Y < 2.5 then
+local curVel = rootPart.AssemblyLinearVelocity
+rootPart.AssemblyLinearVelocity = Vector3.new(curVel.X, math.max(0, curVel.Y), curVel.Z)
+rootPart.CFrame = CFrame.new(rootPart.Position.X, 2.5, rootPart.Position.Z) * rootPart.CFrame.Rotation
+end
+end)
+end))
+table.insert(connections, Svc.RunService.Heartbeat:Connect(function(dt)
+if not running then return end
+if not Config.VehicleFlyOn and not Config.VehicleSpeedOn and not Config.VehicleNoFlip and not Config.VehicleInstantBrake then
+return
+end
+dt = math.clamp(dt, 0.001, 0.1)
+pcall(function()
+local seat, rootPart, vehicleModel = getVehicleData()
+if not seat or not rootPart then return end
+if Config.VehicleFlyOn then
+local camera = Svc.Workspace.CurrentCamera
+local moveDir = Vector3.new(0, 0, 0)
+if Svc.UserInputService:IsKeyDown(Enum.KeyCode.W) then moveDir = moveDir + camera.CFrame.LookVector end
+if Svc.UserInputService:IsKeyDown(Enum.KeyCode.S) then moveDir = moveDir - camera.CFrame.LookVector end
+if Svc.UserInputService:IsKeyDown(Enum.KeyCode.A) then moveDir = moveDir - camera.CFrame.RightVector end
+if Svc.UserInputService:IsKeyDown(Enum.KeyCode.D) then moveDir = moveDir + camera.CFrame.RightVector end
+if Svc.UserInputService:IsKeyDown(Enum.KeyCode.Space) then moveDir = moveDir + Vector3.new(0, 1, 0) end
+if Svc.UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then moveDir = moveDir - Vector3.new(0, 1, 0) end
+if moveDir.Magnitude > 0 then
+moveDir = moveDir.Unit
+end
+rootPart.AssemblyLinearVelocity = (moveDir * Config.VehicleFlySpeed) + Vector3.new(0, Svc.Workspace.Gravity * dt * 0.5, 0)
+rootPart.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
+return
+end
+if Config.VehicleInstantBrake and Svc.UserInputService:IsKeyDown(Enum.KeyCode.B) then
+local curVel = rootPart.AssemblyLinearVelocity
+rootPart.AssemblyLinearVelocity = Vector3.new(curVel.X * 0.72, curVel.Y, curVel.Z * 0.72)
+rootPart.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
+return
+end
+if Config.VehicleSpeedOn then
+if Config.VehicleSpeedMethod == "Seat Tune + Boost" and seat:IsA("VehicleSeat") then
+if not OriginalSeatStats[seat] then
+OriginalSeatStats[seat] = {MaxSpeed = seat.MaxSpeed, Torque = seat.Torque}
+end
+seat.MaxSpeed = math.max(OriginalSeatStats[seat].MaxSpeed, Config.VehicleSpeed * 6, 600)
+seat.Torque = math.max(OriginalSeatStats[seat].Torque, Config.VehicleSpeed * 350)
+end
+local throttle = 0
+if seat:IsA("VehicleSeat") and seat.ThrottleFloat ~= 0 then
+throttle = seat.ThrottleFloat
+else
+if Svc.UserInputService:IsKeyDown(Enum.KeyCode.W) then throttle = throttle + 1 end
+if Svc.UserInputService:IsKeyDown(Enum.KeyCode.S) then throttle = throttle - 1 end
+end
+if math.abs(throttle) > 0.05 then
+local rawLook = seat.CFrame.LookVector
+local flatLook = Vector3.new(rawLook.X, 0, rawLook.Z)
+if flatLook.Magnitude > 0.01 then
+flatLook = flatLook.Unit
+local curVel = rootPart.AssemblyLinearVelocity
+local horizVel = Vector3.new(curVel.X, 0, curVel.Z)
+local forwardSpeed = horizVel:Dot(flatLook)
+local lateralVel = horizVel - (flatLook * forwardSpeed)
+local accel = Config.VehicleSpeed * 2.2 * dt
+local newForwardSpeed = forwardSpeed
+if throttle > 0 then
+newForwardSpeed = math.min(3000, forwardSpeed + (accel * throttle))
+else
+newForwardSpeed = math.max(-450, forwardSpeed + (accel * throttle * 1.2))
+end
+local finalHoriz = (flatLook * newForwardSpeed) + lateralVel
+rootPart.AssemblyLinearVelocity = Vector3.new(finalHoriz.X, curVel.Y, finalHoriz.Z)
+end
+end
+end
+if Config.VehicleNoFlip and (tick() - lastVehicleFlipTick) > 0.8 then
+local upDot = seat.CFrame.UpVector.Y
+if upDot < 0.25 then
+lastVehicleFlipTick = tick()
+local _, ry, _ = seat.CFrame:ToOrientation()
+rootPart.AssemblyLinearVelocity = Vector3.new(0, 6, 0)
+rootPart.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
+if vehicleModel and vehicleModel.PrimaryPart then
+local pivotPos = vehicleModel:GetPivot().Position + Vector3.new(0, 3.5, 0)
+vehicleModel:PivotTo(CFrame.new(pivotPos) * CFrame.Angles(0, ry, 0))
+else
+rootPart.CFrame = CFrame.new(rootPart.Position + Vector3.new(0, 3.5, 0)) * CFrame.Angles(0, ry, 0)
+end
+end
+end
+end)
+end))
+table.insert(connections, Svc.UserInputService.InputBegan:Connect(function(input, gpe)
+if gpe or not running then return end
+if input.KeyCode == Enum.KeyCode.Space and Config.VehicleJumpOn then
+pcall(function()
+local _, rootPart = getVehicleData()
+if rootPart then
+local curVel = rootPart.AssemblyLinearVelocity
+rootPart.AssemblyLinearVelocity = Vector3.new(
+curVel.X,
+Config.VehicleJumpPower,
+curVel.Z
+)
+end
+end)
+end
+end))
+table.insert(threads, task.spawn(function()
+while running do
+if Config.AutoClickerOn then
+pcall(function()
+performMouseClick(Config.AutoClickerButton == "RMB")
+task.wait(1 / math.clamp(Config.AutoClickerCPS, 1, 100))
+end)
+else
+task.wait(0.15)
+end
+end
+end))
+do
+local fovCircle = Instance.new("Frame", gui)
+fovCircle.AnchorPoint = Vector2.new(0.5, 0.5)
+fovCircle.BackgroundTransparency = 1
+fovCircle.ZIndex = 0
+fovCircle.Visible = false
+local fovCorner = Instance.new("UICorner", fovCircle)
+fovCorner.CornerRadius = UDim.new(1, 0)
+local fovStroke = Instance.new("UIStroke", fovCircle)
+fovStroke.Color = Config.ThemeColor
+fovStroke.Thickness = 1.0
+fovStroke.Transparency = 0.5
+local function isPartVisible(part, char)
+local camera = Svc.Workspace.CurrentCamera
+local origin = camera.CFrame.Position
+local destination = part.Position
+local direction = destination - origin
+local raycastParams = RaycastParams.new()
+raycastParams.FilterType = Enum.RaycastFilterType.Exclude
+raycastParams.FilterDescendantsInstances = {getCharacter(LocalPlayer), char}
+raycastParams.IgnoreWater = true
+local result = workspace:Raycast(origin, direction, raycastParams)
+if not result then return true end
+if result.Instance and (not result.Instance.CanCollide or result.Instance.Transparency > 0.6) then
+return true
+end
+return false
+end
+local targetLockedPlayer = nil
+local function getClosestPlayerToMouse()
+if targetLockedPlayer and targetLockedPlayer.Parent and targetLockedPlayer.Parent:FindFirstChild("Humanoid") then
+local hum = targetLockedPlayer.Parent.Humanoid
+if hum.Health > 0 then
+local camera = Svc.Workspace.CurrentCamera
+local targetPart = targetLockedPlayer.Parent:FindFirstChild(Config.AimbotPart) or targetLockedPlayer
+local screenPos, onScreen = camera:WorldToViewportPoint(targetPart.Position)
+if onScreen then
+local mousePos = Svc.UserInputService:GetMouseLocation()
+local dist = (Vector2.new(screenPos.X, screenPos.Y) - mousePos).Magnitude
+if dist <= Config.AimbotFOV then
+if not Config.AimbotWallCheck or isPartVisible(targetPart, targetLockedPlayer.Parent) then
+return targetPart
+end
+end
+end
+end
+end
+targetLockedPlayer = nil
+local closest = nil
+local maxDistance = Config.AimbotFOV
+local camera = Svc.Workspace.CurrentCamera
+local mousePos = Svc.UserInputService:GetMouseLocation()
+for _, p in ipairs(Svc.Players:GetPlayers()) do
+if p ~= LocalPlayer then
+local char = getCharacter(p)
+if char and char:FindFirstChild("Humanoid") then
+local hum = char.Humanoid
+if hum.Health <= 0 then continue end
+if Config.AimbotTeamCheck and LocalPlayer.Team ~= nil and p.Team == LocalPlayer.Team then continue end
+local targetPart = char:FindFirstChild(Config.AimbotPart)
+if targetPart then
+if Config.AimbotWallCheck and not isPartVisible(targetPart, char) then continue end
+local screenPos, onScreen = camera:WorldToViewportPoint(targetPart.Position)
+if onScreen then
+local dist = (Vector2.new(screenPos.X, screenPos.Y) - mousePos).Magnitude
+if dist < maxDistance then
+closest = targetPart
+maxDistance = dist
+end
+end
+end
+end
+end
+end
+if closest then
+targetLockedPlayer = closest
+end
+return closest
+end
+table.insert(connections, Svc.RunService.RenderStepped:Connect(function()
+if not running then return end
+if Config.AntiRagdoll then
+local char = getCharacter(LocalPlayer)
+local hum = char and char:FindFirstChildOfClass("Humanoid")
+if hum then
+hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+if hum:GetState() == Enum.HumanoidStateType.FallingDown or hum:GetState() == Enum.HumanoidStateType.Ragdoll then
+hum:ChangeState(Enum.HumanoidStateType.GettingUp)
+end
+end
+end
+fovCircle.Visible = Config.ShowFOV
+if Config.ShowFOV then
+local mousePos = Svc.UserInputService:GetMouseLocation()
+local targetSize = Config.AimbotFOV * 2
+fovCircle.Size = UDim2.new(0, targetSize, 0, targetSize)
+fovCircle.Position = UDim2.new(0, mousePos.X, 0, mousePos.Y)
+end
+if not Config.AimbotOn then
+targetLockedPlayer = nil
+return
+end
+local isPressed = false
+if Config.AimbotBind == "MouseButton2" then
+isPressed = Svc.UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2)
+elseif Config.AimbotBind == "MouseButton1" then
+isPressed = Svc.UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1)
+else
+local success, code = pcall(function() return Enum.KeyCode[Config.AimbotBind] end)
+if success and code then
+isPressed = Svc.UserInputService:IsKeyDown(code)
+end
+end
+if isPressed then
+local target = getClosestPlayerToMouse()
+if target then
+local camera = Svc.Workspace.CurrentCamera
+local targetPos = target.Position
+if Config.AimbotPrediction then
+local velocity = target.AssemblyLinearVelocity
+if velocity.Magnitude > 150 then
+velocity = velocity.Unit * 150
+end
+local dist = (target.Position - camera.CFrame.Position).Magnitude
+local travelTime = dist / 1200
+targetPos = targetPos + (velocity * travelTime * Config.AimbotPredictionPower)
+end
+if Config.AimbotJitter then
+local jitterFactor = 0.15
+targetPos = targetPos + Vector3.new(
+math.random(-100, 100)/1000 * jitterFactor,
+math.random(-100, 100)/1000 * jitterFactor,
+math.random(-100, 100)/1000 * jitterFactor
+)
+end
+if Config.AimbotMethod == "Camera CFrame" then
+local targetCFrame = CFrame.new(camera.CFrame.Position, targetPos)
+if Config.AimbotSmoothness <= 0 then
+camera.CFrame = targetCFrame
+else
+local smoothness = math.clamp(Config.AimbotSmoothness, 1, 100000)
+camera.CFrame = camera.CFrame:Lerp(targetCFrame, 1 / smoothness)
+end
+elseif Config.AimbotMethod == "Mouse Emulation" and mousemoverel then
+local screenPos, onScreen = camera:WorldToViewportPoint(targetPos)
+if onScreen then
+local mousePos = Svc.UserInputService:GetMouseLocation()
+if Config.AimbotSmoothness <= 0 then
+mousemoverel(screenPos.X - mousePos.X, screenPos.Y - mousePos.Y)
+else
+local deltaX = (screenPos.X - mousePos.X) / math.clamp(Config.AimbotSmoothness, 1.2, 100000)
+local deltaY = (screenPos.Y - mousePos.Y) / math.clamp(Config.AimbotSmoothness, 1.2, 100000)
+mousemoverel(deltaX, deltaY)
+end
+end
+end
+end
+else
+targetLockedPlayer = nil
+end
+if Config.Triggerbot and (tick() - (Config._lastTriggerTick or 0)) >= 0.065 then
+local mouse = LocalPlayer:GetMouse()
+local target = mouse.Target
+if target and target.Parent and target.Parent:FindFirstChildOfClass("Humanoid") then
+local targetPlayer = Svc.Players:GetPlayerFromCharacter(target.Parent)
+if targetPlayer and targetPlayer ~= LocalPlayer then
+if not (Config.AimbotTeamCheck and LocalPlayer.Team ~= nil and targetPlayer.Team == LocalPlayer.Team) then
+Config._lastTriggerTick = tick()
+performMouseClick(false)
+end
+end
+end
+end
+end))
+end
 local OriginalLighting = {
-    Brightness = Svc.Lighting.Brightness,
-    ClockTime = Svc.Lighting.ClockTime,
-    FogEnd = Svc.Lighting.FogEnd,
-    GlobalShadows = Svc.Lighting.GlobalShadows,
-    Ambient = Svc.Lighting.Ambient
+Brightness = Svc.Lighting.Brightness,
+ClockTime = Svc.Lighting.ClockTime,
+FogEnd = Svc.Lighting.FogEnd,
+GlobalShadows = Svc.Lighting.GlobalShadows,
+Ambient = Svc.Lighting.Ambient
 }
-
 createFeatureCard(espTab, "ESPOn", {
-    sub = {
-        { type = "dropdown", key = "ESPColorMode", options = {"Smart Role & Team", "Team Color Only", "Ally / Enemy"} },
-        { type = "toggle", key = "ESPShowTeamRole" },
-        { type = "toggle", key = "ESPStreamBypass" },
-        { type = "toggle", key = "ESPChams" },
-        { type = "toggle", key = "ESPTagsOn" },
-        { type = "toggle", key = "ESPShowHP" },
-        { type = "toggle", key = "ESPWeaponOn" },
-        { type = "toggle", key = "ESPSkeletonOn" },
-        { type = "toggle", key = "ESPBoxesOn" },
-        { type = "toggle", key = "ESPTracers" },
-        { type = "toggle", key = "ESPTeamCheck" },
-        { type = "number", key = "ESPDistanceLimit", min = 1, max = 100000 }
-    }
+sub = {
+{ type = "dropdown", key = "ESPColorMode", options = {"Smart Role & Team", "Team Color Only", "Ally / Enemy"} },
+{ type = "toggle", key = "ESPShowTeamRole" },
+{ type = "toggle", key = "ESPStreamBypass" },
+{ type = "toggle", key = "ESPChams" },
+{ type = "toggle", key = "ESPTagsOn" },
+{ type = "toggle", key = "ESPShowHP" },
+{ type = "toggle", key = "ESPWeaponOn" },
+{ type = "toggle", key = "ESPSkeletonOn" },
+{ type = "toggle", key = "ESPBoxesOn" },
+{ type = "toggle", key = "ESPTracers" },
+{ type = "toggle", key = "ESPTeamCheck" },
+{ type = "number", key = "ESPDistanceLimit", min = 1, max = 100000 }
+}
 })
-
 createFeatureCard(espTab, "CrosshairOn", {
-    sub = {
-        { type = "number", key = "CrosshairSize", min = 2, max = 40 },
-        { type = "number", key = "CrosshairGap", min = 0, max = 30 },
-        { type = "toggle", key = "CrosshairDynamic" }
-    }
+sub = {
+{ type = "number", key = "CrosshairSize", min = 2, max = 40 },
+{ type = "number", key = "CrosshairGap", min = 0, max = 30 },
+{ type = "toggle", key = "CrosshairDynamic" }
+}
 })
-
 createFeatureCard(espTab, "CameraFOVOn", {
-    callback = function(state)
-        if not state and Svc.Workspace.CurrentCamera then
-            Svc.Workspace.CurrentCamera.FieldOfView = 70
-        end
-    end,
-    sub = {
-        { type = "number", key = "CameraFOVValue", min = 50, max = 120 }
-    }
+callback = function(state)
+if not state and Svc.Workspace.CurrentCamera then
+Svc.Workspace.CurrentCamera.FieldOfView = 70
+end
+end,
+sub = {
+{ type = "number", key = "CameraFOVValue", min = 50, max = 120 }
+}
 })
-
 createFeatureCard(espTab, "ThirdPersonUnlock", {
-    callback = function(state)
-        if state then
-            LocalPlayer.CameraMode = Enum.CameraMode.Classic
-            LocalPlayer.CameraMaxZoomDistance = 400
-        end
-    end
+callback = function(state)
+if state then
+LocalPlayer.CameraMode = Enum.CameraMode.Classic
+LocalPlayer.CameraMaxZoomDistance = 400
+end
+end
 })
 local espPlayersHUD
 createFeatureCard(espTab, "ESPPlayersHUD", {
-    callback = function(state)
-        if espPlayersHUD then
-            espPlayersHUD.Visible = state
-        end
-    end
+callback = function(state)
+if espPlayersHUD then
+espPlayersHUD.Visible = state
+end
+end
 })
 local toggleFreeCamState
 createFeatureCard(espTab, "FreeCamOn", {
-    callback = function(state)
-        if toggleFreeCamState then
-            toggleFreeCamState(state)
-        end
-    end,
-    sub = {
-        { type = "number", key = "FreeCamSpeed", min = 5, max = 500 }
-    }
+callback = function(state)
+if toggleFreeCamState then
+toggleFreeCamState(state)
+end
+end,
+sub = {
+{ type = "number", key = "FreeCamSpeed", min = 5, max = 500 }
+}
 })
 createFeatureCard(espTab, "WorldVisualsOn", {
-    callback = function(state)
-        if not state and not Config.Fullbright then
-            pcall(function()
-                Svc.Lighting.Brightness = OriginalLighting.Brightness
-                Svc.Lighting.ClockTime = OriginalLighting.ClockTime
-                Svc.Lighting.FogEnd = OriginalLighting.FogEnd
-                Svc.Lighting.GlobalShadows = OriginalLighting.GlobalShadows
-                Svc.Lighting.Ambient = OriginalLighting.Ambient
-            end)
-        end
-    end,
-    sub = {
-        { type = "number", key = "WorldTime", min = 0, max = 24 },
-        { type = "toggle", key = "NoFogBlur" },
-        { type = "dropdown", key = "WorldAmbient", options = {"Default", "Crimson Night", "Cyber Cyan", "Bright Day"} }
-    }
+callback = function(state)
+if not state and not Config.Fullbright then
+pcall(function()
+Svc.Lighting.Brightness = OriginalLighting.Brightness
+Svc.Lighting.ClockTime = OriginalLighting.ClockTime
+Svc.Lighting.FogEnd = OriginalLighting.FogEnd
+Svc.Lighting.GlobalShadows = OriginalLighting.GlobalShadows
+Svc.Lighting.Ambient = OriginalLighting.Ambient
+end)
+end
+end,
+sub = {
+{ type = "number", key = "WorldTime", min = 0, max = 24 },
+{ type = "toggle", key = "NoFogBlur" },
+{ type = "dropdown", key = "WorldAmbient", options = {"Default", "Crimson Night", "Cyber Cyan", "Bright Day"} }
+}
 })
 createFeatureCard(espTab, "ShowFOV")
 createFeatureCard(espTab, "Fullbright", {
-    callback = function(state)
-        if not state and not Config.WorldVisualsOn then
-            pcall(function()
-                Svc.Lighting.Brightness = OriginalLighting.Brightness
-                Svc.Lighting.ClockTime = OriginalLighting.ClockTime
-                Svc.Lighting.FogEnd = OriginalLighting.FogEnd
-                Svc.Lighting.GlobalShadows = OriginalLighting.GlobalShadows
-                Svc.Lighting.Ambient = OriginalLighting.Ambient
-            end)
-        end
-    end
-})
-
-do
-    local fcYaw = 0
-    local fcPitch = 0
-    local fcPos = Vector3.new()
-    local fcRotating = false
-
-    toggleFreeCamState = function(enabled)
-        local cam = Svc.Workspace.CurrentCamera
-        local char = getCharacter(LocalPlayer)
-        local hum = char and char:FindFirstChildOfClass("Humanoid")
-        if enabled then
-            if cam then
-                fcPos = cam.CFrame.Position
-                local rx, ry, _ = cam.CFrame:ToOrientation()
-                fcPitch = rx
-                fcYaw = ry
-                cam.CameraType = Enum.CameraType.Scriptable
-            end
-        else
-            fcRotating = false
-            if cam then
-                cam.CameraType = Enum.CameraType.Custom
-                if hum then
-                    cam.CameraSubject = hum
-                end
-            end
-        end
-    end
-
-    table.insert(connections, Svc.UserInputService.InputBegan:Connect(function(input, gpe)
-        if not gpe and Config.FreeCamOn and input.UserInputType == Enum.UserInputType.MouseButton2 then
-            fcRotating = true
-        end
-    end))
-
-    table.insert(connections, Svc.UserInputService.InputEnded:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton2 then
-            fcRotating = false
-        end
-    end))
-
-    table.insert(connections, Svc.UserInputService.InputChanged:Connect(function(input)
-        if Config.FreeCamOn and fcRotating and input.UserInputType == Enum.UserInputType.MouseMovement then
-            fcYaw = fcYaw - (input.Delta.X * 0.0035)
-            fcPitch = math.clamp(fcPitch - (input.Delta.Y * 0.0035), -1.52, 1.52)
-        end
-    end))
-
-    table.insert(connections, Svc.RunService.RenderStepped:Connect(function(dt)
-        if not running or not Config.FreeCamOn then return end
-        local cam = Svc.Workspace.CurrentCamera
-        if not cam then return end
-        if cam.CameraType ~= Enum.CameraType.Scriptable then
-            cam.CameraType = Enum.CameraType.Scriptable
-        end
-
-        dt = math.clamp(dt, 0.001, 0.1)
-        local rotCF = CFrame.fromOrientation(fcPitch, fcYaw, 0)
-        local move = Vector3.new()
-        if Svc.UserInputService:IsKeyDown(Enum.KeyCode.W) then move = move + rotCF.LookVector end
-        if Svc.UserInputService:IsKeyDown(Enum.KeyCode.S) then move = move - rotCF.LookVector end
-        if Svc.UserInputService:IsKeyDown(Enum.KeyCode.A) then move = move - rotCF.RightVector end
-        if Svc.UserInputService:IsKeyDown(Enum.KeyCode.D) then move = move + rotCF.RightVector end
-        if Svc.UserInputService:IsKeyDown(Enum.KeyCode.Space) or Svc.UserInputService:IsKeyDown(Enum.KeyCode.E) then
-            move = move + Vector3.new(0, 1, 0)
-        end
-        if Svc.UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) or Svc.UserInputService:IsKeyDown(Enum.KeyCode.Q) then
-            move = move - Vector3.new(0, 1, 0)
-        end
-        if move.Magnitude > 0 then
-            fcPos = fcPos + (move.Unit * (Config.FreeCamSpeed or 65) * dt)
-        end
-        cam.CFrame = CFrame.new(fcPos) * rotCF
-
-        local char = getCharacter(LocalPlayer)
-        local root = char and char:FindFirstChild("HumanoidRootPart")
-        if root then
-            root.AssemblyLinearVelocity = Vector3.new(0, root.AssemblyLinearVelocity.Y, 0)
-        end
-    end))
+callback = function(state)
+if not state and not Config.WorldVisualsOn then
+pcall(function()
+Svc.Lighting.Brightness = OriginalLighting.Brightness
+Svc.Lighting.ClockTime = OriginalLighting.ClockTime
+Svc.Lighting.FogEnd = OriginalLighting.FogEnd
+Svc.Lighting.GlobalShadows = OriginalLighting.GlobalShadows
+Svc.Lighting.Ambient = OriginalLighting.Ambient
+end)
 end
-
--- Отдельная прокручиваемая таблица-окно ESP игроков (до 50 игроков)
+end
+})
+do
+local fcYaw = 0
+local fcPitch = 0
+local fcPos = Vector3.new()
+local fcRotating = false
+toggleFreeCamState = function(enabled)
+local cam = Svc.Workspace.CurrentCamera
+local char = getCharacter(LocalPlayer)
+local hum = char and char:FindFirstChildOfClass("Humanoid")
+if enabled then
+if cam then
+fcPos = cam.CFrame.Position
+local rx, ry, _ = cam.CFrame:ToOrientation()
+fcPitch = rx
+fcYaw = ry
+cam.CameraType = Enum.CameraType.Scriptable
+end
+else
+fcRotating = false
+if cam then
+cam.CameraType = Enum.CameraType.Custom
+if hum then
+cam.CameraSubject = hum
+end
+end
+end
+end
+table.insert(connections, Svc.UserInputService.InputBegan:Connect(function(input, gpe)
+if not gpe and Config.FreeCamOn and input.UserInputType == Enum.UserInputType.MouseButton2 then
+fcRotating = true
+end
+end))
+table.insert(connections, Svc.UserInputService.InputEnded:Connect(function(input)
+if input.UserInputType == Enum.UserInputType.MouseButton2 then
+fcRotating = false
+end
+end))
+table.insert(connections, Svc.UserInputService.InputChanged:Connect(function(input)
+if Config.FreeCamOn and fcRotating and input.UserInputType == Enum.UserInputType.MouseMovement then
+fcYaw = fcYaw - (input.Delta.X * 0.0035)
+fcPitch = math.clamp(fcPitch - (input.Delta.Y * 0.0035), -1.52, 1.52)
+end
+end))
+table.insert(connections, Svc.RunService.RenderStepped:Connect(function(dt)
+if not running or not Config.FreeCamOn then return end
+local cam = Svc.Workspace.CurrentCamera
+if not cam then return end
+if cam.CameraType ~= Enum.CameraType.Scriptable then
+cam.CameraType = Enum.CameraType.Scriptable
+end
+dt = math.clamp(dt, 0.001, 0.1)
+local rotCF = CFrame.fromOrientation(fcPitch, fcYaw, 0)
+local move = Vector3.new()
+if Svc.UserInputService:IsKeyDown(Enum.KeyCode.W) then move = move + rotCF.LookVector end
+if Svc.UserInputService:IsKeyDown(Enum.KeyCode.S) then move = move - rotCF.LookVector end
+if Svc.UserInputService:IsKeyDown(Enum.KeyCode.A) then move = move - rotCF.RightVector end
+if Svc.UserInputService:IsKeyDown(Enum.KeyCode.D) then move = move + rotCF.RightVector end
+if Svc.UserInputService:IsKeyDown(Enum.KeyCode.Space) or Svc.UserInputService:IsKeyDown(Enum.KeyCode.E) then
+move = move + Vector3.new(0, 1, 0)
+end
+if Svc.UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) or Svc.UserInputService:IsKeyDown(Enum.KeyCode.Q) then
+move = move - Vector3.new(0, 1, 0)
+end
+if move.Magnitude > 0 then
+fcPos = fcPos + (move.Unit * (Config.FreeCamSpeed or 65) * dt)
+end
+cam.CFrame = CFrame.new(fcPos) * rotCF
+local char = getCharacter(LocalPlayer)
+local root = char and char:FindFirstChild("HumanoidRootPart")
+if root then
+root.AssemblyLinearVelocity = Vector3.new(0, root.AssemblyLinearVelocity.Y, 0)
+end
+end))
+end
 espPlayersHUD = Instance.new("Frame", gui)
 espPlayersHUD.Name = "KrestikESPPlayersHUD"
 espPlayersHUD.Size = UDim2.new(0, 340, 0, 265)
@@ -4460,7 +3964,6 @@ local espHUDStroke = Instance.new("UIStroke", espPlayersHUD)
 espHUDStroke.Color = Color3.fromRGB(255, 255, 255)
 espHUDStroke.Thickness = 1.2
 applyCyanStrokeGradient(espHUDStroke, 135)
-
 local espHUDTop = Instance.new("Frame", espPlayersHUD)
 espHUDTop.Size = UDim2.new(1, 0, 0, 26)
 espHUDTop.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
@@ -4469,7 +3972,6 @@ espHUDTop.BorderSizePixel = 0
 espHUDTop.ZIndex = 49
 Instance.new("UICorner", espHUDTop).CornerRadius = UDim.new(0, 10)
 makeDraggable(espHUDTop, espPlayersHUD)
-
 local espHUDTitle = Instance.new("TextLabel", espHUDTop)
 espHUDTitle.Size = UDim2.new(0.84, 0, 1, 0)
 espHUDTitle.Position = UDim2.new(0.04, 0, 0, 0)
@@ -4480,7 +3982,6 @@ espHUDTitle.Font = Enum.Font.GothamBold
 espHUDTitle.TextSize = 10
 espHUDTitle.TextXAlignment = Enum.TextXAlignment.Left
 espHUDTitle.ZIndex = 50
-
 local espHUDClose = Instance.new("TextButton", espHUDTop)
 espHUDClose.Size = UDim2.new(0, 18, 0, 18)
 espHUDClose.Position = UDim2.new(1, -22, 0.5, -9)
@@ -4492,18 +3993,17 @@ espHUDClose.TextSize = 9
 espHUDClose.ZIndex = 50
 Instance.new("UICorner", espHUDClose).CornerRadius = UDim.new(0, 5)
 espHUDClose.MouseButton1Click:Connect(function()
-    playClickSound()
-    Config.ESPPlayersHUD = false
-    espPlayersHUD.Visible = false
-    local toggleRef = tabsContainer:FindFirstChild("ESPPlayersHUD", true)
-    local switch = toggleRef and toggleRef:FindFirstChild("Switch", true)
-    local dot = switch and switch:FindFirstChild("Dot")
-    if switch and dot then
-        switch.BackgroundColor3 = Color3.fromRGB(38, 42, 52)
-        dot.Position = UDim2.new(0, 3, 0.5, -4)
-    end
+playClickSound()
+Config.ESPPlayersHUD = false
+espPlayersHUD.Visible = false
+local toggleRef = tabsContainer:FindFirstChild("ESPPlayersHUD", true)
+local switch = toggleRef and toggleRef:FindFirstChild("Switch", true)
+local dot = switch and switch:FindFirstChild("Dot")
+if switch and dot then
+switch.BackgroundColor3 = Color3.fromRGB(38, 42, 52)
+dot.Position = UDim2.new(0, 3, 0.5, -4)
+end
 end)
-
 local espHUDScroll = Instance.new("ScrollingFrame", espPlayersHUD)
 espHUDScroll.Size = UDim2.new(1, -10, 1, -32)
 espHUDScroll.Position = UDim2.new(0, 5, 0, 29)
@@ -4513,898 +4013,812 @@ espHUDScroll.ScrollBarImageColor3 = Config.ThemeColor
 espHUDScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
 espHUDScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
 espHUDScroll.ZIndex = 49
-
 local espHUDListLayout = Instance.new("UIListLayout", espHUDScroll)
 espHUDListLayout.Padding = UDim.new(0, 2)
 espHUDListLayout.SortOrder = Enum.SortOrder.LayoutOrder
-
 local espHUDPad = Instance.new("UIPadding", espHUDScroll)
 espHUDPad.PaddingRight = UDim.new(0, 4)
-
 end
 local ESPHudRows = {}
 for idx = 1, 50 do
-    local row = Instance.new("Frame", espHUDScroll)
-    row.Name = "ESPRow_" .. idx
-    row.Size = UDim2.new(1, 0, 0, 20)
-    row.BackgroundColor3 = (idx % 2 == 1) and Color3.fromRGB(20, 23, 30) or Color3.fromRGB(16, 18, 24)
-    row.BorderSizePixel = 0
-    row.Visible = false
-    row.LayoutOrder = idx
-    row.ZIndex = 50
-    Instance.new("UICorner", row).CornerRadius = UDim.new(0, 4)
-
-    local lbl = Instance.new("TextLabel", row)
-    lbl.Size = UDim2.new(1, -8, 1, 0)
-    lbl.Position = UDim2.new(0, 4, 0, 0)
-    lbl.BackgroundTransparency = 1
-    lbl.Font = Enum.Font.Code
-    lbl.TextSize = 9
-    lbl.TextColor3 = Color3.fromRGB(230, 238, 248)
-    lbl.TextXAlignment = Enum.TextXAlignment.Left
-    lbl.RichText = true
-    lbl.ZIndex = 51
-
-    ESPHudRows[idx] = { frame = row, label = lbl, lastText = "" }
+local row = Instance.new("Frame", espHUDScroll)
+row.Name = "ESPRow_" .. idx
+row.Size = UDim2.new(1, 0, 0, 20)
+row.BackgroundColor3 = (idx % 2 == 1) and Color3.fromRGB(20, 23, 30) or Color3.fromRGB(16, 18, 24)
+row.BorderSizePixel = 0
+row.Visible = false
+row.LayoutOrder = idx
+row.ZIndex = 50
+Instance.new("UICorner", row).CornerRadius = UDim.new(0, 4)
+local lbl = Instance.new("TextLabel", row)
+lbl.Size = UDim2.new(1, -8, 1, 0)
+lbl.Position = UDim2.new(0, 4, 0, 0)
+lbl.BackgroundTransparency = 1
+lbl.Font = Enum.Font.Code
+lbl.TextSize = 9
+lbl.TextColor3 = Color3.fromRGB(230, 238, 248)
+lbl.TextXAlignment = Enum.TextXAlignment.Left
+lbl.RichText = true
+lbl.ZIndex = 51
+ESPHudRows[idx] = { frame = row, label = lbl, lastText = "" }
 end
-
 local lastESPHudTick = 0
 local lastESPHudTitle = ""
-
--- Умный определитель команды и роли игрока с индивидуальной расцветкой
 local SmartRolePalette = {
-    Color3.fromRGB(239, 68, 68),   -- Ярко-красный
-    Color3.fromRGB(59, 130, 246),  -- Синий
-    Color3.fromRGB(34, 197, 94),   -- Изумрудный
-    Color3.fromRGB(249, 115, 22),  -- Оранжевый
-    Color3.fromRGB(168, 85, 247),  -- Фиолетовый
-    Color3.fromRGB(236, 72, 153),  -- Розовый
-    Color3.fromRGB(250, 204, 21),  -- Золотой
-    Color3.fromRGB(20, 184, 166),  -- Бирюзовый
-    Color3.fromRGB(132, 204, 22),  -- Лаймовый
-    Color3.fromRGB(244, 63, 94),   -- Малиновый
-    Color3.fromRGB(99, 102, 241),  -- Индиго
-    Color3.fromRGB(6, 182, 212),   -- Циан
-    Color3.fromRGB(217, 70, 239),  -- Маджента
-    Color3.fromRGB(245, 158, 11),  -- Янтарный
-    Color3.fromRGB(16, 185, 129),  -- Мятный
-    Color3.fromRGB(14, 165, 233)   -- Небесный
+Color3.fromRGB(239, 68, 68),
+Color3.fromRGB(59, 130, 246),
+Color3.fromRGB(34, 197, 94),
+Color3.fromRGB(249, 115, 22),
+Color3.fromRGB(168, 85, 247),
+Color3.fromRGB(236, 72, 153),
+Color3.fromRGB(250, 204, 21),
+Color3.fromRGB(20, 184, 166),
+Color3.fromRGB(132, 204, 22),
+Color3.fromRGB(244, 63, 94),
+Color3.fromRGB(99, 102, 241),
+Color3.fromRGB(6, 182, 212),
+Color3.fromRGB(217, 70, 239),
+Color3.fromRGB(245, 158, 11),
+Color3.fromRGB(16, 185, 129),
+Color3.fromRGB(14, 165, 233)
 }
-
 local function color3ToHex(col)
-    local r = math.clamp(math.floor(col.R * 255 + 0.5), 0, 255)
-    local g = math.clamp(math.floor(col.G * 255 + 0.5), 0, 255)
-    local b = math.clamp(math.floor(col.B * 255 + 0.5), 0, 255)
-    return string.format("#%02X%02X%02X", r, g, b)
+local r = math.clamp(math.floor(col.R * 255 + 0.5), 0, 255)
+local g = math.clamp(math.floor(col.G * 255 + 0.5), 0, 255)
+local b = math.clamp(math.floor(col.B * 255 + 0.5), 0, 255)
+return string.format("#%02X%02X%02X", r, g, b)
 end
-
 local function hashStringToPaletteColor(str)
-    local h = 5381
-    for i = 1, #str do
-        h = ((h * 33) + string.byte(str, i)) % 104729
-    end
-    return SmartRolePalette[(h % #SmartRolePalette) + 1]
+local h = 5381
+for i = 1, #str do
+h = ((h * 33) + string.byte(str, i)) % 104729
 end
-
+return SmartRolePalette[(h % #SmartRolePalette) + 1]
+end
 local function boostTeamColorIfDull(col)
-    local h, s, v = col:ToHSV()
-    if s < 0.25 or v < 0.35 then
-        return nil
-    end
-    return Color3.fromHSV(h, math.max(s, 0.72), math.max(v, 0.88))
+local h, s, v = col:ToHSV()
+if s < 0.25 or v < 0.35 then
+return nil
 end
-
+return Color3.fromHSV(h, math.max(s, 0.72), math.max(v, 0.88))
+end
 local function getKeywordRoleColor(roleNameLower)
-    if roleNameLower:find("murder") or roleNameLower:find("killer") or roleNameLower:find("impostor")
-        or roleNameLower:find("criminal") or roleNameLower:find("terror") or roleNameLower:find("bandit")
-        or roleNameLower:find("mafia") or roleNameLower:find("villain") or roleNameLower:find("traitor")
-        or roleNameLower:find("seeker") or roleNameLower:find("hunter") or roleNameLower:find("slasher")
-        or roleNameLower:find("убийц") or roleNameLower:find("маньяк") or roleNameLower:find("криминал")
-        or roleNameLower:find("бандит") or roleNameLower:find("преступ") or roleNameLower == "red" or roleNameLower:find("red team") then
-        return Color3.fromRGB(239, 68, 68)
-    elseif roleNameLower:find("sheriff") or roleNameLower:find("police") or roleNameLower:find("swat")
-        or roleNameLower:find("cop") or roleNameLower:find("guard") or roleNameLower:find("security")
-        or roleNameLower:find("detective") or roleNameLower:find("marshal") or roleNameLower:find("fbi")
-        or roleNameLower:find("counter") or roleNameLower:find("шериф") or roleNameLower:find("полиц")
-        or roleNameLower:find("спецназ") or roleNameLower:find("охран") or roleNameLower == "blue" or roleNameLower:find("blue team") then
-        return Color3.fromRGB(59, 130, 246)
-    elseif roleNameLower:find("innocent") or roleNameLower:find("civilian") or roleNameLower:find("citizen")
-        or roleNameLower:find("survivor") or roleNameLower:find("crew") or roleNameLower:find("bystander")
-        or roleNameLower:find("hider") or roleNameLower:find("peace") or roleNameLower:find("мирн")
-        or roleNameLower:find("граждан") or roleNameLower:find("выжив") or roleNameLower == "green" or roleNameLower:find("green team") then
-        return Color3.fromRGB(34, 197, 94)
-    elseif roleNameLower:find("prison") or roleNameLower:find("inmate") or roleNameLower:find("fugitive")
-        or roleNameLower:find("suspect") or roleNameLower:find("заключ") or roleNameLower == "orange" or roleNameLower:find("orange team") then
-        return Color3.fromRGB(249, 115, 22)
-    elseif roleNameLower:find("medic") or roleNameLower:find("doctor") or roleNameLower:find("ems")
-        or roleNameLower:find("paramedic") or roleNameLower:find("nurse") or roleNameLower:find("медик")
-        or roleNameLower:find("врач") or roleNameLower == "pink" then
-        return Color3.fromRGB(236, 72, 153)
-    elseif roleNameLower:find("hero") or roleNameLower:find("vip") or roleNameLower:find("boss")
-        or roleNameLower:find("leader") or roleNameLower:find("king") or roleNameLower:find("герой")
-        or roleNameLower == "yellow" or roleNameLower:find("yellow team") then
-        return Color3.fromRGB(250, 204, 21)
-    elseif roleNameLower:find("zombie") or roleNameLower:find("infected") or roleNameLower:find("monster")
-        or roleNameLower:find("mutant") or roleNameLower:find("ghost") or roleNameLower:find("alien")
-        or roleNameLower:find("зомби") or roleNameLower:find("монстр") or roleNameLower == "purple" then
-        return Color3.fromRGB(168, 85, 247)
-    end
-    return nil
+if roleNameLower:find("murder") or roleNameLower:find("killer") or roleNameLower:find("impostor")
+or roleNameLower:find("criminal") or roleNameLower:find("terror") or roleNameLower:find("bandit")
+or roleNameLower:find("mafia") or roleNameLower:find("villain") or roleNameLower:find("traitor")
+or roleNameLower:find("seeker") or roleNameLower:find("hunter") or roleNameLower:find("slasher")
+or roleNameLower:find("убийц") or roleNameLower:find("маньяк") or roleNameLower:find("криминал")
+or roleNameLower:find("бандит") or roleNameLower:find("преступ") or roleNameLower == "red" or roleNameLower:find("red team") then
+return Color3.fromRGB(239, 68, 68)
+elseif roleNameLower:find("sheriff") or roleNameLower:find("police") or roleNameLower:find("swat")
+or roleNameLower:find("cop") or roleNameLower:find("guard") or roleNameLower:find("security")
+or roleNameLower:find("detective") or roleNameLower:find("marshal") or roleNameLower:find("fbi")
+or roleNameLower:find("counter") or roleNameLower:find("шериф") or roleNameLower:find("полиц")
+or roleNameLower:find("спецназ") or roleNameLower:find("охран") or roleNameLower == "blue" or roleNameLower:find("blue team") then
+return Color3.fromRGB(59, 130, 246)
+elseif roleNameLower:find("innocent") or roleNameLower:find("civilian") or roleNameLower:find("citizen")
+or roleNameLower:find("survivor") or roleNameLower:find("crew") or roleNameLower:find("bystander")
+or roleNameLower:find("hider") or roleNameLower:find("peace") or roleNameLower:find("мирн")
+or roleNameLower:find("граждан") or roleNameLower:find("выжив") or roleNameLower == "green" or roleNameLower:find("green team") then
+return Color3.fromRGB(34, 197, 94)
+elseif roleNameLower:find("prison") or roleNameLower:find("inmate") or roleNameLower:find("fugitive")
+or roleNameLower:find("suspect") or roleNameLower:find("заключ") or roleNameLower == "orange" or roleNameLower:find("orange team") then
+return Color3.fromRGB(249, 115, 22)
+elseif roleNameLower:find("medic") or roleNameLower:find("doctor") or roleNameLower:find("ems")
+or roleNameLower:find("paramedic") or roleNameLower:find("nurse") or roleNameLower:find("медик")
+or roleNameLower:find("врач") or roleNameLower == "pink" then
+return Color3.fromRGB(236, 72, 153)
+elseif roleNameLower:find("hero") or roleNameLower:find("vip") or roleNameLower:find("boss")
+or roleNameLower:find("leader") or roleNameLower:find("king") or roleNameLower:find("герой")
+or roleNameLower == "yellow" or roleNameLower:find("yellow team") then
+return Color3.fromRGB(250, 204, 21)
+elseif roleNameLower:find("zombie") or roleNameLower:find("infected") or roleNameLower:find("monster")
+or roleNameLower:find("mutant") or roleNameLower:find("ghost") or roleNameLower:find("alien")
+or roleNameLower:find("зомби") or roleNameLower:find("монстр") or roleNameLower == "purple" then
+return Color3.fromRGB(168, 85, 247)
 end
-
+return nil
+end
 local RoleAttrCandidates = {"Role", "role", "Team", "team", "Faction", "faction", "Class", "class", "Job", "job", "Side", "side", "Alignment", "Group"}
-
 local function detectPlayerRoleAndTeam(player, char)
-    local teamName = (player.Team and player.Team.Name ~= "") and player.Team.Name or nil
-    local roleName = nil
-
-    -- 1. Проверка атрибутов на Player и Character
-    for _, attrKey in ipairs(RoleAttrCandidates) do
-        local v = player:GetAttribute(attrKey)
-        if type(v) == "string" and v ~= "" and v ~= "None" then
-            roleName = v
-            break
-        end
-        if char then
-            local cv = char:GetAttribute(attrKey)
-            if type(cv) == "string" and cv ~= "" and cv ~= "None" then
-                roleName = cv
-                break
-            end
-        end
-    end
-
-    -- 2. Проверка StringValue / leaderstats внутри Player и Character
-    if not roleName then
-        local containers = {player, player:FindFirstChild("leaderstats"), char}
-        for _, cont in ipairs(containers) do
-            if cont then
-                for _, attrKey in ipairs(RoleAttrCandidates) do
-                    local valObj = cont:FindFirstChild(attrKey)
-                    if valObj and valObj:IsA("StringValue") and valObj.Value ~= "" and valObj.Value ~= "None" then
-                        roleName = valObj.Value
-                        break
-                    end
-                end
-                if roleName then break end
-            end
-        end
-    end
-
-    -- 3. Эвристика по предметам в руках / рюкзаке (если нет явной роли и команды, либо для уточнения)
-    local inferredToolRole = nil
-    local hasKnife, hasGun, hasCuffs, hasKeycard, hasMedkit = false, false, false, false, false
-    local function scanTools(container)
-        if not container then return end
-        for _, item in ipairs(container:GetChildren()) do
-            if item:IsA("Tool") then
-                local nl = item.Name:lower()
-                if nl:find("knife") or nl:find("dagger") or nl:find("machete") or nl:find("scythe") or nl:find("нож") then
-                    hasKnife = true
-                elseif nl:find("gun") or nl:find("revolver") or nl:find("pistol") or nl:find("taser") or nl:find("glock") or nl:find("пистолет") then
-                    hasGun = true
-                elseif nl:find("handcuff") or nl:find("cuff") or nl:find("baton") or nl:find("наруч") then
-                    hasCuffs = true
-                elseif nl:find("keycard") or nl:find("crowbar") or nl:find("lockpick") or nl:find("отмыч") then
-                    hasKeycard = true
-                elseif nl:find("medkit") or nl:find("bandage") or nl:find("heal") or nl:find("аптеч") then
-                    hasMedkit = true
-                end
-            end
-        end
-    end
-    scanTools(char)
-    scanTools(player:FindFirstChild("Backpack"))
-
-    if hasKnife then
-        inferredToolRole = "Murderer"
-    elseif hasCuffs then
-        inferredToolRole = "Police"
-    elseif hasGun and (Config.ActiveGameMode == "MurderMystery2" or not teamName) then
-        inferredToolRole = "Sheriff"
-    elseif hasKeycard and not teamName then
-        inferredToolRole = "Criminal"
-    elseif hasMedkit and not teamName then
-        inferredToolRole = "Medic"
-    end
-
-    -- Формируем итоговое название команды / роли
-    local displayGroup = nil
-    if teamName and roleName and teamName:lower() ~= roleName:lower() then
-        displayGroup = teamName .. " • " .. roleName
-    elseif roleName then
-        displayGroup = roleName
-    elseif teamName then
-        if inferredToolRole and (teamName:lower() == "neutral" or teamName:lower() == "players" or teamName:lower() == "lobby") then
-            displayGroup = inferredToolRole
-        else
-            displayGroup = teamName
-        end
-    elseif inferredToolRole then
-        displayGroup = inferredToolRole
-    else
-        displayGroup = (Config.Language == "EN") and "Neutral" or "Без команды"
-    end
-
-    -- Вычисляем цвет для этой команды / роли
-    local isAlly = (LocalPlayer.Team ~= nil and player.Team == LocalPlayer.Team)
-    local mode = Config.ESPColorMode or "Smart Role & Team"
-    local finalColor
-
-    if mode == "Ally / Enemy" then
-        finalColor = isAlly and Color3.fromRGB(90, 235, 130) or Config.ThemeColor
-    elseif mode == "Team Color Only" then
-        if player.Team then
-            finalColor = boostTeamColorIfDull(player.TeamColor.Color) or hashStringToPaletteColor(player.Team.Name)
-        else
-            finalColor = hashStringToPaletteColor(displayGroup)
-        end
-    else
-        -- Smart Role & Team: приоритет ключевым ролям -> яркому TeamColor -> уникальному цвету из палитры по имени роли/команды
-        local keySrc = ((roleName or "") .. " " .. (inferredToolRole or "") .. " " .. (teamName or "")):lower()
-        local kwColor = getKeywordRoleColor(keySrc)
-        if kwColor then
-            finalColor = kwColor
-        elseif player.Team and player.Team.Name:lower() ~= "neutral" then
-            local boosted = boostTeamColorIfDull(player.TeamColor.Color)
-            finalColor = boosted or hashStringToPaletteColor(player.Team.Name)
-        else
-            finalColor = hashStringToPaletteColor(displayGroup)
-        end
-    end
-
-    return displayGroup, finalColor, color3ToHex(finalColor), isAlly
+local teamName = (player.Team and player.Team.Name ~= "") and player.Team.Name or nil
+local roleName = nil
+for _, attrKey in ipairs(RoleAttrCandidates) do
+local v = player:GetAttribute(attrKey)
+if type(v) == "string" and v ~= "" and v ~= "None" then
+roleName = v
+break
 end
-
+if char then
+local cv = char:GetAttribute(attrKey)
+if type(cv) == "string" and cv ~= "" and cv ~= "None" then
+roleName = cv
+break
+end
+end
+end
+if not roleName then
+local containers = {player, player:FindFirstChild("leaderstats"), char}
+for _, cont in ipairs(containers) do
+if cont then
+for _, attrKey in ipairs(RoleAttrCandidates) do
+local valObj = cont:FindFirstChild(attrKey)
+if valObj and valObj:IsA("StringValue") and valObj.Value ~= "" and valObj.Value ~= "None" then
+roleName = valObj.Value
+break
+end
+end
+if roleName then break end
+end
+end
+end
+local inferredToolRole = nil
+local hasKnife, hasGun, hasCuffs, hasKeycard, hasMedkit = false, false, false, false, false
+local function scanTools(container)
+if not container then return end
+for _, item in ipairs(container:GetChildren()) do
+if item:IsA("Tool") then
+local nl = item.Name:lower()
+if nl:find("knife") or nl:find("dagger") or nl:find("machete") or nl:find("scythe") or nl:find("нож") then
+hasKnife = true
+elseif nl:find("gun") or nl:find("revolver") or nl:find("pistol") or nl:find("taser") or nl:find("glock") or nl:find("пистолет") then
+hasGun = true
+elseif nl:find("handcuff") or nl:find("cuff") or nl:find("baton") or nl:find("наруч") then
+hasCuffs = true
+elseif nl:find("keycard") or nl:find("crowbar") or nl:find("lockpick") or nl:find("отмыч") then
+hasKeycard = true
+elseif nl:find("medkit") or nl:find("bandage") or nl:find("heal") or nl:find("аптеч") then
+hasMedkit = true
+end
+end
+end
+end
+scanTools(char)
+scanTools(player:FindFirstChild("Backpack"))
+if hasKnife then
+inferredToolRole = "Murderer"
+elseif hasCuffs then
+inferredToolRole = "Police"
+elseif hasGun and (Config.ActiveGameMode == "MurderMystery2" or not teamName) then
+inferredToolRole = "Sheriff"
+elseif hasKeycard and not teamName then
+inferredToolRole = "Criminal"
+elseif hasMedkit and not teamName then
+inferredToolRole = "Medic"
+end
+local displayGroup = nil
+if teamName and roleName and teamName:lower() ~= roleName:lower() then
+displayGroup = teamName .. " • " .. roleName
+elseif roleName then
+displayGroup = roleName
+elseif teamName then
+if inferredToolRole and (teamName:lower() == "neutral" or teamName:lower() == "players" or teamName:lower() == "lobby") then
+displayGroup = inferredToolRole
+else
+displayGroup = teamName
+end
+elseif inferredToolRole then
+displayGroup = inferredToolRole
+else
+displayGroup = (Config.Language == "EN") and "Neutral" or "Без команды"
+end
+local isAlly = (LocalPlayer.Team ~= nil and player.Team == LocalPlayer.Team)
+local mode = Config.ESPColorMode or "Smart Role & Team"
+local finalColor
+if mode == "Ally / Enemy" then
+finalColor = isAlly and Color3.fromRGB(90, 235, 130) or Config.ThemeColor
+elseif mode == "Team Color Only" then
+if player.Team then
+finalColor = boostTeamColorIfDull(player.TeamColor.Color) or hashStringToPaletteColor(player.Team.Name)
+else
+finalColor = hashStringToPaletteColor(displayGroup)
+end
+else
+local keySrc = ((roleName or "") .. " " .. (inferredToolRole or "") .. " " .. (teamName or "")):lower()
+local kwColor = getKeywordRoleColor(keySrc)
+if kwColor then
+finalColor = kwColor
+elseif player.Team and player.Team.Name:lower() ~= "neutral" then
+local boosted = boostTeamColorIfDull(player.TeamColor.Color)
+finalColor = boosted or hashStringToPaletteColor(player.Team.Name)
+else
+finalColor = hashStringToPaletteColor(displayGroup)
+end
+end
+return displayGroup, finalColor, color3ToHex(finalColor), isAlly
+end
 local PlayerESPRegistry = {}
 local LastKnownPlayerPositions = {}
 local SpectatingPlayer = nil
-
 local function stopSpectatingPlayer()
-    SpectatingPlayer = nil
-    local cam = Svc.Workspace.CurrentCamera
-    local char = getCharacter(LocalPlayer)
-    local hum = char and char:FindFirstChildOfClass("Humanoid")
-    if cam and hum then
-        cam.CameraSubject = hum
-    end
+SpectatingPlayer = nil
+local cam = Svc.Workspace.CurrentCamera
+local char = getCharacter(LocalPlayer)
+local hum = char and char:FindFirstChildOfClass("Humanoid")
+if cam and hum then
+cam.CameraSubject = hum
 end
-
+end
 local function toggleSpectatePlayer(targetPlr)
-    if SpectatingPlayer == targetPlr then
-        stopSpectatingPlayer()
-        return
-    end
-    local char = getCharacter(targetPlr)
-    local hum = char and char:FindFirstChildOfClass("Humanoid")
-    local cam = Svc.Workspace.CurrentCamera
-    if cam and hum then
-        SpectatingPlayer = targetPlr
-        cam.CameraSubject = hum
-        game:GetService("StarterGui"):SetCore("SendNotification", {
-            Title = "KRESTIK SPECTATE",
-            Text = "Наблюдение за " .. targetPlr.DisplayName .. " (нажми ещё раз для возврата)",
-            Duration = 3
-        })
-    end
+if SpectatingPlayer == targetPlr then
+stopSpectatingPlayer()
+return
 end
-
+local char = getCharacter(targetPlr)
+local hum = char and char:FindFirstChildOfClass("Humanoid")
+local cam = Svc.Workspace.CurrentCamera
+if cam and hum then
+SpectatingPlayer = targetPlr
+cam.CameraSubject = hum
+game:GetService("StarterGui"):SetCore("SendNotification", {
+Title = "KRESTIK SPECTATE",
+Text = "Наблюдение за " .. targetPlr.DisplayName .. " (нажми ещё раз для возврата)",
+Duration = 3
+})
+end
+end
 local function resolvePlayerWorldPosition(player)
-    local char = getCharacter(player)
-    if char then
-        local root = char:FindFirstChild("HumanoidRootPart") or char.PrimaryPart or char:FindFirstChildWhichIsA("BasePart")
-        if root then
-            LastKnownPlayerPositions[player] = root.Position
-            return root.Position, char, root, false
-        end
-    end
-
-    local attrPos = player:GetAttribute("Position") or player:GetAttribute("LastPosition") or player:GetAttribute("Pos")
-    if typeof(attrPos) == "Vector3" then
-        LastKnownPlayerPositions[player] = attrPos
-        return attrPos, nil, nil, true
-    end
-
-    if Config.ESPStreamBypass and LastKnownPlayerPositions[player] then
-        return LastKnownPlayerPositions[player], nil, nil, true
-    end
-    return nil, nil, nil, false
+local char = getCharacter(player)
+if char then
+local root = char:FindFirstChild("HumanoidRootPart") or char.PrimaryPart or char:FindFirstChildWhichIsA("BasePart")
+if root then
+LastKnownPlayerPositions[player] = root.Position
+return root.Position, char, root, false
 end
-
+end
+local attrPos = player:GetAttribute("Position") or player:GetAttribute("LastPosition") or player:GetAttribute("Pos")
+if typeof(attrPos) == "Vector3" then
+LastKnownPlayerPositions[player] = attrPos
+return attrPos, nil, nil, true
+end
+if Config.ESPStreamBypass and LastKnownPlayerPositions[player] then
+return LastKnownPlayerPositions[player], nil, nil, true
+end
+return nil, nil, nil, false
+end
 local function destroyPlayerESP(player)
-    local entry = PlayerESPRegistry[player]
-    if entry then
-        pcall(function()
-            if entry.hl then entry.hl:Destroy() end
-            if entry.bb then entry.bb:Destroy() end
-            if entry.box then entry.box:Destroy() end
-            if entry.line then entry.line:Destroy() end
-            if entry.skelLine1 then entry.skelLine1:Destroy() end
-            if entry.skelLine2 then entry.skelLine2:Destroy() end
-            if entry.streamAnchor then entry.streamAnchor:Destroy() end
-        end)
-        PlayerESPRegistry[player] = nil
-    end
+local entry = PlayerESPRegistry[player]
+if entry then
+pcall(function()
+if entry.hl then entry.hl:Destroy() end
+if entry.bb then entry.bb:Destroy() end
+if entry.box then entry.box:Destroy() end
+if entry.line then entry.line:Destroy() end
+if entry.skelLine1 then entry.skelLine1:Destroy() end
+if entry.skelLine2 then entry.skelLine2:Destroy() end
+if entry.streamAnchor then entry.streamAnchor:Destroy() end
+end)
+PlayerESPRegistry[player] = nil
 end
-
+end
 local function ensurePlayerESP(player)
-    if player == LocalPlayer then return nil end
-    local existing = PlayerESPRegistry[player]
-    if existing and existing.bb and existing.bb.Parent then
-        return existing
-    end
-
-    destroyPlayerESP(player)
-
-    local streamAnchor = markStealthInstance(Instance.new("Part"))
-    streamAnchor.Name = generateNativeStealthName("StreamBeacon_")
-    streamAnchor.Size = Vector3.new(1, 1, 1)
-    streamAnchor.Anchored = true
-    streamAnchor.CanCollide = false
-    streamAnchor.CanQuery = false
-    streamAnchor.CanTouch = false
-    streamAnchor.Transparency = 1
-    streamAnchor.Parent = EspContainer
-
-    local hl = Instance.new("Highlight")
-    hl.Name = "PlayerESP_HL"
-    hl.FillColor = Config.ThemeColor
-    hl.OutlineColor = Color3.fromRGB(255, 255, 255)
-    hl.FillTransparency = 0.5
-    hl.OutlineTransparency = 0.1
-    hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-    hl.Enabled = false
-    hl.Parent = EspContainer
-
-    local bb = Instance.new("BillboardGui")
-    bb.Name = "PlayerESP_Tag"
-    bb.Adornee = streamAnchor
-    bb.Size = UDim2.new(0, 200, 0, 42)
-    bb.StudsOffset = Vector3.new(0, 3.0, 0)
-    bb.AlwaysOnTop = true
-    bb.MaxDistance = math.huge
-    bb.Enabled = false
-    bb.Parent = EspContainer
-
-    local label = Instance.new("TextLabel", bb)
-    label.Name = "Label"
-    label.Size = UDim2.new(1, 0, 1, 0)
-    label.BackgroundTransparency = 1
-    label.TextColor3 = Color3.fromRGB(255, 255, 255)
-    label.Font = Enum.Font.GothamBold
-    label.TextSize = 10
-    label.TextStrokeTransparency = 0.15
-    label.TextStrokeColor3 = Color3.fromRGB(12, 12, 16)
-    label.RichText = true
-
-    local box = Instance.new("SelectionBox")
-    box.Name = "PlayerESP_Box"
-    box.Color3 = Config.ThemeColor
-    box.LineThickness = 0.04
-    box.SurfaceTransparency = 0.88
-    box.SurfaceColor3 = Config.ThemeColor
-    box.Visible = false
-    box.Parent = EspContainer
-
-    local line = Instance.new("LineHandleAdornment")
-    line.Name = "PlayerESP_Line"
-    line.Adornee = Svc.Workspace.Terrain
-    line.Color3 = Config.ThemeColor
-    line.Thickness = 1.2
-    line.AlwaysOnTop = true
-    line.Visible = false
-    line.Parent = EspContainer
-
-    local skelLine1 = Instance.new("LineHandleAdornment")
-    skelLine1.Name = "PlayerESP_Skel1"
-    skelLine1.Adornee = Svc.Workspace.Terrain
-    skelLine1.Color3 = Color3.fromRGB(255, 255, 255)
-    skelLine1.Thickness = 1.6
-    skelLine1.AlwaysOnTop = true
-    skelLine1.Visible = false
-    skelLine1.Parent = EspContainer
-
-    local skelLine2 = Instance.new("LineHandleAdornment")
-    skelLine2.Name = "PlayerESP_Skel2"
-    skelLine2.Adornee = Svc.Workspace.Terrain
-    skelLine2.Color3 = Color3.fromRGB(255, 255, 255)
-    skelLine2.Thickness = 1.6
-    skelLine2.AlwaysOnTop = true
-    skelLine2.Visible = false
-    skelLine2.Parent = EspContainer
-
-    local entry = {
-        player = player,
-        char = nil,
-        root = nil,
-        head = nil,
-        hum = nil,
-        streamAnchor = streamAnchor,
-        hl = hl,
-        bb = bb,
-        label = label,
-        box = box,
-        line = line,
-        skelLine1 = skelLine1,
-        skelLine2 = skelLine2,
-        lastText = "",
-        activeDist = math.huge,
-        activePos = nil,
-        isVisibleNow = false
-    }
-    PlayerESPRegistry[player] = entry
-    return entry
+if player == LocalPlayer then return nil end
+local existing = PlayerESPRegistry[player]
+if existing and existing.bb and existing.bb.Parent then
+return existing
 end
-
+destroyPlayerESP(player)
+local streamAnchor = markStealthInstance(Instance.new("Part"))
+streamAnchor.Name = generateNativeStealthName("StreamBeacon_")
+streamAnchor.Size = Vector3.new(1, 1, 1)
+streamAnchor.Anchored = true
+streamAnchor.CanCollide = false
+streamAnchor.CanQuery = false
+streamAnchor.CanTouch = false
+streamAnchor.Transparency = 1
+streamAnchor.Parent = EspContainer
+local hl = Instance.new("Highlight")
+hl.Name = "PlayerESP_HL"
+hl.FillColor = Config.ThemeColor
+hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+hl.FillTransparency = 0.5
+hl.OutlineTransparency = 0.1
+hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+hl.Enabled = false
+hl.Parent = EspContainer
+local bb = Instance.new("BillboardGui")
+bb.Name = "PlayerESP_Tag"
+bb.Adornee = streamAnchor
+bb.Size = UDim2.new(0, 200, 0, 42)
+bb.StudsOffset = Vector3.new(0, 3.0, 0)
+bb.AlwaysOnTop = true
+bb.MaxDistance = math.huge
+bb.Enabled = false
+bb.Parent = EspContainer
+local label = Instance.new("TextLabel", bb)
+label.Name = "Label"
+label.Size = UDim2.new(1, 0, 1, 0)
+label.BackgroundTransparency = 1
+label.TextColor3 = Color3.fromRGB(255, 255, 255)
+label.Font = Enum.Font.GothamBold
+label.TextSize = 10
+label.TextStrokeTransparency = 0.15
+label.TextStrokeColor3 = Color3.fromRGB(12, 12, 16)
+label.RichText = true
+local box = Instance.new("SelectionBox")
+box.Name = "PlayerESP_Box"
+box.Color3 = Config.ThemeColor
+box.LineThickness = 0.04
+box.SurfaceTransparency = 0.88
+box.SurfaceColor3 = Config.ThemeColor
+box.Visible = false
+box.Parent = EspContainer
+local line = Instance.new("LineHandleAdornment")
+line.Name = "PlayerESP_Line"
+line.Adornee = Svc.Workspace.Terrain
+line.Color3 = Config.ThemeColor
+line.Thickness = 1.2
+line.AlwaysOnTop = true
+line.Visible = false
+line.Parent = EspContainer
+local skelLine1 = Instance.new("LineHandleAdornment")
+skelLine1.Name = "PlayerESP_Skel1"
+skelLine1.Adornee = Svc.Workspace.Terrain
+skelLine1.Color3 = Color3.fromRGB(255, 255, 255)
+skelLine1.Thickness = 1.6
+skelLine1.AlwaysOnTop = true
+skelLine1.Visible = false
+skelLine1.Parent = EspContainer
+local skelLine2 = Instance.new("LineHandleAdornment")
+skelLine2.Name = "PlayerESP_Skel2"
+skelLine2.Adornee = Svc.Workspace.Terrain
+skelLine2.Color3 = Color3.fromRGB(255, 255, 255)
+skelLine2.Thickness = 1.6
+skelLine2.AlwaysOnTop = true
+skelLine2.Visible = false
+skelLine2.Parent = EspContainer
+local entry = {
+player = player,
+char = nil,
+root = nil,
+head = nil,
+hum = nil,
+streamAnchor = streamAnchor,
+hl = hl,
+bb = bb,
+label = label,
+box = box,
+line = line,
+skelLine1 = skelLine1,
+skelLine2 = skelLine2,
+lastText = "",
+activeDist = math.huge,
+activePos = nil,
+isVisibleNow = false
+}
+PlayerESPRegistry[player] = entry
+return entry
+end
 for _, p in ipairs(Svc.Players:GetPlayers()) do
-    if p ~= LocalPlayer then
-        ensurePlayerESP(p)
-    end
+if p ~= LocalPlayer then
+ensurePlayerESP(p)
+end
 end
 table.insert(connections, Svc.Players.PlayerAdded:Connect(function(p)
-    if p ~= LocalPlayer then
-        ensurePlayerESP(p)
-    end
+if p ~= LocalPlayer then
+ensurePlayerESP(p)
+end
 end))
 table.insert(connections, Svc.Players.PlayerRemoving:Connect(function(p)
-    LastKnownPlayerPositions[p] = nil
-    if SpectatingPlayer == p then
-        stopSpectatingPlayer()
-    end
-    destroyPlayerESP(p)
-end))
-
-table.insert(threads, task.spawn(function()
-    local streamIdx = 1
-    while running do
-        task.wait(1.2)
-        if Config.ESPStreamBypass and (Config.ESPOn or Config.ESPTagsOn or Config.ESPTracers) and LocalPlayer.RequestStreamAroundAsync then
-            local allPlrs = Svc.Players:GetPlayers()
-            if #allPlrs > 1 then
-                streamIdx = (streamIdx % #allPlrs) + 1
-                local targetP = allPlrs[streamIdx]
-                if targetP and targetP ~= LocalPlayer then
-                    local knownPos = LastKnownPlayerPositions[targetP]
-                    if knownPos then
-                        pcall(function()
-                            LocalPlayer:RequestStreamAroundAsync(knownPos)
-                        end)
-                    end
-                end
-            end
-        end
-    end
-end))
-
-table.insert(threads, task.spawn(function()
-    while running do
-        task.wait(0.16)
-
-        if Config.Fullbright or Config.WorldVisualsOn then
-            pcall(function()
-                if Config.Fullbright then
-                    Svc.Lighting.Brightness = 2
-                    Svc.Lighting.ClockTime = 14
-                    Svc.Lighting.FogEnd = 100000
-                    Svc.Lighting.GlobalShadows = false
-                    Svc.Lighting.Ambient = Color3.fromRGB(190, 195, 210)
-                end
-                if Config.WorldVisualsOn then
-                    Svc.Lighting.ClockTime = Config.WorldTime or 14
-                    if Config.NoFogBlur then
-                        Svc.Lighting.FogEnd = 100000
-                        for _, eff in ipairs(Svc.Lighting:GetChildren()) do
-                            if eff:IsA("Atmosphere") then
-                                eff.Density = 0
-                            elseif eff:IsA("BlurEffect") or eff:IsA("DepthOfFieldEffect") then
-                                eff.Enabled = false
-                            end
-                        end
-                    end
-                    local amb = Config.WorldAmbient
-                    if amb == "Crimson Night" then
-                        Svc.Lighting.Ambient = Color3.fromRGB(165, 55, 70)
-                        Svc.Lighting.OutdoorAmbient = Color3.fromRGB(120, 40, 55)
-                    elseif amb == "Cyber Cyan" then
-                        Svc.Lighting.Ambient = Color3.fromRGB(55, 155, 195)
-                        Svc.Lighting.OutdoorAmbient = Color3.fromRGB(45, 120, 165)
-                    elseif amb == "Bright Day" then
-                        Svc.Lighting.Brightness = 2.4
-                        Svc.Lighting.Ambient = Color3.fromRGB(205, 210, 220)
-                    end
-                end
-            end)
-        end
-
-        local anyESPEnabled = Config.ESPOn or Config.ESPTagsOn or Config.ESPBoxesOn or Config.ESPTracers or Config.ESPSkeletonOn
-        local myChar = getCharacter(LocalPlayer)
-        local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
-
-        local visibleCandidates = {}
-
-        for _, player in ipairs(Svc.Players:GetPlayers()) do
-            if player ~= LocalPlayer then
-                local entry = PlayerESPRegistry[player] or ensurePlayerESP(player)
-                if entry then
-                    local worldPos, char, root, isStreamedOut = resolvePlayerWorldPosition(player)
-                    if not anyESPEnabled or not myRoot or not worldPos then
-                        entry.isVisibleNow = false
-                        entry.hl.Enabled = false
-                        entry.bb.Enabled = false
-                        entry.box.Visible = false
-                        entry.line.Visible = false
-                        entry.skelLine1.Visible = false
-                        entry.skelLine2.Visible = false
-                    else
-                        local dist = (worldPos - myRoot.Position).Magnitude
-                        local groupLabel, espColor, espHex, isTeam = detectPlayerRoleAndTeam(player, char)
-                        local skip = (Config.ESPTeamCheck and isTeam) or (dist > Config.ESPDistanceLimit)
-
-                        if skip then
-                            entry.isVisibleNow = false
-                            entry.hl.Enabled = false
-                            entry.bb.Enabled = false
-                            entry.box.Visible = false
-                            entry.line.Visible = false
-                            entry.skelLine1.Visible = false
-                            entry.skelLine2.Visible = false
-                        else
-                            entry.isVisibleNow = true
-                            entry.char = char
-                            entry.root = root
-                            entry.activeDist = dist
-                            entry.activePos = worldPos
-                            entry.activeColor = espColor
-
-                            table.insert(visibleCandidates, {
-                                entry = entry,
-                                dist = dist,
-                                char = char,
-                                root = root,
-                                isStreamedOut = isStreamedOut,
-                                espColor = espColor,
-                                espHex = espHex,
-                                groupLabel = groupLabel,
-                                isTeam = isTeam
-                            })
-                        end
-                    end
-                end
-            end
-        end
-
-        table.sort(visibleCandidates, function(a, b)
-            return a.dist < b.dist
-        end)
-
-        local highlightBudgetUsed = 0
-        local MAX_GPU_HIGHLIGHTS = 24
-
-        for _, item in ipairs(visibleCandidates) do
-            local entry = item.entry
-            local char = item.char
-            local root = item.root
-            local espColor = item.espColor
-
-            if char and root and root.Parent then
-                local head = char:FindFirstChild("Head") or root
-                if entry.bb.Adornee ~= head then
-                    entry.bb.Adornee = head
-                end
-            else
-                entry.streamAnchor.Position = item.entry.activePos
-                if entry.bb.Adornee ~= entry.streamAnchor then
-                    entry.bb.Adornee = entry.streamAnchor
-                end
-            end
-
-            if Config.ESPOn and char and char.Parent and highlightBudgetUsed < MAX_GPU_HIGHLIGHTS then
-                highlightBudgetUsed = highlightBudgetUsed + 1
-                if entry.hl.Adornee ~= char then
-                    entry.hl.Adornee = char
-                end
-                entry.hl.Enabled = true
-                if entry.hl.FillColor ~= espColor then
-                    entry.hl.FillColor = espColor
-                end
-                local targetFillTransp = Config.ESPChams and 0.14 or 0.55
-                if entry.hl.FillTransparency ~= targetFillTransp then
-                    entry.hl.FillTransparency = targetFillTransp
-                    entry.hl.OutlineTransparency = Config.ESPChams and 0.35 or 0.1
-                end
-            else
-                entry.hl.Enabled = false
-            end
-
-            if Config.ESPBoxesOn and char and char.Parent and highlightBudgetUsed <= MAX_GPU_HIGHLIGHTS then
-                if entry.box.Adornee ~= char then
-                    entry.box.Adornee = char
-                end
-                entry.box.Visible = true
-                if entry.box.Color3 ~= espColor then
-                    entry.box.Color3 = espColor
-                    entry.box.SurfaceColor3 = espColor
-                end
-            else
-                entry.box.Visible = false
-            end
-
-            entry.bb.Enabled = Config.ESPTagsOn
-            if Config.ESPTagsOn then
-                local hpText = ""
-                local hum = char and char:FindFirstChildOfClass("Humanoid")
-                if Config.ESPShowHP and hum and hum.MaxHealth > 0 then
-                    local hp = math.max(0, math.floor(hum.Health))
-                    local hpRatio = math.clamp(hp / hum.MaxHealth, 0, 1)
-                    local hpHex = hpRatio > 0.6 and "#4ADE80" or (hpRatio > 0.3 and "#FBBF24" or "#F87171")
-                    hpText = string.format(" <font color='%s'>[%d HP]</font>", hpHex, hp)
-                end
-
-                local weaponText = ""
-                if Config.ESPWeaponOn and char then
-                    local tool = char:FindFirstChildOfClass("Tool")
-                    if tool then
-                        weaponText = string.format("\n<font color='#38BDF8'>🔫 %s</font>", tool.Name)
-                    end
-                end
-
-                local streamTag = item.isStreamedOut and " <font color='#FBBF24'>[FAR]</font>" or ""
-                local nameHex = item.espHex or (item.isTeam and "#86EFAC" or "#67E8F9")
-                local teamHeader = ""
-                if Config.ESPShowTeamRole and item.groupLabel and item.groupLabel ~= "" then
-                    teamHeader = string.format("<font color='%s'><b>[%s]</b></font>\n", nameHex, item.groupLabel)
-                end
-                local newText = string.format("%s<font color='%s'>%s</font> [%dm]%s%s%s", teamHeader, nameHex, entry.player.DisplayName, math.floor(item.dist), hpText, streamTag, weaponText)
-                if entry.lastText ~= newText then
-                    entry.lastText = newText
-                    entry.label.Text = newText
-                end
-            end
-        end
-
-        if Config.ESPPlayersHUD and (tick() - lastESPHudTick) >= 0.25 then
-            lastESPHudTick = tick()
-            if not espPlayersHUD.Visible then
-                espPlayersHUD.Visible = true
-            end
-
-            local rowsData = {}
-            for _, player in ipairs(Svc.Players:GetPlayers()) do
-                if player ~= LocalPlayer then
-                    local isTeam = (LocalPlayer.Team ~= nil and player.Team == LocalPlayer.Team)
-                    if not (Config.ESPTeamCheck and isTeam) then
-                        local wPos, char = resolvePlayerWorldPosition(player)
-                        local hum = char and char:FindFirstChildOfClass("Humanoid")
-                        local dist = (myRoot and wPos) and math.floor((wPos - myRoot.Position).Magnitude) or 999999
-                        if dist <= Config.ESPDistanceLimit or not wPos then
-                            local grpLabel, _, grpHex = detectPlayerRoleAndTeam(player, char)
-                            local hp = (hum and hum.Health) and math.max(0, math.floor(hum.Health)) or 0
-                            local maxHp = (hum and hum.MaxHealth and hum.MaxHealth > 0) and math.floor(hum.MaxHealth) or 100
-                            table.insert(rowsData, {
-                                player = player,
-                                name = player.DisplayName,
-                                dist = dist,
-                                hasPos = (myRoot ~= nil and wPos ~= nil),
-                                hp = hp,
-                                maxHp = maxHp,
-                                isTeam = isTeam,
-                                groupLabel = grpLabel,
-                                groupHex = grpHex
-                            })
-                        end
-                    end
-                end
-            end
-
-            table.sort(rowsData, function(a, b)
-                if a.dist ~= b.dist then
-                    return a.dist < b.dist
-                end
-                return a.name < b.name
-            end)
-
-            local shownCount = math.min(#rowsData, 50)
-            local newHudTitle = string.format("ESP РАДАР ИГРОКОВ (%d/50) • Клик=Слежка", shownCount)
-            if lastESPHudTitle ~= newHudTitle then
-                lastESPHudTitle = newHudTitle
-                espHUDTitle.Text = newHudTitle
-            end
-
-            for i = 1, 50 do
-                local slot = ESPHudRows[i]
-                local item = rowsData[i]
-                if item then
-                    slot.boundPlayer = item.player
-                    if not slot.clickBound then
-                        slot.clickBound = true
-                        slot.frame.InputBegan:Connect(function(inp)
-                            if inp.UserInputType == Enum.UserInputType.MouseButton1 and slot.boundPlayer then
-                                playClickSound()
-                                toggleSpectatePlayer(slot.boundPlayer)
-                            end
-                        end)
-                    end
-                    local isSpec = (SpectatingPlayer == item.player)
-                    local nameCol = isSpec and "#FBBF24" or (item.groupHex or (item.isTeam and "#86EFAC" or "#67E8F9"))
-                    local specBadge = isSpec and "👁 " or ""
-                    local teamTag = (Config.ESPShowTeamRole and item.groupLabel) and string.format("<font color='%s'>[%s]</font> ", nameCol, item.groupLabel) or ""
-                    local hpRatio = math.clamp(item.hp / math.max(1, item.maxHp), 0, 1)
-                    local hpCol = (item.hp <= 0) and "#9CA3AF" or (hpRatio > 0.6 and "#4ADE80" or (hpRatio > 0.3 and "#FBBF24" or "#F87171"))
-                    local distStr = item.hasPos and (tostring(item.dist) .. "m") or "?"
-                    local hpStr = (item.hp > 0) and string.format("%d HP", item.hp) or "DEAD"
-                    local rowTxt = string.format(
-                        "<font color='#9CA3AF'>%02d.</font> %s%s<font color='%s'><b>%s</b></font> <font color='#38BDF8'>[%s]</font> <font color='%s'>[%s]</font>",
-                        i, specBadge, teamTag, nameCol, item.name, distStr, hpCol, hpStr
-                    )
-                    if slot.lastText ~= rowTxt then
-                        slot.lastText = rowTxt
-                        slot.label.Text = rowTxt
-                    end
-                    if not slot.frame.Visible then
-                        slot.frame.Visible = true
-                    end
-                else
-                    slot.boundPlayer = nil
-                    if slot.frame.Visible then
-                        slot.frame.Visible = false
-                    end
-                end
-            end
-        elseif not Config.ESPPlayersHUD and espPlayersHUD.Visible then
-            espPlayersHUD.Visible = false
-        end
-    end
-end))
-
-do
-    local chContainer = Instance.new("Frame", gui)
-    chContainer.Name = "KrestikCrosshair"
-    chContainer.AnchorPoint = Vector2.new(0.5, 0.5)
-    chContainer.Position = UDim2.new(0.5, 0, 0.5, 0)
-    chContainer.Size = UDim2.new(0, 40, 0, 40)
-    chContainer.BackgroundTransparency = 1
-    chContainer.Visible = false
-    chContainer.ZIndex = 45
-
-    local chDot = Instance.new("Frame", chContainer)
-    chDot.AnchorPoint = Vector2.new(0.5, 0.5)
-    chDot.Position = UDim2.new(0.5, 0, 0.5, 0)
-    chDot.Size = UDim2.new(0, 2, 0, 2)
-    chDot.BackgroundColor3 = Color3.fromRGB(6, 182, 212)
-    chDot.BorderSizePixel = 0
-
-    local chTop = Instance.new("Frame", chContainer)
-    chTop.AnchorPoint = Vector2.new(0.5, 1)
-    chTop.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-    chTop.BorderSizePixel = 0
-
-    local chBottom = Instance.new("Frame", chContainer)
-    chBottom.AnchorPoint = Vector2.new(0.5, 0)
-    chBottom.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-    chBottom.BorderSizePixel = 0
-
-    local chLeft = Instance.new("Frame", chContainer)
-    chLeft.AnchorPoint = Vector2.new(1, 0.5)
-    chLeft.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-    chLeft.BorderSizePixel = 0
-
-    local chRight = Instance.new("Frame", chContainer)
-    chRight.AnchorPoint = Vector2.new(0, 0.5)
-    chRight.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-    chRight.BorderSizePixel = 0
-
-    table.insert(connections, Svc.RunService.RenderStepped:Connect(function()
-        if not running then return end
-
-        if Config.CameraFOVOn and not Config.FreeCamOn and Svc.Workspace.CurrentCamera then
-            Svc.Workspace.CurrentCamera.FieldOfView = Config.CameraFOVValue or 90
-        end
-
-        chContainer.Visible = Config.CrosshairOn
-        if Config.CrosshairOn then
-            local sz = Config.CrosshairSize or 8
-            local gap = Config.CrosshairGap or 4
-            if Config.CrosshairDynamic then
-                local myChar = getCharacter(LocalPlayer)
-                local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
-                if myRoot then
-                    gap = gap + math.min(12, math.floor(myRoot.AssemblyLinearVelocity.Magnitude * 0.25))
-                end
-            end
-            chTop.Size = UDim2.new(0, 2, 0, sz)
-            chTop.Position = UDim2.new(0.5, 0, 0.5, -gap)
-            chBottom.Size = UDim2.new(0, 2, 0, sz)
-            chBottom.Position = UDim2.new(0.5, 0, 0.5, gap)
-            chLeft.Size = UDim2.new(0, sz, 0, 2)
-            chLeft.Position = UDim2.new(0.5, -gap, 0.5, 0)
-            chRight.Size = UDim2.new(0, sz, 0, 2)
-            chRight.Position = UDim2.new(0.5, gap, 0.5, 0)
-        end
-
-        if not Config.ESPTracers and not Config.ESPSkeletonOn then return end
-        local myChar = getCharacter(LocalPlayer)
-        local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
-        if not myRoot then return end
-
-        for _, entry in pairs(PlayerESPRegistry) do
-            if entry.isVisibleNow and entry.activePos then
-                local activeCol = entry.activeColor or Config.ThemeColor
-                if Config.ESPTracers then
-                    local tPos = (entry.root and entry.root.Parent) and entry.root.Position or entry.activePos
-                    entry.line.Visible = true
-                    if entry.line.Color3 ~= activeCol then
-                        entry.line.Color3 = activeCol
-                    end
-                    entry.line.Length = (tPos - myRoot.Position).Magnitude
-                    entry.line.CFrame = CFrame.new(myRoot.Position - Vector3.new(0, 2.5, 0), tPos)
-                else
-                    entry.line.Visible = false
-                end
-
-                if Config.ESPSkeletonOn and entry.char and entry.char.Parent then
-                    local head = entry.char:FindFirstChild("Head")
-                    local torso = entry.char:FindFirstChild("UpperTorso") or entry.char:FindFirstChild("Torso")
-                    local lArm = entry.char:FindFirstChild("LeftUpperArm") or entry.char:FindFirstChild("Left Arm")
-                    local rArm = entry.char:FindFirstChild("RightUpperArm") or entry.char:FindFirstChild("Right Arm")
-                    if head and torso then
-                        entry.skelLine1.Visible = true
-                        entry.skelLine1.Color3 = activeCol
-                        entry.skelLine1.Length = (head.Position - torso.Position).Magnitude
-                        entry.skelLine1.CFrame = CFrame.new(head.Position, torso.Position)
-                    else
-                        entry.skelLine1.Visible = false
-                    end
-                    if lArm and rArm then
-                        entry.skelLine2.Visible = true
-                        entry.skelLine2.Color3 = activeCol
-                        entry.skelLine2.Length = (lArm.Position - rArm.Position).Magnitude
-                        entry.skelLine2.CFrame = CFrame.new(lArm.Position, rArm.Position)
-                    else
-                        entry.skelLine2.Visible = false
-                    end
-                else
-                    entry.skelLine1.Visible = false
-                    entry.skelLine2.Visible = false
-                end
-            else
-                entry.line.Visible = false
-                entry.skelLine1.Visible = false
-                entry.skelLine2.Visible = false
-            end
-        end
-    end))
+LastKnownPlayerPositions[p] = nil
+if SpectatingPlayer == p then
+stopSpectatingPlayer()
 end
-
--- Teleport Секция
+destroyPlayerESP(p)
+end))
+table.insert(threads, task.spawn(function()
+local streamIdx = 1
+while running do
+task.wait(1.2)
+if Config.ESPStreamBypass and (Config.ESPOn or Config.ESPTagsOn or Config.ESPTracers) and LocalPlayer.RequestStreamAroundAsync then
+local allPlrs = Svc.Players:GetPlayers()
+if #allPlrs > 1 then
+streamIdx = (streamIdx % #allPlrs) + 1
+local targetP = allPlrs[streamIdx]
+if targetP and targetP ~= LocalPlayer then
+local knownPos = LastKnownPlayerPositions[targetP]
+if knownPos then
+pcall(function()
+LocalPlayer:RequestStreamAroundAsync(knownPos)
+end)
+end
+end
+end
+end
+end
+end))
+table.insert(threads, task.spawn(function()
+while running do
+task.wait(0.16)
+if Config.Fullbright or Config.WorldVisualsOn then
+pcall(function()
+if Config.Fullbright then
+Svc.Lighting.Brightness = 2
+Svc.Lighting.ClockTime = 14
+Svc.Lighting.FogEnd = 100000
+Svc.Lighting.GlobalShadows = false
+Svc.Lighting.Ambient = Color3.fromRGB(190, 195, 210)
+end
+if Config.WorldVisualsOn then
+Svc.Lighting.ClockTime = Config.WorldTime or 14
+if Config.NoFogBlur then
+Svc.Lighting.FogEnd = 100000
+for _, eff in ipairs(Svc.Lighting:GetChildren()) do
+if eff:IsA("Atmosphere") then
+eff.Density = 0
+elseif eff:IsA("BlurEffect") or eff:IsA("DepthOfFieldEffect") then
+eff.Enabled = false
+end
+end
+end
+local amb = Config.WorldAmbient
+if amb == "Crimson Night" then
+Svc.Lighting.Ambient = Color3.fromRGB(165, 55, 70)
+Svc.Lighting.OutdoorAmbient = Color3.fromRGB(120, 40, 55)
+elseif amb == "Cyber Cyan" then
+Svc.Lighting.Ambient = Color3.fromRGB(55, 155, 195)
+Svc.Lighting.OutdoorAmbient = Color3.fromRGB(45, 120, 165)
+elseif amb == "Bright Day" then
+Svc.Lighting.Brightness = 2.4
+Svc.Lighting.Ambient = Color3.fromRGB(205, 210, 220)
+end
+end
+end)
+end
+local anyESPEnabled = Config.ESPOn or Config.ESPTagsOn or Config.ESPBoxesOn or Config.ESPTracers or Config.ESPSkeletonOn
+local myChar = getCharacter(LocalPlayer)
+local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+local visibleCandidates = {}
+for _, player in ipairs(Svc.Players:GetPlayers()) do
+if player ~= LocalPlayer then
+local entry = PlayerESPRegistry[player] or ensurePlayerESP(player)
+if entry then
+local worldPos, char, root, isStreamedOut = resolvePlayerWorldPosition(player)
+if not anyESPEnabled or not myRoot or not worldPos then
+entry.isVisibleNow = false
+entry.hl.Enabled = false
+entry.bb.Enabled = false
+entry.box.Visible = false
+entry.line.Visible = false
+entry.skelLine1.Visible = false
+entry.skelLine2.Visible = false
+else
+local dist = (worldPos - myRoot.Position).Magnitude
+local groupLabel, espColor, espHex, isTeam = detectPlayerRoleAndTeam(player, char)
+local skip = (Config.ESPTeamCheck and isTeam) or (dist > Config.ESPDistanceLimit)
+if skip then
+entry.isVisibleNow = false
+entry.hl.Enabled = false
+entry.bb.Enabled = false
+entry.box.Visible = false
+entry.line.Visible = false
+entry.skelLine1.Visible = false
+entry.skelLine2.Visible = false
+else
+entry.isVisibleNow = true
+entry.char = char
+entry.root = root
+entry.activeDist = dist
+entry.activePos = worldPos
+entry.activeColor = espColor
+table.insert(visibleCandidates, {
+entry = entry,
+dist = dist,
+char = char,
+root = root,
+isStreamedOut = isStreamedOut,
+espColor = espColor,
+espHex = espHex,
+groupLabel = groupLabel,
+isTeam = isTeam
+})
+end
+end
+end
+end
+end
+table.sort(visibleCandidates, function(a, b)
+return a.dist < b.dist
+end)
+local highlightBudgetUsed = 0
+local MAX_GPU_HIGHLIGHTS = 24
+for _, item in ipairs(visibleCandidates) do
+local entry = item.entry
+local char = item.char
+local root = item.root
+local espColor = item.espColor
+if char and root and root.Parent then
+local head = char:FindFirstChild("Head") or root
+if entry.bb.Adornee ~= head then
+entry.bb.Adornee = head
+end
+else
+entry.streamAnchor.Position = item.entry.activePos
+if entry.bb.Adornee ~= entry.streamAnchor then
+entry.bb.Adornee = entry.streamAnchor
+end
+end
+if Config.ESPOn and char and char.Parent and highlightBudgetUsed < MAX_GPU_HIGHLIGHTS then
+highlightBudgetUsed = highlightBudgetUsed + 1
+if entry.hl.Adornee ~= char then
+entry.hl.Adornee = char
+end
+entry.hl.Enabled = true
+if entry.hl.FillColor ~= espColor then
+entry.hl.FillColor = espColor
+end
+local targetFillTransp = Config.ESPChams and 0.14 or 0.55
+if entry.hl.FillTransparency ~= targetFillTransp then
+entry.hl.FillTransparency = targetFillTransp
+entry.hl.OutlineTransparency = Config.ESPChams and 0.35 or 0.1
+end
+else
+entry.hl.Enabled = false
+end
+if Config.ESPBoxesOn and char and char.Parent and highlightBudgetUsed <= MAX_GPU_HIGHLIGHTS then
+if entry.box.Adornee ~= char then
+entry.box.Adornee = char
+end
+entry.box.Visible = true
+if entry.box.Color3 ~= espColor then
+entry.box.Color3 = espColor
+entry.box.SurfaceColor3 = espColor
+end
+else
+entry.box.Visible = false
+end
+entry.bb.Enabled = Config.ESPTagsOn
+if Config.ESPTagsOn then
+local hpText = ""
+local hum = char and char:FindFirstChildOfClass("Humanoid")
+if Config.ESPShowHP and hum and hum.MaxHealth > 0 then
+local hp = math.max(0, math.floor(hum.Health))
+local hpRatio = math.clamp(hp / hum.MaxHealth, 0, 1)
+local hpHex = hpRatio > 0.6 and "#4ADE80" or (hpRatio > 0.3 and "#FBBF24" or "#F87171")
+hpText = string.format(" <font color='%s'>[%d HP]</font>", hpHex, hp)
+end
+local weaponText = ""
+if Config.ESPWeaponOn and char then
+local tool = char:FindFirstChildOfClass("Tool")
+if tool then
+weaponText = string.format("\n<font color='#38BDF8'>🔫 %s</font>", tool.Name)
+end
+end
+local streamTag = item.isStreamedOut and " <font color='#FBBF24'>[FAR]</font>" or ""
+local nameHex = item.espHex or (item.isTeam and "#86EFAC" or "#67E8F9")
+local teamHeader = ""
+if Config.ESPShowTeamRole and item.groupLabel and item.groupLabel ~= "" then
+teamHeader = string.format("<font color='%s'><b>[%s]</b></font>\n", nameHex, item.groupLabel)
+end
+local newText = string.format("%s<font color='%s'>%s</font> [%dm]%s%s%s", teamHeader, nameHex, entry.player.DisplayName, math.floor(item.dist), hpText, streamTag, weaponText)
+if entry.lastText ~= newText then
+entry.lastText = newText
+entry.label.Text = newText
+end
+end
+end
+if Config.ESPPlayersHUD and (tick() - lastESPHudTick) >= 0.25 then
+lastESPHudTick = tick()
+if not espPlayersHUD.Visible then
+espPlayersHUD.Visible = true
+end
+local rowsData = {}
+for _, player in ipairs(Svc.Players:GetPlayers()) do
+if player ~= LocalPlayer then
+local isTeam = (LocalPlayer.Team ~= nil and player.Team == LocalPlayer.Team)
+if not (Config.ESPTeamCheck and isTeam) then
+local wPos, char = resolvePlayerWorldPosition(player)
+local hum = char and char:FindFirstChildOfClass("Humanoid")
+local dist = (myRoot and wPos) and math.floor((wPos - myRoot.Position).Magnitude) or 999999
+if dist <= Config.ESPDistanceLimit or not wPos then
+local grpLabel, _, grpHex = detectPlayerRoleAndTeam(player, char)
+local hp = (hum and hum.Health) and math.max(0, math.floor(hum.Health)) or 0
+local maxHp = (hum and hum.MaxHealth and hum.MaxHealth > 0) and math.floor(hum.MaxHealth) or 100
+table.insert(rowsData, {
+player = player,
+name = player.DisplayName,
+dist = dist,
+hasPos = (myRoot ~= nil and wPos ~= nil),
+hp = hp,
+maxHp = maxHp,
+isTeam = isTeam,
+groupLabel = grpLabel,
+groupHex = grpHex
+})
+end
+end
+end
+end
+table.sort(rowsData, function(a, b)
+if a.dist ~= b.dist then
+return a.dist < b.dist
+end
+return a.name < b.name
+end)
+local shownCount = math.min(#rowsData, 50)
+local newHudTitle = string.format("ESP РАДАР ИГРОКОВ (%d/50) • Клик=Слежка", shownCount)
+if lastESPHudTitle ~= newHudTitle then
+lastESPHudTitle = newHudTitle
+espHUDTitle.Text = newHudTitle
+end
+for i = 1, 50 do
+local slot = ESPHudRows[i]
+local item = rowsData[i]
+if item then
+slot.boundPlayer = item.player
+if not slot.clickBound then
+slot.clickBound = true
+slot.frame.InputBegan:Connect(function(inp)
+if inp.UserInputType == Enum.UserInputType.MouseButton1 and slot.boundPlayer then
+playClickSound()
+toggleSpectatePlayer(slot.boundPlayer)
+end
+end)
+end
+local isSpec = (SpectatingPlayer == item.player)
+local nameCol = isSpec and "#FBBF24" or (item.groupHex or (item.isTeam and "#86EFAC" or "#67E8F9"))
+local specBadge = isSpec and "👁 " or ""
+local teamTag = (Config.ESPShowTeamRole and item.groupLabel) and string.format("<font color='%s'>[%s]</font> ", nameCol, item.groupLabel) or ""
+local hpRatio = math.clamp(item.hp / math.max(1, item.maxHp), 0, 1)
+local hpCol = (item.hp <= 0) and "#9CA3AF" or (hpRatio > 0.6 and "#4ADE80" or (hpRatio > 0.3 and "#FBBF24" or "#F87171"))
+local distStr = item.hasPos and (tostring(item.dist) .. "m") or "?"
+local hpStr = (item.hp > 0) and string.format("%d HP", item.hp) or "DEAD"
+local rowTxt = string.format(
+"<font color='#9CA3AF'>%02d.</font> %s%s<font color='%s'><b>%s</b></font> <font color='#38BDF8'>[%s]</font> <font color='%s'>[%s]</font>",
+i, specBadge, teamTag, nameCol, item.name, distStr, hpCol, hpStr
+)
+if slot.lastText ~= rowTxt then
+slot.lastText = rowTxt
+slot.label.Text = rowTxt
+end
+if not slot.frame.Visible then
+slot.frame.Visible = true
+end
+else
+slot.boundPlayer = nil
+if slot.frame.Visible then
+slot.frame.Visible = false
+end
+end
+end
+elseif not Config.ESPPlayersHUD and espPlayersHUD.Visible then
+espPlayersHUD.Visible = false
+end
+end
+end))
+do
+local chContainer = Instance.new("Frame", gui)
+chContainer.Name = "KrestikCrosshair"
+chContainer.AnchorPoint = Vector2.new(0.5, 0.5)
+chContainer.Position = UDim2.new(0.5, 0, 0.5, 0)
+chContainer.Size = UDim2.new(0, 40, 0, 40)
+chContainer.BackgroundTransparency = 1
+chContainer.Visible = false
+chContainer.ZIndex = 45
+local chDot = Instance.new("Frame", chContainer)
+chDot.AnchorPoint = Vector2.new(0.5, 0.5)
+chDot.Position = UDim2.new(0.5, 0, 0.5, 0)
+chDot.Size = UDim2.new(0, 2, 0, 2)
+chDot.BackgroundColor3 = Color3.fromRGB(6, 182, 212)
+chDot.BorderSizePixel = 0
+local chTop = Instance.new("Frame", chContainer)
+chTop.AnchorPoint = Vector2.new(0.5, 1)
+chTop.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+chTop.BorderSizePixel = 0
+local chBottom = Instance.new("Frame", chContainer)
+chBottom.AnchorPoint = Vector2.new(0.5, 0)
+chBottom.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+chBottom.BorderSizePixel = 0
+local chLeft = Instance.new("Frame", chContainer)
+chLeft.AnchorPoint = Vector2.new(1, 0.5)
+chLeft.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+chLeft.BorderSizePixel = 0
+local chRight = Instance.new("Frame", chContainer)
+chRight.AnchorPoint = Vector2.new(0, 0.5)
+chRight.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+chRight.BorderSizePixel = 0
+table.insert(connections, Svc.RunService.RenderStepped:Connect(function()
+if not running then return end
+if Config.CameraFOVOn and not Config.FreeCamOn and Svc.Workspace.CurrentCamera then
+Svc.Workspace.CurrentCamera.FieldOfView = Config.CameraFOVValue or 90
+end
+chContainer.Visible = Config.CrosshairOn
+if Config.CrosshairOn then
+local sz = Config.CrosshairSize or 8
+local gap = Config.CrosshairGap or 4
+if Config.CrosshairDynamic then
+local myChar = getCharacter(LocalPlayer)
+local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+if myRoot then
+gap = gap + math.min(12, math.floor(myRoot.AssemblyLinearVelocity.Magnitude * 0.25))
+end
+end
+chTop.Size = UDim2.new(0, 2, 0, sz)
+chTop.Position = UDim2.new(0.5, 0, 0.5, -gap)
+chBottom.Size = UDim2.new(0, 2, 0, sz)
+chBottom.Position = UDim2.new(0.5, 0, 0.5, gap)
+chLeft.Size = UDim2.new(0, sz, 0, 2)
+chLeft.Position = UDim2.new(0.5, -gap, 0.5, 0)
+chRight.Size = UDim2.new(0, sz, 0, 2)
+chRight.Position = UDim2.new(0.5, gap, 0.5, 0)
+end
+if not Config.ESPTracers and not Config.ESPSkeletonOn then return end
+local myChar = getCharacter(LocalPlayer)
+local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+if not myRoot then return end
+for _, entry in pairs(PlayerESPRegistry) do
+if entry.isVisibleNow and entry.activePos then
+local activeCol = entry.activeColor or Config.ThemeColor
+if Config.ESPTracers then
+local tPos = (entry.root and entry.root.Parent) and entry.root.Position or entry.activePos
+entry.line.Visible = true
+if entry.line.Color3 ~= activeCol then
+entry.line.Color3 = activeCol
+end
+entry.line.Length = (tPos - myRoot.Position).Magnitude
+entry.line.CFrame = CFrame.new(myRoot.Position - Vector3.new(0, 2.5, 0), tPos)
+else
+entry.line.Visible = false
+end
+if Config.ESPSkeletonOn and entry.char and entry.char.Parent then
+local head = entry.char:FindFirstChild("Head")
+local torso = entry.char:FindFirstChild("UpperTorso") or entry.char:FindFirstChild("Torso")
+local lArm = entry.char:FindFirstChild("LeftUpperArm") or entry.char:FindFirstChild("Left Arm")
+local rArm = entry.char:FindFirstChild("RightUpperArm") or entry.char:FindFirstChild("Right Arm")
+if head and torso then
+entry.skelLine1.Visible = true
+entry.skelLine1.Color3 = activeCol
+entry.skelLine1.Length = (head.Position - torso.Position).Magnitude
+entry.skelLine1.CFrame = CFrame.new(head.Position, torso.Position)
+else
+entry.skelLine1.Visible = false
+end
+if lArm and rArm then
+entry.skelLine2.Visible = true
+entry.skelLine2.Color3 = activeCol
+entry.skelLine2.Length = (lArm.Position - rArm.Position).Magnitude
+entry.skelLine2.CFrame = CFrame.new(lArm.Position, rArm.Position)
+else
+entry.skelLine2.Visible = false
+end
+else
+entry.skelLine1.Visible = false
+entry.skelLine2.Visible = false
+end
+else
+entry.line.Visible = false
+entry.skelLine1.Visible = false
+entry.skelLine2.Visible = false
+end
+end
+end))
+end
 createFeatureCard(teleportTab, "TweenTP", {
-    sub = {
-        { type = "number", key = "TweenTPSpeed", min = 1, max = 100000 }
-    }
+sub = {
+{ type = "number", key = "TweenTPSpeed", min = 1, max = 100000 }
+}
 })
 createFeatureCard(teleportTab, "ClickTP")
-
 local function secureMove(pos)
-    local root = getCharacter(LocalPlayer) and getCharacter(LocalPlayer):FindFirstChild("HumanoidRootPart")
-    if root then
-        if Config.TweenTP then
-            local dist = (root.Position - pos).Magnitude
-            local speed = Config.TweenTPSpeed or 100
-            local time = dist / speed
-            local tween = Svc.TweenService:Create(root, TweenInfo.new(time, Enum.EasingStyle.Linear), {CFrame = CFrame.new(pos)})
-            tween:Play()
-            tween.Completed:Wait()
-        else
-            root.CFrame = CFrame.new(pos)
-        end
-    end
+local root = getCharacter(LocalPlayer) and getCharacter(LocalPlayer):FindFirstChild("HumanoidRootPart")
+if root then
+if Config.TweenTP then
+local dist = (root.Position - pos).Magnitude
+local speed = Config.TweenTPSpeed or 100
+local time = dist / speed
+local tween = Svc.TweenService:Create(root, TweenInfo.new(time, Enum.EasingStyle.Linear), {CFrame = CFrame.new(pos)})
+tween:Play()
+tween.Completed:Wait()
+else
+root.CFrame = CFrame.new(pos)
 end
-
+end
+end
 local coordDisplay = Instance.new("Frame", getNextBentoColumn(teleportTab))
 coordDisplay.Size = UDim2.new(1, 0, 0, 36)
 coordDisplay.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
 Instance.new("UICorner", coordDisplay).CornerRadius = UDim.new(0, 8)
 Instance.new("UIStroke", coordDisplay).Color = Color3.fromRGB(36, 42, 54)
-
 local coordLabel = Instance.new("TextLabel", coordDisplay)
 coordLabel.Size = UDim2.new(0.92, 0, 1, 0)
 coordLabel.Position = UDim2.new(0.04, 0, 0, 0)
@@ -5414,394 +4828,351 @@ coordLabel.Font = Enum.Font.Code
 coordLabel.TextSize = 8.5
 coordLabel.TextXAlignment = Enum.TextXAlignment.Left
 coordLabel.TextTruncate = Enum.TextTruncate.AtEnd
-
 local function updateCoordLabel()
-    if savedCoords then
-        coordLabel.Text = "📍 " .. langStr("SavedLocLabel") .. string.format("X: %.0f, Y: %.0f, Z: %.0f", savedCoords.X, savedCoords.Y, savedCoords.Z)
-        coordLabel.TextColor3 = Config.ThemeAccent
-    else
-        coordLabel.Text = "📍 " .. langStr("SavedLocLabel") .. langStr("None")
-        coordLabel.TextColor3 = Color3.fromRGB(165, 175, 190)
-    end
+if savedCoords then
+coordLabel.Text = "📍 " .. langStr("SavedLocLabel") .. string.format("X: %.0f, Y: %.0f, Z: %.0f", savedCoords.X, savedCoords.Y, savedCoords.Z)
+coordLabel.TextColor3 = Config.ThemeAccent
+else
+coordLabel.Text = "📍 " .. langStr("SavedLocLabel") .. langStr("None")
+coordLabel.TextColor3 = Color3.fromRGB(165, 175, 190)
+end
 end
 updateCoordLabel()
 table.insert(UI_Elements, {instance = coordLabel, key = "SavedLocLabel", updateFunc = updateCoordLabel})
-
 createTextBox(teleportTab, "CoordsInput", "CoordsPlaceholder", function(text)
-    local parsed = {}
-    for num in string.gmatch(text:gsub(",", " "), "%S+") do
-        table.insert(parsed, tonumber(num))
-    end
-    if #parsed >= 3 then
-        targetCoords.x = parsed[1]
-        targetCoords.y = parsed[2]
-        targetCoords.z = parsed[3]
-    end
+local parsed = {}
+for num in string.gmatch(text:gsub(",", " "), "%S+") do
+table.insert(parsed, tonumber(num))
+end
+if #parsed >= 3 then
+targetCoords.x = parsed[1]
+targetCoords.y = parsed[2]
+targetCoords.z = parsed[3]
+end
 end)
-
 createFeatureCard(teleportTab, "WarpCoordsBtn", {
-    isButton = true,
-    callback = function()
-        secureMove(Vector3.new(targetCoords.x, targetCoords.y, targetCoords.z))
-    end
+isButton = true,
+callback = function()
+secureMove(Vector3.new(targetCoords.x, targetCoords.y, targetCoords.z))
+end
 })
-
 createFeatureCard(teleportTab, "SaveCoordsBtn", {
-    isButton = true,
-    callback = function()
-        local root = getCharacter(LocalPlayer) and getCharacter(LocalPlayer):FindFirstChild("HumanoidRootPart")
-        if root then
-            savedCoords = root.Position
-            updateCoordLabel()
-        end
-    end
+isButton = true,
+callback = function()
+local root = getCharacter(LocalPlayer) and getCharacter(LocalPlayer):FindFirstChild("HumanoidRootPart")
+if root then
+savedCoords = root.Position
+updateCoordLabel()
+end
+end
 })
-
 createFeatureCard(teleportTab, "WarpSavedBtn", {
-    isButton = true,
-    callback = function()
-        if savedCoords then
-            secureMove(savedCoords)
-        end
-    end
-})
-
--- Менеджер точек (Waypoints List) с привязкой строго к текущей игре (game.PlaceId)
-do
-    local WAYPOINTS_FILE = "KrestikHub_Waypoints.json"
-    local currentPlaceKey = tostring(game.PlaceId)
-    local allGamesWaypoints = {}
-
-    local function loadWaypointsFromDisk()
-        if readfile and isfile then
-            pcall(function()
-                if isfile(WAYPOINTS_FILE) then
-                    local raw = readfile(WAYPOINTS_FILE)
-                    local dec = Svc.HttpService:JSONDecode(raw)
-                    if type(dec) == "table" then
-                        allGamesWaypoints = dec
-                    end
-                end
-            end)
-        end
-        if type(allGamesWaypoints[currentPlaceKey]) ~= "table" then
-            allGamesWaypoints[currentPlaceKey] = {}
-        end
-    end
-
-    local function saveWaypointsToDisk()
-        if writefile then
-            pcall(function()
-                writefile(WAYPOINTS_FILE, Svc.HttpService:JSONEncode(allGamesWaypoints))
-            end)
-        end
-    end
-
-    loadWaypointsFromDisk()
-
-    local wpCard = Instance.new("Frame", getNextBentoColumn(teleportTab))
-    wpCard.Name = "WaypointsManagerCard"
-    wpCard.Size = UDim2.new(1, 0, 0, 165)
-    wpCard.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
-    wpCard.BorderSizePixel = 0
-    Instance.new("UICorner", wpCard).CornerRadius = UDim.new(0, 8)
-    Instance.new("UIStroke", wpCard).Color = Color3.fromRGB(22, 78, 99)
-
-    local wpHeader = Instance.new("TextLabel", wpCard)
-    wpHeader.Size = UDim2.new(0.92, 0, 0, 24)
-    wpHeader.Position = UDim2.new(0.04, 0, 0, 4)
-    wpHeader.BackgroundTransparency = 1
-    wpHeader.Font = Enum.Font.GothamBold
-    wpHeader.TextSize = 9
-    wpHeader.TextColor3 = Config.ThemeAccent
-    wpHeader.TextXAlignment = Enum.TextXAlignment.Left
-    wpHeader.TextTruncate = Enum.TextTruncate.AtEnd
-    registerText(wpHeader, "CoordsManagerTitle")
-
-    local wpNameBox = Instance.new("TextBox", wpCard)
-    wpNameBox.Size = UDim2.new(0.55, 0, 0, 22)
-    wpNameBox.Position = UDim2.new(0.04, 0, 0, 30)
-    wpNameBox.BackgroundColor3 = Color3.fromRGB(13, 15, 20)
-    wpNameBox.Text = ""
-    wpNameBox.TextColor3 = Color3.fromRGB(238, 242, 248)
-    wpNameBox.Font = Enum.Font.GothamMedium
-    wpNameBox.TextSize = 8.5
-    wpNameBox.ClearTextOnFocus = false
-    Instance.new("UICorner", wpNameBox).CornerRadius = UDim.new(0, 5)
-    Instance.new("UIStroke", wpNameBox).Color = Color3.fromRGB(45, 55, 72)
-
-    local function updateWpPh()
-        wpNameBox.PlaceholderText = langStr("WaypointNamePh")
-    end
-    updateWpPh()
-    table.insert(UI_Elements, {instance = wpNameBox, key = "WaypointNamePh", updateFunc = updateWpPh})
-
-    local wpAddBtn = Instance.new("TextButton", wpCard)
-    wpAddBtn.Size = UDim2.new(0.35, 0, 0, 22)
-    wpAddBtn.Position = UDim2.new(0.61, 0, 0, 30)
-    wpAddBtn.BackgroundColor3 = Color3.fromRGB(6, 182, 212)
-    wpAddBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    wpAddBtn.Font = Enum.Font.GothamBold
-    wpAddBtn.TextSize = 8.5
-    Instance.new("UICorner", wpAddBtn).CornerRadius = UDim.new(0, 5)
-    registerText(wpAddBtn, "WaypointSaveBtn")
-
-    local wpScroll = Instance.new("ScrollingFrame", wpCard)
-    wpScroll.Size = UDim2.new(0.92, 0, 0, 98)
-    wpScroll.Position = UDim2.new(0.04, 0, 0, 58)
-    wpScroll.BackgroundColor3 = Color3.fromRGB(13, 15, 20)
-    wpScroll.BorderSizePixel = 0
-    wpScroll.ScrollBarThickness = 2
-    wpScroll.ScrollBarImageColor3 = Config.ThemeColor
-    wpScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
-    wpScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
-    Instance.new("UICorner", wpScroll).CornerRadius = UDim.new(0, 6)
-    Instance.new("UIStroke", wpScroll).Color = Color3.fromRGB(34, 40, 52)
-
-    local wpListLayout = Instance.new("UIListLayout", wpScroll)
-    wpListLayout.Padding = UDim.new(0, 3)
-    wpListLayout.SortOrder = Enum.SortOrder.LayoutOrder
-
-    local wpPad = Instance.new("UIPadding", wpScroll)
-    wpPad.PaddingTop = UDim.new(0, 3)
-    wpPad.PaddingBottom = UDim.new(0, 3)
-    wpPad.PaddingLeft = UDim.new(0, 4)
-    wpPad.PaddingRight = UDim.new(0, 4)
-
-    local function rebuildWaypointsUI()
-        for _, child in ipairs(wpScroll:GetChildren()) do
-            if child:IsA("Frame") or child:IsA("TextLabel") then
-                child:Destroy()
-            end
-        end
-
-        local list = allGamesWaypoints[currentPlaceKey] or {}
-        if #list == 0 then
-            local emptyLbl = Instance.new("TextLabel", wpScroll)
-            emptyLbl.Size = UDim2.new(1, 0, 0, 26)
-            emptyLbl.BackgroundTransparency = 1
-            emptyLbl.Font = Enum.Font.Gotham
-            emptyLbl.TextSize = 8.5
-            emptyLbl.TextColor3 = Color3.fromRGB(145, 155, 170)
-            emptyLbl.TextWrapped = true
-            emptyLbl.Text = langStr("WaypointEmpty")
-            return
-        end
-
-        for idx, wp in ipairs(list) do
-            local row = Instance.new("Frame", wpScroll)
-            row.Size = UDim2.new(1, 0, 0, 24)
-            row.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
-            row.LayoutOrder = idx
-            Instance.new("UICorner", row).CornerRadius = UDim.new(0, 4)
-
-            local infoLbl = Instance.new("TextLabel", row)
-            infoLbl.Size = UDim2.new(0.62, 0, 1, 0)
-            infoLbl.Position = UDim2.new(0.03, 0, 0, 0)
-            infoLbl.BackgroundTransparency = 1
-            infoLbl.Font = Enum.Font.Code
-            infoLbl.TextSize = 8.5
-            infoLbl.TextColor3 = Color3.fromRGB(230, 238, 248)
-            infoLbl.TextXAlignment = Enum.TextXAlignment.Left
-            infoLbl.TextTruncate = Enum.TextTruncate.AtEnd
-            infoLbl.Text = string.format("%d. %s", idx, tostring(wp.name))
-
-            local tpBtn = Instance.new("TextButton", row)
-            tpBtn.Size = UDim2.new(0, 38, 0, 18)
-            tpBtn.Position = UDim2.new(0.98, -60, 0.5, -9)
-            tpBtn.BackgroundColor3 = Color3.fromRGB(16, 42, 54)
-            tpBtn.Text = "▶ ТП"
-            tpBtn.TextColor3 = Color3.fromRGB(56, 189, 248)
-            tpBtn.Font = Enum.Font.GothamBold
-            tpBtn.TextSize = 8
-            Instance.new("UICorner", tpBtn).CornerRadius = UDim.new(0, 4)
-
-            local delBtn = Instance.new("TextButton", row)
-            delBtn.Size = UDim2.new(0, 18, 0, 18)
-            delBtn.Position = UDim2.new(0.98, -18, 0.5, -9)
-            delBtn.BackgroundColor3 = Color3.fromRGB(52, 20, 24)
-            delBtn.Text = "✕"
-            delBtn.TextColor3 = Color3.fromRGB(248, 113, 113)
-            delBtn.Font = Enum.Font.GothamBold
-            delBtn.TextSize = 8.5
-            Instance.new("UICorner", delBtn).CornerRadius = UDim.new(0, 4)
-
-            tpBtn.MouseButton1Click:Connect(function()
-                playClickSound()
-                secureMove(Vector3.new(wp.x, wp.y, wp.z))
-            end)
-
-            delBtn.MouseButton1Click:Connect(function()
-                playClickSound()
-                table.remove(allGamesWaypoints[currentPlaceKey], idx)
-                saveWaypointsToDisk()
-                rebuildWaypointsUI()
-            end)
-        end
-    end
-
-    wpAddBtn.MouseButton1Click:Connect(function()
-        playClickSound()
-        local root = getCharacter(LocalPlayer) and getCharacter(LocalPlayer):FindFirstChild("HumanoidRootPart")
-        if not root then return end
-        local rawName = tostring(wpNameBox.Text or ""):gsub("^%s+", ""):gsub("%s+$", "")
-        local list = allGamesWaypoints[currentPlaceKey]
-        if rawName == "" then
-            rawName = "Точка #" .. tostring(#list + 1)
-        end
-        table.insert(list, {
-            name = rawName,
-            x = math.floor(root.Position.X * 10) / 10,
-            y = math.floor(root.Position.Y * 10) / 10,
-            z = math.floor(root.Position.Z * 10) / 10
-        })
-        wpNameBox.Text = ""
-        saveWaypointsToDisk()
-        rebuildWaypointsUI()
-    end)
-
-    rebuildWaypointsUI()
+isButton = true,
+callback = function()
+if savedCoords then
+secureMove(savedCoords)
 end
-
+end
+})
+do
+local WAYPOINTS_FILE = "KrestikHub_Waypoints.json"
+local currentPlaceKey = tostring(game.PlaceId)
+local allGamesWaypoints = {}
+local function loadWaypointsFromDisk()
+if readfile and isfile then
+pcall(function()
+if isfile(WAYPOINTS_FILE) then
+local raw = readfile(WAYPOINTS_FILE)
+local dec = Svc.HttpService:JSONDecode(raw)
+if type(dec) == "table" then
+allGamesWaypoints = dec
+end
+end
+end)
+end
+if type(allGamesWaypoints[currentPlaceKey]) ~= "table" then
+allGamesWaypoints[currentPlaceKey] = {}
+end
+end
+local function saveWaypointsToDisk()
+if writefile then
+pcall(function()
+writefile(WAYPOINTS_FILE, Svc.HttpService:JSONEncode(allGamesWaypoints))
+end)
+end
+end
+loadWaypointsFromDisk()
+local wpCard = Instance.new("Frame", getNextBentoColumn(teleportTab))
+wpCard.Name = "WaypointsManagerCard"
+wpCard.Size = UDim2.new(1, 0, 0, 165)
+wpCard.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
+wpCard.BorderSizePixel = 0
+Instance.new("UICorner", wpCard).CornerRadius = UDim.new(0, 8)
+Instance.new("UIStroke", wpCard).Color = Color3.fromRGB(22, 78, 99)
+local wpHeader = Instance.new("TextLabel", wpCard)
+wpHeader.Size = UDim2.new(0.92, 0, 0, 24)
+wpHeader.Position = UDim2.new(0.04, 0, 0, 4)
+wpHeader.BackgroundTransparency = 1
+wpHeader.Font = Enum.Font.GothamBold
+wpHeader.TextSize = 9
+wpHeader.TextColor3 = Config.ThemeAccent
+wpHeader.TextXAlignment = Enum.TextXAlignment.Left
+wpHeader.TextTruncate = Enum.TextTruncate.AtEnd
+registerText(wpHeader, "CoordsManagerTitle")
+local wpNameBox = Instance.new("TextBox", wpCard)
+wpNameBox.Size = UDim2.new(0.55, 0, 0, 22)
+wpNameBox.Position = UDim2.new(0.04, 0, 0, 30)
+wpNameBox.BackgroundColor3 = Color3.fromRGB(13, 15, 20)
+wpNameBox.Text = ""
+wpNameBox.TextColor3 = Color3.fromRGB(238, 242, 248)
+wpNameBox.Font = Enum.Font.GothamMedium
+wpNameBox.TextSize = 8.5
+wpNameBox.ClearTextOnFocus = false
+Instance.new("UICorner", wpNameBox).CornerRadius = UDim.new(0, 5)
+Instance.new("UIStroke", wpNameBox).Color = Color3.fromRGB(45, 55, 72)
+local function updateWpPh()
+wpNameBox.PlaceholderText = langStr("WaypointNamePh")
+end
+updateWpPh()
+table.insert(UI_Elements, {instance = wpNameBox, key = "WaypointNamePh", updateFunc = updateWpPh})
+local wpAddBtn = Instance.new("TextButton", wpCard)
+wpAddBtn.Size = UDim2.new(0.35, 0, 0, 22)
+wpAddBtn.Position = UDim2.new(0.61, 0, 0, 30)
+wpAddBtn.BackgroundColor3 = Color3.fromRGB(6, 182, 212)
+wpAddBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+wpAddBtn.Font = Enum.Font.GothamBold
+wpAddBtn.TextSize = 8.5
+Instance.new("UICorner", wpAddBtn).CornerRadius = UDim.new(0, 5)
+registerText(wpAddBtn, "WaypointSaveBtn")
+local wpScroll = Instance.new("ScrollingFrame", wpCard)
+wpScroll.Size = UDim2.new(0.92, 0, 0, 98)
+wpScroll.Position = UDim2.new(0.04, 0, 0, 58)
+wpScroll.BackgroundColor3 = Color3.fromRGB(13, 15, 20)
+wpScroll.BorderSizePixel = 0
+wpScroll.ScrollBarThickness = 2
+wpScroll.ScrollBarImageColor3 = Config.ThemeColor
+wpScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+wpScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+Instance.new("UICorner", wpScroll).CornerRadius = UDim.new(0, 6)
+Instance.new("UIStroke", wpScroll).Color = Color3.fromRGB(34, 40, 52)
+local wpListLayout = Instance.new("UIListLayout", wpScroll)
+wpListLayout.Padding = UDim.new(0, 3)
+wpListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+local wpPad = Instance.new("UIPadding", wpScroll)
+wpPad.PaddingTop = UDim.new(0, 3)
+wpPad.PaddingBottom = UDim.new(0, 3)
+wpPad.PaddingLeft = UDim.new(0, 4)
+wpPad.PaddingRight = UDim.new(0, 4)
+local function rebuildWaypointsUI()
+for _, child in ipairs(wpScroll:GetChildren()) do
+if child:IsA("Frame") or child:IsA("TextLabel") then
+child:Destroy()
+end
+end
+local list = allGamesWaypoints[currentPlaceKey] or {}
+if #list == 0 then
+local emptyLbl = Instance.new("TextLabel", wpScroll)
+emptyLbl.Size = UDim2.new(1, 0, 0, 26)
+emptyLbl.BackgroundTransparency = 1
+emptyLbl.Font = Enum.Font.Gotham
+emptyLbl.TextSize = 8.5
+emptyLbl.TextColor3 = Color3.fromRGB(145, 155, 170)
+emptyLbl.TextWrapped = true
+emptyLbl.Text = langStr("WaypointEmpty")
+return
+end
+for idx, wp in ipairs(list) do
+local row = Instance.new("Frame", wpScroll)
+row.Size = UDim2.new(1, 0, 0, 24)
+row.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
+row.LayoutOrder = idx
+Instance.new("UICorner", row).CornerRadius = UDim.new(0, 4)
+local infoLbl = Instance.new("TextLabel", row)
+infoLbl.Size = UDim2.new(0.62, 0, 1, 0)
+infoLbl.Position = UDim2.new(0.03, 0, 0, 0)
+infoLbl.BackgroundTransparency = 1
+infoLbl.Font = Enum.Font.Code
+infoLbl.TextSize = 8.5
+infoLbl.TextColor3 = Color3.fromRGB(230, 238, 248)
+infoLbl.TextXAlignment = Enum.TextXAlignment.Left
+infoLbl.TextTruncate = Enum.TextTruncate.AtEnd
+infoLbl.Text = string.format("%d. %s", idx, tostring(wp.name))
+local tpBtn = Instance.new("TextButton", row)
+tpBtn.Size = UDim2.new(0, 38, 0, 18)
+tpBtn.Position = UDim2.new(0.98, -60, 0.5, -9)
+tpBtn.BackgroundColor3 = Color3.fromRGB(16, 42, 54)
+tpBtn.Text = "▶ ТП"
+tpBtn.TextColor3 = Color3.fromRGB(56, 189, 248)
+tpBtn.Font = Enum.Font.GothamBold
+tpBtn.TextSize = 8
+Instance.new("UICorner", tpBtn).CornerRadius = UDim.new(0, 4)
+local delBtn = Instance.new("TextButton", row)
+delBtn.Size = UDim2.new(0, 18, 0, 18)
+delBtn.Position = UDim2.new(0.98, -18, 0.5, -9)
+delBtn.BackgroundColor3 = Color3.fromRGB(52, 20, 24)
+delBtn.Text = "✕"
+delBtn.TextColor3 = Color3.fromRGB(248, 113, 113)
+delBtn.Font = Enum.Font.GothamBold
+delBtn.TextSize = 8.5
+Instance.new("UICorner", delBtn).CornerRadius = UDim.new(0, 4)
+tpBtn.MouseButton1Click:Connect(function()
+playClickSound()
+secureMove(Vector3.new(wp.x, wp.y, wp.z))
+end)
+delBtn.MouseButton1Click:Connect(function()
+playClickSound()
+table.remove(allGamesWaypoints[currentPlaceKey], idx)
+saveWaypointsToDisk()
+rebuildWaypointsUI()
+end)
+end
+end
+wpAddBtn.MouseButton1Click:Connect(function()
+playClickSound()
+local root = getCharacter(LocalPlayer) and getCharacter(LocalPlayer):FindFirstChild("HumanoidRootPart")
+if not root then return end
+local rawName = tostring(wpNameBox.Text or ""):gsub("^%s+", ""):gsub("%s+$", "")
+local list = allGamesWaypoints[currentPlaceKey]
+if rawName == "" then
+rawName = "Точка #" .. tostring(#list + 1)
+end
+table.insert(list, {
+name = rawName,
+x = math.floor(root.Position.X * 10) / 10,
+y = math.floor(root.Position.Y * 10) / 10,
+z = math.floor(root.Position.Z * 10) / 10
+})
+wpNameBox.Text = ""
+saveWaypointsToDisk()
+rebuildWaypointsUI()
+end)
+rebuildWaypointsUI()
+end
 createButton(teleportTab, "WarpRandomBtn", function()
-    local playersList = Svc.Players:GetPlayers()
-    local targets = {}
-    for _, p in ipairs(playersList) do
-        local char = getCharacter(p)
-        if p ~= LocalPlayer and char and char:FindFirstChild("HumanoidRootPart") then
-            table.insert(targets, char.HumanoidRootPart)
-        end
-    end
-    if #targets > 0 then
-        local chosen = targets[math.random(1, #targets)]
-        secureMove(chosen.Position + Vector3.new(0, 3, 0))
-    end
-end)
-
-createButton(teleportTab, "WarpClosestBtn", function()
-    local myRoot = getCharacter(LocalPlayer) and getCharacter(LocalPlayer):FindFirstChild("HumanoidRootPart")
-    if myRoot then
-        local closest = nil
-        local minDist = math.huge
-        for _, p in ipairs(Svc.Players:GetPlayers()) do
-            local char = getCharacter(p)
-            if p ~= LocalPlayer and char and char:FindFirstChild("HumanoidRootPart") then
-                local dist = (myRoot.Position - char.HumanoidRootPart.Position).Magnitude
-                if dist < minDist then
-                    minDist = dist
-                    closest = char.HumanoidRootPart
-                end
-            end
-        end
-        if closest then
-            secureMove(closest.Position + Vector3.new(0, 3, 0))
-        end
-    end
-end)
-
-createButton(teleportTab, "RejoinBtn", function()
-    RejoinCurrentServer()
-end)
-
-createButton(teleportTab, "HopEmptyServerBtn", function()
-    JoinLowestPlayerServer()
-end)
-
-createButton(teleportTab, "CreateNewPublicServerBtn", function()
-    CreateOrJoinEmptyPublicServer()
-end)
-
-createFeatureCard(teleportTab, "OrbitPlayerOn", {
-    sub = {
-        { type = "number", key = "OrbitRadius", min = 2, max = 50 },
-        { type = "number", key = "OrbitSpeed", min = 1, max = 30 }
-    }
-})
-
-createFeatureCard(teleportTab, "AutoCollectOrbs", {
-    sub = {
-        { type = "number", key = "CollectRadius", min = 5, max = 150 }
-    }
-})
-
-do
-    local orbitAngle = 0
-    table.insert(connections, Svc.RunService.Heartbeat:Connect(function(dt)
-        if not running or not Config.OrbitPlayerOn then return end
-        local myChar = getCharacter(LocalPlayer)
-        local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
-        if not myRoot then return end
-
-        local targetRoot = nil
-        local minDist = math.huge
-        for _, p in ipairs(Svc.Players:GetPlayers()) do
-            if p ~= LocalPlayer then
-                local c = getCharacter(p)
-                local r = c and c:FindFirstChild("HumanoidRootPart")
-                local h = c and c:FindFirstChildOfClass("Humanoid")
-                if r and h and h.Health > 0 then
-                    local d = (r.Position - myRoot.Position).Magnitude
-                    if d < minDist then
-                        minDist = d
-                        targetRoot = r
-                    end
-                end
-            end
-        end
-
-        if targetRoot then
-            orbitAngle = orbitAngle + (dt * (Config.OrbitSpeed or 4))
-            local rad = Config.OrbitRadius or 8
-            local offset = Vector3.new(math.cos(orbitAngle) * rad, 1.5, math.sin(orbitAngle) * rad)
-            myRoot.AssemblyLinearVelocity = Vector3.zero
-            myRoot.CFrame = CFrame.lookAt(targetRoot.Position + offset, targetRoot.Position)
-        end
-    end))
-
-    table.insert(threads, task.spawn(function()
-        while running do
-            task.wait(0.25)
-            if Config.AutoCollectOrbs then
-                local myChar = getCharacter(LocalPlayer)
-                local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
-                if myRoot and firetouchinterest then
-                    local rad = Config.CollectRadius or 35
-                    for _, obj in ipairs(Svc.Workspace:GetDescendants()) do
-                        if obj:IsA("TouchTransmitter") and obj.Parent and obj.Parent:IsA("BasePart") then
-                            local part = obj.Parent
-                            local nl = part.Name:lower()
-                            local pl = part.Parent and part.Parent.Name:lower() or ""
-                            if nl:find("coin") or nl:find("orb") or nl:find("cash") or nl:find("money") or nl:find("gem") or nl:find("star") or nl:find("drop")
-                                or pl:find("coin") or pl:find("orb") or pl:find("drop") or pl:find("collect") then
-                                if (part.Position - myRoot.Position).Magnitude <= rad then
-                                    pcall(function()
-                                        firetouchinterest(myRoot, part, 0)
-                                        firetouchinterest(myRoot, part, 1)
-                                    end)
-                                end
-                            end
-                        end
-                    end
-                end
-            end
-        end
-    end))
+local playersList = Svc.Players:GetPlayers()
+local targets = {}
+for _, p in ipairs(playersList) do
+local char = getCharacter(p)
+if p ~= LocalPlayer and char and char:FindFirstChild("HumanoidRootPart") then
+table.insert(targets, char.HumanoidRootPart)
 end
-
-table.insert(connections, Svc.UserInputService.InputBegan:Connect(function(input, gpe)
-    if not gpe and Config.ClickTP and input.UserInputType == Enum.UserInputType.MouseButton1 then
-        if Svc.UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
-            local mouse = LocalPlayer:GetMouse()
-            if mouse and mouse.Hit then
-                secureMove(mouse.Hit.Position + Vector3.new(0, 3, 0))
-            end
-        end
-    end
+end
+if #targets > 0 then
+local chosen = targets[math.random(1, #targets)]
+secureMove(chosen.Position + Vector3.new(0, 3, 0))
+end
+end)
+createButton(teleportTab, "WarpClosestBtn", function()
+local myRoot = getCharacter(LocalPlayer) and getCharacter(LocalPlayer):FindFirstChild("HumanoidRootPart")
+if myRoot then
+local closest = nil
+local minDist = math.huge
+for _, p in ipairs(Svc.Players:GetPlayers()) do
+local char = getCharacter(p)
+if p ~= LocalPlayer and char and char:FindFirstChild("HumanoidRootPart") then
+local dist = (myRoot.Position - char.HumanoidRootPart.Position).Magnitude
+if dist < minDist then
+minDist = dist
+closest = char.HumanoidRootPart
+end
+end
+end
+if closest then
+secureMove(closest.Position + Vector3.new(0, 3, 0))
+end
+end
+end)
+createButton(teleportTab, "RejoinBtn", function()
+RejoinCurrentServer()
+end)
+createButton(teleportTab, "HopEmptyServerBtn", function()
+JoinLowestPlayerServer()
+end)
+createButton(teleportTab, "CreateNewPublicServerBtn", function()
+CreateOrJoinEmptyPublicServer()
+end)
+createFeatureCard(teleportTab, "OrbitPlayerOn", {
+sub = {
+{ type = "number", key = "OrbitRadius", min = 2, max = 50 },
+{ type = "number", key = "OrbitSpeed", min = 1, max = 30 }
+}
+})
+createFeatureCard(teleportTab, "AutoCollectOrbs", {
+sub = {
+{ type = "number", key = "CollectRadius", min = 5, max = 150 }
+}
+})
+do
+local orbitAngle = 0
+table.insert(connections, Svc.RunService.Heartbeat:Connect(function(dt)
+if not running or not Config.OrbitPlayerOn then return end
+local myChar = getCharacter(LocalPlayer)
+local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+if not myRoot then return end
+local targetRoot = nil
+local minDist = math.huge
+for _, p in ipairs(Svc.Players:GetPlayers()) do
+if p ~= LocalPlayer then
+local c = getCharacter(p)
+local r = c and c:FindFirstChild("HumanoidRootPart")
+local h = c and c:FindFirstChildOfClass("Humanoid")
+if r and h and h.Health > 0 then
+local d = (r.Position - myRoot.Position).Magnitude
+if d < minDist then
+minDist = d
+targetRoot = r
+end
+end
+end
+end
+if targetRoot then
+orbitAngle = orbitAngle + (dt * (Config.OrbitSpeed or 4))
+local rad = Config.OrbitRadius or 8
+local offset = Vector3.new(math.cos(orbitAngle) * rad, 1.5, math.sin(orbitAngle) * rad)
+myRoot.AssemblyLinearVelocity = Vector3.zero
+myRoot.CFrame = CFrame.lookAt(targetRoot.Position + offset, targetRoot.Position)
+end
 end))
-
+table.insert(threads, task.spawn(function()
+while running do
+task.wait(0.25)
+if Config.AutoCollectOrbs then
+local myChar = getCharacter(LocalPlayer)
+local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+if myRoot and firetouchinterest then
+local rad = Config.CollectRadius or 35
+for _, obj in ipairs(Svc.Workspace:GetDescendants()) do
+if obj:IsA("TouchTransmitter") and obj.Parent and obj.Parent:IsA("BasePart") then
+local part = obj.Parent
+local nl = part.Name:lower()
+local pl = part.Parent and part.Parent.Name:lower() or ""
+if nl:find("coin") or nl:find("orb") or nl:find("cash") or nl:find("money") or nl:find("gem") or nl:find("star") or nl:find("drop")
+or pl:find("coin") or pl:find("orb") or pl:find("drop") or pl:find("collect") then
+if (part.Position - myRoot.Position).Magnitude <= rad then
+pcall(function()
+firetouchinterest(myRoot, part, 0)
+firetouchinterest(myRoot, part, 1)
+end)
+end
+end
+end
+end
+end
+end
+end
+end))
+end
+table.insert(connections, Svc.UserInputService.InputBegan:Connect(function(input, gpe)
+if not gpe and Config.ClickTP and input.UserInputType == Enum.UserInputType.MouseButton1 then
+if Svc.UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
+local mouse = LocalPlayer:GetMouse()
+if mouse and mouse.Hit then
+secureMove(mouse.Hit.Position + Vector3.new(0, 3, 0))
+end
+end
+end
+end))
 local currentDynamicTabFrame = nil
-
--- Универсальный мини-оверлей HUD для игровых режимов
 local modeHUD = Instance.new("Frame", gui)
 modeHUD.Name = "KrestikModeHUD"
 modeHUD.Size = UDim2.new(0, 325, 0, 225)
@@ -5817,7 +5188,6 @@ local modeHUDStroke = Instance.new("UIStroke", modeHUD)
 modeHUDStroke.Color = Color3.fromRGB(255, 255, 255)
 modeHUDStroke.Thickness = 1.2
 applyCyanStrokeGradient(modeHUDStroke, 135)
-
 local modeHUDTop = Instance.new("Frame", modeHUD)
 modeHUDTop.Size = UDim2.new(1, 0, 0, 26)
 modeHUDTop.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
@@ -5826,7 +5196,6 @@ modeHUDTop.BorderSizePixel = 0
 modeHUDTop.ZIndex = 51
 Instance.new("UICorner", modeHUDTop).CornerRadius = UDim.new(0, 10)
 makeDraggable(modeHUDTop, modeHUD)
-
 local modeHUDTitle = Instance.new("TextLabel", modeHUDTop)
 modeHUDTitle.Size = UDim2.new(0.85, 0, 1, 0)
 modeHUDTitle.Position = UDim2.new(0.04, 0, 0, 0)
@@ -5837,7 +5206,6 @@ modeHUDTitle.Font = Enum.Font.GothamBold
 modeHUDTitle.TextSize = 10
 modeHUDTitle.TextXAlignment = Enum.TextXAlignment.Left
 modeHUDTitle.ZIndex = 52
-
 local modeHUDClose = Instance.new("TextButton", modeHUDTop)
 modeHUDClose.Size = UDim2.new(0, 18, 0, 18)
 modeHUDClose.Position = UDim2.new(1, -22, 0.5, -9)
@@ -5849,10 +5217,9 @@ modeHUDClose.TextSize = 9
 modeHUDClose.ZIndex = 52
 Instance.new("UICorner", modeHUDClose).CornerRadius = UDim.new(0, 5)
 modeHUDClose.MouseButton1Click:Connect(function()
-    playClickSound()
-    modeHUD.Visible = false
+playClickSound()
+modeHUD.Visible = false
 end)
-
 local modeHUDScroll = Instance.new("ScrollingFrame", modeHUD)
 modeHUDScroll.Size = UDim2.new(1, -12, 1, -34)
 modeHUDScroll.Position = UDim2.new(0, 6, 0, 30)
@@ -5862,7 +5229,6 @@ modeHUDScroll.ScrollBarImageColor3 = Config.ThemeColor
 modeHUDScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
 modeHUDScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
 modeHUDScroll.ZIndex = 51
-
 local modeHUDBody = Instance.new("TextLabel", modeHUDScroll)
 modeHUDBody.Size = UDim2.new(1, -6, 0, 0)
 modeHUDBody.AutomaticSize = Enum.AutomaticSize.Y
@@ -5876,3703 +5242,3284 @@ modeHUDBody.TextYAlignment = Enum.TextYAlignment.Top
 modeHUDBody.TextWrapped = true
 modeHUDBody.RichText = true
 modeHUDBody.ZIndex = 52
-
 end
 local lastHUDTitle, lastHUDBody = "", ""
 local function showModeHUD(titleText, bodyText)
-    if lastHUDTitle ~= titleText then
-        lastHUDTitle = titleText
-        modeHUDTitle.Text = titleText
-    end
-    if lastHUDBody ~= bodyText then
-        lastHUDBody = bodyText
-        modeHUDBody.Text = bodyText
-    end
-    if not modeHUD.Visible then
-        modeHUD.Visible = true
-    end
+if lastHUDTitle ~= titleText then
+lastHUDTitle = titleText
+modeHUDTitle.Text = titleText
 end
-
+if lastHUDBody ~= bodyText then
+lastHUDBody = bodyText
+modeHUDBody.Text = bodyText
+end
+if not modeHUD.Visible then
+modeHUD.Visible = true
+end
+end
 local function getTargetPart(entity)
-    if not entity then return nil end
-    if entity:IsA("BasePart") then return entity end
-    if entity:IsA("Model") then
-        return entity.PrimaryPart or entity:FindFirstChild("Handle") or entity:FindFirstChild("HumanoidRootPart") or entity:FindFirstChildWhichIsA("BasePart")
-    end
-    return nil
+if not entity then return nil end
+if entity:IsA("BasePart") then return entity end
+if entity:IsA("Model") then
+return entity.PrimaryPart or entity:FindFirstChild("Handle") or entity:FindFirstChild("HumanoidRootPart") or entity:FindFirstChildWhichIsA("BasePart")
 end
-
------------------------------------------------------------
--- РЕЖИМ: STEAL OR DIE
------------------------------------------------------------
+return nil
+end
 local StealDescendantConn, clearAllStealVisuals, disconnectStealListener, classifySingleStealNode, scanStealOrDieMapAsync, syncStealVisuals, lastFullStealScanTick, buildStealOrDieMode
 do
-    local StealItemVisuals = {}
-    local StealMonsterVisuals = {}
-    local StealExitVisuals = {}
-    local DiscoveredStealItems = {}
-    local DiscoveredStealMonsters = {}
-    local DiscoveredStealExits = {}
-    StealDescendantConn = nil
-    local isStealScanning = false
-
-    clearAllStealVisuals = function()
-        for _, v in pairs(StealItemVisuals) do
-            pcall(function()
-                if v.HL then v.HL:Destroy() end
-                if v.BB then v.BB:Destroy() end
-            end)
-        end
-        table.clear(StealItemVisuals)
-
-        for _, v in pairs(StealMonsterVisuals) do
-            pcall(function()
-                if v.HL then v.HL:Destroy() end
-                if v.BB then v.BB:Destroy() end
-            end)
-        end
-        table.clear(StealMonsterVisuals)
-
-        for _, v in pairs(StealExitVisuals) do
-            pcall(function()
-                if v.HL then v.HL:Destroy() end
-                if v.BB then v.BB:Destroy() end
-            end)
-        end
-        table.clear(StealExitVisuals)
-    end
-
-    disconnectStealListener = function()
-        if StealDescendantConn then
-            pcall(function() StealDescendantConn:Disconnect() end)
-            StealDescendantConn = nil
-        end
-    end
-
-    local function detectStealItemMetadata(entity, prompt)
-        local combined = entity.Name
-        if prompt then
-            combined = combined .. " " .. tostring(prompt.ObjectText) .. " " .. tostring(prompt.ActionText)
-        end
-
-        local rarityKey = nil
-        local priceVal = 0
-        local isUtilityTool = false
-
-        local function inspectAttrs(inst)
-            if not inst then return end
-            for k, v in pairs(inst:GetAttributes()) do
-                local kl = k:lower()
-                local vs = tostring(v)
-                if kl:find("rar") or kl:find("tier") or kl:find("grade") then
-                    combined = combined .. " " .. vs
-                elseif kl:find("price") or kl:find("val") or kl:find("worth") or kl:find("cash") or kl:find("money") or kl:find("sell") then
-                    local num = tonumber(vs:match("%d+"))
-                    if num and num > priceVal then priceVal = num end
-                end
-            end
-        end
-        inspectAttrs(entity)
-        inspectAttrs(entity.Parent)
-
-        for _, desc in ipairs(entity:GetDescendants()) do
-            if desc:IsA("StringValue") then
-                local nl = desc.Name:lower()
-                if nl:find("rar") or nl:find("tier") or nl:find("name") or nl:find("grade") then
-                    combined = combined .. " " .. desc.Value
-                end
-            elseif (desc:IsA("IntValue") or desc:IsA("NumberValue")) then
-                local nl = desc.Name:lower()
-                if nl:find("price") or nl:find("val") or nl:find("worth") or nl:find("cash") or nl:find("money") or nl:find("sell") then
-                    if desc.Value > priceVal then priceVal = desc.Value end
-                end
-            elseif desc:IsA("TextLabel") and desc.Text ~= "" then
-                combined = combined .. " " .. desc.Text
-                local dollarNum = tonumber(desc.Text:gsub(",", ""):match("%$%s*(%d+)"))
-                if dollarNum and dollarNum > priceVal then priceVal = dollarNum end
-            end
-        end
-
-        local low = combined:lower()
-
-        if low:find("screwdriver") or low:find("отверт") or low:find("keycard") or low:find("crowbar") or low:find("wrench") then
-            isUtilityTool = true
-        end
-
-        if low:find("secret") or low:find("секрет") then
-            rarityKey = "Secret"
-        elseif low:find("legendary") or low:find("легенд") then
-            rarityKey = "Legendary"
-        elseif low:find("mythic") or low:find("мифич") then
-            rarityKey = "Mythic"
-        elseif low:find("epic") or low:find("эпич") then
-            rarityKey = "Epic"
-        elseif low:find("rare") or low:find("редк") then
-            rarityKey = "Rare"
-        elseif low:find("uncommon") or low:find("необычн") then
-            rarityKey = "Uncommon"
-        elseif low:find("common") or low:find("обычн") then
-            rarityKey = "Common"
-        end
-
-        if not rarityKey then
-            if priceVal >= 2000 then
-                rarityKey = "Secret"
-            elseif priceVal >= 1000 then
-                rarityKey = "Legendary"
-            elseif priceVal >= 500 then
-                rarityKey = "Mythic"
-            elseif priceVal >= 250 then
-                rarityKey = "Epic"
-            elseif priceVal >= 120 then
-                rarityKey = "Rare"
-            elseif priceVal >= 50 then
-                rarityKey = "Uncommon"
-            else
-                rarityKey = "Common"
-            end
-        end
-
-        local rData = StealRarityOrder[rarityKey]
-        local displayName = (prompt and prompt.ObjectText ~= "" and prompt.ObjectText) or entity.Name
-
-        return {
-            name = displayName,
-            rarity = rarityKey,
-            rank = rData.rank,
-            label = rData.label,
-            hex = rData.hex,
-            color = isUtilityTool and Color3.fromRGB(56, 189, 248) or rData.color,
-            price = priceVal,
-            isTool = isUtilityTool
-        }
-    end
-
-    local function isStealMonsterModel(model)
-        if not model or not model:IsA("Model") or not model.Parent then return false end
-        if Svc.Players:GetPlayerFromCharacter(model) ~= nil then return false end
-
-        local hum = model:FindFirstChildOfClass("Humanoid")
-        local root = model:FindFirstChild("HumanoidRootPart") or model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart")
-        if not root then return false end
-
-        local nl = model.Name:lower()
-        local pl = model.Parent and model.Parent.Name:lower() or ""
-
-        if nl:find("shop") or nl:find("merchant") or nl:find("vendor") or nl:find("dummy") or nl:find("mannequin") or nl:find("statue") or pl:find("lobby") or pl:find("shop") then
-            return false
-        end
-
-        if hum and hum.Health > 0 then
-            return true
-        end
-
-        if nl:find("monster") or nl:find("entity") or nl:find("hunter") or nl:find("killer") or nl:find("stalker") or nl:find("enemy") or nl:find("creature") or nl:find("locust") or pl:find("entit") or pl:find("monster") then
-            return true
-        end
-
-        return false
-    end
-
-    classifySingleStealNode = function(desc)
-        if not desc or not desc.Parent then return end
-
-        if desc:IsA("Model") and not DiscoveredStealMonsters[desc] then
-            if isStealMonsterModel(desc) then
-                local mPart = desc:FindFirstChild("HumanoidRootPart") or desc.PrimaryPart or desc:FindFirstChildWhichIsA("BasePart")
-                if mPart then
-                    DiscoveredStealMonsters[desc] = {part = mPart, name = desc.Name}
-                    return
-                end
-            end
-        elseif desc:IsA("Humanoid") and desc.Parent and desc.Parent:IsA("Model") and not DiscoveredStealMonsters[desc.Parent] then
-            if isStealMonsterModel(desc.Parent) then
-                local mPart = desc.Parent:FindFirstChild("HumanoidRootPart") or desc.Parent.PrimaryPart or desc.Parent:FindFirstChildWhichIsA("BasePart")
-                if mPart then
-                    DiscoveredStealMonsters[desc.Parent] = {part = mPart, name = desc.Parent.Name}
-                    return
-                end
-            end
-        end
-
-        if desc:IsA("Model") or desc:IsA("BasePart") then
-            local nl = desc.Name:lower()
-            if nl:find("exit") or nl:find("escape") or nl:find("extract") then
-                local ePart = getTargetPart(desc)
-                if ePart and not DiscoveredStealExits[desc] then
-                    DiscoveredStealExits[desc] = {part = ePart, kind = "EXIT"}
-                end
-                return
-            elseif nl:find("vent") and desc:IsA("Model") then
-                local vPart = getTargetPart(desc)
-                if vPart and not DiscoveredStealExits[desc] then
-                    DiscoveredStealExits[desc] = {part = vPart, kind = "VENT"}
-                end
-                return
-            end
-        end
-
-        local entity = nil
-        local prompt = nil
-
-        if desc:IsA("ProximityPrompt") or desc:IsA("ClickDetector") then
-            if desc:IsA("ProximityPrompt") then
-                prompt = desc
-            end
-            entity = desc.Parent
-            if entity and entity.Parent and entity.Parent:IsA("Model") and entity.Parent ~= Svc.Workspace then
-                entity = entity.Parent
-            end
-        elseif desc:IsA("Tool") then
-            entity = desc
-            prompt = desc:FindFirstChildWhichIsA("ProximityPrompt", true)
-        elseif (desc:IsA("StringValue") or desc:IsA("IntValue") or desc:IsA("NumberValue")) and desc.Parent then
-            local vl = desc.Name:lower()
-            if vl == "rarity" or vl == "worth" or vl == "sellvalue" or vl == "itemvalue" then
-                entity = desc.Parent
-                if entity.Parent and entity.Parent:IsA("Model") and entity.Parent ~= Svc.Workspace then
-                    entity = entity.Parent
-                end
-                prompt = entity:FindFirstChildWhichIsA("ProximityPrompt", true)
-            end
-        elseif (desc:IsA("Model") or desc:IsA("BasePart")) and desc.Parent then
-            local pl = desc.Parent.Name:lower()
-            local hasTag = false
-            pcall(function()
-                for _, tag in ipairs(Svc.CollectionService:GetTags(desc)) do
-                    local tl = tag:lower()
-                    if tl:find("item") or tl:find("loot") or tl:find("steal") or tl:find("valuab") or tl:find("pickup") then
-                        hasTag = true
-                        break
-                    end
-                end
-            end)
-            if hasTag or pl:find("item") or pl:find("loot") or pl:find("steal") or pl:find("pickup") or pl:find("drop") or pl:find("valuab") or pl:find("goods") or pl:find("collect")
-                or desc:GetAttribute("Rarity") ~= nil or desc:GetAttribute("Value") ~= nil or desc:GetAttribute("Price") ~= nil or desc:GetAttribute("Worth") ~= nil then
-                entity = desc
-                prompt = desc:FindFirstChildWhichIsA("ProximityPrompt", true)
-            end
-        end
-
-        if not entity or entity == Svc.Workspace or DiscoveredStealItems[entity] then return end
-        if entity:FindFirstChildOfClass("Humanoid") then return end
-
-        local cur = entity.Parent
-        while cur and cur ~= Svc.Workspace do
-            if cur:FindFirstChildOfClass("Humanoid") or cur:IsA("Backpack") then
-                return
-            end
-            cur = cur.Parent
-        end
-
-        local el = entity.Name:lower()
-        if el:find("door") or el:find("vent") or el:find("locker") or el:find("closet") or el:find("exit") or el:find("escape") or el:find("elevator") or el:find("shop") then
-            return
-        end
-        if prompt then
-            local act = (prompt.ActionText .. " " .. prompt.ObjectText):lower()
-            if act:find("open") or act:find("close") or act:find("hide") or act:find("vent") or act:find("door") or act:find("exit") or act:find("escape") then
-                return
-            end
-        end
-
-        local part = getTargetPart(entity)
-        if part then
-            local meta = detectStealItemMetadata(entity, prompt)
-            DiscoveredStealItems[entity] = {part = part, prompt = prompt, meta = meta}
-        end
-    end
-
-    scanStealOrDieMapAsync = function(showNotification, onComplete)
-        if isStealScanning then
-            if onComplete then onComplete() end
-            return
-        end
-        isStealScanning = true
-
-        task.spawn(function()
-            table.clear(DiscoveredStealItems)
-            table.clear(DiscoveredStealMonsters)
-            table.clear(DiscoveredStealExits)
-
-            local descendants = Svc.Workspace:GetDescendants()
-            local total = #descendants
-            for i = 1, total do
-                if not running or Config.ActiveGameMode ~= "StealOrDie" then
-                    isStealScanning = false
-                    return
-                end
-                classifySingleStealNode(descendants[i])
-                if i % 450 == 0 then
-                    task.wait()
-                end
-            end
-
-            isStealScanning = false
-
-            if showNotification then
-                local counts = {Common = 0, Uncommon = 0, Rare = 0, Epic = 0, Mythic = 0, Legendary = 0, Secret = 0}
-                local totalItems = 0
-                local monsterCount = 0
-                for entity, info in pairs(DiscoveredStealItems) do
-                    if entity.Parent then
-                        totalItems = totalItems + 1
-                        counts[info.meta.rarity] = (counts[info.meta.rarity] or 0) + 1
-                    end
-                end
-                for m, _ in pairs(DiscoveredStealMonsters) do
-                    if m.Parent then monsterCount = monsterCount + 1 end
-                end
-                local summary = string.format(
-                    "Лут: %d (Sec:%d | Leg:%d | Myth:%d | Epic:%d) | Монстров: %d",
-                    totalItems, counts.Secret, counts.Legendary, counts.Mythic, counts.Epic, monsterCount
-                )
-                game:GetService("StarterGui"):SetCore("SendNotification", {
-                    Title = "Steal or Die • Скан",
-                    Text = summary,
-                    Duration = 4
-                })
-            end
-
-            if onComplete then
-                onComplete()
-            end
-        end)
-    end
-
-    syncStealVisuals = function()
-        if not running or Config.ActiveGameMode ~= "StealOrDie" then
-            clearAllStealVisuals()
-            return
-        end
-
-        local minRank = StealMinRankMap[Config.StealMinRarity] or 1
-
-        for model, vis in pairs(StealMonsterVisuals) do
-            if not Config.StealMonsterESP or not model.Parent or not DiscoveredStealMonsters[model] then
-                pcall(function()
-                    if vis.HL then vis.HL:Destroy() end
-                    if vis.BB then vis.BB:Destroy() end
-                end)
-                StealMonsterVisuals[model] = nil
-            end
-        end
-
-        if Config.StealMonsterESP then
-            for model, mInfo in pairs(DiscoveredStealMonsters) do
-                if model.Parent and mInfo.part and mInfo.part.Parent and not StealMonsterVisuals[model] then
-                    local hl = Instance.new("Highlight")
-                    hl.Name = "StealMonster_HL"
-                    hl.Adornee = model
-                    hl.FillColor = Color3.fromRGB(255, 35, 35)
-                    hl.OutlineColor = Color3.fromRGB(255, 220, 220)
-                    hl.FillTransparency = 0.35
-                    hl.OutlineTransparency = 0
-                    hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-                    hl.Parent = EspContainer
-
-                    local bb = Instance.new("BillboardGui")
-                    bb.Name = "StealMonster_Tag"
-                    bb.Adornee = mInfo.part
-                    bb.Size = UDim2.new(0, 180, 0, 38)
-                    bb.StudsOffset = Vector3.new(0, 3.2, 0)
-                    bb.AlwaysOnTop = true
-                    bb.MaxDistance = 5000
-                    bb.Parent = EspContainer
-
-                    local lbl = Instance.new("TextLabel", bb)
-                    lbl.Size = UDim2.new(1, 0, 1, 0)
-                    lbl.BackgroundTransparency = 1
-                    lbl.TextColor3 = Color3.fromRGB(255, 70, 70)
-                    lbl.Font = Enum.Font.GothamBold
-                    lbl.TextSize = 11
-                    lbl.TextStrokeTransparency = 0.1
-                    lbl.TextStrokeColor3 = Color3.fromRGB(10, 10, 14)
-
-                    StealMonsterVisuals[model] = {HL = hl, BB = bb, Label = lbl, Part = mInfo.part, Name = mInfo.name, lastDist = -1}
-                end
-            end
-        end
-
-        for entity, vis in pairs(StealItemVisuals) do
-            local info = DiscoveredStealItems[entity]
-            local passRarity = info and ((info.meta.rank >= minRank) or info.meta.isTool)
-            if not Config.StealItemsESP or not entity.Parent or not info or not info.part or not info.part.Parent or not passRarity then
-                pcall(function()
-                    if vis.HL then vis.HL:Destroy() end
-                    if vis.BB then vis.BB:Destroy() end
-                end)
-                StealItemVisuals[entity] = nil
-            end
-        end
-
-        if Config.StealItemsESP then
-            local activeGlowCount = 0
-            for _, vis in pairs(StealItemVisuals) do
-                if vis.HL then activeGlowCount = activeGlowCount + 1 end
-            end
-
-            for entity, info in pairs(DiscoveredStealItems) do
-                local passRarity = (info.meta.rank >= minRank) or info.meta.isTool
-                if entity.Parent and info.part and info.part.Parent and passRarity and not StealItemVisuals[entity] then
-                    local hl = nil
-                    if (info.meta.rank >= 5 or info.meta.isTool) and activeGlowCount < 20 then
-                        hl = Instance.new("Highlight")
-                        hl.Name = "StealItem_HL"
-                        hl.Adornee = entity
-                        hl.FillColor = info.meta.color
-                        hl.OutlineColor = Color3.fromRGB(255, 255, 255)
-                        hl.FillTransparency = (info.meta.rank >= 6) and 0.25 or 0.45
-                        hl.OutlineTransparency = 0
-                        hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-                        hl.Parent = EspContainer
-                        activeGlowCount = activeGlowCount + 1
-                    end
-
-                    local bb = Instance.new("BillboardGui")
-                    bb.Name = "StealItem_Tag"
-                    bb.Adornee = info.part
-                    bb.Size = UDim2.new(0, 185, 0, 38)
-                    bb.StudsOffset = Vector3.new(0, 2.0, 0)
-                    bb.AlwaysOnTop = true
-                    bb.MaxDistance = 2500
-                    bb.Parent = EspContainer
-
-                    local lbl = Instance.new("TextLabel", bb)
-                    lbl.Size = UDim2.new(1, 0, 1, 0)
-                    lbl.BackgroundTransparency = 1
-                    lbl.TextColor3 = info.meta.color
-                    lbl.Font = Enum.Font.GothamBold
-                    lbl.TextSize = (info.meta.rank >= 6) and 11 or 10
-                    lbl.TextStrokeTransparency = 0.15
-                    lbl.TextStrokeColor3 = Color3.fromRGB(10, 10, 14)
-
-                    StealItemVisuals[entity] = {HL = hl, BB = bb, Label = lbl, Part = info.part, Meta = info.meta, lastDist = -1}
-                end
-            end
-        end
-
-        for entity, vis in pairs(StealExitVisuals) do
-            if not Config.StealExitESP or not entity.Parent or not DiscoveredStealExits[entity] then
-                pcall(function()
-                    if vis.HL then vis.HL:Destroy() end
-                    if vis.BB then vis.BB:Destroy() end
-                end)
-                StealExitVisuals[entity] = nil
-            end
-        end
-
-        if Config.StealExitESP then
-            for entity, exInfo in pairs(DiscoveredStealExits) do
-                if entity.Parent and exInfo.part and not StealExitVisuals[entity] then
-                    local col = (exInfo.kind == "EXIT") and Color3.fromRGB(34, 197, 94) or Color3.fromRGB(56, 189, 248)
-                    local hl = nil
-                    if exInfo.kind == "EXIT" then
-                        hl = Instance.new("Highlight")
-                        hl.Name = "StealExit_HL"
-                        hl.Adornee = entity
-                        hl.FillColor = col
-                        hl.OutlineColor = Color3.fromRGB(255, 255, 255)
-                        hl.FillTransparency = 0.4
-                        hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-                        hl.Parent = EspContainer
-                    end
-
-                    local bb = Instance.new("BillboardGui")
-                    bb.Name = "StealExit_Tag"
-                    bb.Adornee = exInfo.part
-                    bb.Size = UDim2.new(0, 140, 0, 32)
-                    bb.StudsOffset = Vector3.new(0, 2.8, 0)
-                    bb.AlwaysOnTop = true
-                    bb.MaxDistance = 2500
-                    bb.Parent = EspContainer
-
-                    local lbl = Instance.new("TextLabel", bb)
-                    lbl.Size = UDim2.new(1, 0, 1, 0)
-                    lbl.BackgroundTransparency = 1
-                    lbl.TextColor3 = col
-                    lbl.Font = Enum.Font.GothamBold
-                    lbl.TextSize = 10
-                    lbl.TextStrokeTransparency = 0.15
-                    lbl.TextStrokeColor3 = Color3.fromRGB(10, 10, 14)
-
-                    StealExitVisuals[entity] = {HL = hl, BB = bb, Label = lbl, Part = exInfo.part, Kind = exInfo.kind, lastDist = -1}
-                end
-            end
-        end
-    end
-
-    lastFullStealScanTick = 0
-    table.insert(threads, task.spawn(function()
-        while running do
-            task.wait(0.2)
-            if Config.ActiveGameMode == "StealOrDie" then
-                pcall(function()
-                    if (tick() - lastFullStealScanTick) > 8 and not isStealScanning then
-                        lastFullStealScanTick = tick()
-                        scanStealOrDieMapAsync(false, syncStealVisuals)
-                    end
-
-                    if Config.StealItemsESP or Config.StealMonsterESP or Config.StealExitESP then
-                        syncStealVisuals()
-                    end
-
-                    local myChar = getCharacter(LocalPlayer)
-                    local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
-
-                    if myRoot then
-                        if Config.StealMonsterESP then
-                            for _, vis in pairs(StealMonsterVisuals) do
-                                if vis.Part and vis.Part.Parent and vis.Label then
-                                    local dist = math.floor((vis.Part.Position - myRoot.Position).Magnitude)
-                                    if vis.lastDist ~= dist then
-                                        vis.lastDist = dist
-                                        vis.Label.Text = string.format("👹 МОНСТР (%s)\n[%dm]", vis.Name, dist)
-                                    end
-                                end
-                            end
-                        end
-
-                        if Config.StealItemsESP then
-                            for _, vis in pairs(StealItemVisuals) do
-                                if vis.Part and vis.Part.Parent and vis.Label then
-                                    local dist = math.floor((vis.Part.Position - myRoot.Position).Magnitude)
-                                    if vis.lastDist ~= dist then
-                                        vis.lastDist = dist
-                                        local tagPrefix = vis.Meta.isTool and "🔧 [TOOL]" or ("[" .. vis.Meta.label .. "]")
-                                        local priceStr = (vis.Meta.price > 0) and (" $" .. vis.Meta.price) or ""
-                                        vis.Label.Text = string.format("%s %s%s\n[%dm]", tagPrefix, vis.Meta.name, priceStr, dist)
-                                    end
-                                end
-                            end
-                        end
-
-                        if Config.StealExitESP then
-                            for _, vis in pairs(StealExitVisuals) do
-                                if vis.Part and vis.Part.Parent and vis.Label then
-                                    local dist = math.floor((vis.Part.Position - myRoot.Position).Magnitude)
-                                    if vis.lastDist ~= dist then
-                                        vis.lastDist = dist
-                                        local title = (vis.Kind == "EXIT") and "🚪 ВЫХОД (EXIT)" or "🌀 ВЕНТИЛЯЦИЯ"
-                                        vis.Label.Text = string.format("%s [%dm]", title, dist)
-                                    end
-                                end
-                            end
-                        end
-                    end
-
-                    if Config.StealAutoCollect and myRoot then
-                        for entity, info in pairs(DiscoveredStealItems) do
-                            if entity.Parent and info.part and info.prompt and info.prompt.Enabled then
-                                local dist = (info.part.Position - myRoot.Position).Magnitude
-                                if dist <= (info.prompt.MaxActivationDistance + 3) then
-                                    triggerPrompt(info.prompt)
-                                end
-                            end
-                        end
-                    end
-
-                    if Config.StealLootHUD then
-                        local minRank = StealMinRankMap[Config.StealMinRarity] or 1
-                        local sorted = {}
-                        local counts = {Secret = 0, Legendary = 0, Mythic = 0, Epic = 0, Rare = 0, Uncommon = 0, Common = 0}
-                        for entity, info in pairs(DiscoveredStealItems) do
-                            if entity.Parent and info.part then
-                                counts[info.meta.rarity] = (counts[info.meta.rarity] or 0) + 1
-                                if info.meta.rank >= minRank or info.meta.isTool then
-                                    local d = myRoot and math.floor((info.part.Position - myRoot.Position).Magnitude) or 0
-                                    table.insert(sorted, {info = info, dist = d})
-                                end
-                            end
-                        end
-
-                        table.sort(sorted, function(a, b)
-                            if a.info.meta.rank ~= b.info.meta.rank then
-                                return a.info.meta.rank > b.info.meta.rank
-                            end
-                            if a.info.meta.price ~= b.info.meta.price then
-                                return a.info.meta.price > b.info.meta.price
-                            end
-                            return a.dist < b.dist
-                        end)
-
-                        local lines = {
-                            string.format(
-                                "<b>📊 ЛУТ:</b> <font color='#FF00E6'>Sec:%d</font> | <font color='#F59E0B'>Leg:%d</font> | <font color='#EF4444'>Myth:%d</font> | <font color='#A855F7'>Epic:%d</font>\n<font color='#3B82F6'>Rare:%d</font> | <font color='#22C55E'>Uncom:%d</font> | <font color='#B9C0CC'>Com:%d</font>\n",
-                                counts.Secret, counts.Legendary, counts.Mythic, counts.Epic, counts.Rare, counts.Uncommon, counts.Common
-                            )
-                        }
-
-                        if #sorted == 0 then
-                            lines[#lines + 1] = "<font color='#9CA3AF'>Нет предметов выбранной редкости...</font>"
-                        else
-                            local maxShow = math.min(#sorted, 10)
-                            for i = 1, maxShow do
-                                local item = sorted[i]
-                                local m = item.info.meta
-                                local priceTxt = (m.price > 0) and string.format(" ($%d)", m.price) or ""
-                                lines[#lines + 1] = string.format(
-                                    "%d. <font color='%s'><b>[%s]</b></font> %s%s — <b>%dm</b>",
-                                    i, m.hex, m.label, m.name, priceTxt, item.dist
-                                )
-                            end
-                        end
-
-                        showModeHUD("STEAL OR DIE • РАДАР ЛУТА", table.concat(lines, "\n"))
-                    end
-                end)
-            end
-        end
-    end))
-
-    buildStealOrDieMode = function(parent)
-        createButton(parent, "StealScanBtn", function()
-            lastFullStealScanTick = tick()
-            scanStealOrDieMapAsync(true, syncStealVisuals)
-        end)
-
-        createFeatureCard(parent, "StealItemsESP", {
-            callback = function()
-                syncStealVisuals()
-            end,
-            sub = {
-                {
-                    type = "dropdown",
-                    key = "StealMinRarity",
-                    options = {"All (Common+)", "Uncommon+", "Rare+", "Epic+", "Mythic+", "Legendary+", "Secret Only"},
-                    callback = function()
-                        syncStealVisuals()
-                    end
-                }
-            }
-        })
-
-        createToggle(parent, "StealMonsterESP", function()
-            syncStealVisuals()
-        end)
-
-        createToggle(parent, "StealExitESP", function()
-            syncStealVisuals()
-        end)
-
-        createToggle(parent, "StealLootHUD", function(state)
-            if not state then
-                modeHUD.Visible = false
-            end
-        end)
-
-        createToggle(parent, "StealAutoCollect")
-
-        createButton(parent, "StealTpBestBtn", function()
-            local myRoot = getCharacter(LocalPlayer) and getCharacter(LocalPlayer):FindFirstChild("HumanoidRootPart")
-            local bestPart = nil
-            local bestRank = -1
-            local bestPrice = -1
-            local bestDist = math.huge
-
-            for entity, info in pairs(DiscoveredStealItems) do
-                if entity.Parent and info.part then
-                    local d = myRoot and (myRoot.Position - info.part.Position).Magnitude or 0
-                    if info.meta.rank > bestRank or (info.meta.rank == bestRank and info.meta.price > bestPrice) or (info.meta.rank == bestRank and info.meta.price == bestPrice and d < bestDist) then
-                        bestRank = info.meta.rank
-                        bestPrice = info.meta.price
-                        bestDist = d
-                        bestPart = info.part
-                    end
-                end
-            end
-
-            if bestPart then
-                secureMove(bestPart.Position + Vector3.new(0, 3, 0))
-            else
-                game:GetService("StarterGui"):SetCore("SendNotification", {
-                    Title = "Steal or Die",
-                    Text = langStr("StealNoItemAlert"),
-                    Duration = 3
-                })
-            end
-        end)
-
-        createButton(parent, "StealTpClosestBtn", function()
-            local myRoot = getCharacter(LocalPlayer) and getCharacter(LocalPlayer):FindFirstChild("HumanoidRootPart")
-            if not myRoot then return end
-
-            local minRank = StealMinRankMap[Config.StealMinRarity] or 1
-            local closestPart = nil
-            local minDist = math.huge
-
-            for entity, info in pairs(DiscoveredStealItems) do
-                if entity.Parent and info.part and (info.meta.rank >= minRank or info.meta.isTool) then
-                    local d = (myRoot.Position - info.part.Position).Magnitude
-                    if d < minDist then
-                        minDist = d
-                        closestPart = info.part
-                    end
-                end
-            end
-
-            if closestPart then
-                secureMove(closestPart.Position + Vector3.new(0, 3, 0))
-            else
-                game:GetService("StarterGui"):SetCore("SendNotification", {
-                    Title = "Steal or Die",
-                    Text = langStr("StealNoItemAlert"),
-                    Duration = 3
-                })
-            end
-        end)
-
-        createButton(parent, "StealTpExitBtn", function()
-            local exitPart = nil
-            for entity, exInfo in pairs(DiscoveredStealExits) do
-                if entity.Parent and exInfo.part and exInfo.kind == "EXIT" then
-                    exitPart = exInfo.part
-                    break
-                end
-            end
-
-            if exitPart then
-                secureMove(exitPart.Position + Vector3.new(0, 3, 0))
-            else
-                game:GetService("StarterGui"):SetCore("SendNotification", {
-                    Title = "Steal or Die",
-                    Text = langStr("StealNoExitAlert"),
-                    Duration = 3
-                })
-            end
-        end)
-    end
+local StealItemVisuals = {}
+local StealMonsterVisuals = {}
+local StealExitVisuals = {}
+local DiscoveredStealItems = {}
+local DiscoveredStealMonsters = {}
+local DiscoveredStealExits = {}
+StealDescendantConn = nil
+local isStealScanning = false
+clearAllStealVisuals = function()
+for _, v in pairs(StealItemVisuals) do
+pcall(function()
+if v.HL then v.HL:Destroy() end
+if v.BB then v.BB:Destroy() end
+end)
 end
-
------------------------------------------------------------
--- РЕЖИМ: DRIVING EMPIRE
------------------------------------------------------------
+table.clear(StealItemVisuals)
+for _, v in pairs(StealMonsterVisuals) do
+pcall(function()
+if v.HL then v.HL:Destroy() end
+if v.BB then v.BB:Destroy() end
+end)
+end
+table.clear(StealMonsterVisuals)
+for _, v in pairs(StealExitVisuals) do
+pcall(function()
+if v.HL then v.HL:Destroy() end
+if v.BB then v.BB:Destroy() end
+end)
+end
+table.clear(StealExitVisuals)
+end
+disconnectStealListener = function()
+if StealDescendantConn then
+pcall(function() StealDescendantConn:Disconnect() end)
+StealDescendantConn = nil
+end
+end
+local function detectStealItemMetadata(entity, prompt)
+local combined = entity.Name
+if prompt then
+combined = combined .. " " .. tostring(prompt.ObjectText) .. " " .. tostring(prompt.ActionText)
+end
+local rarityKey = nil
+local priceVal = 0
+local isUtilityTool = false
+local function inspectAttrs(inst)
+if not inst then return end
+for k, v in pairs(inst:GetAttributes()) do
+local kl = k:lower()
+local vs = tostring(v)
+if kl:find("rar") or kl:find("tier") or kl:find("grade") then
+combined = combined .. " " .. vs
+elseif kl:find("price") or kl:find("val") or kl:find("worth") or kl:find("cash") or kl:find("money") or kl:find("sell") then
+local num = tonumber(vs:match("%d+"))
+if num and num > priceVal then priceVal = num end
+end
+end
+end
+inspectAttrs(entity)
+inspectAttrs(entity.Parent)
+for _, desc in ipairs(entity:GetDescendants()) do
+if desc:IsA("StringValue") then
+local nl = desc.Name:lower()
+if nl:find("rar") or nl:find("tier") or nl:find("name") or nl:find("grade") then
+combined = combined .. " " .. desc.Value
+end
+elseif (desc:IsA("IntValue") or desc:IsA("NumberValue")) then
+local nl = desc.Name:lower()
+if nl:find("price") or nl:find("val") or nl:find("worth") or nl:find("cash") or nl:find("money") or nl:find("sell") then
+if desc.Value > priceVal then priceVal = desc.Value end
+end
+elseif desc:IsA("TextLabel") and desc.Text ~= "" then
+combined = combined .. " " .. desc.Text
+local dollarNum = tonumber(desc.Text:gsub(",", ""):match("%$%s*(%d+)"))
+if dollarNum and dollarNum > priceVal then priceVal = dollarNum end
+end
+end
+local low = combined:lower()
+if low:find("screwdriver") or low:find("отверт") or low:find("keycard") or low:find("crowbar") or low:find("wrench") then
+isUtilityTool = true
+end
+if low:find("secret") or low:find("секрет") then
+rarityKey = "Secret"
+elseif low:find("legendary") or low:find("легенд") then
+rarityKey = "Legendary"
+elseif low:find("mythic") or low:find("мифич") then
+rarityKey = "Mythic"
+elseif low:find("epic") or low:find("эпич") then
+rarityKey = "Epic"
+elseif low:find("rare") or low:find("редк") then
+rarityKey = "Rare"
+elseif low:find("uncommon") or low:find("необычн") then
+rarityKey = "Uncommon"
+elseif low:find("common") or low:find("обычн") then
+rarityKey = "Common"
+end
+if not rarityKey then
+if priceVal >= 2000 then
+rarityKey = "Secret"
+elseif priceVal >= 1000 then
+rarityKey = "Legendary"
+elseif priceVal >= 500 then
+rarityKey = "Mythic"
+elseif priceVal >= 250 then
+rarityKey = "Epic"
+elseif priceVal >= 120 then
+rarityKey = "Rare"
+elseif priceVal >= 50 then
+rarityKey = "Uncommon"
+else
+rarityKey = "Common"
+end
+end
+local rData = StealRarityOrder[rarityKey]
+local displayName = (prompt and prompt.ObjectText ~= "" and prompt.ObjectText) or entity.Name
+return {
+name = displayName,
+rarity = rarityKey,
+rank = rData.rank,
+label = rData.label,
+hex = rData.hex,
+color = isUtilityTool and Color3.fromRGB(56, 189, 248) or rData.color,
+price = priceVal,
+isTool = isUtilityTool
+}
+end
+local function isStealMonsterModel(model)
+if not model or not model:IsA("Model") or not model.Parent then return false end
+if Svc.Players:GetPlayerFromCharacter(model) ~= nil then return false end
+local hum = model:FindFirstChildOfClass("Humanoid")
+local root = model:FindFirstChild("HumanoidRootPart") or model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart")
+if not root then return false end
+local nl = model.Name:lower()
+local pl = model.Parent and model.Parent.Name:lower() or ""
+if nl:find("shop") or nl:find("merchant") or nl:find("vendor") or nl:find("dummy") or nl:find("mannequin") or nl:find("statue") or pl:find("lobby") or pl:find("shop") then
+return false
+end
+if hum and hum.Health > 0 then
+return true
+end
+if nl:find("monster") or nl:find("entity") or nl:find("hunter") or nl:find("killer") or nl:find("stalker") or nl:find("enemy") or nl:find("creature") or nl:find("locust") or pl:find("entit") or pl:find("monster") then
+return true
+end
+return false
+end
+classifySingleStealNode = function(desc)
+if not desc or not desc.Parent then return end
+if desc:IsA("Model") and not DiscoveredStealMonsters[desc] then
+if isStealMonsterModel(desc) then
+local mPart = desc:FindFirstChild("HumanoidRootPart") or desc.PrimaryPart or desc:FindFirstChildWhichIsA("BasePart")
+if mPart then
+DiscoveredStealMonsters[desc] = {part = mPart, name = desc.Name}
+return
+end
+end
+elseif desc:IsA("Humanoid") and desc.Parent and desc.Parent:IsA("Model") and not DiscoveredStealMonsters[desc.Parent] then
+if isStealMonsterModel(desc.Parent) then
+local mPart = desc.Parent:FindFirstChild("HumanoidRootPart") or desc.Parent.PrimaryPart or desc.Parent:FindFirstChildWhichIsA("BasePart")
+if mPart then
+DiscoveredStealMonsters[desc.Parent] = {part = mPart, name = desc.Parent.Name}
+return
+end
+end
+end
+if desc:IsA("Model") or desc:IsA("BasePart") then
+local nl = desc.Name:lower()
+if nl:find("exit") or nl:find("escape") or nl:find("extract") then
+local ePart = getTargetPart(desc)
+if ePart and not DiscoveredStealExits[desc] then
+DiscoveredStealExits[desc] = {part = ePart, kind = "EXIT"}
+end
+return
+elseif nl:find("vent") and desc:IsA("Model") then
+local vPart = getTargetPart(desc)
+if vPart and not DiscoveredStealExits[desc] then
+DiscoveredStealExits[desc] = {part = vPart, kind = "VENT"}
+end
+return
+end
+end
+local entity = nil
+local prompt = nil
+if desc:IsA("ProximityPrompt") or desc:IsA("ClickDetector") then
+if desc:IsA("ProximityPrompt") then
+prompt = desc
+end
+entity = desc.Parent
+if entity and entity.Parent and entity.Parent:IsA("Model") and entity.Parent ~= Svc.Workspace then
+entity = entity.Parent
+end
+elseif desc:IsA("Tool") then
+entity = desc
+prompt = desc:FindFirstChildWhichIsA("ProximityPrompt", true)
+elseif (desc:IsA("StringValue") or desc:IsA("IntValue") or desc:IsA("NumberValue")) and desc.Parent then
+local vl = desc.Name:lower()
+if vl == "rarity" or vl == "worth" or vl == "sellvalue" or vl == "itemvalue" then
+entity = desc.Parent
+if entity.Parent and entity.Parent:IsA("Model") and entity.Parent ~= Svc.Workspace then
+entity = entity.Parent
+end
+prompt = entity:FindFirstChildWhichIsA("ProximityPrompt", true)
+end
+elseif (desc:IsA("Model") or desc:IsA("BasePart")) and desc.Parent then
+local pl = desc.Parent.Name:lower()
+local hasTag = false
+pcall(function()
+for _, tag in ipairs(Svc.CollectionService:GetTags(desc)) do
+local tl = tag:lower()
+if tl:find("item") or tl:find("loot") or tl:find("steal") or tl:find("valuab") or tl:find("pickup") then
+hasTag = true
+break
+end
+end
+end)
+if hasTag or pl:find("item") or pl:find("loot") or pl:find("steal") or pl:find("pickup") or pl:find("drop") or pl:find("valuab") or pl:find("goods") or pl:find("collect")
+or desc:GetAttribute("Rarity") ~= nil or desc:GetAttribute("Value") ~= nil or desc:GetAttribute("Price") ~= nil or desc:GetAttribute("Worth") ~= nil then
+entity = desc
+prompt = desc:FindFirstChildWhichIsA("ProximityPrompt", true)
+end
+end
+if not entity or entity == Svc.Workspace or DiscoveredStealItems[entity] then return end
+if entity:FindFirstChildOfClass("Humanoid") then return end
+local cur = entity.Parent
+while cur and cur ~= Svc.Workspace do
+if cur:FindFirstChildOfClass("Humanoid") or cur:IsA("Backpack") then
+return
+end
+cur = cur.Parent
+end
+local el = entity.Name:lower()
+if el:find("door") or el:find("vent") or el:find("locker") or el:find("closet") or el:find("exit") or el:find("escape") or el:find("elevator") or el:find("shop") then
+return
+end
+if prompt then
+local act = (prompt.ActionText .. " " .. prompt.ObjectText):lower()
+if act:find("open") or act:find("close") or act:find("hide") or act:find("vent") or act:find("door") or act:find("exit") or act:find("escape") then
+return
+end
+end
+local part = getTargetPart(entity)
+if part then
+local meta = detectStealItemMetadata(entity, prompt)
+DiscoveredStealItems[entity] = {part = part, prompt = prompt, meta = meta}
+end
+end
+scanStealOrDieMapAsync = function(showNotification, onComplete)
+if isStealScanning then
+if onComplete then onComplete() end
+return
+end
+isStealScanning = true
+task.spawn(function()
+table.clear(DiscoveredStealItems)
+table.clear(DiscoveredStealMonsters)
+table.clear(DiscoveredStealExits)
+local descendants = Svc.Workspace:GetDescendants()
+local total = #descendants
+for i = 1, total do
+if not running or Config.ActiveGameMode ~= "StealOrDie" then
+isStealScanning = false
+return
+end
+classifySingleStealNode(descendants[i])
+if i % 450 == 0 then
+task.wait()
+end
+end
+isStealScanning = false
+if showNotification then
+local counts = {Common = 0, Uncommon = 0, Rare = 0, Epic = 0, Mythic = 0, Legendary = 0, Secret = 0}
+local totalItems = 0
+local monsterCount = 0
+for entity, info in pairs(DiscoveredStealItems) do
+if entity.Parent then
+totalItems = totalItems + 1
+counts[info.meta.rarity] = (counts[info.meta.rarity] or 0) + 1
+end
+end
+for m, _ in pairs(DiscoveredStealMonsters) do
+if m.Parent then monsterCount = monsterCount + 1 end
+end
+local summary = string.format(
+"Лут: %d (Sec:%d | Leg:%d | Myth:%d | Epic:%d) | Монстров: %d",
+totalItems, counts.Secret, counts.Legendary, counts.Mythic, counts.Epic, monsterCount
+)
+game:GetService("StarterGui"):SetCore("SendNotification", {
+Title = "Steal or Die • Скан",
+Text = summary,
+Duration = 4
+})
+end
+if onComplete then
+onComplete()
+end
+end)
+end
+syncStealVisuals = function()
+if not running or Config.ActiveGameMode ~= "StealOrDie" then
+clearAllStealVisuals()
+return
+end
+local minRank = StealMinRankMap[Config.StealMinRarity] or 1
+for model, vis in pairs(StealMonsterVisuals) do
+if not Config.StealMonsterESP or not model.Parent or not DiscoveredStealMonsters[model] then
+pcall(function()
+if vis.HL then vis.HL:Destroy() end
+if vis.BB then vis.BB:Destroy() end
+end)
+StealMonsterVisuals[model] = nil
+end
+end
+if Config.StealMonsterESP then
+for model, mInfo in pairs(DiscoveredStealMonsters) do
+if model.Parent and mInfo.part and mInfo.part.Parent and not StealMonsterVisuals[model] then
+local hl = Instance.new("Highlight")
+hl.Name = "StealMonster_HL"
+hl.Adornee = model
+hl.FillColor = Color3.fromRGB(255, 35, 35)
+hl.OutlineColor = Color3.fromRGB(255, 220, 220)
+hl.FillTransparency = 0.35
+hl.OutlineTransparency = 0
+hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+hl.Parent = EspContainer
+local bb = Instance.new("BillboardGui")
+bb.Name = "StealMonster_Tag"
+bb.Adornee = mInfo.part
+bb.Size = UDim2.new(0, 180, 0, 38)
+bb.StudsOffset = Vector3.new(0, 3.2, 0)
+bb.AlwaysOnTop = true
+bb.MaxDistance = 5000
+bb.Parent = EspContainer
+local lbl = Instance.new("TextLabel", bb)
+lbl.Size = UDim2.new(1, 0, 1, 0)
+lbl.BackgroundTransparency = 1
+lbl.TextColor3 = Color3.fromRGB(255, 70, 70)
+lbl.Font = Enum.Font.GothamBold
+lbl.TextSize = 11
+lbl.TextStrokeTransparency = 0.1
+lbl.TextStrokeColor3 = Color3.fromRGB(10, 10, 14)
+StealMonsterVisuals[model] = {HL = hl, BB = bb, Label = lbl, Part = mInfo.part, Name = mInfo.name, lastDist = -1}
+end
+end
+end
+for entity, vis in pairs(StealItemVisuals) do
+local info = DiscoveredStealItems[entity]
+local passRarity = info and ((info.meta.rank >= minRank) or info.meta.isTool)
+if not Config.StealItemsESP or not entity.Parent or not info or not info.part or not info.part.Parent or not passRarity then
+pcall(function()
+if vis.HL then vis.HL:Destroy() end
+if vis.BB then vis.BB:Destroy() end
+end)
+StealItemVisuals[entity] = nil
+end
+end
+if Config.StealItemsESP then
+local activeGlowCount = 0
+for _, vis in pairs(StealItemVisuals) do
+if vis.HL then activeGlowCount = activeGlowCount + 1 end
+end
+for entity, info in pairs(DiscoveredStealItems) do
+local passRarity = (info.meta.rank >= minRank) or info.meta.isTool
+if entity.Parent and info.part and info.part.Parent and passRarity and not StealItemVisuals[entity] then
+local hl = nil
+if (info.meta.rank >= 5 or info.meta.isTool) and activeGlowCount < 20 then
+hl = Instance.new("Highlight")
+hl.Name = "StealItem_HL"
+hl.Adornee = entity
+hl.FillColor = info.meta.color
+hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+hl.FillTransparency = (info.meta.rank >= 6) and 0.25 or 0.45
+hl.OutlineTransparency = 0
+hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+hl.Parent = EspContainer
+activeGlowCount = activeGlowCount + 1
+end
+local bb = Instance.new("BillboardGui")
+bb.Name = "StealItem_Tag"
+bb.Adornee = info.part
+bb.Size = UDim2.new(0, 185, 0, 38)
+bb.StudsOffset = Vector3.new(0, 2.0, 0)
+bb.AlwaysOnTop = true
+bb.MaxDistance = 2500
+bb.Parent = EspContainer
+local lbl = Instance.new("TextLabel", bb)
+lbl.Size = UDim2.new(1, 0, 1, 0)
+lbl.BackgroundTransparency = 1
+lbl.TextColor3 = info.meta.color
+lbl.Font = Enum.Font.GothamBold
+lbl.TextSize = (info.meta.rank >= 6) and 11 or 10
+lbl.TextStrokeTransparency = 0.15
+lbl.TextStrokeColor3 = Color3.fromRGB(10, 10, 14)
+StealItemVisuals[entity] = {HL = hl, BB = bb, Label = lbl, Part = info.part, Meta = info.meta, lastDist = -1}
+end
+end
+end
+for entity, vis in pairs(StealExitVisuals) do
+if not Config.StealExitESP or not entity.Parent or not DiscoveredStealExits[entity] then
+pcall(function()
+if vis.HL then vis.HL:Destroy() end
+if vis.BB then vis.BB:Destroy() end
+end)
+StealExitVisuals[entity] = nil
+end
+end
+if Config.StealExitESP then
+for entity, exInfo in pairs(DiscoveredStealExits) do
+if entity.Parent and exInfo.part and not StealExitVisuals[entity] then
+local col = (exInfo.kind == "EXIT") and Color3.fromRGB(34, 197, 94) or Color3.fromRGB(56, 189, 248)
+local hl = nil
+if exInfo.kind == "EXIT" then
+hl = Instance.new("Highlight")
+hl.Name = "StealExit_HL"
+hl.Adornee = entity
+hl.FillColor = col
+hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+hl.FillTransparency = 0.4
+hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+hl.Parent = EspContainer
+end
+local bb = Instance.new("BillboardGui")
+bb.Name = "StealExit_Tag"
+bb.Adornee = exInfo.part
+bb.Size = UDim2.new(0, 140, 0, 32)
+bb.StudsOffset = Vector3.new(0, 2.8, 0)
+bb.AlwaysOnTop = true
+bb.MaxDistance = 2500
+bb.Parent = EspContainer
+local lbl = Instance.new("TextLabel", bb)
+lbl.Size = UDim2.new(1, 0, 1, 0)
+lbl.BackgroundTransparency = 1
+lbl.TextColor3 = col
+lbl.Font = Enum.Font.GothamBold
+lbl.TextSize = 10
+lbl.TextStrokeTransparency = 0.15
+lbl.TextStrokeColor3 = Color3.fromRGB(10, 10, 14)
+StealExitVisuals[entity] = {HL = hl, BB = bb, Label = lbl, Part = exInfo.part, Kind = exInfo.kind, lastDist = -1}
+end
+end
+end
+end
+lastFullStealScanTick = 0
+table.insert(threads, task.spawn(function()
+while running do
+task.wait(0.2)
+if Config.ActiveGameMode == "StealOrDie" then
+pcall(function()
+if (tick() - lastFullStealScanTick) > 8 and not isStealScanning then
+lastFullStealScanTick = tick()
+scanStealOrDieMapAsync(false, syncStealVisuals)
+end
+if Config.StealItemsESP or Config.StealMonsterESP or Config.StealExitESP then
+syncStealVisuals()
+end
+local myChar = getCharacter(LocalPlayer)
+local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+if myRoot then
+if Config.StealMonsterESP then
+for _, vis in pairs(StealMonsterVisuals) do
+if vis.Part and vis.Part.Parent and vis.Label then
+local dist = math.floor((vis.Part.Position - myRoot.Position).Magnitude)
+if vis.lastDist ~= dist then
+vis.lastDist = dist
+vis.Label.Text = string.format("👹 МОНСТР (%s)\n[%dm]", vis.Name, dist)
+end
+end
+end
+end
+if Config.StealItemsESP then
+for _, vis in pairs(StealItemVisuals) do
+if vis.Part and vis.Part.Parent and vis.Label then
+local dist = math.floor((vis.Part.Position - myRoot.Position).Magnitude)
+if vis.lastDist ~= dist then
+vis.lastDist = dist
+local tagPrefix = vis.Meta.isTool and "🔧 [TOOL]" or ("[" .. vis.Meta.label .. "]")
+local priceStr = (vis.Meta.price > 0) and (" $" .. vis.Meta.price) or ""
+vis.Label.Text = string.format("%s %s%s\n[%dm]", tagPrefix, vis.Meta.name, priceStr, dist)
+end
+end
+end
+end
+if Config.StealExitESP then
+for _, vis in pairs(StealExitVisuals) do
+if vis.Part and vis.Part.Parent and vis.Label then
+local dist = math.floor((vis.Part.Position - myRoot.Position).Magnitude)
+if vis.lastDist ~= dist then
+vis.lastDist = dist
+local title = (vis.Kind == "EXIT") and "🚪 ВЫХОД (EXIT)" or "🌀 ВЕНТИЛЯЦИЯ"
+vis.Label.Text = string.format("%s [%dm]", title, dist)
+end
+end
+end
+end
+end
+if Config.StealAutoCollect and myRoot then
+for entity, info in pairs(DiscoveredStealItems) do
+if entity.Parent and info.part and info.prompt and info.prompt.Enabled then
+local dist = (info.part.Position - myRoot.Position).Magnitude
+if dist <= (info.prompt.MaxActivationDistance + 3) then
+triggerPrompt(info.prompt)
+end
+end
+end
+end
+if Config.StealLootHUD then
+local minRank = StealMinRankMap[Config.StealMinRarity] or 1
+local sorted = {}
+local counts = {Secret = 0, Legendary = 0, Mythic = 0, Epic = 0, Rare = 0, Uncommon = 0, Common = 0}
+for entity, info in pairs(DiscoveredStealItems) do
+if entity.Parent and info.part then
+counts[info.meta.rarity] = (counts[info.meta.rarity] or 0) + 1
+if info.meta.rank >= minRank or info.meta.isTool then
+local d = myRoot and math.floor((info.part.Position - myRoot.Position).Magnitude) or 0
+table.insert(sorted, {info = info, dist = d})
+end
+end
+end
+table.sort(sorted, function(a, b)
+if a.info.meta.rank ~= b.info.meta.rank then
+return a.info.meta.rank > b.info.meta.rank
+end
+if a.info.meta.price ~= b.info.meta.price then
+return a.info.meta.price > b.info.meta.price
+end
+return a.dist < b.dist
+end)
+local lines = {
+string.format(
+"<b>📊 ЛУТ:</b> <font color='#FF00E6'>Sec:%d</font> | <font color='#F59E0B'>Leg:%d</font> | <font color='#EF4444'>Myth:%d</font> | <font color='#A855F7'>Epic:%d</font>\n<font color='#3B82F6'>Rare:%d</font> | <font color='#22C55E'>Uncom:%d</font> | <font color='#B9C0CC'>Com:%d</font>\n",
+counts.Secret, counts.Legendary, counts.Mythic, counts.Epic, counts.Rare, counts.Uncommon, counts.Common
+)
+}
+if #sorted == 0 then
+lines[#lines + 1] = "<font color='#9CA3AF'>Нет предметов выбранной редкости...</font>"
+else
+local maxShow = math.min(#sorted, 10)
+for i = 1, maxShow do
+local item = sorted[i]
+local m = item.info.meta
+local priceTxt = (m.price > 0) and string.format(" ($%d)", m.price) or ""
+lines[#lines + 1] = string.format(
+"%d. <font color='%s'><b>[%s]</b></font> %s%s — <b>%dm</b>",
+i, m.hex, m.label, m.name, priceTxt, item.dist
+)
+end
+end
+showModeHUD("STEAL OR DIE • РАДАР ЛУТА", table.concat(lines, "\n"))
+end
+end)
+end
+end
+end))
+buildStealOrDieMode = function(parent)
+createButton(parent, "StealScanBtn", function()
+lastFullStealScanTick = tick()
+scanStealOrDieMapAsync(true, syncStealVisuals)
+end)
+createFeatureCard(parent, "StealItemsESP", {
+callback = function()
+syncStealVisuals()
+end,
+sub = {
+{
+type = "dropdown",
+key = "StealMinRarity",
+options = {"All (Common+)", "Uncommon+", "Rare+", "Epic+", "Mythic+", "Legendary+", "Secret Only"},
+callback = function()
+syncStealVisuals()
+end
+}
+}
+})
+createToggle(parent, "StealMonsterESP", function()
+syncStealVisuals()
+end)
+createToggle(parent, "StealExitESP", function()
+syncStealVisuals()
+end)
+createToggle(parent, "StealLootHUD", function(state)
+if not state then
+modeHUD.Visible = false
+end
+end)
+createToggle(parent, "StealAutoCollect")
+createButton(parent, "StealTpBestBtn", function()
+local myRoot = getCharacter(LocalPlayer) and getCharacter(LocalPlayer):FindFirstChild("HumanoidRootPart")
+local bestPart = nil
+local bestRank = -1
+local bestPrice = -1
+local bestDist = math.huge
+for entity, info in pairs(DiscoveredStealItems) do
+if entity.Parent and info.part then
+local d = myRoot and (myRoot.Position - info.part.Position).Magnitude or 0
+if info.meta.rank > bestRank or (info.meta.rank == bestRank and info.meta.price > bestPrice) or (info.meta.rank == bestRank and info.meta.price == bestPrice and d < bestDist) then
+bestRank = info.meta.rank
+bestPrice = info.meta.price
+bestDist = d
+bestPart = info.part
+end
+end
+end
+if bestPart then
+secureMove(bestPart.Position + Vector3.new(0, 3, 0))
+else
+game:GetService("StarterGui"):SetCore("SendNotification", {
+Title = "Steal or Die",
+Text = langStr("StealNoItemAlert"),
+Duration = 3
+})
+end
+end)
+createButton(parent, "StealTpClosestBtn", function()
+local myRoot = getCharacter(LocalPlayer) and getCharacter(LocalPlayer):FindFirstChild("HumanoidRootPart")
+if not myRoot then return end
+local minRank = StealMinRankMap[Config.StealMinRarity] or 1
+local closestPart = nil
+local minDist = math.huge
+for entity, info in pairs(DiscoveredStealItems) do
+if entity.Parent and info.part and (info.meta.rank >= minRank or info.meta.isTool) then
+local d = (myRoot.Position - info.part.Position).Magnitude
+if d < minDist then
+minDist = d
+closestPart = info.part
+end
+end
+end
+if closestPart then
+secureMove(closestPart.Position + Vector3.new(0, 3, 0))
+else
+game:GetService("StarterGui"):SetCore("SendNotification", {
+Title = "Steal or Die",
+Text = langStr("StealNoItemAlert"),
+Duration = 3
+})
+end
+end)
+createButton(parent, "StealTpExitBtn", function()
+local exitPart = nil
+for entity, exInfo in pairs(DiscoveredStealExits) do
+if entity.Parent and exInfo.part and exInfo.kind == "EXIT" then
+exitPart = exInfo.part
+break
+end
+end
+if exitPart then
+secureMove(exitPart.Position + Vector3.new(0, 3, 0))
+else
+game:GetService("StarterGui"):SetCore("SendNotification", {
+Title = "Steal or Die",
+Text = langStr("StealNoExitAlert"),
+Duration = 3
+})
+end
+end)
+end
+end
 local DEActiveRunToken, DECachedCheckpoints, disconnectDEListener, setVehicleFlightNoClip, clearAllDEVisuals, buildDrivingEmpireMode
 do
-    local DECheckpointVisuals = {}
-    DEActiveRunToken = 0
-    local OriginalVehicleCollideCache = {}
-    local DECollisionAppliedModel = nil
-    DECachedCheckpoints = {}
-    local DEDescendantConn = nil
-    local DEIsScanning = false
-    local DELastFullScanTick = 0
-
-    disconnectDEListener = function()
-        if DEDescendantConn then
-            pcall(function() DEDescendantConn:Disconnect() end)
-            DEDescendantConn = nil
-        end
-    end
-
-    setVehicleFlightNoClip = function(vehicleModel, enableNoClip)
-        if enableNoClip then
-            if not vehicleModel or not vehicleModel.Parent then return end
-            if DECollisionAppliedModel == vehicleModel then
-                return
-            end
-            setVehicleFlightNoClip(nil, false)
-            rebuildVehiclePartCache(vehicleModel)
-            DECollisionAppliedModel = vehicleModel
-            for _, part in ipairs(CachedVehiclePartsList) do
-                if part and part.Parent then
-                    if OriginalVehicleCollideCache[part] == nil then
-                        OriginalVehicleCollideCache[part] = part.CanCollide
-                    end
-                    if part.CanCollide then
-                        part.CanCollide = false
-                    end
-                end
-            end
-        else
-            DECollisionAppliedModel = nil
-            for part, origCollide in pairs(OriginalVehicleCollideCache) do
-                if part and part.Parent then
-                    pcall(function()
-                        part.CanCollide = origCollide
-                    end)
-                end
-            end
-            table.clear(OriginalVehicleCollideCache)
-        end
-    end
-
-    local DrivingEmpireRaces = {
-        ["Auto Detect"] = { aliases = {}, laps = 1, minSec = 10, defaultSec = 25, cpPerLap = 12, lapStuds = 9000, cpDesc = "Авто-определение", wrText = "Зависит от трассы", avgText = "Авто-режим" },
-        ["Drag Race (Vine Hill)"] = { aliases = {"drag", "vine", "strip"}, laps = 1, minSec = 5, defaultSec = 6, cpPerLap = 2, lapStuds = 1650, cpDesc = "1 круг • 2 точки (включая финиш)", wrText = "~4–5+ сек", avgText = "6–8 сек" },
-        ["Highway Race"] = { aliases = {"highway", "hwy"}, laps = 1, minSec = 22, defaultSec = 25, cpPerLap = 12, lapStuds = 13500, cpDesc = "1 круг • вдоль шоссе", wrText = "~23–25 сек", avgText = "1:30–1:40" },
-        ["Circuit Race (Joya Costa)"] = { aliases = {"circuit", "joya", "costa", "speedway"}, laps = 2, minSec = 125, defaultSec = 130, cpPerLap = 18, lapStuds = 14250, cpDesc = "2 круга (кольцевая трасса)", wrText = "~127.1 сек (2:07.1)", avgText = "2:20–2:40" },
-        ["Cross Country Race"] = { aliases = {"cross", "country"}, laps = 1, minSec = 125, defaultSec = 132, cpPerLap = 45, lapStuds = 34000, cpDesc = "1 круг (почти вся карта)", wrText = "~128–130 сек", avgText = "3:30–4:15" },
-        ["Drawbridge Sprint"] = { aliases = {"drawbridge", "bridge", "sprint"}, laps = 1, minSec = 72, defaultSec = 76, cpPerLap = 22, lapStuds = 16500, cpDesc = "1 круг (мост + город)", wrText = "~74.1 сек (1:14.1)", avgText = "1:20–1:40" },
-        ["Rush Hour"] = { aliases = {"rush", "hour", "wayfort", "downtown"}, laps = 1, minSec = 22, defaultSec = 26, cpPerLap = 14, lapStuds = 7200, cpDesc = "1 круг (Wayfort)", wrText = "~23–31 сек", avgText = "40–60 сек" },
-        ["Sandy Shores"] = { aliases = {"sandy", "shores", "island", "offroad"}, laps = 3, minSec = 65, defaultSec = 75, cpPerLap = 11, lapStuds = 6200, cpDesc = "3 круга (остров оффроуд)", wrText = "Зависит от версии", avgText = "3 круга по острову" }
-    }
-
-    local DERaceDropdownOrder = {
-        "Drag Race (Vine Hill)", "Highway Race", "Circuit Race (Joya Costa)",
-        "Cross Country Race", "Drawbridge Sprint", "Rush Hour", "Sandy Shores", "Auto Detect"
-    }
-
-    clearAllDEVisuals = function()
-        for _, v in pairs(DECheckpointVisuals) do
-            pcall(function()
-                if v.Box then v.Box:Destroy() end
-                if v.BB then v.BB:Destroy() end
-            end)
-        end
-        table.clear(DECheckpointVisuals)
-    end
-
-    local function getSelectedRaceData()
-        return DrivingEmpireRaces[Config.DERaceSelect] or DrivingEmpireRaces["Auto Detect"]
-    end
-
-    local CachedLapHudLabel = nil
-    local LastLapHudScanTick = 0
-
-    local function parseLapText(txt)
-        if not txt or txt == "" or #txt > 24 then return nil, nil end
-        local tl = txt:lower()
-        if tl:find("lap") or tl:find("круг") then
-            local cur, tot = tl:match("(%d+)%s*/%s*(%d+)")
-            if cur and tot then
-                local cNum, tNum = tonumber(cur), tonumber(tot)
-                if cNum and tNum and tNum >= 1 and tNum <= 20 and cNum >= 1 and cNum <= tNum then
-                    return cNum, tNum
-                end
-            end
-        end
-        return nil, nil
-    end
-
-    local function readDrivingEmpireLapHUD()
-        if CachedLapHudLabel and CachedLapHudLabel.Parent and CachedLapHudLabel.Visible then
-            local c, t = parseLapText(CachedLapHudLabel.Text)
-            if c and t then return c, t end
-        end
-        if (tick() - LastLapHudScanTick) < 1.5 then return nil, nil end
-        LastLapHudScanTick = tick()
-        local pg = LocalPlayer and LocalPlayer:FindFirstChild("PlayerGui")
-        if not pg then return nil, nil end
-        for _, obj in ipairs(pg:GetDescendants()) do
-            if obj:IsA("TextLabel") and obj.Visible and obj.Text ~= "" and #obj.Text <= 24 then
-                local c, t = parseLapText(obj.Text)
-                if c and t then
-                    CachedLapHudLabel = obj
-                    return c, t
-                end
-            end
-        end
-        return nil, nil
-    end
-
-    local function getTargetTotalLaps()
-        local override = tonumber(Config.DELapsCount) or 0
-        if override >= 1 then return math.floor(override) end
-        local _, hudTotal = readDrivingEmpireLapHUD()
-        if hudTotal and hudTotal >= 1 then return hudTotal end
-        local rData = getSelectedRaceData()
-        return rData.laps or 1
-    end
-
-    local function enforceDERecordMinimum(notifyUser)
-        local rData = getSelectedRaceData()
-        local baseLaps = math.max(1, rData.laps or 1)
-        local targetLaps = getTargetTotalLaps()
-        local minAllowed = math.max(5, math.floor((rData.minSec or 10) * (targetLaps / baseLaps)))
-        local current = tonumber(Config.DERecordSeconds) or rData.defaultSec
-        if current < minAllowed then
-            Config.DERecordSeconds = minAllowed
-            refreshAllTranslations()
-            if notifyUser then
-                game:GetService("StarterGui"):SetCore("SendNotification", {
-                    Title = "Driving Empire",
-                    Text = langStr("DEMinClampAlert") .. tostring(minAllowed) .. " сек",
-                    Duration = 3
-                })
-            end
-        end
-        return Config.DERecordSeconds, minAllowed
-    end
-
-    local function isCheckpointVisuallyActive(part, cpModel)
-        if not part or not part.Parent then return false end
-        if part.CanTouch and part.Transparency < 0.95 then return true end
-        local target = cpModel or part
-        for _, d in ipairs(target:GetChildren()) do
-            if (d:IsA("ParticleEmitter") or d:IsA("BillboardGui") or d:IsA("SurfaceGui") or d:IsA("PointLight") or d:IsA("SpotLight")) and d.Enabled then
-                return true
-            elseif d:IsA("BasePart") and d.Transparency < 0.92 and d.Name:lower() ~= "hitbox" then
-                return true
-            end
-        end
-        return part.CanTouch
-    end
-
-    local function resolveBestCheckpointHitbox(inst)
-        if not inst or not inst.Parent then return nil, nil, nil, nil end
-        local model = inst:IsA("Model") and inst or nil
-        if not model and inst.Parent and inst.Parent:IsA("Model") and inst.Parent ~= Svc.Workspace then
-            local pn = inst.Parent.Name:lower()
-            if pn:find("check") or pn:find("gate") or pn:find("ring") or pn:find("finish") or pn:match("^%d+$") then
-                model = inst.Parent
-            end
-        end
-
-        if model then
-            local touchPart = nil
-            local triggerPart = nil
-            for _, d in ipairs(model:GetDescendants()) do
-                if d:IsA("BasePart") then
-                    if d:FindFirstChildOfClass("TouchTransmitter") then
-                        touchPart = d
-                        break
-                    end
-                    local dl = d.Name:lower()
-                    if dl:find("hit") or dl:find("touch") or dl:find("trig") or dl:find("zone") or dl:find("center") or (not d.CanCollide and d.Transparency > 0 and d.Transparency < 0.98) then
-                        triggerPart = d
-                    end
-                end
-            end
-            local bboxCF, bboxSize = model:GetBoundingBox()
-            local chosenPart = touchPart or triggerPart or getTargetPart(model)
-            if chosenPart then
-                local bottomY = bboxCF.Position.Y - (bboxSize.Y * 0.5)
-                local exactPos = Vector3.new(bboxCF.Position.X, chosenPart.Position.Y, bboxCF.Position.Z)
-                return chosenPart, exactPos, model, bottomY
-            end
-        end
-
-        if inst:IsA("BasePart") then
-            local bottomY = inst.Position.Y - (inst.Size.Y * 0.5)
-            return inst, inst.Position, nil, bottomY
-        end
-
-        return nil, nil, nil, nil
-    end
-
-    local function makeCheckpointKey(part, pos)
-        local p = pos or part.Position
-        return string.format("%s_%d_%d_%d", part.Name, math.floor(p.X / 10), math.floor(p.Y / 10), math.floor(p.Z / 10))
-    end
-
-    local function evaluateSingleCheckpointNode(rawInst, rData, seenEntities, outList)
-        if not rawInst or not rawInst.Parent then return end
-        if isLocalCharPart(rawInst) or isLocalVehiclePart(rawInst) then return end
-
-        local targetObj = nil
-        local priorityBoost = 10
-        local forcedOrder = nil
-
-        if rawInst:IsA("Beam") and rawInst.Enabled then
-            local bName = rawInst.Name:lower()
-            local pName = rawInst.Parent and rawInst.Parent.Name:lower() or ""
-            if bName:find("race") or bName:find("check") or bName:find("way") or pName:find("race") or pName:find("check") then
-                if rawInst.Attachment1 and rawInst.Attachment1.Parent and rawInst.Attachment1.Parent:IsA("BasePart") then
-                    targetObj = rawInst.Attachment1.Parent
-                    priorityBoost = 60
-                    forcedOrder = 1
-                end
-            end
-        elseif (rawInst:IsA("Highlight") or rawInst:IsA("SelectionBox") or rawInst:IsA("BillboardGui")) and rawInst.Adornee then
-            local iname = rawInst.Name:lower()
-            if iname:find("check") or iname:find("race") or iname:find("finish") or iname:find("gate") then
-                targetObj = rawInst.Adornee
-                priorityBoost = 50
-                forcedOrder = 1
-            end
-        elseif rawInst:IsA("BasePart") then
-            local nl = rawInst.Name:lower()
-            local pl = rawInst.Parent and rawInst.Parent.Name:lower() or ""
-            local gpl = (rawInst.Parent and rawInst.Parent.Parent) and rawInst.Parent.Parent.Name:lower() or ""
-
-            local inRaceFolder = pl:find("checkpoint") or pl:find("activerace") or pl:find("race_") or pl:find("gates")
-                or gpl:find("checkpoint") or gpl:find("activerace") or gpl:find("races")
-            local isCpPart = nl:find("checkpoint") or nl:find("finishline") or nl:find("finish_line")
-                or (nl == "finish") or (nl:match("^cp%d+$")) or (nl:match("^checkpoint%d+$"))
-                or (inRaceFolder and (nl:match("^%d+$") or nl:find("gate") or nl:find("ring") or nl:find("goal") or rawInst:FindFirstChildOfClass("TouchTransmitter") ~= nil))
-
-            if isCpPart then
-                targetObj = rawInst
-                priorityBoost = inRaceFolder and 20 or 10
-            end
-        end
-
-        if not targetObj or not targetObj.Parent then return end
-        if isLocalCharPart(targetObj) or isLocalVehiclePart(targetObj) then return end
-
-        local part, centerPos, cpModel, bottomY = resolveBestCheckpointHitbox(targetObj)
-        if not part or not part.Parent then return end
-
-        local keyEntity = cpModel or part
-        if seenEntities[keyEntity] then return end
-
-        local nl = part.Name:lower()
-        local mn = cpModel and cpModel.Name:lower() or ""
-        local pl = part.Parent and part.Parent.Name:lower() or ""
-        local gpl = (part.Parent and part.Parent.Parent) and part.Parent.Parent.Name:lower() or ""
-        local fullPath = (nl .. " " .. mn .. " " .. pl .. " " .. gpl)
-
-        if (fullPath:find("join") or fullPath:find("lobby")) and not fullPath:find("finish") then return end
-        if nl:find("start") and not nl:find("finish") and not fullPath:find("checkpoint") and not fullPath:find("active") then return end
-
-        seenEntities[keyEntity] = true
-
-        local isFinish = fullPath:find("finish") or fullPath:find("goal") or nl == "end" or mn == "end"
-        local num = forcedOrder
-        if not num then
-            num = tonumber(mn:match("(%d+)")) or tonumber(nl:match("(%d+)")) or tonumber(pl:match("(%d+)"))
-        end
-        if isFinish then
-            num = 999999
-        elseif not num then
-            num = 50000
-        end
-
-        local aliasMatch = 0
-        for _, al in ipairs(rData.aliases) do
-            if fullPath:find(al) then
-                aliasMatch = 10
-                break
-            end
-        end
-
-        local hasTouch = part:FindFirstChildOfClass("TouchTransmitter") ~= nil
-        local isActive = isCheckpointVisuallyActive(part, cpModel)
-        local posNow = centerPos or part.Position
-
-        table.insert(outList, {
-            part = part,
-            model = cpModel,
-            bottomY = bottomY or (part.Position.Y - part.Size.Y * 0.5),
-            posKey = makeCheckpointKey(part, posNow),
-            capturedPos = posNow,
-            order = num,
-            isFinish = isFinish,
-            isActive = isActive,
-            score = priorityBoost + aliasMatch + (hasTouch and 8 or 0) + (isActive and 15 or -20),
-            name = isFinish and "FINISH" or ("CP #" .. tostring(num < 50000 and num or (#outList + 1)))
-        })
-    end
-
-    local function refreshDrivingEmpireCacheAsync(onDone)
-        if DEIsScanning then
-            if onDone then onDone(DECachedCheckpoints) end
-            return
-        end
-        DEIsScanning = true
-        DELastFullScanTick = tick()
-
-        task.spawn(function()
-            local newFound = {}
-            local seenEntities = {}
-            local rData = getSelectedRaceData()
-
-            for _, tagName in ipairs({"Checkpoint", "RaceCheckpoint", "FinishLine", "RaceGate"}) do
-                pcall(function()
-                    for _, tagged in ipairs(Svc.CollectionService:GetTagged(tagName)) do
-                        evaluateSingleCheckpointNode(tagged, rData, seenEntities, newFound)
-                    end
-                end)
-            end
-
-            local descendants = Svc.Workspace:GetDescendants()
-            local total = #descendants
-            for i = 1, total do
-                if not running or Config.ActiveGameMode ~= "DrivingEmpire" then
-                    DEIsScanning = false
-                    return
-                end
-                evaluateSingleCheckpointNode(descendants[i], rData, seenEntities, newFound)
-                if i % 1200 == 0 then
-                    task.wait()
-                end
-            end
-
-            table.sort(newFound, function(a, b)
-                if a.isActive ~= b.isActive then return a.isActive end
-                if a.order ~= b.order then return a.order < b.order end
-                return a.score > b.score
-            end)
-
-            DECachedCheckpoints = newFound
-            DEIsScanning = false
-            if onDone then onDone(DECachedCheckpoints) end
-        end)
-    end
-
-    local function getFastDrivingEmpireCheckpoints()
-        local rData = getSelectedRaceData()
-        local alive = {}
-        local seenEntities = {}
-
-        for _, cp in ipairs(DECachedCheckpoints) do
-            if cp.part and cp.part.Parent then
-                local keyEntity = cp.model or cp.part
-                if not seenEntities[keyEntity] then
-                    seenEntities[keyEntity] = true
-                    local posNow = cp.part.Position
-                    cp.posKey = makeCheckpointKey(cp.part, posNow)
-                    cp.capturedPos = posNow
-                    cp.isActive = isCheckpointVisuallyActive(cp.part, cp.model)
-                    table.insert(alive, cp)
-                end
-            end
-        end
-
-        local char = getCharacter(LocalPlayer)
-        if char then
-            for _, d in ipairs(char:GetDescendants()) do
-                if d:IsA("Beam") and d.Enabled then
-                    evaluateSingleCheckpointNode(d, rData, seenEntities, alive)
-                end
-            end
-        end
-
-        table.sort(alive, function(a, b)
-            if a.isActive ~= b.isActive then return a.isActive end
-            if a.order ~= b.order then return a.order < b.order end
-            return a.score > b.score
-        end)
-
-        DECachedCheckpoints = alive
-        if #alive == 0 and (tick() - DELastFullScanTick) > 3.0 and not DEIsScanning then
-            refreshDrivingEmpireCacheAsync(nil)
-        end
-        return alive
-    end
-
-    local function ensureDECheckpointListener()
-        if DEDescendantConn then return end
-        DEDescendantConn = Svc.Workspace.DescendantAdded:Connect(function(desc)
-            if not running or Config.ActiveGameMode ~= "DrivingEmpire" then return end
-            if desc:IsA("BasePart") then
-                if desc.CanCollide or desc.Transparency >= 0.96 then return end
-                local nl = desc.Name:lower()
-                if not (nl:find("check") or nl:find("finish") or nl:find("gate") or nl:find("ring") or nl:find("goal") or nl:match("^cp%d+$") or nl:match("^%d+$")) then
-                    return
-                end
-            elseif not (desc:IsA("Beam") or desc:IsA("Highlight") or desc:IsA("SelectionBox") or desc:IsA("BillboardGui")) then
-                return
-            end
-
-            local seen = {}
-            for _, cp in ipairs(DECachedCheckpoints) do
-                seen[cp.model or cp.part] = true
-            end
-            evaluateSingleCheckpointNode(desc, getSelectedRaceData(), seen, DECachedCheckpoints)
-        end)
-    end
-
-    local function updateDECheckpointsESP(cpList)
-        if not Config.DEShowCheckpointsESP or not running or Config.ActiveGameMode ~= "DrivingEmpire" then
-            clearAllDEVisuals()
-            return
-        end
-
-        cpList = cpList or getFastDrivingEmpireCheckpoints()
-        local activeSet = {}
-        for _, cp in ipairs(cpList) do
-            activeSet[cp.part] = cp
-        end
-
-        for part, vis in pairs(DECheckpointVisuals) do
-            if not part.Parent or not activeSet[part] then
-                pcall(function()
-                    if vis.Box then vis.Box:Destroy() end
-                    if vis.BB then vis.BB:Destroy() end
-                end)
-                DECheckpointVisuals[part] = nil
-            end
-        end
-
-        local myChar = getCharacter(LocalPlayer)
-        local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
-
-        for idx, cp in ipairs(cpList) do
-            if idx <= 25 then
-                local vis = DECheckpointVisuals[cp.part]
-                if not vis then
-                    local col = cp.isFinish and Color3.fromRGB(34, 197, 94) or Color3.fromRGB(6, 182, 212)
-                    local box = Instance.new("SelectionBox")
-                    box.Name = "DE_CP_Box"
-                    box.Adornee = cp.model or cp.part
-                    box.Color3 = col
-                    box.LineThickness = 0.06
-                    box.AlwaysOnTop = true
-                    box.Parent = EspContainer
-
-                    local bb = Instance.new("BillboardGui")
-                    bb.Name = "DE_CP_Tag"
-                    bb.Adornee = cp.part
-                    bb.Size = UDim2.new(0, 150, 0, 34)
-                    bb.StudsOffset = Vector3.new(0, 4, 0)
-                    bb.AlwaysOnTop = true
-                    bb.MaxDistance = 10000
-                    bb.Parent = EspContainer
-
-                    local lbl = Instance.new("TextLabel", bb)
-                    lbl.Size = UDim2.new(1, 0, 1, 0)
-                    lbl.BackgroundTransparency = 1
-                    lbl.TextColor3 = col
-                    lbl.Font = Enum.Font.GothamBold
-                    lbl.TextSize = 10
-                    lbl.TextStrokeTransparency = 0.15
-                    lbl.TextStrokeColor3 = Color3.fromRGB(10, 10, 14)
-
-                    vis = {Box = box, BB = bb, Label = lbl, CP = cp, lastDist = -1}
-                    DECheckpointVisuals[cp.part] = vis
-                end
-
-                if vis and myRoot then
-                    local dist = math.floor((cp.part.Position - myRoot.Position).Magnitude)
-                    if vis.lastDist ~= dist then
-                        vis.lastDist = dist
-                        vis.Label.Text = string.format("🏁 %s [%dm]", cp.isFinish and "ФИНИШ" or ("ЧЕКПОИНТ #" .. idx), dist)
-                    end
-                end
-            end
-        end
-    end
-
-    local function isRoadSurfaceHit(hit)
-        if not hit or not hit.Instance then return false end
-        local mat = hit.Material
-        if mat == Enum.Material.Asphalt or mat == Enum.Material.Concrete or mat == Enum.Material.Pavement or mat == Enum.Material.Cobblestone then
-            return true
-        end
-        local nl = hit.Instance.Name:lower()
-        local pl = hit.Instance.Parent and hit.Instance.Parent.Name:lower() or ""
-        if nl:find("road") or nl:find("street") or nl:find("highway") or nl:find("asphalt") or nl:find("bridge") or nl:find("track") or nl:find("lane") or nl:find("tunnel")
-            or pl:find("road") or pl:find("highway") or pl:find("street") or pl:find("bridge") or pl:find("track") or pl:find("tunnel") then
-            return true
-        end
-        return false
-    end
-
-    local function sampleSmartRoadFloor(x, refY, z, rayParams)
-        local upHit = Svc.Workspace:Raycast(Vector3.new(x, refY + 2.0, z), Vector3.new(0, 42, 0), rayParams)
-        local startY, dropDist
-        if upHit and upHit.Instance and (upHit.Instance.CanCollide or upHit.Instance:IsA("Terrain")) then
-            startY = upHit.Position.Y - 1.0
-            dropDist = 55
-        else
-            startY = refY + 85.0
-            dropDist = 220
-        end
-
-        local downHit = Svc.Workspace:Raycast(Vector3.new(x, startY, z), Vector3.new(0, -dropDist, 0), rayParams)
-        if downHit and downHit.Instance and (downHit.Instance.CanCollide or downHit.Instance:IsA("Terrain")) then
-            return downHit.Position.Y, isRoadSurfaceHit(downHit), (upHit ~= nil)
-        end
-        return nil, false, (upHit ~= nil)
-    end
-
-    local function getCheckpointRoadFloorY(cpEntry, rayParams)
-        local cpPart = cpEntry.part
-        local hitY = sampleSmartRoadFloor(cpPart.Position.X, cpPart.Position.Y, cpPart.Position.Z, rayParams)
-        return hitY or (cpPart.Position.Y - 2.0)
-    end
-
-    local function computeRoadFollowingDirection(curPos, targetPos, fallbackDir, currentRoadY, cpRoadY, rayParams)
-        local flatToTarget = Vector3.new(targetPos.X - curPos.X, 0, targetPos.Z - curPos.Z)
-        local dist = flatToTarget.Magnitude
-        if dist < 2 then return fallbackDir, currentRoadY end
-        local directDir = flatToTarget.Unit
-
-        if dist <= 42 then
-            local nearFloorY = sampleSmartRoadFloor(targetPos.X, targetPos.Y, targetPos.Z, rayParams)
-            return directDir, nearFloorY or cpRoadY
-        end
-
-        local angles = {0, -22, 22}
-        local bestDir = directDir
-        local bestScore = -99999
-        local lookaheadRoadY = currentRoadY
-        local expectedSlopeY = currentRoadY + (cpRoadY - currentRoadY) * math.min(1, 38 / dist)
-
-        for _, deg in ipairs(angles) do
-            local candDir
-            if deg == 0 then
-                candDir = directDir
-            else
-                local rad = math.rad(deg)
-                local cosA, sinA = math.cos(rad), math.sin(rad)
-                candDir = Vector3.new(directDir.X * cosA - directDir.Z * sinA, 0, directDir.X * sinA + directDir.Z * cosA).Unit
-            end
-
-            local probePos = curPos + (candDir * 38)
-            local gY, isRoad, inTunnel = sampleSmartRoadFloor(probePos.X, math.max(curPos.Y, expectedSlopeY), probePos.Z, rayParams)
-            local alignScore = candDir:Dot(directDir) * 35
-            local roadBonus = (isRoad or inTunnel) and 45 or 0
-            local roofPenalty = (gY and (gY - expectedSlopeY) > 28) and -75 or 0
-            local totalScore = alignScore + roadBonus + roofPenalty
-            if totalScore > bestScore then
-                bestScore = totalScore
-                bestDir = candDir
-                if gY and (gY - expectedSlopeY) <= 28 then
-                    lookaheadRoadY = gY
-                end
-            end
-        end
-
-        return bestDir, lookaheadRoadY
-    end
-
-    local function getActiveBeamTargetPart()
-        local char = getCharacter(LocalPlayer)
-        if char then
-            for _, d in ipairs(char:GetDescendants()) do
-                if d:IsA("Beam") and d.Enabled and d.Attachment1 and d.Attachment1.Parent and d.Attachment1.Parent:IsA("BasePart") then
-                    local bn = d.Name:lower()
-                    local pn = d.Parent and d.Parent.Name:lower() or ""
-                    if bn:find("race") or bn:find("check") or bn:find("way") or pn:find("race") or pn:find("check") then
-                        return d.Attachment1.Parent
-                    end
-                end
-            end
-        end
-        local _, _, vehModel = getVehicleData()
-        if vehModel then
-            for _, d in ipairs(vehModel:GetDescendants()) do
-                if d:IsA("Beam") and d.Enabled and d.Attachment1 and d.Attachment1.Parent and d.Attachment1.Parent:IsA("BasePart") then
-                    local bn = d.Name:lower()
-                    local pn = d.Parent and d.Parent.Name:lower() or ""
-                    if bn:find("race") or bn:find("check") or bn:find("way") or pn:find("race") or pn:find("check") then
-                        return d.Attachment1.Parent
-                    end
-                end
-            end
-        end
-        return nil
-    end
-
-    local function touchCheckpointDuringFlight(cpEntry, refPart, rootPart)
-        if not firetouchinterest or not cpEntry or not cpEntry.part or not cpEntry.part.Parent then return end
-        pcall(function()
-            local touchTargets = {cpEntry.part}
-            if cpEntry.model then
-                for _, d in ipairs(cpEntry.model:GetDescendants()) do
-                    if d:IsA("BasePart") and d ~= cpEntry.part and d:FindFirstChildOfClass("TouchTransmitter") then
-                        table.insert(touchTargets, d)
-                    end
-                end
-            end
-
-            local carParts = {refPart}
-            if rootPart and rootPart ~= refPart then table.insert(carParts, rootPart) end
-            for i = 1, math.min(8, #CachedVehiclePartsList) do
-                local p = CachedVehiclePartsList[i]
-                if p and p.Parent then table.insert(carParts, p) end
-            end
-
-            for _, tPart in ipairs(touchTargets) do
-                for _, cPart in ipairs(carParts) do firetouchinterest(cPart, tPart, 0) end
-            end
-            for _, tPart in ipairs(touchTargets) do
-                for _, cPart in ipairs(carParts) do firetouchinterest(cPart, tPart, 1) end
-            end
-        end)
-    end
-
-    local function startDrivingEmpireRunner()
-        DEActiveRunToken = DEActiveRunToken + 1
-        local myToken = DEActiveRunToken
-
-        ensureDECheckpointListener()
-        refreshDrivingEmpireCacheAsync(nil)
-
-        task.spawn(function()
-            local targetSec, minSec = enforceDERecordMinimum(true)
-            local rData = getSelectedRaceData()
-
-            local seat, rootPart, vehicleModel = getVehicleData()
-            if not seat or not rootPart then
-                game:GetService("StarterGui"):SetCore("SendNotification", {
-                    Title = "Driving Empire",
-                    Text = langStr("DENotInCarAlert"),
-                    Duration = 4
-                })
-            end
-
-            local runStartTime = tick()
-            local currentLap = 1
-            local totalLaps = getTargetTotalLaps()
-            local touchedThisLap = 0
-            local totalTouchedAllLaps = 0
-            local takenCheckpointKeys = {}
-            local smoothedSpeed = 60
-            local lastHudUpdate = 0
-            local lastListRefresh = 0
-            local lastNavTick = 0
-            local cachedCpList = {}
-
-            local activeTargetKey = nil
-            local activeTargetStartTick = 0
-            local activeTargetWasActive = false
-            local passOscillationPhase = 0
-
-            local lastValidRoadY = (seat and seat.Position.Y or 10) - 3.0
-            local cachedLookaheadRoadY = lastValidRoadY
-            local cachedNavDir = nil
-
-            local cachedCarModel = nil
-            local cachedSeatClearance = 3.0
-            local cachedSeatToPivot = CFrame.identity
-
-            local sharedRayParams = RaycastParams.new()
-            sharedRayParams.FilterType = Enum.RaycastFilterType.Exclude
-            sharedRayParams.IgnoreWater = true
-
-            while running and Config.ActiveGameMode == "DrivingEmpire" and Config.DERecordActive and DEActiveRunToken == myToken do
-                local dt = Svc.RunService.Heartbeat:Wait()
-                dt = math.clamp(dt, 0.001, 0.08)
-
-                targetSec, minSec = enforceDERecordMinimum(false)
-                rData = getSelectedRaceData()
-
-                local hudCurLap, hudTotLap = readDrivingEmpireLapHUD()
-                local configuredLaps = getTargetTotalLaps()
-                totalLaps = math.max(configuredLaps, hudTotLap or 1)
-                if hudCurLap and hudCurLap > currentLap and hudCurLap <= totalLaps then
-                    currentLap = hudCurLap
-                    touchedThisLap = 0
-                    table.clear(takenCheckpointKeys)
-                    activeTargetKey = nil
-                end
-
-                seat, rootPart, vehicleModel = getVehicleData()
-                local char = getCharacter(LocalPlayer)
-                local charRoot = char and char:FindFirstChild("HumanoidRootPart")
-                local refPart = seat or rootPart or charRoot
-
-                if vehicleModel and vehicleModel ~= cachedCarModel then
-                    cachedCarModel = vehicleModel
-                    local bboxCF, bboxSize = vehicleModel:GetBoundingBox()
-                    local carBottomY = bboxCF.Position.Y - (bboxSize.Y * 0.5)
-                    cachedSeatClearance = refPart and math.clamp(refPart.Position.Y - carBottomY, 1.8, 5.2) or 3.0
-                    if refPart then
-                        cachedSeatToPivot = refPart.CFrame:ToObjectSpace(vehicleModel:GetPivot())
-                        lastValidRoadY = refPart.Position.Y - cachedSeatClearance
-                        cachedLookaheadRoadY = lastValidRoadY
-                    end
-                end
-
-                if (tick() - lastListRefresh) >= 0.15 then
-                    lastListRefresh = tick()
-                    cachedCpList = getFastDrivingEmpireCheckpoints()
-                    if Config.DEShowCheckpointsESP then
-                        updateDECheckpointsESP(cachedCpList)
-                    end
-                end
-
-                local beamTarget = getActiveBeamTargetPart()
-                if beamTarget and beamTarget.Parent then
-                    for _, cp in ipairs(cachedCpList) do
-                        if cp.part == beamTarget or (cp.model and beamTarget:IsDescendantOf(cp.model)) then
-                            if takenCheckpointKeys[cp.posKey] then
-                                takenCheckpointKeys[cp.posKey] = nil
-                            end
-                            cp.isActive = true
-                            break
-                        end
-                    end
-                end
-
-                local nextIdx = nil
-                for idx, cp in ipairs(cachedCpList) do
-                    if cp.part and cp.part.Parent and not takenCheckpointKeys[cp.posKey] then
-                        nextIdx = idx
-                        break
-                    end
-                end
-
-                if not nextIdx and #cachedCpList > 0 and touchedThisLap > 0 and currentLap < totalLaps then
-                    currentLap = currentLap + 1
-                    touchedThisLap = 0
-                    table.clear(takenCheckpointKeys)
-                    activeTargetKey = nil
-                    nextIdx = 1
-                end
-
-                local elapsed = tick() - runStartTime
-
-                if not refPart or not nextIdx then
-                    setVehicleFlightNoClip(vehicleModel, false)
-                    activeTargetKey = nil
-                    if refPart then
-                        lastValidRoadY = refPart.Position.Y - cachedSeatClearance
-                        cachedLookaheadRoadY = lastValidRoadY
-                    end
-                    if (tick() - lastHudUpdate) >= 0.25 then
-                        lastHudUpdate = tick()
-                        showModeHUD(
-                            "DRIVING EMPIRE • ПОЛЕТ НАД ДОРОГОЙ",
-                            string.format(
-                                "Трасса: <b>%s</b> | Круг: <b>%d/%d</b>\nЦель: <font color='#4ADE80'><b>%.1f сек</b></font> (Мин: %d сек)\nПройдено чекпоинтов: <b>%d</b>\nСтатус: <font color='#FBBF24'>%s</font>",
-                                Config.DERaceSelect, currentLap, totalLaps, targetSec, minSec, totalTouchedAllLaps,
-                                not refPart and "Сядьте в машину!" or "Ожидание старта / чекпоинта..."
-                            )
-                        )
-                    end
-                else
-                    if vehicleModel then
-                        setVehicleFlightNoClip(vehicleModel, true)
-                    end
-
-                    local currentCP = cachedCpList[nextIdx]
-                    local cpPart = currentCP.part
-
-                    if activeTargetKey ~= currentCP.posKey then
-                        activeTargetKey = currentCP.posKey
-                        activeTargetStartTick = tick()
-                        activeTargetWasActive = isCheckpointVisuallyActive(cpPart, currentCP.model)
-                        passOscillationPhase = 0
-                    end
-
-                    local remainingUntakenOnLapList = {}
-                    for j = nextIdx, #cachedCpList do
-                        local c = cachedCpList[j]
-                        if c.part and c.part.Parent and not takenCheckpointKeys[c.posKey] then
-                            table.insert(remainingUntakenOnLapList, c)
-                        end
-                    end
-
-                    local remainingOnLap = #remainingUntakenOnLapList
-                    local isLastLap = (currentLap >= totalLaps)
-                    local isLastPointOfLap = currentCP.isFinish or (remainingOnLap == 1 and touchedThisLap + 1 >= rData.cpPerLap and #cachedCpList > 1)
-                    local isFinalRaceFinish = isLastLap and isLastPointOfLap
-
-                    local ignoreList = {cpPart}
-                    if char then table.insert(ignoreList, char) end
-                    if vehicleModel then table.insert(ignoreList, vehicleModel) end
-                    if currentCP.model then table.insert(ignoreList, currentCP.model) end
-                    sharedRayParams.FilterDescendantsInstances = ignoreList
-
-                    local hoverOffset = Config.DEHoverHeight or 6
-                    local cpRoadY = getCheckpointRoadFloorY(currentCP, sharedRayParams)
-
-                    local horizDistNow = Vector2.new(cpPart.Position.X - refPart.Position.X, cpPart.Position.Z - refPart.Position.Z).Magnitude
-                    local gatePassHeight = cpRoadY + cachedSeatClearance + hoverOffset
-                    if horizDistNow <= 32 then
-                        local centerTriggerY = math.max(cpRoadY + cachedSeatClearance + 0.6, cpPart.Position.Y)
-                        gatePassHeight = math.min(gatePassHeight, centerTriggerY)
-                    end
-
-                    local targetPoint = Vector3.new(cpPart.Position.X, gatePassHeight, cpPart.Position.Z)
-                    local toCpFlat = Vector3.new(targetPoint.X - refPart.Position.X, 0, targetPoint.Z - refPart.Position.Z)
-                    local forwardFlat = (toCpFlat.Magnitude > 0.2) and toCpFlat.Unit or Vector3.new(refPart.CFrame.LookVector.X, 0, refPart.CFrame.LookVector.Z).Unit
-
-                    local remainingTime = math.max(0.15, targetSec - elapsed)
-                    local holdingBeforeFinish = false
-
-                    if isFinalRaceFinish and (targetSec - elapsed) > 0.35 then
-                        local holdPoint = targetPoint - (forwardFlat * 16)
-                        local holdFloorY = sampleSmartRoadFloor(holdPoint.X, cpRoadY, holdPoint.Z, sharedRayParams) or cpRoadY
-                        targetPoint = Vector3.new(holdPoint.X, holdFloorY + cachedSeatClearance + hoverOffset, holdPoint.Z)
-                        holdingBeforeFinish = true
-                    elseif not holdingBeforeFinish and horizDistNow <= 12 then
-                        passOscillationPhase = passOscillationPhase + (dt * 9.0)
-                        local sweepOffset = math.sin(passOscillationPhase) * 7.5
-                        targetPoint = targetPoint + (forwardFlat * sweepOffset)
-                    end
-
-                    local distToTarget = (targetPoint - refPart.Position).Magnitude
-                    local distLeftOnCurrentLap = distToTarget
-
-                    if remainingOnLap > 1 then
-                        for k = 1, remainingOnLap - 1 do
-                            local pA = remainingUntakenOnLapList[k].part.Position
-                            local pB = remainingUntakenOnLapList[k + 1].part.Position
-                            distLeftOnCurrentLap = distLeftOnCurrentLap + (pB - pA).Magnitude
-                        end
-                    elseif not isLastPointOfLap then
-                        local cpsLeftOnLap = math.max(0, rData.cpPerLap - touchedThisLap - 1)
-                        local avgSeg = rData.lapStuds / math.max(1, rData.cpPerLap)
-                        distLeftOnCurrentLap = distToTarget + (cpsLeftOnLap * avgSeg)
-                    end
-
-                    local futureFullLaps = math.max(0, totalLaps - currentLap)
-                    local totalRemainingRaceDist = distLeftOnCurrentLap + (futureFullLaps * rData.lapStuds)
-
-                    local desiredSpeed = totalRemainingRaceDist / remainingTime
-                    if holdingBeforeFinish then
-                        desiredSpeed = math.clamp(distToTarget / math.max(0.25, (targetSec - elapsed) * 0.65), 18, 320)
-                    elseif horizDistNow <= 14 then
-                        desiredSpeed = math.clamp(desiredSpeed, 55, 180)
-                    else
-                        desiredSpeed = math.clamp(desiredSpeed, 35, 650)
-                    end
-
-                    smoothedSpeed = smoothedSpeed + (desiredSpeed - smoothedSpeed) * math.min(1, dt * 8)
-
-                    if (tick() - lastNavTick) >= 0.08 or cachedNavDir == nil then
-                        lastNavTick = tick()
-                        local curGroundY = sampleSmartRoadFloor(refPart.Position.X, math.max(refPart.Position.Y, cpRoadY), refPart.Position.Z, sharedRayParams)
-                        if curGroundY then
-                            lastValidRoadY = curGroundY
-                        end
-                        local navDir, nextRoadY = computeRoadFollowingDirection(refPart.Position, targetPoint, forwardFlat, lastValidRoadY, cpRoadY, sharedRayParams)
-                        cachedNavDir = navDir
-                        cachedLookaheadRoadY = nextRoadY
-                    end
-
-                    local moveDir = cachedNavDir or forwardFlat
-                    local dist3D = (targetPoint - refPart.Position).Magnitude
-                    if dist3D <= 42 then
-                        moveDir = (dist3D > 0.05) and (targetPoint - refPart.Position).Unit or forwardFlat
-                    end
-
-                    local step = math.min(dist3D, smoothedSpeed * dt)
-                    local nextPos = refPart.Position + (moveDir * step)
-
-                    local slopeT = math.clamp(step / math.max(1, dist3D), 0, 1)
-                    local interpolatedTargetY = refPart.Position.Y + (targetPoint.Y - refPart.Position.Y) * slopeT
-                    local effectiveHover = (horizDistNow <= 32) and 0.6 or hoverOffset
-                    local roadGuidedY = math.max(lastValidRoadY, cachedLookaheadRoadY) + cachedSeatClearance + effectiveHover
-                    local desiredY = math.max(interpolatedTargetY, roadGuidedY)
-
-                    local strictGroundFloorY = lastValidRoadY + cachedSeatClearance + 0.5
-                    local smoothY = nextPos.Y + (desiredY - nextPos.Y) * math.min(1, dt * 16)
-                    if smoothY < strictGroundFloorY then
-                        smoothY = strictGroundFloorY
-                    end
-                    nextPos = Vector3.new(nextPos.X, smoothY, nextPos.Z)
-
-                    local flatDir = Vector3.new(moveDir.X, 0, moveDir.Z)
-                    if flatDir.Magnitude < 0.05 then
-                        flatDir = forwardFlat
-                    else
-                        flatDir = flatDir.Unit
-                    end
-                    local targetSeatCF = CFrame.lookAt(nextPos, nextPos + flatDir, Vector3.yAxis)
-                    local smoothSeatCF = refPart.CFrame:Lerp(targetSeatCF, math.min(1, dt * 14))
-                    smoothSeatCF = CFrame.new(nextPos) * smoothSeatCF.Rotation
-
-                    local antiGravVel = Vector3.new(0, Svc.Workspace.Gravity * dt * 0.5, 0)
-                    local appliedVel = ((dist3D > 0.5) and (moveDir * smoothedSpeed) or Vector3.new(0, 0, 0)) + antiGravVel
-
-                    if vehicleModel then
-                        vehicleModel:PivotTo(smoothSeatCF * cachedSeatToPivot)
-                    else
-                        refPart.CFrame = smoothSeatCF
-                    end
-
-                    local physRoot = rootPart or refPart
-                    physRoot.AssemblyLinearVelocity = appliedVel
-                    physRoot.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
-
-                    local horizDistToCp = Vector2.new(cpPart.Position.X - nextPos.X, cpPart.Position.Z - nextPos.Z).Magnitude
-                    local vertDiffToCp = math.abs(targetPoint.Y - nextPos.Y)
-                    local maxVertAllowed = math.max(18, hoverOffset + cachedSeatClearance + 8)
-
-                    if not holdingBeforeFinish and horizDistToCp <= 18 and vertDiffToCp <= maxVertAllowed then
-                        touchCheckpointDuringFlight(currentCP, refPart, rootPart)
-
-                        local currentBeamTarget = getActiveBeamTargetPart()
-                        local beamMovedAway = (currentBeamTarget ~= nil) and (currentBeamTarget ~= cpPart) and (not currentCP.model or not currentBeamTarget:IsDescendantOf(currentCP.model))
-                        local partDestroyed = (not cpPart.Parent)
-                        local partMovedToNext = cpPart.Parent and ((cpPart.Position - currentCP.capturedPos).Magnitude > 12)
-                        local partDeactivated = cpPart.Parent and activeTargetWasActive and (not isCheckpointVisuallyActive(cpPart, currentCP.model))
-                        local staticTimeout = (horizDistToCp <= 10) and ((tick() - activeTargetStartTick) > 3.5) and (currentBeamTarget == nil)
-
-                        local serverConfirmed = partDestroyed or partMovedToNext or partDeactivated or beamMovedAway or staticTimeout
-
-                        if serverConfirmed then
-                            takenCheckpointKeys[currentCP.posKey] = true
-                            activeTargetKey = nil
-                            touchedThisLap = touchedThisLap + 1
-                            totalTouchedAllLaps = totalTouchedAllLaps + 1
-                            lastListRefresh = 0
-                            lastNavTick = 0
-
-                            if currentCP.isFinish then
-                                if currentLap < totalLaps then
-                                    currentLap = currentLap + 1
-                                    touchedThisLap = 0
-                                    table.clear(takenCheckpointKeys)
-                                    lastListRefresh = 0
-                                else
-                                    local finalElapsed = tick() - runStartTime
-                                    showModeHUD(
-                                        "DRIVING EMPIRE • ФИНИШ!",
-                                        string.format(
-                                            "Трасса: <b>%s</b> (%d/%d кр.)\nИтоговый рекорд: <font color='#4ADE80'><b>%.2f сек</b></font> (Цель: %.1fс)\nВсего чекпоинтов: <b>%d</b>\n%s",
-                                            Config.DERaceSelect, currentLap, totalLaps, finalElapsed, targetSec, totalTouchedAllLaps,
-                                            Config.DEAutoLoop and "<font color='#38BDF8'>Авто-повтор: ожидание нового заезда...</font>" or "<font color='#9CA3AF'>Полет завершён!</font>"
-                                        )
-                                    )
-
-                                    if Config.DEAutoLoop then
-                                        setVehicleFlightNoClip(vehicleModel, false)
-                                        task.wait(2.5)
-                                        runStartTime = tick()
-                                        currentLap = 1
-                                        touchedThisLap = 0
-                                        totalTouchedAllLaps = 0
-                                        table.clear(takenCheckpointKeys)
-                                        activeTargetKey = nil
-                                        lastListRefresh = 0
-                                    else
-                                        Config.DERecordActive = false
-                                        setVehicleFlightNoClip(vehicleModel, false)
-                                        local toggleRef = tabsContainer:FindFirstChild("DERecordActive", true)
-                                        local switch = toggleRef and toggleRef:FindFirstChild("Switch", true)
-                                        local dot = switch and switch:FindFirstChild("Dot")
-                                        if switch and dot then
-                                            switch.BackgroundColor3 = Color3.fromRGB(38, 42, 52)
-                                            dot.Position = UDim2.new(0, 3, 0.5, -4)
-                                        end
-                                        break
-                                    end
-                                end
-                            end
-                        end
-                    end
-
-                    if (tick() - lastHudUpdate) >= 0.25 then
-                        lastHudUpdate = tick()
-                        local statusLine = ""
-                        if holdingBeforeFinish then
-                            statusLine = "\n<font color='#FBBF24'>Выдержка времени у финиша...</font>"
-                        elseif horizDistToCp <= 18 then
-                            statusLine = "\n<font color='#38BDF8'>Подтверждение чекпоинта сервером...</font>"
-                        end
-                        showModeHUD(
-                            "DRIVING EMPIRE • ПОЛЕТ НАД ДОРОГОЙ",
-                            string.format(
-                                "Трасса: <b>%s</b> | Круг: <font color='#38BDF8'><b>%d/%d</b></font>\nЦель: <font color='#4ADE80'><b>%.1f сек</b></font> | Прошло: <b>%.1f сек</b>\nСкорость: <font color='#FBBF24'><b>%d st/s</b></font> | До точки: <b>%dm</b>\nЧекпоинты: <b>%d</b> (%s)%s",
-                                Config.DERaceSelect, currentLap, totalLaps, targetSec, elapsed, math.floor(smoothedSpeed), math.floor(horizDistToCp), totalTouchedAllLaps, currentCP.name,
-                                statusLine
-                            )
-                        )
-                    end
-                end
-            end
-
-            local _, curRoot, curVeh = getVehicleData()
-            setVehicleFlightNoClip(curVeh or vehicleModel, false)
-            if curRoot and curRoot.Parent then
-                curRoot.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
-                curRoot.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
-            end
-        end)
-    end
-
-    table.insert(threads, task.spawn(function()
-        while running do
-            task.wait(0.6)
-            if Config.ActiveGameMode == "DrivingEmpire" and Config.DEShowCheckpointsESP and not Config.DERecordActive then
-                pcall(function()
-                    updateDECheckpointsESP(nil)
-                end)
-            end
-        end
-    end))
-
-    buildDrivingEmpireMode = function(parent)
-        createDropdown(parent, "DERaceSelect", DERaceDropdownOrder, function(selected)
-            local rData = DrivingEmpireRaces[selected] or DrivingEmpireRaces["Auto Detect"]
-            Config.DERecordSeconds = rData.defaultSec
-            Config.DELapsCount = 0
-            refreshAllTranslations()
-            showModeHUD(
-                "DRIVING EMPIRE • " .. selected:upper(),
-                string.format(
-                    "<b>%s</b>\nКругов: <b>%d</b> | %s\nРекорд WR (топ): <font color='#FBBF24'>%s</font>\nХороший результат: <font color='#4ADE80'>%s</font>\nБезопасный минимум: <font color='#38BDF8'><b>%d сек</b></font> | Выбрано: <b>%d сек</b>",
-                    selected, rData.laps, rData.cpDesc, rData.wrText, rData.avgText, rData.minSec, Config.DERecordSeconds
-                )
-            )
-        end)
-
-        createFeatureCard(parent, "DERecordActive", {
-            callback = function(state)
-                if state then
-                    startDrivingEmpireRunner()
-                else
-                    DEActiveRunToken = DEActiveRunToken + 1
-                    local _, _, curVeh = getVehicleData()
-                    setVehicleFlightNoClip(curVeh, false)
-                end
-            end,
-            sub = {
-                { type = "number", key = "DERecordSeconds", min = 1, max = 3600, callback = function() enforceDERecordMinimum(true) end },
-                { type = "number", key = "DELapsCount", min = 0, max = 20, callback = function() enforceDERecordMinimum(true) end },
-                { type = "number", key = "DEHoverHeight", min = 2, max = 40 },
-                { type = "toggle", key = "DEAutoLoop" }
-            }
-        })
-
-        createToggle(parent, "DEShowCheckpointsESP", function(state)
-            if state then
-                ensureDECheckpointListener()
-                refreshDrivingEmpireCacheAsync(updateDECheckpointsESP)
-            else
-                clearAllDEVisuals()
-            end
-        end)
-
-        createButton(parent, "DEShowTracksBtn", function()
-            local lines = {"<b>🏎 СПРАВОЧНИК ГОНОК И КРУГОВ DRIVING EMPIRE:</b>\n"}
-            for i = 1, 7 do
-                local rName = DERaceDropdownOrder[i]
-                local info = DrivingEmpireRaces[rName]
-                lines[#lines + 1] = string.format(
-                    "• <b>%s</b> (<b>%d кр.</b>)\n  WR: <font color='#FBBF24'>%s</font> | Норм: <font color='#4ADE80'>%s</font> | Мин: <font color='#38BDF8'><b>%dс</b></font>",
-                    rName, info.laps, info.wrText, info.avgText, info.minSec
-                )
-            end
-            showModeHUD("DRIVING EMPIRE • ТАБЛИЦА РЕКОРДОВ", table.concat(lines, "\n"))
-        end)
-    end
+local DECheckpointVisuals = {}
+DEActiveRunToken = 0
+local OriginalVehicleCollideCache = {}
+local DECollisionAppliedModel = nil
+DECachedCheckpoints = {}
+local DEDescendantConn = nil
+local DEIsScanning = false
+local DELastFullScanTick = 0
+disconnectDEListener = function()
+if DEDescendantConn then
+pcall(function() DEDescendantConn:Disconnect() end)
+DEDescendantConn = nil
 end
-
------------------------------------------------------------
--- РЕЖИМ: EMERGENCY HAMBURG
------------------------------------------------------------
+end
+setVehicleFlightNoClip = function(vehicleModel, enableNoClip)
+if enableNoClip then
+if not vehicleModel or not vehicleModel.Parent then return end
+if DECollisionAppliedModel == vehicleModel then
+return
+end
+setVehicleFlightNoClip(nil, false)
+rebuildVehiclePartCache(vehicleModel)
+DECollisionAppliedModel = vehicleModel
+for _, part in ipairs(CachedVehiclePartsList) do
+if part and part.Parent then
+if OriginalVehicleCollideCache[part] == nil then
+OriginalVehicleCollideCache[part] = part.CanCollide
+end
+if part.CanCollide then
+part.CanCollide = false
+end
+end
+end
+else
+DECollisionAppliedModel = nil
+for part, origCollide in pairs(OriginalVehicleCollideCache) do
+if part and part.Parent then
+pcall(function()
+part.CanCollide = origCollide
+end)
+end
+end
+table.clear(OriginalVehicleCollideCache)
+end
+end
+local DrivingEmpireRaces = {
+["Auto Detect"] = { aliases = {}, laps = 1, minSec = 10, defaultSec = 25, cpPerLap = 12, lapStuds = 9000, cpDesc = "Авто-определение", wrText = "Зависит от трассы", avgText = "Авто-режим" },
+["Drag Race (Vine Hill)"] = { aliases = {"drag", "vine", "strip"}, laps = 1, minSec = 5, defaultSec = 6, cpPerLap = 2, lapStuds = 1650, cpDesc = "1 круг • 2 точки (включая финиш)", wrText = "~4–5+ сек", avgText = "6–8 сек" },
+["Highway Race"] = { aliases = {"highway", "hwy"}, laps = 1, minSec = 22, defaultSec = 25, cpPerLap = 12, lapStuds = 13500, cpDesc = "1 круг • вдоль шоссе", wrText = "~23–25 сек", avgText = "1:30–1:40" },
+["Circuit Race (Joya Costa)"] = { aliases = {"circuit", "joya", "costa", "speedway"}, laps = 2, minSec = 125, defaultSec = 130, cpPerLap = 18, lapStuds = 14250, cpDesc = "2 круга (кольцевая трасса)", wrText = "~127.1 сек (2:07.1)", avgText = "2:20–2:40" },
+["Cross Country Race"] = { aliases = {"cross", "country"}, laps = 1, minSec = 125, defaultSec = 132, cpPerLap = 45, lapStuds = 34000, cpDesc = "1 круг (почти вся карта)", wrText = "~128–130 сек", avgText = "3:30–4:15" },
+["Drawbridge Sprint"] = { aliases = {"drawbridge", "bridge", "sprint"}, laps = 1, minSec = 72, defaultSec = 76, cpPerLap = 22, lapStuds = 16500, cpDesc = "1 круг (мост + город)", wrText = "~74.1 сек (1:14.1)", avgText = "1:20–1:40" },
+["Rush Hour"] = { aliases = {"rush", "hour", "wayfort", "downtown"}, laps = 1, minSec = 22, defaultSec = 26, cpPerLap = 14, lapStuds = 7200, cpDesc = "1 круг (Wayfort)", wrText = "~23–31 сек", avgText = "40–60 сек" },
+["Sandy Shores"] = { aliases = {"sandy", "shores", "island", "offroad"}, laps = 3, minSec = 65, defaultSec = 75, cpPerLap = 11, lapStuds = 6200, cpDesc = "3 круга (остров оффроуд)", wrText = "Зависит от версии", avgText = "3 круга по острову" }
+}
+local DERaceDropdownOrder = {
+"Drag Race (Vine Hill)", "Highway Race", "Circuit Race (Joya Costa)",
+"Cross Country Race", "Drawbridge Sprint", "Rush Hour", "Sandy Shores", "Auto Detect"
+}
+clearAllDEVisuals = function()
+for _, v in pairs(DECheckpointVisuals) do
+pcall(function()
+if v.Box then v.Box:Destroy() end
+if v.BB then v.BB:Destroy() end
+end)
+end
+table.clear(DECheckpointVisuals)
+end
+local function getSelectedRaceData()
+return DrivingEmpireRaces[Config.DERaceSelect] or DrivingEmpireRaces["Auto Detect"]
+end
+local CachedLapHudLabel = nil
+local LastLapHudScanTick = 0
+local function parseLapText(txt)
+if not txt or txt == "" or #txt > 24 then return nil, nil end
+local tl = txt:lower()
+if tl:find("lap") or tl:find("круг") then
+local cur, tot = tl:match("(%d+)%s*/%s*(%d+)")
+if cur and tot then
+local cNum, tNum = tonumber(cur), tonumber(tot)
+if cNum and tNum and tNum >= 1 and tNum <= 20 and cNum >= 1 and cNum <= tNum then
+return cNum, tNum
+end
+end
+end
+return nil, nil
+end
+local function readDrivingEmpireLapHUD()
+if CachedLapHudLabel and CachedLapHudLabel.Parent and CachedLapHudLabel.Visible then
+local c, t = parseLapText(CachedLapHudLabel.Text)
+if c and t then return c, t end
+end
+if (tick() - LastLapHudScanTick) < 1.5 then return nil, nil end
+LastLapHudScanTick = tick()
+local pg = LocalPlayer and LocalPlayer:FindFirstChild("PlayerGui")
+if not pg then return nil, nil end
+for _, obj in ipairs(pg:GetDescendants()) do
+if obj:IsA("TextLabel") and obj.Visible and obj.Text ~= "" and #obj.Text <= 24 then
+local c, t = parseLapText(obj.Text)
+if c and t then
+CachedLapHudLabel = obj
+return c, t
+end
+end
+end
+return nil, nil
+end
+local function getTargetTotalLaps()
+local override = tonumber(Config.DELapsCount) or 0
+if override >= 1 then return math.floor(override) end
+local _, hudTotal = readDrivingEmpireLapHUD()
+if hudTotal and hudTotal >= 1 then return hudTotal end
+local rData = getSelectedRaceData()
+return rData.laps or 1
+end
+local function enforceDERecordMinimum(notifyUser)
+local rData = getSelectedRaceData()
+local baseLaps = math.max(1, rData.laps or 1)
+local targetLaps = getTargetTotalLaps()
+local minAllowed = math.max(5, math.floor((rData.minSec or 10) * (targetLaps / baseLaps)))
+local current = tonumber(Config.DERecordSeconds) or rData.defaultSec
+if current < minAllowed then
+Config.DERecordSeconds = minAllowed
+refreshAllTranslations()
+if notifyUser then
+game:GetService("StarterGui"):SetCore("SendNotification", {
+Title = "Driving Empire",
+Text = langStr("DEMinClampAlert") .. tostring(minAllowed) .. " сек",
+Duration = 3
+})
+end
+end
+return Config.DERecordSeconds, minAllowed
+end
+local function isCheckpointVisuallyActive(part, cpModel)
+if not part or not part.Parent then return false end
+if part.CanTouch and part.Transparency < 0.95 then return true end
+local target = cpModel or part
+for _, d in ipairs(target:GetChildren()) do
+if (d:IsA("ParticleEmitter") or d:IsA("BillboardGui") or d:IsA("SurfaceGui") or d:IsA("PointLight") or d:IsA("SpotLight")) and d.Enabled then
+return true
+elseif d:IsA("BasePart") and d.Transparency < 0.92 and d.Name:lower() ~= "hitbox" then
+return true
+end
+end
+return part.CanTouch
+end
+local function resolveBestCheckpointHitbox(inst)
+if not inst or not inst.Parent then return nil, nil, nil, nil end
+local model = inst:IsA("Model") and inst or nil
+if not model and inst.Parent and inst.Parent:IsA("Model") and inst.Parent ~= Svc.Workspace then
+local pn = inst.Parent.Name:lower()
+if pn:find("check") or pn:find("gate") or pn:find("ring") or pn:find("finish") or pn:match("^%d+$") then
+model = inst.Parent
+end
+end
+if model then
+local touchPart = nil
+local triggerPart = nil
+for _, d in ipairs(model:GetDescendants()) do
+if d:IsA("BasePart") then
+if d:FindFirstChildOfClass("TouchTransmitter") then
+touchPart = d
+break
+end
+local dl = d.Name:lower()
+if dl:find("hit") or dl:find("touch") or dl:find("trig") or dl:find("zone") or dl:find("center") or (not d.CanCollide and d.Transparency > 0 and d.Transparency < 0.98) then
+triggerPart = d
+end
+end
+end
+local bboxCF, bboxSize = model:GetBoundingBox()
+local chosenPart = touchPart or triggerPart or getTargetPart(model)
+if chosenPart then
+local bottomY = bboxCF.Position.Y - (bboxSize.Y * 0.5)
+local exactPos = Vector3.new(bboxCF.Position.X, chosenPart.Position.Y, bboxCF.Position.Z)
+return chosenPart, exactPos, model, bottomY
+end
+end
+if inst:IsA("BasePart") then
+local bottomY = inst.Position.Y - (inst.Size.Y * 0.5)
+return inst, inst.Position, nil, bottomY
+end
+return nil, nil, nil, nil
+end
+local function makeCheckpointKey(part, pos)
+local p = pos or part.Position
+return string.format("%s_%d_%d_%d", part.Name, math.floor(p.X / 10), math.floor(p.Y / 10), math.floor(p.Z / 10))
+end
+local function evaluateSingleCheckpointNode(rawInst, rData, seenEntities, outList)
+if not rawInst or not rawInst.Parent then return end
+if isLocalCharPart(rawInst) or isLocalVehiclePart(rawInst) then return end
+local targetObj = nil
+local priorityBoost = 10
+local forcedOrder = nil
+if rawInst:IsA("Beam") and rawInst.Enabled then
+local bName = rawInst.Name:lower()
+local pName = rawInst.Parent and rawInst.Parent.Name:lower() or ""
+if bName:find("race") or bName:find("check") or bName:find("way") or pName:find("race") or pName:find("check") then
+if rawInst.Attachment1 and rawInst.Attachment1.Parent and rawInst.Attachment1.Parent:IsA("BasePart") then
+targetObj = rawInst.Attachment1.Parent
+priorityBoost = 60
+forcedOrder = 1
+end
+end
+elseif (rawInst:IsA("Highlight") or rawInst:IsA("SelectionBox") or rawInst:IsA("BillboardGui")) and rawInst.Adornee then
+local iname = rawInst.Name:lower()
+if iname:find("check") or iname:find("race") or iname:find("finish") or iname:find("gate") then
+targetObj = rawInst.Adornee
+priorityBoost = 50
+forcedOrder = 1
+end
+elseif rawInst:IsA("BasePart") then
+local nl = rawInst.Name:lower()
+local pl = rawInst.Parent and rawInst.Parent.Name:lower() or ""
+local gpl = (rawInst.Parent and rawInst.Parent.Parent) and rawInst.Parent.Parent.Name:lower() or ""
+local inRaceFolder = pl:find("checkpoint") or pl:find("activerace") or pl:find("race_") or pl:find("gates")
+or gpl:find("checkpoint") or gpl:find("activerace") or gpl:find("races")
+local isCpPart = nl:find("checkpoint") or nl:find("finishline") or nl:find("finish_line")
+or (nl == "finish") or (nl:match("^cp%d+$")) or (nl:match("^checkpoint%d+$"))
+or (inRaceFolder and (nl:match("^%d+$") or nl:find("gate") or nl:find("ring") or nl:find("goal") or rawInst:FindFirstChildOfClass("TouchTransmitter") ~= nil))
+if isCpPart then
+targetObj = rawInst
+priorityBoost = inRaceFolder and 20 or 10
+end
+end
+if not targetObj or not targetObj.Parent then return end
+if isLocalCharPart(targetObj) or isLocalVehiclePart(targetObj) then return end
+local part, centerPos, cpModel, bottomY = resolveBestCheckpointHitbox(targetObj)
+if not part or not part.Parent then return end
+local keyEntity = cpModel or part
+if seenEntities[keyEntity] then return end
+local nl = part.Name:lower()
+local mn = cpModel and cpModel.Name:lower() or ""
+local pl = part.Parent and part.Parent.Name:lower() or ""
+local gpl = (part.Parent and part.Parent.Parent) and part.Parent.Parent.Name:lower() or ""
+local fullPath = (nl .. " " .. mn .. " " .. pl .. " " .. gpl)
+if (fullPath:find("join") or fullPath:find("lobby")) and not fullPath:find("finish") then return end
+if nl:find("start") and not nl:find("finish") and not fullPath:find("checkpoint") and not fullPath:find("active") then return end
+seenEntities[keyEntity] = true
+local isFinish = fullPath:find("finish") or fullPath:find("goal") or nl == "end" or mn == "end"
+local num = forcedOrder
+if not num then
+num = tonumber(mn:match("(%d+)")) or tonumber(nl:match("(%d+)")) or tonumber(pl:match("(%d+)"))
+end
+if isFinish then
+num = 999999
+elseif not num then
+num = 50000
+end
+local aliasMatch = 0
+for _, al in ipairs(rData.aliases) do
+if fullPath:find(al) then
+aliasMatch = 10
+break
+end
+end
+local hasTouch = part:FindFirstChildOfClass("TouchTransmitter") ~= nil
+local isActive = isCheckpointVisuallyActive(part, cpModel)
+local posNow = centerPos or part.Position
+table.insert(outList, {
+part = part,
+model = cpModel,
+bottomY = bottomY or (part.Position.Y - part.Size.Y * 0.5),
+posKey = makeCheckpointKey(part, posNow),
+capturedPos = posNow,
+order = num,
+isFinish = isFinish,
+isActive = isActive,
+score = priorityBoost + aliasMatch + (hasTouch and 8 or 0) + (isActive and 15 or -20),
+name = isFinish and "FINISH" or ("CP #" .. tostring(num < 50000 and num or (#outList + 1)))
+})
+end
+local function refreshDrivingEmpireCacheAsync(onDone)
+if DEIsScanning then
+if onDone then onDone(DECachedCheckpoints) end
+return
+end
+DEIsScanning = true
+DELastFullScanTick = tick()
+task.spawn(function()
+local newFound = {}
+local seenEntities = {}
+local rData = getSelectedRaceData()
+for _, tagName in ipairs({"Checkpoint", "RaceCheckpoint", "FinishLine", "RaceGate"}) do
+pcall(function()
+for _, tagged in ipairs(Svc.CollectionService:GetTagged(tagName)) do
+evaluateSingleCheckpointNode(tagged, rData, seenEntities, newFound)
+end
+end)
+end
+local descendants = Svc.Workspace:GetDescendants()
+local total = #descendants
+for i = 1, total do
+if not running or Config.ActiveGameMode ~= "DrivingEmpire" then
+DEIsScanning = false
+return
+end
+evaluateSingleCheckpointNode(descendants[i], rData, seenEntities, newFound)
+if i % 1200 == 0 then
+task.wait()
+end
+end
+table.sort(newFound, function(a, b)
+if a.isActive ~= b.isActive then return a.isActive end
+if a.order ~= b.order then return a.order < b.order end
+return a.score > b.score
+end)
+DECachedCheckpoints = newFound
+DEIsScanning = false
+if onDone then onDone(DECachedCheckpoints) end
+end)
+end
+local function getFastDrivingEmpireCheckpoints()
+local rData = getSelectedRaceData()
+local alive = {}
+local seenEntities = {}
+for _, cp in ipairs(DECachedCheckpoints) do
+if cp.part and cp.part.Parent then
+local keyEntity = cp.model or cp.part
+if not seenEntities[keyEntity] then
+seenEntities[keyEntity] = true
+local posNow = cp.part.Position
+cp.posKey = makeCheckpointKey(cp.part, posNow)
+cp.capturedPos = posNow
+cp.isActive = isCheckpointVisuallyActive(cp.part, cp.model)
+table.insert(alive, cp)
+end
+end
+end
+local char = getCharacter(LocalPlayer)
+if char then
+for _, d in ipairs(char:GetDescendants()) do
+if d:IsA("Beam") and d.Enabled then
+evaluateSingleCheckpointNode(d, rData, seenEntities, alive)
+end
+end
+end
+table.sort(alive, function(a, b)
+if a.isActive ~= b.isActive then return a.isActive end
+if a.order ~= b.order then return a.order < b.order end
+return a.score > b.score
+end)
+DECachedCheckpoints = alive
+if #alive == 0 and (tick() - DELastFullScanTick) > 3.0 and not DEIsScanning then
+refreshDrivingEmpireCacheAsync(nil)
+end
+return alive
+end
+local function ensureDECheckpointListener()
+if DEDescendantConn then return end
+DEDescendantConn = Svc.Workspace.DescendantAdded:Connect(function(desc)
+if not running or Config.ActiveGameMode ~= "DrivingEmpire" then return end
+if desc:IsA("BasePart") then
+if desc.CanCollide or desc.Transparency >= 0.96 then return end
+local nl = desc.Name:lower()
+if not (nl:find("check") or nl:find("finish") or nl:find("gate") or nl:find("ring") or nl:find("goal") or nl:match("^cp%d+$") or nl:match("^%d+$")) then
+return
+end
+elseif not (desc:IsA("Beam") or desc:IsA("Highlight") or desc:IsA("SelectionBox") or desc:IsA("BillboardGui")) then
+return
+end
+local seen = {}
+for _, cp in ipairs(DECachedCheckpoints) do
+seen[cp.model or cp.part] = true
+end
+evaluateSingleCheckpointNode(desc, getSelectedRaceData(), seen, DECachedCheckpoints)
+end)
+end
+local function updateDECheckpointsESP(cpList)
+if not Config.DEShowCheckpointsESP or not running or Config.ActiveGameMode ~= "DrivingEmpire" then
+clearAllDEVisuals()
+return
+end
+cpList = cpList or getFastDrivingEmpireCheckpoints()
+local activeSet = {}
+for _, cp in ipairs(cpList) do
+activeSet[cp.part] = cp
+end
+for part, vis in pairs(DECheckpointVisuals) do
+if not part.Parent or not activeSet[part] then
+pcall(function()
+if vis.Box then vis.Box:Destroy() end
+if vis.BB then vis.BB:Destroy() end
+end)
+DECheckpointVisuals[part] = nil
+end
+end
+local myChar = getCharacter(LocalPlayer)
+local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+for idx, cp in ipairs(cpList) do
+if idx <= 25 then
+local vis = DECheckpointVisuals[cp.part]
+if not vis then
+local col = cp.isFinish and Color3.fromRGB(34, 197, 94) or Color3.fromRGB(6, 182, 212)
+local box = Instance.new("SelectionBox")
+box.Name = "DE_CP_Box"
+box.Adornee = cp.model or cp.part
+box.Color3 = col
+box.LineThickness = 0.06
+box.AlwaysOnTop = true
+box.Parent = EspContainer
+local bb = Instance.new("BillboardGui")
+bb.Name = "DE_CP_Tag"
+bb.Adornee = cp.part
+bb.Size = UDim2.new(0, 150, 0, 34)
+bb.StudsOffset = Vector3.new(0, 4, 0)
+bb.AlwaysOnTop = true
+bb.MaxDistance = 10000
+bb.Parent = EspContainer
+local lbl = Instance.new("TextLabel", bb)
+lbl.Size = UDim2.new(1, 0, 1, 0)
+lbl.BackgroundTransparency = 1
+lbl.TextColor3 = col
+lbl.Font = Enum.Font.GothamBold
+lbl.TextSize = 10
+lbl.TextStrokeTransparency = 0.15
+lbl.TextStrokeColor3 = Color3.fromRGB(10, 10, 14)
+vis = {Box = box, BB = bb, Label = lbl, CP = cp, lastDist = -1}
+DECheckpointVisuals[cp.part] = vis
+end
+if vis and myRoot then
+local dist = math.floor((cp.part.Position - myRoot.Position).Magnitude)
+if vis.lastDist ~= dist then
+vis.lastDist = dist
+vis.Label.Text = string.format("🏁 %s [%dm]", cp.isFinish and "ФИНИШ" or ("ЧЕКПОИНТ #" .. idx), dist)
+end
+end
+end
+end
+end
+local function isRoadSurfaceHit(hit)
+if not hit or not hit.Instance then return false end
+local mat = hit.Material
+if mat == Enum.Material.Asphalt or mat == Enum.Material.Concrete or mat == Enum.Material.Pavement or mat == Enum.Material.Cobblestone then
+return true
+end
+local nl = hit.Instance.Name:lower()
+local pl = hit.Instance.Parent and hit.Instance.Parent.Name:lower() or ""
+if nl:find("road") or nl:find("street") or nl:find("highway") or nl:find("asphalt") or nl:find("bridge") or nl:find("track") or nl:find("lane") or nl:find("tunnel")
+or pl:find("road") or pl:find("highway") or pl:find("street") or pl:find("bridge") or pl:find("track") or pl:find("tunnel") then
+return true
+end
+return false
+end
+local function sampleSmartRoadFloor(x, refY, z, rayParams)
+local upHit = Svc.Workspace:Raycast(Vector3.new(x, refY + 2.0, z), Vector3.new(0, 42, 0), rayParams)
+local startY, dropDist
+if upHit and upHit.Instance and (upHit.Instance.CanCollide or upHit.Instance:IsA("Terrain")) then
+startY = upHit.Position.Y - 1.0
+dropDist = 55
+else
+startY = refY + 85.0
+dropDist = 220
+end
+local downHit = Svc.Workspace:Raycast(Vector3.new(x, startY, z), Vector3.new(0, -dropDist, 0), rayParams)
+if downHit and downHit.Instance and (downHit.Instance.CanCollide or downHit.Instance:IsA("Terrain")) then
+return downHit.Position.Y, isRoadSurfaceHit(downHit), (upHit ~= nil)
+end
+return nil, false, (upHit ~= nil)
+end
+local function getCheckpointRoadFloorY(cpEntry, rayParams)
+local cpPart = cpEntry.part
+local hitY = sampleSmartRoadFloor(cpPart.Position.X, cpPart.Position.Y, cpPart.Position.Z, rayParams)
+return hitY or (cpPart.Position.Y - 2.0)
+end
+local function computeRoadFollowingDirection(curPos, targetPos, fallbackDir, currentRoadY, cpRoadY, rayParams)
+local flatToTarget = Vector3.new(targetPos.X - curPos.X, 0, targetPos.Z - curPos.Z)
+local dist = flatToTarget.Magnitude
+if dist < 2 then return fallbackDir, currentRoadY end
+local directDir = flatToTarget.Unit
+if dist <= 42 then
+local nearFloorY = sampleSmartRoadFloor(targetPos.X, targetPos.Y, targetPos.Z, rayParams)
+return directDir, nearFloorY or cpRoadY
+end
+local angles = {0, -22, 22}
+local bestDir = directDir
+local bestScore = -99999
+local lookaheadRoadY = currentRoadY
+local expectedSlopeY = currentRoadY + (cpRoadY - currentRoadY) * math.min(1, 38 / dist)
+for _, deg in ipairs(angles) do
+local candDir
+if deg == 0 then
+candDir = directDir
+else
+local rad = math.rad(deg)
+local cosA, sinA = math.cos(rad), math.sin(rad)
+candDir = Vector3.new(directDir.X * cosA - directDir.Z * sinA, 0, directDir.X * sinA + directDir.Z * cosA).Unit
+end
+local probePos = curPos + (candDir * 38)
+local gY, isRoad, inTunnel = sampleSmartRoadFloor(probePos.X, math.max(curPos.Y, expectedSlopeY), probePos.Z, rayParams)
+local alignScore = candDir:Dot(directDir) * 35
+local roadBonus = (isRoad or inTunnel) and 45 or 0
+local roofPenalty = (gY and (gY - expectedSlopeY) > 28) and -75 or 0
+local totalScore = alignScore + roadBonus + roofPenalty
+if totalScore > bestScore then
+bestScore = totalScore
+bestDir = candDir
+if gY and (gY - expectedSlopeY) <= 28 then
+lookaheadRoadY = gY
+end
+end
+end
+return bestDir, lookaheadRoadY
+end
+local function getActiveBeamTargetPart()
+local char = getCharacter(LocalPlayer)
+if char then
+for _, d in ipairs(char:GetDescendants()) do
+if d:IsA("Beam") and d.Enabled and d.Attachment1 and d.Attachment1.Parent and d.Attachment1.Parent:IsA("BasePart") then
+local bn = d.Name:lower()
+local pn = d.Parent and d.Parent.Name:lower() or ""
+if bn:find("race") or bn:find("check") or bn:find("way") or pn:find("race") or pn:find("check") then
+return d.Attachment1.Parent
+end
+end
+end
+end
+local _, _, vehModel = getVehicleData()
+if vehModel then
+for _, d in ipairs(vehModel:GetDescendants()) do
+if d:IsA("Beam") and d.Enabled and d.Attachment1 and d.Attachment1.Parent and d.Attachment1.Parent:IsA("BasePart") then
+local bn = d.Name:lower()
+local pn = d.Parent and d.Parent.Name:lower() or ""
+if bn:find("race") or bn:find("check") or bn:find("way") or pn:find("race") or pn:find("check") then
+return d.Attachment1.Parent
+end
+end
+end
+end
+return nil
+end
+local function touchCheckpointDuringFlight(cpEntry, refPart, rootPart)
+if not firetouchinterest or not cpEntry or not cpEntry.part or not cpEntry.part.Parent then return end
+pcall(function()
+local touchTargets = {cpEntry.part}
+if cpEntry.model then
+for _, d in ipairs(cpEntry.model:GetDescendants()) do
+if d:IsA("BasePart") and d ~= cpEntry.part and d:FindFirstChildOfClass("TouchTransmitter") then
+table.insert(touchTargets, d)
+end
+end
+end
+local carParts = {refPart}
+if rootPart and rootPart ~= refPart then table.insert(carParts, rootPart) end
+for i = 1, math.min(8, #CachedVehiclePartsList) do
+local p = CachedVehiclePartsList[i]
+if p and p.Parent then table.insert(carParts, p) end
+end
+for _, tPart in ipairs(touchTargets) do
+for _, cPart in ipairs(carParts) do firetouchinterest(cPart, tPart, 0) end
+end
+for _, tPart in ipairs(touchTargets) do
+for _, cPart in ipairs(carParts) do firetouchinterest(cPart, tPart, 1) end
+end
+end)
+end
+local function startDrivingEmpireRunner()
+DEActiveRunToken = DEActiveRunToken + 1
+local myToken = DEActiveRunToken
+ensureDECheckpointListener()
+refreshDrivingEmpireCacheAsync(nil)
+task.spawn(function()
+local targetSec, minSec = enforceDERecordMinimum(true)
+local rData = getSelectedRaceData()
+local seat, rootPart, vehicleModel = getVehicleData()
+if not seat or not rootPart then
+game:GetService("StarterGui"):SetCore("SendNotification", {
+Title = "Driving Empire",
+Text = langStr("DENotInCarAlert"),
+Duration = 4
+})
+end
+local runStartTime = tick()
+local currentLap = 1
+local totalLaps = getTargetTotalLaps()
+local touchedThisLap = 0
+local totalTouchedAllLaps = 0
+local takenCheckpointKeys = {}
+local smoothedSpeed = 60
+local lastHudUpdate = 0
+local lastListRefresh = 0
+local lastNavTick = 0
+local cachedCpList = {}
+local activeTargetKey = nil
+local activeTargetStartTick = 0
+local activeTargetWasActive = false
+local passOscillationPhase = 0
+local lastValidRoadY = (seat and seat.Position.Y or 10) - 3.0
+local cachedLookaheadRoadY = lastValidRoadY
+local cachedNavDir = nil
+local cachedCarModel = nil
+local cachedSeatClearance = 3.0
+local cachedSeatToPivot = CFrame.identity
+local sharedRayParams = RaycastParams.new()
+sharedRayParams.FilterType = Enum.RaycastFilterType.Exclude
+sharedRayParams.IgnoreWater = true
+while running and Config.ActiveGameMode == "DrivingEmpire" and Config.DERecordActive and DEActiveRunToken == myToken do
+local dt = Svc.RunService.Heartbeat:Wait()
+dt = math.clamp(dt, 0.001, 0.08)
+targetSec, minSec = enforceDERecordMinimum(false)
+rData = getSelectedRaceData()
+local hudCurLap, hudTotLap = readDrivingEmpireLapHUD()
+local configuredLaps = getTargetTotalLaps()
+totalLaps = math.max(configuredLaps, hudTotLap or 1)
+if hudCurLap and hudCurLap > currentLap and hudCurLap <= totalLaps then
+currentLap = hudCurLap
+touchedThisLap = 0
+table.clear(takenCheckpointKeys)
+activeTargetKey = nil
+end
+seat, rootPart, vehicleModel = getVehicleData()
+local char = getCharacter(LocalPlayer)
+local charRoot = char and char:FindFirstChild("HumanoidRootPart")
+local refPart = seat or rootPart or charRoot
+if vehicleModel and vehicleModel ~= cachedCarModel then
+cachedCarModel = vehicleModel
+local bboxCF, bboxSize = vehicleModel:GetBoundingBox()
+local carBottomY = bboxCF.Position.Y - (bboxSize.Y * 0.5)
+cachedSeatClearance = refPart and math.clamp(refPart.Position.Y - carBottomY, 1.8, 5.2) or 3.0
+if refPart then
+cachedSeatToPivot = refPart.CFrame:ToObjectSpace(vehicleModel:GetPivot())
+lastValidRoadY = refPart.Position.Y - cachedSeatClearance
+cachedLookaheadRoadY = lastValidRoadY
+end
+end
+if (tick() - lastListRefresh) >= 0.15 then
+lastListRefresh = tick()
+cachedCpList = getFastDrivingEmpireCheckpoints()
+if Config.DEShowCheckpointsESP then
+updateDECheckpointsESP(cachedCpList)
+end
+end
+local beamTarget = getActiveBeamTargetPart()
+if beamTarget and beamTarget.Parent then
+for _, cp in ipairs(cachedCpList) do
+if cp.part == beamTarget or (cp.model and beamTarget:IsDescendantOf(cp.model)) then
+if takenCheckpointKeys[cp.posKey] then
+takenCheckpointKeys[cp.posKey] = nil
+end
+cp.isActive = true
+break
+end
+end
+end
+local nextIdx = nil
+for idx, cp in ipairs(cachedCpList) do
+if cp.part and cp.part.Parent and not takenCheckpointKeys[cp.posKey] then
+nextIdx = idx
+break
+end
+end
+if not nextIdx and #cachedCpList > 0 and touchedThisLap > 0 and currentLap < totalLaps then
+currentLap = currentLap + 1
+touchedThisLap = 0
+table.clear(takenCheckpointKeys)
+activeTargetKey = nil
+nextIdx = 1
+end
+local elapsed = tick() - runStartTime
+if not refPart or not nextIdx then
+setVehicleFlightNoClip(vehicleModel, false)
+activeTargetKey = nil
+if refPart then
+lastValidRoadY = refPart.Position.Y - cachedSeatClearance
+cachedLookaheadRoadY = lastValidRoadY
+end
+if (tick() - lastHudUpdate) >= 0.25 then
+lastHudUpdate = tick()
+showModeHUD(
+"DRIVING EMPIRE • ПОЛЕТ НАД ДОРОГОЙ",
+string.format(
+"Трасса: <b>%s</b> | Круг: <b>%d/%d</b>\nЦель: <font color='#4ADE80'><b>%.1f сек</b></font> (Мин: %d сек)\nПройдено чекпоинтов: <b>%d</b>\nСтатус: <font color='#FBBF24'>%s</font>",
+Config.DERaceSelect, currentLap, totalLaps, targetSec, minSec, totalTouchedAllLaps,
+not refPart and "Сядьте в машину!" or "Ожидание старта / чекпоинта..."
+)
+)
+end
+else
+if vehicleModel then
+setVehicleFlightNoClip(vehicleModel, true)
+end
+local currentCP = cachedCpList[nextIdx]
+local cpPart = currentCP.part
+if activeTargetKey ~= currentCP.posKey then
+activeTargetKey = currentCP.posKey
+activeTargetStartTick = tick()
+activeTargetWasActive = isCheckpointVisuallyActive(cpPart, currentCP.model)
+passOscillationPhase = 0
+end
+local remainingUntakenOnLapList = {}
+for j = nextIdx, #cachedCpList do
+local c = cachedCpList[j]
+if c.part and c.part.Parent and not takenCheckpointKeys[c.posKey] then
+table.insert(remainingUntakenOnLapList, c)
+end
+end
+local remainingOnLap = #remainingUntakenOnLapList
+local isLastLap = (currentLap >= totalLaps)
+local isLastPointOfLap = currentCP.isFinish or (remainingOnLap == 1 and touchedThisLap + 1 >= rData.cpPerLap and #cachedCpList > 1)
+local isFinalRaceFinish = isLastLap and isLastPointOfLap
+local ignoreList = {cpPart}
+if char then table.insert(ignoreList, char) end
+if vehicleModel then table.insert(ignoreList, vehicleModel) end
+if currentCP.model then table.insert(ignoreList, currentCP.model) end
+sharedRayParams.FilterDescendantsInstances = ignoreList
+local hoverOffset = Config.DEHoverHeight or 6
+local cpRoadY = getCheckpointRoadFloorY(currentCP, sharedRayParams)
+local horizDistNow = Vector2.new(cpPart.Position.X - refPart.Position.X, cpPart.Position.Z - refPart.Position.Z).Magnitude
+local gatePassHeight = cpRoadY + cachedSeatClearance + hoverOffset
+if horizDistNow <= 32 then
+local centerTriggerY = math.max(cpRoadY + cachedSeatClearance + 0.6, cpPart.Position.Y)
+gatePassHeight = math.min(gatePassHeight, centerTriggerY)
+end
+local targetPoint = Vector3.new(cpPart.Position.X, gatePassHeight, cpPart.Position.Z)
+local toCpFlat = Vector3.new(targetPoint.X - refPart.Position.X, 0, targetPoint.Z - refPart.Position.Z)
+local forwardFlat = (toCpFlat.Magnitude > 0.2) and toCpFlat.Unit or Vector3.new(refPart.CFrame.LookVector.X, 0, refPart.CFrame.LookVector.Z).Unit
+local remainingTime = math.max(0.15, targetSec - elapsed)
+local holdingBeforeFinish = false
+if isFinalRaceFinish and (targetSec - elapsed) > 0.35 then
+local holdPoint = targetPoint - (forwardFlat * 16)
+local holdFloorY = sampleSmartRoadFloor(holdPoint.X, cpRoadY, holdPoint.Z, sharedRayParams) or cpRoadY
+targetPoint = Vector3.new(holdPoint.X, holdFloorY + cachedSeatClearance + hoverOffset, holdPoint.Z)
+holdingBeforeFinish = true
+elseif not holdingBeforeFinish and horizDistNow <= 12 then
+passOscillationPhase = passOscillationPhase + (dt * 9.0)
+local sweepOffset = math.sin(passOscillationPhase) * 7.5
+targetPoint = targetPoint + (forwardFlat * sweepOffset)
+end
+local distToTarget = (targetPoint - refPart.Position).Magnitude
+local distLeftOnCurrentLap = distToTarget
+if remainingOnLap > 1 then
+for k = 1, remainingOnLap - 1 do
+local pA = remainingUntakenOnLapList[k].part.Position
+local pB = remainingUntakenOnLapList[k + 1].part.Position
+distLeftOnCurrentLap = distLeftOnCurrentLap + (pB - pA).Magnitude
+end
+elseif not isLastPointOfLap then
+local cpsLeftOnLap = math.max(0, rData.cpPerLap - touchedThisLap - 1)
+local avgSeg = rData.lapStuds / math.max(1, rData.cpPerLap)
+distLeftOnCurrentLap = distToTarget + (cpsLeftOnLap * avgSeg)
+end
+local futureFullLaps = math.max(0, totalLaps - currentLap)
+local totalRemainingRaceDist = distLeftOnCurrentLap + (futureFullLaps * rData.lapStuds)
+local desiredSpeed = totalRemainingRaceDist / remainingTime
+if holdingBeforeFinish then
+desiredSpeed = math.clamp(distToTarget / math.max(0.25, (targetSec - elapsed) * 0.65), 18, 320)
+elseif horizDistNow <= 14 then
+desiredSpeed = math.clamp(desiredSpeed, 55, 180)
+else
+desiredSpeed = math.clamp(desiredSpeed, 35, 650)
+end
+smoothedSpeed = smoothedSpeed + (desiredSpeed - smoothedSpeed) * math.min(1, dt * 8)
+if (tick() - lastNavTick) >= 0.08 or cachedNavDir == nil then
+lastNavTick = tick()
+local curGroundY = sampleSmartRoadFloor(refPart.Position.X, math.max(refPart.Position.Y, cpRoadY), refPart.Position.Z, sharedRayParams)
+if curGroundY then
+lastValidRoadY = curGroundY
+end
+local navDir, nextRoadY = computeRoadFollowingDirection(refPart.Position, targetPoint, forwardFlat, lastValidRoadY, cpRoadY, sharedRayParams)
+cachedNavDir = navDir
+cachedLookaheadRoadY = nextRoadY
+end
+local moveDir = cachedNavDir or forwardFlat
+local dist3D = (targetPoint - refPart.Position).Magnitude
+if dist3D <= 42 then
+moveDir = (dist3D > 0.05) and (targetPoint - refPart.Position).Unit or forwardFlat
+end
+local step = math.min(dist3D, smoothedSpeed * dt)
+local nextPos = refPart.Position + (moveDir * step)
+local slopeT = math.clamp(step / math.max(1, dist3D), 0, 1)
+local interpolatedTargetY = refPart.Position.Y + (targetPoint.Y - refPart.Position.Y) * slopeT
+local effectiveHover = (horizDistNow <= 32) and 0.6 or hoverOffset
+local roadGuidedY = math.max(lastValidRoadY, cachedLookaheadRoadY) + cachedSeatClearance + effectiveHover
+local desiredY = math.max(interpolatedTargetY, roadGuidedY)
+local strictGroundFloorY = lastValidRoadY + cachedSeatClearance + 0.5
+local smoothY = nextPos.Y + (desiredY - nextPos.Y) * math.min(1, dt * 16)
+if smoothY < strictGroundFloorY then
+smoothY = strictGroundFloorY
+end
+nextPos = Vector3.new(nextPos.X, smoothY, nextPos.Z)
+local flatDir = Vector3.new(moveDir.X, 0, moveDir.Z)
+if flatDir.Magnitude < 0.05 then
+flatDir = forwardFlat
+else
+flatDir = flatDir.Unit
+end
+local targetSeatCF = CFrame.lookAt(nextPos, nextPos + flatDir, Vector3.yAxis)
+local smoothSeatCF = refPart.CFrame:Lerp(targetSeatCF, math.min(1, dt * 14))
+smoothSeatCF = CFrame.new(nextPos) * smoothSeatCF.Rotation
+local antiGravVel = Vector3.new(0, Svc.Workspace.Gravity * dt * 0.5, 0)
+local appliedVel = ((dist3D > 0.5) and (moveDir * smoothedSpeed) or Vector3.new(0, 0, 0)) + antiGravVel
+if vehicleModel then
+vehicleModel:PivotTo(smoothSeatCF * cachedSeatToPivot)
+else
+refPart.CFrame = smoothSeatCF
+end
+local physRoot = rootPart or refPart
+physRoot.AssemblyLinearVelocity = appliedVel
+physRoot.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
+local horizDistToCp = Vector2.new(cpPart.Position.X - nextPos.X, cpPart.Position.Z - nextPos.Z).Magnitude
+local vertDiffToCp = math.abs(targetPoint.Y - nextPos.Y)
+local maxVertAllowed = math.max(18, hoverOffset + cachedSeatClearance + 8)
+if not holdingBeforeFinish and horizDistToCp <= 18 and vertDiffToCp <= maxVertAllowed then
+touchCheckpointDuringFlight(currentCP, refPart, rootPart)
+local currentBeamTarget = getActiveBeamTargetPart()
+local beamMovedAway = (currentBeamTarget ~= nil) and (currentBeamTarget ~= cpPart) and (not currentCP.model or not currentBeamTarget:IsDescendantOf(currentCP.model))
+local partDestroyed = (not cpPart.Parent)
+local partMovedToNext = cpPart.Parent and ((cpPart.Position - currentCP.capturedPos).Magnitude > 12)
+local partDeactivated = cpPart.Parent and activeTargetWasActive and (not isCheckpointVisuallyActive(cpPart, currentCP.model))
+local staticTimeout = (horizDistToCp <= 10) and ((tick() - activeTargetStartTick) > 3.5) and (currentBeamTarget == nil)
+local serverConfirmed = partDestroyed or partMovedToNext or partDeactivated or beamMovedAway or staticTimeout
+if serverConfirmed then
+takenCheckpointKeys[currentCP.posKey] = true
+activeTargetKey = nil
+touchedThisLap = touchedThisLap + 1
+totalTouchedAllLaps = totalTouchedAllLaps + 1
+lastListRefresh = 0
+lastNavTick = 0
+if currentCP.isFinish then
+if currentLap < totalLaps then
+currentLap = currentLap + 1
+touchedThisLap = 0
+table.clear(takenCheckpointKeys)
+lastListRefresh = 0
+else
+local finalElapsed = tick() - runStartTime
+showModeHUD(
+"DRIVING EMPIRE • ФИНИШ!",
+string.format(
+"Трасса: <b>%s</b> (%d/%d кр.)\nИтоговый рекорд: <font color='#4ADE80'><b>%.2f сек</b></font> (Цель: %.1fс)\nВсего чекпоинтов: <b>%d</b>\n%s",
+Config.DERaceSelect, currentLap, totalLaps, finalElapsed, targetSec, totalTouchedAllLaps,
+Config.DEAutoLoop and "<font color='#38BDF8'>Авто-повтор: ожидание нового заезда...</font>" or "<font color='#9CA3AF'>Полет завершён!</font>"
+)
+)
+if Config.DEAutoLoop then
+setVehicleFlightNoClip(vehicleModel, false)
+task.wait(2.5)
+runStartTime = tick()
+currentLap = 1
+touchedThisLap = 0
+totalTouchedAllLaps = 0
+table.clear(takenCheckpointKeys)
+activeTargetKey = nil
+lastListRefresh = 0
+else
+Config.DERecordActive = false
+setVehicleFlightNoClip(vehicleModel, false)
+local toggleRef = tabsContainer:FindFirstChild("DERecordActive", true)
+local switch = toggleRef and toggleRef:FindFirstChild("Switch", true)
+local dot = switch and switch:FindFirstChild("Dot")
+if switch and dot then
+switch.BackgroundColor3 = Color3.fromRGB(38, 42, 52)
+dot.Position = UDim2.new(0, 3, 0.5, -4)
+end
+break
+end
+end
+end
+end
+end
+if (tick() - lastHudUpdate) >= 0.25 then
+lastHudUpdate = tick()
+local statusLine = ""
+if holdingBeforeFinish then
+statusLine = "\n<font color='#FBBF24'>Выдержка времени у финиша...</font>"
+elseif horizDistToCp <= 18 then
+statusLine = "\n<font color='#38BDF8'>Подтверждение чекпоинта сервером...</font>"
+end
+showModeHUD(
+"DRIVING EMPIRE • ПОЛЕТ НАД ДОРОГОЙ",
+string.format(
+"Трасса: <b>%s</b> | Круг: <font color='#38BDF8'><b>%d/%d</b></font>\nЦель: <font color='#4ADE80'><b>%.1f сек</b></font> | Прошло: <b>%.1f сек</b>\nСкорость: <font color='#FBBF24'><b>%d st/s</b></font> | До точки: <b>%dm</b>\nЧекпоинты: <b>%d</b> (%s)%s",
+Config.DERaceSelect, currentLap, totalLaps, targetSec, elapsed, math.floor(smoothedSpeed), math.floor(horizDistToCp), totalTouchedAllLaps, currentCP.name,
+statusLine
+)
+)
+end
+end
+end
+local _, curRoot, curVeh = getVehicleData()
+setVehicleFlightNoClip(curVeh or vehicleModel, false)
+if curRoot and curRoot.Parent then
+curRoot.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+curRoot.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
+end
+end)
+end
+table.insert(threads, task.spawn(function()
+while running do
+task.wait(0.6)
+if Config.ActiveGameMode == "DrivingEmpire" and Config.DEShowCheckpointsESP and not Config.DERecordActive then
+pcall(function()
+updateDECheckpointsESP(nil)
+end)
+end
+end
+end))
+buildDrivingEmpireMode = function(parent)
+createDropdown(parent, "DERaceSelect", DERaceDropdownOrder, function(selected)
+local rData = DrivingEmpireRaces[selected] or DrivingEmpireRaces["Auto Detect"]
+Config.DERecordSeconds = rData.defaultSec
+Config.DELapsCount = 0
+refreshAllTranslations()
+showModeHUD(
+"DRIVING EMPIRE • " .. selected:upper(),
+string.format(
+"<b>%s</b>\nКругов: <b>%d</b> | %s\nРекорд WR (топ): <font color='#FBBF24'>%s</font>\nХороший результат: <font color='#4ADE80'>%s</font>\nБезопасный минимум: <font color='#38BDF8'><b>%d сек</b></font> | Выбрано: <b>%d сек</b>",
+selected, rData.laps, rData.cpDesc, rData.wrText, rData.avgText, rData.minSec, Config.DERecordSeconds
+)
+)
+end)
+createFeatureCard(parent, "DERecordActive", {
+callback = function(state)
+if state then
+startDrivingEmpireRunner()
+else
+DEActiveRunToken = DEActiveRunToken + 1
+local _, _, curVeh = getVehicleData()
+setVehicleFlightNoClip(curVeh, false)
+end
+end,
+sub = {
+{ type = "number", key = "DERecordSeconds", min = 1, max = 3600, callback = function() enforceDERecordMinimum(true) end },
+{ type = "number", key = "DELapsCount", min = 0, max = 20, callback = function() enforceDERecordMinimum(true) end },
+{ type = "number", key = "DEHoverHeight", min = 2, max = 40 },
+{ type = "toggle", key = "DEAutoLoop" }
+}
+})
+createToggle(parent, "DEShowCheckpointsESP", function(state)
+if state then
+ensureDECheckpointListener()
+refreshDrivingEmpireCacheAsync(updateDECheckpointsESP)
+else
+clearAllDEVisuals()
+end
+end)
+createButton(parent, "DEShowTracksBtn", function()
+local lines = {"<b>🏎 СПРАВОЧНИК ГОНОК И КРУГОВ DRIVING EMPIRE:</b>\n"}
+for i = 1, 7 do
+local rName = DERaceDropdownOrder[i]
+local info = DrivingEmpireRaces[rName]
+lines[#lines + 1] = string.format(
+"• <b>%s</b> (<b>%d кр.</b>)\n  WR: <font color='#FBBF24'>%s</font> | Норм: <font color='#4ADE80'>%s</font> | Мин: <font color='#38BDF8'><b>%dс</b></font>",
+rName, info.laps, info.wrText, info.avgText, info.minSec
+)
+end
+showModeHUD("DRIVING EMPIRE • ТАБЛИЦА РЕКОРДОВ", table.concat(lines, "\n"))
+end)
+end
+end
 local clearAllEHVisuals, disconnectEHListener, scanEmergencyHamburgCamerasAsync, buildEmergencyHamburgMode
 do
-    local EHCameraVisuals = {}
-    local DiscoveredEHCameras = {}
-    local EHItemVisuals = {}
-    local DiscoveredEHItems = {}
-    local EHDescendantConn = nil
-    local isEHScanning = false
-    local lastFullEHScanTick = 0
-
-    clearAllEHVisuals = function()
-        for _, v in pairs(EHCameraVisuals) do
-            pcall(function()
-                if v.HL then v.HL:Destroy() end
-                if v.Box then v.Box:Destroy() end
-                if v.BB then v.BB:Destroy() end
-            end)
-        end
-        table.clear(EHCameraVisuals)
-
-        for _, v in pairs(EHItemVisuals) do
-            pcall(function()
-                if v.HL then v.HL:Destroy() end
-                if v.Box then v.Box:Destroy() end
-                if v.BB then v.BB:Destroy() end
-            end)
-        end
-        table.clear(EHItemVisuals)
-    end
-
-    disconnectEHListener = function()
-        if EHDescendantConn then
-            pcall(function() EHDescendantConn:Disconnect() end)
-            EHDescendantConn = nil
-        end
-    end
-
-    local function extractSpeedLimitFromCamera(entity)
-        local limitNum = nil
-        local function checkInst(inst)
-            if not inst then return end
-            for k, v in pairs(inst:GetAttributes()) do
-                local kl = k:lower()
-                if kl:find("speed") or kl:find("limit") or kl:find("max") or kl:find("kmh") then
-                    local n = tonumber(tostring(v):match("%d+"))
-                    if n and n >= 20 and n <= 250 then limitNum = n end
-                end
-            end
-        end
-        checkInst(entity)
-        if entity.Parent and entity.Parent ~= Svc.Workspace then checkInst(entity.Parent) end
-
-        for _, d in ipairs(entity:GetDescendants()) do
-            if (d:IsA("IntValue") or d:IsA("NumberValue")) then
-                local nl = d.Name:lower()
-                if nl:find("speed") or nl:find("limit") or nl:find("max") then
-                    if d.Value >= 20 and d.Value <= 250 then limitNum = math.floor(d.Value) end
-                end
-            elseif d:IsA("TextLabel") and d.Text ~= "" then
-                local n = tonumber(d.Text:match("(%d+)"))
-                if n and n >= 20 and n <= 250 and (n % 5 == 0) then limitNum = n end
-            end
-        end
-        return limitNum
-    end
-
-    local function tryRegisterEHCameraNode(inst)
-        if not inst or not inst.Parent then return end
-        if isLocalCharPart(inst) or isLocalVehiclePart(inst) then return end
-
-        local nl = inst.Name:lower()
-        local pl = inst.Parent and inst.Parent.Name:lower() or ""
-        local gpl = (inst.Parent and inst.Parent.Parent) and inst.Parent.Parent.Name:lower() or ""
-
-        if nl:find("hand") or nl:find("gun") or nl:find("pistol") or nl:find("cctv") or nl:find("security") or nl:find("phone") then return end
-
-        local inCameraFolder = pl:find("speedcamera") or pl:find("speed_camera") or pl:find("speedtrap") or pl:find("blitzer") or pl:find("radarcamera")
-            or gpl:find("speedcamera") or gpl:find("speed_camera") or gpl:find("speedtrap") or gpl:find("blitzer")
-
-        local isCameraName = nl:find("speedcamera") or nl:find("speed_camera") or nl:find("speedtrap") or nl:find("speed_trap")
-            or nl:find("blitzer") or nl:find("radarcamera") or nl:find("radar_camera") or nl:find("speedradar")
-            or (inCameraFolder and (inst:IsA("Model") or inst:IsA("BasePart")))
-
-        if not isCameraName then return end
-
-        local entity = inst
-        if not entity:IsA("Model") and entity.Parent and entity.Parent:IsA("Model") and entity.Parent ~= Svc.Workspace then
-            local parentLow = entity.Parent.Name:lower()
-            if parentLow:find("camera") or parentLow:find("blitzer") or parentLow:find("radar") or parentLow:find("trap") or parentLow:find("pole") then
-                entity = entity.Parent
-            end
-        end
-
-        if entity:IsA("Folder") or (entity:IsA("Model") and #entity:GetChildren() > 25) then return end
-        if DiscoveredEHCameras[entity] then return end
-
-        local part = getTargetPart(entity)
-        if not part or not part.Parent then return end
-
-        local cur = entity.Parent
-        while cur and cur ~= Svc.Workspace do
-            if cur:FindFirstChildOfClass("Humanoid") or cur:IsA("Backpack") then return end
-            cur = cur.Parent
-        end
-
-        local speedLim = extractSpeedLimitFromCamera(entity)
-        DiscoveredEHCameras[entity] = { entity = entity, part = part, limit = speedLim }
-    end
-
-    local function inspectEHLootAndCash(entity, prompt)
-        local cashAmount = nil
-        local itemName = (prompt and prompt.ObjectText ~= "" and prompt.ObjectText) or entity.Name
-
-        local function readCashFromInst(inst)
-            if not inst then return end
-            for k, v in pairs(inst:GetAttributes()) do
-                local kl = k:lower()
-                if kl:find("cash") or kl:find("money") or kl:find("amount") or kl:find("value") or kl:find("reward") or kl:find("worth") then
-                    local n = tonumber(tostring(v):gsub(",", ""):match("%d+"))
-                    if n and n > 0 and (not cashAmount or n > cashAmount) then cashAmount = n end
-                elseif kl:find("item") or kl:find("loot") or kl:find("content") or kl:find("drop") then
-                    local s = tostring(v)
-                    if s ~= "" and s ~= "true" and s ~= "false" then itemName = s end
-                end
-            end
-        end
-        readCashFromInst(entity)
-        if entity.Parent and entity.Parent ~= Svc.Workspace then readCashFromInst(entity.Parent) end
-
-        for _, d in ipairs(entity:GetDescendants()) do
-            if d:IsA("IntValue") or d:IsA("NumberValue") then
-                local nl = d.Name:lower()
-                if nl:find("cash") or nl:find("money") or nl:find("amount") or nl:find("value") or nl:find("reward") or nl:find("worth") then
-                    if d.Value > 0 and (not cashAmount or d.Value > cashAmount) then cashAmount = math.floor(d.Value) end
-                end
-            elseif d:IsA("StringValue") and d.Value ~= "" then
-                local nl = d.Name:lower()
-                if nl:find("item") or nl:find("loot") or nl:find("content") or nl:find("title") then itemName = d.Value end
-            elseif d:IsA("TextLabel") and d.Text ~= "" then
-                local clean = d.Text:gsub(",", ""):gsub("%.", "")
-                local n = tonumber(clean:match("%$%s*(%d+)")) or tonumber(clean:match("(%d+)%s*%$")) or tonumber(clean:match("(%d+)%s*€"))
-                if n and n > 0 and (not cashAmount or n > cashAmount) then cashAmount = n end
-            end
-        end
-
-        return itemName, cashAmount
-    end
-
-    local function tryRegisterEHItemNode(inst)
-        if not inst or not inst.Parent then return end
-        if isLocalCharPart(inst) or isLocalVehiclePart(inst) then return end
-
-        local prompt = nil
-        local clickDet = nil
-        local entity = nil
-
-        if inst:IsA("ProximityPrompt") then
-            prompt = inst
-            entity = inst.Parent
-        elseif inst:IsA("ClickDetector") then
-            clickDet = inst
-            entity = inst.Parent
-        elseif inst:IsA("Tool") then
-            entity = inst
-            prompt = inst:FindFirstChildWhichIsA("ProximityPrompt", true)
-        else
-            return
-        end
-
-        if not entity or entity == Svc.Workspace then return end
-
-        if entity:IsA("BasePart") and entity.Parent and entity.Parent:IsA("Model") and entity.Parent ~= Svc.Workspace then
-            local parentModel = entity.Parent
-            local _, pSize = parentModel:GetBoundingBox()
-            if pSize.Magnitude <= 16 and #parentModel:GetDescendants() <= 45 then
-                entity = parentModel
-            end
-        end
-
-        if DiscoveredEHItems[entity] or DiscoveredEHCameras[entity] then return end
-        if entity:IsA("Folder") or entity:FindFirstChildOfClass("Humanoid") then return end
-
-        local part = getTargetPart(entity)
-        if not part or not part.Parent then return end
-        if entity:IsA("Model") then
-            local _, mSize = entity:GetBoundingBox()
-            if mSize.Magnitude > 18 then return end
-        elseif entity:IsA("BasePart") then
-            if entity.Size.Magnitude > 16 then return end
-        end
-
-        local cur = entity.Parent
-        while cur and cur ~= Svc.Workspace do
-            if cur:FindFirstChildOfClass("Humanoid") or cur:IsA("Backpack") or cur:FindFirstChildOfClass("VehicleSeat") then return end
-            cur = cur.Parent
-        end
-
-        local nl = entity.Name:lower()
-        local act = prompt and (prompt.ActionText .. " " .. prompt.ObjectText):lower() or ""
-        local full = nl .. " " .. act
-
-        if full:find("door") or full:find("seat") or full:find("wheel") or full:find("light")
-            or full:find("fuel") or full:find("pump") or full:find("gas") or full:find("hose")
-            or full:find("locker") or full:find("wardrobe") or full:find("uniform") or full:find("outfit")
-            or full:find("spawn") or full:find("garage") or full:find("repair") or full:find("wash")
-            or full:find("elevator") or full:find("chair") or full:find("bench") or full:find("bed")
-            or full:find("trash") or full:find("bin") or full:find("vending") or full:find("sit")
-            or full:find("enter") or full:find("exit") or full:find("drive") or full:find("talk") then
-            return
-        end
-
-        local isCashRegister = full:find("register") or full:find("kasse") or full:find("cashier")
-            or full:find("till") or full:find("safe") or full:find("vault") or full:find("atm")
-
-        local isLootItem = inst:IsA("Tool")
-            or full:find("loot") or full:find("drop") or full:find("gold") or full:find("bar")
-            or full:find("diamond") or full:find("jewel") or full:find("ring") or full:find("necklace")
-            or full:find("electronic") or full:find("laptop") or full:find("phone") or full:find("tablet")
-            or full:find("watch") or full:find("art") or full:find("painting") or full:find("statue")
-            or full:find("money") or full:find("cash") or full:find("bag") or full:find("duffel")
-            or full:find("steal") or full:find("rob") or full:find("collect") or full:find("take")
-            or full:find("pick up") or full:find("pickup") or full:find("grab")
-            or entity:GetAttribute("Loot") ~= nil or entity:GetAttribute("Cash") ~= nil
-            or entity:GetAttribute("Value") ~= nil or entity:GetAttribute("Worth") ~= nil
-
-        if not isCashRegister and not isLootItem then return end
-
-        local itemName, cashAmount = inspectEHLootAndCash(entity, prompt)
-        DiscoveredEHItems[entity] = {
-            entity = entity,
-            part = part,
-            prompt = prompt,
-            clickDet = clickDet,
-            isRegister = isCashRegister,
-            name = itemName,
-            cash = cashAmount
-        }
-    end
-
-    scanEmergencyHamburgCamerasAsync = function(notifyUser)
-        if isEHScanning then return end
-        isEHScanning = true
-        lastFullEHScanTick = tick()
-
-        task.spawn(function()
-            table.clear(DiscoveredEHCameras)
-            table.clear(DiscoveredEHItems)
-
-            for _, tagName in ipairs({"SpeedCamera", "SpeedTrap", "Blitzer", "RadarCamera"}) do
-                pcall(function()
-                    for _, tagged in ipairs(Svc.CollectionService:GetTagged(tagName)) do
-                        tryRegisterEHCameraNode(tagged)
-                    end
-                end)
-            end
-
-            local descendants = Svc.Workspace:GetDescendants()
-            local total = #descendants
-            for i = 1, total do
-                if not running or Config.ActiveGameMode ~= "EmergencyHamburg" then
-                    isEHScanning = false
-                    return
-                end
-                local d = descendants[i]
-                if d:IsA("ProximityPrompt") or d:IsA("ClickDetector") or d:IsA("Tool") then
-                    tryRegisterEHItemNode(d)
-                else
-                    tryRegisterEHCameraNode(d)
-                end
-                if i % 1000 == 0 then
-                    task.wait()
-                end
-            end
-
-            isEHScanning = false
-
-            if notifyUser then
-                local camCount, itemCount = 0, 0
-                for ent, _ in pairs(DiscoveredEHCameras) do
-                    if ent.Parent then camCount = camCount + 1 end
-                end
-                for ent, _ in pairs(DiscoveredEHItems) do
-                    if ent.Parent then itemCount = itemCount + 1 end
-                end
-                game:GetService("StarterGui"):SetCore("SendNotification", {
-                    Title = "Emergency Hamburg • Скан",
-                    Text = string.format("Камер: %d | Лута и касс: %d", camCount, itemCount),
-                    Duration = 3.5
-                })
-            end
-        end)
-    end
-
-    local function syncEHCameraVisuals()
-        if not running or Config.ActiveGameMode ~= "EmergencyHamburg" then
-            clearAllEHVisuals()
-            return
-        end
-
-        local maxDist = Config.EHCameraDist or 1800
-        local myChar = getCharacter(LocalPlayer)
-        local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
-
-        local currentKmh = 0
-        local _, vehRoot = getVehicleData()
-        local speedSource = vehRoot or myRoot
-        if speedSource then
-            local v = speedSource.AssemblyLinearVelocity
-            local flatSpeed = Vector3.new(v.X, 0, v.Z).Magnitude
-            currentKmh = math.floor(flatSpeed * 1.18)
-        end
-
-        for entity, vis in pairs(EHCameraVisuals) do
-            local info = DiscoveredEHCameras[entity]
-            local dist = (myRoot and info and info.part and info.part.Parent) and (info.part.Position - myRoot.Position).Magnitude or math.huge
-            if not Config.EHCameraESP or not entity.Parent or not info or not info.part or not info.part.Parent or dist > maxDist then
-                pcall(function()
-                    if vis.HL then vis.HL:Destroy() end
-                    if vis.Box then vis.Box:Destroy() end
-                    if vis.BB then vis.BB:Destroy() end
-                end)
-                EHCameraVisuals[entity] = nil
-            end
-        end
-
-        local nearestCam = nil
-        local nearestDist = math.huge
-
-        for entity, info in pairs(DiscoveredEHCameras) do
-            if entity.Parent and info.part and info.part.Parent then
-                local dist = myRoot and (info.part.Position - myRoot.Position).Magnitude or 0
-                if dist < nearestDist then
-                    nearestDist = dist
-                    nearestCam = info
-                end
-
-                if Config.EHCameraESP and dist <= maxDist then
-                    local isDanger = (dist <= 160) and (not info.limit or currentKmh > info.limit)
-                    local camColor = isDanger and Color3.fromRGB(239, 68, 68) or Color3.fromRGB(245, 158, 11)
-
-                    local vis = EHCameraVisuals[entity]
-                    if not vis then
-                        local box = Instance.new("SelectionBox")
-                        box.Name = "EH_Cam_Box"
-                        box.Adornee = entity
-                        box.Color3 = camColor
-                        box.LineThickness = 0.05
-                        box.SurfaceTransparency = 0.82
-                        box.SurfaceColor3 = camColor
-                        box.Parent = EspContainer
-
-                        local bb = Instance.new("BillboardGui")
-                        bb.Name = "EH_Cam_Tag"
-                        bb.Adornee = info.part
-                        bb.Size = UDim2.new(0, 175, 0, 38)
-                        bb.StudsOffset = Vector3.new(0, 4.5, 0)
-                        bb.AlwaysOnTop = true
-                        bb.MaxDistance = 5000
-                        bb.Parent = EspContainer
-
-                        local lbl = Instance.new("TextLabel", bb)
-                        lbl.Size = UDim2.new(1, 0, 1, 0)
-                        lbl.BackgroundTransparency = 1
-                        lbl.TextColor3 = camColor
-                        lbl.Font = Enum.Font.GothamBold
-                        lbl.TextSize = 10
-                        lbl.TextStrokeTransparency = 0.12
-                        lbl.TextStrokeColor3 = Color3.fromRGB(10, 10, 14)
-                        lbl.RichText = true
-
-                        vis = {Box = box, BB = bb, Label = lbl, lastText = "", lastDanger = nil}
-                        EHCameraVisuals[entity] = vis
-                    end
-
-                    if vis.lastDanger ~= isDanger then
-                        vis.lastDanger = isDanger
-                        vis.Box.Color3 = camColor
-                        vis.Box.SurfaceColor3 = camColor
-                        vis.Label.TextColor3 = camColor
-                    end
-
-                    local distInt = math.floor(dist)
-                    local limitBadge = ""
-                    if Config.EHCameraLimit then
-                        limitBadge = info.limit and string.format(" | Лимит: %d км/ч", info.limit) or " | РАДАР"
-                    end
-                    local warnTag = isDanger and "\n<font color='#FCA5A5'>⚠ СБРОСЬ СКОРОСТЬ!</font>" or ""
-                    local newTxt = string.format("📸 КАМЕРА [%dm]%s%s", distInt, limitBadge, warnTag)
-                    if vis.lastText ~= newTxt then
-                        vis.lastText = newTxt
-                        vis.Label.Text = newTxt
-                    end
-                end
-            end
-        end
-
-        local itemMaxRadius = Config.EHItemRadius or 350
-        for entity, vis in pairs(EHItemVisuals) do
-            local info = DiscoveredEHItems[entity]
-            local promptDisabled = (info and info.prompt and info.prompt.Parent and not info.prompt.Enabled)
-            local dist = (myRoot and info and info.part and info.part.Parent) and (info.part.Position - myRoot.Position).Magnitude or math.huge
-            if not Config.EHItemESP or not entity.Parent or not info or not info.part or not info.part.Parent or promptDisabled or dist > itemMaxRadius then
-                pcall(function()
-                    if vis.HL then vis.HL:Destroy() end
-                    if vis.Box then vis.Box:Destroy() end
-                    if vis.BB then vis.BB:Destroy() end
-                end)
-                EHItemVisuals[entity] = nil
-            end
-        end
-
-        if Config.EHItemESP and myRoot then
-            local activeItemHLCount = 0
-            for _, v in pairs(EHItemVisuals) do
-                if v.HL then activeItemHLCount = activeItemHLCount + 1 end
-            end
-
-            for entity, info in pairs(DiscoveredEHItems) do
-                local promptReady = (not info.prompt) or (info.prompt.Parent and info.prompt.Enabled)
-                if entity.Parent and info.part and info.part.Parent and promptReady then
-                    local dist = (info.part.Position - myRoot.Position).Magnitude
-                    if dist <= itemMaxRadius then
-                        local liveName, liveCash = inspectEHLootAndCash(entity, info.prompt)
-                        info.name = liveName
-                        info.cash = liveCash
-
-                        local col = info.isRegister and Color3.fromRGB(74, 222, 128) or Color3.fromRGB(56, 189, 248)
-                        local vis = EHItemVisuals[entity]
-                        if not vis then
-                            local hl = nil
-                            if activeItemHLCount < 20 then
-                                hl = Instance.new("Highlight")
-                                hl.Name = "EH_Item_HL"
-                                hl.Adornee = entity
-                                hl.FillColor = col
-                                hl.OutlineColor = Color3.fromRGB(255, 255, 255)
-                                hl.FillTransparency = 0.35
-                                hl.OutlineTransparency = 0.1
-                                hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-                                hl.Parent = EspContainer
-                                activeItemHLCount = activeItemHLCount + 1
-                            end
-
-                            local bb = Instance.new("BillboardGui")
-                            bb.Name = "EH_Item_Tag"
-                            bb.Adornee = info.part
-                            bb.Size = UDim2.new(0, 185, 0, 36)
-                            bb.StudsOffset = Vector3.new(0, 2.2, 0)
-                            bb.AlwaysOnTop = true
-                            bb.MaxDistance = 2500
-                            bb.Parent = EspContainer
-
-                            local lbl = Instance.new("TextLabel", bb)
-                            lbl.Size = UDim2.new(1, 0, 1, 0)
-                            lbl.BackgroundTransparency = 1
-                            lbl.TextColor3 = col
-                            lbl.Font = Enum.Font.GothamBold
-                            lbl.TextSize = 10
-                            lbl.TextStrokeTransparency = 0.12
-                            lbl.TextStrokeColor3 = Color3.fromRGB(10, 10, 14)
-                            lbl.RichText = true
-
-                            vis = {HL = hl, BB = bb, Label = lbl, lastText = ""}
-                            EHItemVisuals[entity] = vis
-                        end
-
-                        local dInt = math.floor(dist)
-                        local txt
-                        if info.isRegister then
-                            local cashStr = info.cash and ("$" .. tostring(info.cash)) or "КАССА / СЕЙФ"
-                            txt = string.format("💵 %s [%dm]", cashStr, dInt)
-                        else
-                            local valStr = info.cash and (" ($" .. tostring(info.cash) .. ")") or ""
-                            txt = string.format("📦 %s%s [%dm]", tostring(info.name), valStr, dInt)
-                        end
-                        if vis.lastText ~= txt then
-                            vis.lastText = txt
-                            vis.Label.Text = txt
-                        end
-                    end
-                end
-            end
-        end
-
-        if Config.EHCameraAlertHUD then
-            local totalCams = 0
-            for ent, _ in pairs(DiscoveredEHCameras) do
-                if ent.Parent then totalCams = totalCams + 1 end
-            end
-
-            if nearestCam then
-                local nDist = math.floor(nearestDist)
-                local limTxt = nearestCam.limit and (tostring(nearestCam.limit) .. " км/ч") or "Не указан"
-                local statusTxt = (nDist <= 150) and "<font color='#F87171'><b>⚠ В ЗОНЕ ВСПЫШКИ КАМЕРЫ!</b></font>"
-                    or (nDist <= 320 and "<font color='#FBBF24'><b>Приближение к камере скорости</b></font>" or "<font color='#4ADE80'>Камера далеко — путь чист</font>")
-                showModeHUD(
-                    "EMERGENCY HAMBURG • АНТИ-РАДАР",
-                    string.format(
-                        "Камер на карте: <b>%d</b>\nТвоя скорость: <font color='#38BDF8'><b>~%d км/ч</b></font>\nБлижайшая камера: <font color='#FBBF24'><b>%dm</b></font> (Лимит: %s)\n%s",
-                        totalCams, currentKmh, nDist, limTxt, statusTxt
-                    )
-                )
-            else
-                showModeHUD(
-                    "EMERGENCY HAMBURG • АНТИ-РАДАР",
-                    string.format("Камер на карте: <b>%d</b>\n<font color='#9CA3AF'>Нажмите «Обновить скан камер», если карта ещё прогружается.</font>", totalCams)
-                )
-            end
-        end
-    end
-
-    table.insert(threads, task.spawn(function()
-        while running do
-            task.wait(0.25)
-            if Config.ActiveGameMode == "EmergencyHamburg" then
-                pcall(function()
-                    if (tick() - lastFullEHScanTick) > 15 and not isEHScanning then
-                        scanEmergencyHamburgCamerasAsync(false)
-                    end
-                    syncEHCameraVisuals()
-                end)
-            end
-        end
-    end))
-
-    buildEmergencyHamburgMode = function(parent)
-        createFeatureCard(parent, "EHACShield", {
-            callback = function(state)
-                if state then
-                    sanitizeAntiCheatConnections()
-                    grantClientPhysicsAuthority()
-                end
-            end
-        })
-
-        createButton(parent, "EHScanBtn", function()
-            scanEmergencyHamburgCamerasAsync(true)
-        end)
-
-        createFeatureCard(parent, "EHCameraESP", {
-            callback = function(state)
-                if not state then
-                    for _, v in pairs(EHCameraVisuals) do
-                        pcall(function()
-                            if v.HL then v.HL:Destroy() end
-                            if v.Box then v.Box:Destroy() end
-                            if v.BB then v.BB:Destroy() end
-                        end)
-                    end
-                    table.clear(EHCameraVisuals)
-                else
-                    syncEHCameraVisuals()
-                end
-            end,
-            sub = {
-                { type = "toggle", key = "EHCameraLimit" },
-                { type = "number", key = "EHCameraDist", min = 100, max = 10000 },
-                { type = "toggle", key = "EHCameraAlertHUD", callback = function(state) if not state then modeHUD.Visible = false end end }
-            }
-        })
-
-        createFeatureCard(parent, "EHItemESP", {
-            callback = function(state)
-                if not state then
-                    for _, v in pairs(EHItemVisuals) do
-                        pcall(function()
-                            if v.HL then v.HL:Destroy() end
-                            if v.Box then v.Box:Destroy() end
-                            if v.BB then v.BB:Destroy() end
-                        end)
-                    end
-                    table.clear(EHItemVisuals)
-                else
-                    syncEHCameraVisuals()
-                end
-            end,
-            sub = {
-                { type = "number", key = "EHItemRadius", min = 30, max = 2500 }
-            }
-        })
-
-        sanitizeAntiCheatConnections()
-        grantClientPhysicsAuthority()
-        scanEmergencyHamburgCamerasAsync(true)
-        EHDescendantConn = Svc.Workspace.DescendantAdded:Connect(function(desc)
-            if running and Config.ActiveGameMode == "EmergencyHamburg" then
-                if desc:IsA("ProximityPrompt") or desc:IsA("ClickDetector") or desc:IsA("Tool") then
-                    task.defer(function()
-                        tryRegisterEHItemNode(desc)
-                    end)
-                else
-                    local nl = desc.Name:lower()
-                    if nl:find("camera") or nl:find("blitzer") or nl:find("radar") or nl:find("trap") then
-                        task.defer(function()
-                            tryRegisterEHCameraNode(desc)
-                        end)
-                    end
-                end
-            end
-        end)
-    end
+local EHCameraVisuals = {}
+local DiscoveredEHCameras = {}
+local EHItemVisuals = {}
+local DiscoveredEHItems = {}
+local EHDescendantConn = nil
+local isEHScanning = false
+local lastFullEHScanTick = 0
+clearAllEHVisuals = function()
+for _, v in pairs(EHCameraVisuals) do
+pcall(function()
+if v.HL then v.HL:Destroy() end
+if v.Box then v.Box:Destroy() end
+if v.BB then v.BB:Destroy() end
+end)
 end
-
------------------------------------------------------------
--- РЕЖИМ: DOORS
------------------------------------------------------------
+table.clear(EHCameraVisuals)
+for _, v in pairs(EHItemVisuals) do
+pcall(function()
+if v.HL then v.HL:Destroy() end
+if v.Box then v.Box:Destroy() end
+if v.BB then v.BB:Destroy() end
+end)
+end
+table.clear(EHItemVisuals)
+end
+disconnectEHListener = function()
+if EHDescendantConn then
+pcall(function() EHDescendantConn:Disconnect() end)
+EHDescendantConn = nil
+end
+end
+local function extractSpeedLimitFromCamera(entity)
+local limitNum = nil
+local function checkInst(inst)
+if not inst then return end
+for k, v in pairs(inst:GetAttributes()) do
+local kl = k:lower()
+if kl:find("speed") or kl:find("limit") or kl:find("max") or kl:find("kmh") then
+local n = tonumber(tostring(v):match("%d+"))
+if n and n >= 20 and n <= 250 then limitNum = n end
+end
+end
+end
+checkInst(entity)
+if entity.Parent and entity.Parent ~= Svc.Workspace then checkInst(entity.Parent) end
+for _, d in ipairs(entity:GetDescendants()) do
+if (d:IsA("IntValue") or d:IsA("NumberValue")) then
+local nl = d.Name:lower()
+if nl:find("speed") or nl:find("limit") or nl:find("max") then
+if d.Value >= 20 and d.Value <= 250 then limitNum = math.floor(d.Value) end
+end
+elseif d:IsA("TextLabel") and d.Text ~= "" then
+local n = tonumber(d.Text:match("(%d+)"))
+if n and n >= 20 and n <= 250 and (n % 5 == 0) then limitNum = n end
+end
+end
+return limitNum
+end
+local function tryRegisterEHCameraNode(inst)
+if not inst or not inst.Parent then return end
+if isLocalCharPart(inst) or isLocalVehiclePart(inst) then return end
+local nl = inst.Name:lower()
+local pl = inst.Parent and inst.Parent.Name:lower() or ""
+local gpl = (inst.Parent and inst.Parent.Parent) and inst.Parent.Parent.Name:lower() or ""
+if nl:find("hand") or nl:find("gun") or nl:find("pistol") or nl:find("cctv") or nl:find("security") or nl:find("phone") then return end
+local inCameraFolder = pl:find("speedcamera") or pl:find("speed_camera") or pl:find("speedtrap") or pl:find("blitzer") or pl:find("radarcamera")
+or gpl:find("speedcamera") or gpl:find("speed_camera") or gpl:find("speedtrap") or gpl:find("blitzer")
+local isCameraName = nl:find("speedcamera") or nl:find("speed_camera") or nl:find("speedtrap") or nl:find("speed_trap")
+or nl:find("blitzer") or nl:find("radarcamera") or nl:find("radar_camera") or nl:find("speedradar")
+or (inCameraFolder and (inst:IsA("Model") or inst:IsA("BasePart")))
+if not isCameraName then return end
+local entity = inst
+if not entity:IsA("Model") and entity.Parent and entity.Parent:IsA("Model") and entity.Parent ~= Svc.Workspace then
+local parentLow = entity.Parent.Name:lower()
+if parentLow:find("camera") or parentLow:find("blitzer") or parentLow:find("radar") or parentLow:find("trap") or parentLow:find("pole") then
+entity = entity.Parent
+end
+end
+if entity:IsA("Folder") or (entity:IsA("Model") and #entity:GetChildren() > 25) then return end
+if DiscoveredEHCameras[entity] then return end
+local part = getTargetPart(entity)
+if not part or not part.Parent then return end
+local cur = entity.Parent
+while cur and cur ~= Svc.Workspace do
+if cur:FindFirstChildOfClass("Humanoid") or cur:IsA("Backpack") then return end
+cur = cur.Parent
+end
+local speedLim = extractSpeedLimitFromCamera(entity)
+DiscoveredEHCameras[entity] = { entity = entity, part = part, limit = speedLim }
+end
+local function inspectEHLootAndCash(entity, prompt)
+local cashAmount = nil
+local itemName = (prompt and prompt.ObjectText ~= "" and prompt.ObjectText) or entity.Name
+local function readCashFromInst(inst)
+if not inst then return end
+for k, v in pairs(inst:GetAttributes()) do
+local kl = k:lower()
+if kl:find("cash") or kl:find("money") or kl:find("amount") or kl:find("value") or kl:find("reward") or kl:find("worth") then
+local n = tonumber(tostring(v):gsub(",", ""):match("%d+"))
+if n and n > 0 and (not cashAmount or n > cashAmount) then cashAmount = n end
+elseif kl:find("item") or kl:find("loot") or kl:find("content") or kl:find("drop") then
+local s = tostring(v)
+if s ~= "" and s ~= "true" and s ~= "false" then itemName = s end
+end
+end
+end
+readCashFromInst(entity)
+if entity.Parent and entity.Parent ~= Svc.Workspace then readCashFromInst(entity.Parent) end
+for _, d in ipairs(entity:GetDescendants()) do
+if d:IsA("IntValue") or d:IsA("NumberValue") then
+local nl = d.Name:lower()
+if nl:find("cash") or nl:find("money") or nl:find("amount") or nl:find("value") or nl:find("reward") or nl:find("worth") then
+if d.Value > 0 and (not cashAmount or d.Value > cashAmount) then cashAmount = math.floor(d.Value) end
+end
+elseif d:IsA("StringValue") and d.Value ~= "" then
+local nl = d.Name:lower()
+if nl:find("item") or nl:find("loot") or nl:find("content") or nl:find("title") then itemName = d.Value end
+elseif d:IsA("TextLabel") and d.Text ~= "" then
+local clean = d.Text:gsub(",", ""):gsub("%.", "")
+local n = tonumber(clean:match("%$%s*(%d+)")) or tonumber(clean:match("(%d+)%s*%$")) or tonumber(clean:match("(%d+)%s*€"))
+if n and n > 0 and (not cashAmount or n > cashAmount) then cashAmount = n end
+end
+end
+return itemName, cashAmount
+end
+local function tryRegisterEHItemNode(inst)
+if not inst or not inst.Parent then return end
+if isLocalCharPart(inst) or isLocalVehiclePart(inst) then return end
+local prompt = nil
+local clickDet = nil
+local entity = nil
+if inst:IsA("ProximityPrompt") then
+prompt = inst
+entity = inst.Parent
+elseif inst:IsA("ClickDetector") then
+clickDet = inst
+entity = inst.Parent
+elseif inst:IsA("Tool") then
+entity = inst
+prompt = inst:FindFirstChildWhichIsA("ProximityPrompt", true)
+else
+return
+end
+if not entity or entity == Svc.Workspace then return end
+if entity:IsA("BasePart") and entity.Parent and entity.Parent:IsA("Model") and entity.Parent ~= Svc.Workspace then
+local parentModel = entity.Parent
+local _, pSize = parentModel:GetBoundingBox()
+if pSize.Magnitude <= 16 and #parentModel:GetDescendants() <= 45 then
+entity = parentModel
+end
+end
+if DiscoveredEHItems[entity] or DiscoveredEHCameras[entity] then return end
+if entity:IsA("Folder") or entity:FindFirstChildOfClass("Humanoid") then return end
+local part = getTargetPart(entity)
+if not part or not part.Parent then return end
+if entity:IsA("Model") then
+local _, mSize = entity:GetBoundingBox()
+if mSize.Magnitude > 18 then return end
+elseif entity:IsA("BasePart") then
+if entity.Size.Magnitude > 16 then return end
+end
+local cur = entity.Parent
+while cur and cur ~= Svc.Workspace do
+if cur:FindFirstChildOfClass("Humanoid") or cur:IsA("Backpack") or cur:FindFirstChildOfClass("VehicleSeat") then return end
+cur = cur.Parent
+end
+local nl = entity.Name:lower()
+local act = prompt and (prompt.ActionText .. " " .. prompt.ObjectText):lower() or ""
+local full = nl .. " " .. act
+if full:find("door") or full:find("seat") or full:find("wheel") or full:find("light")
+or full:find("fuel") or full:find("pump") or full:find("gas") or full:find("hose")
+or full:find("locker") or full:find("wardrobe") or full:find("uniform") or full:find("outfit")
+or full:find("spawn") or full:find("garage") or full:find("repair") or full:find("wash")
+or full:find("elevator") or full:find("chair") or full:find("bench") or full:find("bed")
+or full:find("trash") or full:find("bin") or full:find("vending") or full:find("sit")
+or full:find("enter") or full:find("exit") or full:find("drive") or full:find("talk") then
+return
+end
+local isCashRegister = full:find("register") or full:find("kasse") or full:find("cashier")
+or full:find("till") or full:find("safe") or full:find("vault") or full:find("atm")
+local isLootItem = inst:IsA("Tool")
+or full:find("loot") or full:find("drop") or full:find("gold") or full:find("bar")
+or full:find("diamond") or full:find("jewel") or full:find("ring") or full:find("necklace")
+or full:find("electronic") or full:find("laptop") or full:find("phone") or full:find("tablet")
+or full:find("watch") or full:find("art") or full:find("painting") or full:find("statue")
+or full:find("money") or full:find("cash") or full:find("bag") or full:find("duffel")
+or full:find("steal") or full:find("rob") or full:find("collect") or full:find("take")
+or full:find("pick up") or full:find("pickup") or full:find("grab")
+or entity:GetAttribute("Loot") ~= nil or entity:GetAttribute("Cash") ~= nil
+or entity:GetAttribute("Value") ~= nil or entity:GetAttribute("Worth") ~= nil
+if not isCashRegister and not isLootItem then return end
+local itemName, cashAmount = inspectEHLootAndCash(entity, prompt)
+DiscoveredEHItems[entity] = {
+entity = entity,
+part = part,
+prompt = prompt,
+clickDet = clickDet,
+isRegister = isCashRegister,
+name = itemName,
+cash = cashAmount
+}
+end
+scanEmergencyHamburgCamerasAsync = function(notifyUser)
+if isEHScanning then return end
+isEHScanning = true
+lastFullEHScanTick = tick()
+task.spawn(function()
+table.clear(DiscoveredEHCameras)
+table.clear(DiscoveredEHItems)
+for _, tagName in ipairs({"SpeedCamera", "SpeedTrap", "Blitzer", "RadarCamera"}) do
+pcall(function()
+for _, tagged in ipairs(Svc.CollectionService:GetTagged(tagName)) do
+tryRegisterEHCameraNode(tagged)
+end
+end)
+end
+local descendants = Svc.Workspace:GetDescendants()
+local total = #descendants
+for i = 1, total do
+if not running or Config.ActiveGameMode ~= "EmergencyHamburg" then
+isEHScanning = false
+return
+end
+local d = descendants[i]
+if d:IsA("ProximityPrompt") or d:IsA("ClickDetector") or d:IsA("Tool") then
+tryRegisterEHItemNode(d)
+else
+tryRegisterEHCameraNode(d)
+end
+if i % 1000 == 0 then
+task.wait()
+end
+end
+isEHScanning = false
+if notifyUser then
+local camCount, itemCount = 0, 0
+for ent, _ in pairs(DiscoveredEHCameras) do
+if ent.Parent then camCount = camCount + 1 end
+end
+for ent, _ in pairs(DiscoveredEHItems) do
+if ent.Parent then itemCount = itemCount + 1 end
+end
+game:GetService("StarterGui"):SetCore("SendNotification", {
+Title = "Emergency Hamburg • Скан",
+Text = string.format("Камер: %d | Лута и касс: %d", camCount, itemCount),
+Duration = 3.5
+})
+end
+end)
+end
+local function syncEHCameraVisuals()
+if not running or Config.ActiveGameMode ~= "EmergencyHamburg" then
+clearAllEHVisuals()
+return
+end
+local maxDist = Config.EHCameraDist or 1800
+local myChar = getCharacter(LocalPlayer)
+local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+local currentKmh = 0
+local _, vehRoot = getVehicleData()
+local speedSource = vehRoot or myRoot
+if speedSource then
+local v = speedSource.AssemblyLinearVelocity
+local flatSpeed = Vector3.new(v.X, 0, v.Z).Magnitude
+currentKmh = math.floor(flatSpeed * 1.18)
+end
+for entity, vis in pairs(EHCameraVisuals) do
+local info = DiscoveredEHCameras[entity]
+local dist = (myRoot and info and info.part and info.part.Parent) and (info.part.Position - myRoot.Position).Magnitude or math.huge
+if not Config.EHCameraESP or not entity.Parent or not info or not info.part or not info.part.Parent or dist > maxDist then
+pcall(function()
+if vis.HL then vis.HL:Destroy() end
+if vis.Box then vis.Box:Destroy() end
+if vis.BB then vis.BB:Destroy() end
+end)
+EHCameraVisuals[entity] = nil
+end
+end
+local nearestCam = nil
+local nearestDist = math.huge
+for entity, info in pairs(DiscoveredEHCameras) do
+if entity.Parent and info.part and info.part.Parent then
+local dist = myRoot and (info.part.Position - myRoot.Position).Magnitude or 0
+if dist < nearestDist then
+nearestDist = dist
+nearestCam = info
+end
+if Config.EHCameraESP and dist <= maxDist then
+local isDanger = (dist <= 160) and (not info.limit or currentKmh > info.limit)
+local camColor = isDanger and Color3.fromRGB(239, 68, 68) or Color3.fromRGB(245, 158, 11)
+local vis = EHCameraVisuals[entity]
+if not vis then
+local box = Instance.new("SelectionBox")
+box.Name = "EH_Cam_Box"
+box.Adornee = entity
+box.Color3 = camColor
+box.LineThickness = 0.05
+box.SurfaceTransparency = 0.82
+box.SurfaceColor3 = camColor
+box.Parent = EspContainer
+local bb = Instance.new("BillboardGui")
+bb.Name = "EH_Cam_Tag"
+bb.Adornee = info.part
+bb.Size = UDim2.new(0, 175, 0, 38)
+bb.StudsOffset = Vector3.new(0, 4.5, 0)
+bb.AlwaysOnTop = true
+bb.MaxDistance = 5000
+bb.Parent = EspContainer
+local lbl = Instance.new("TextLabel", bb)
+lbl.Size = UDim2.new(1, 0, 1, 0)
+lbl.BackgroundTransparency = 1
+lbl.TextColor3 = camColor
+lbl.Font = Enum.Font.GothamBold
+lbl.TextSize = 10
+lbl.TextStrokeTransparency = 0.12
+lbl.TextStrokeColor3 = Color3.fromRGB(10, 10, 14)
+lbl.RichText = true
+vis = {Box = box, BB = bb, Label = lbl, lastText = "", lastDanger = nil}
+EHCameraVisuals[entity] = vis
+end
+if vis.lastDanger ~= isDanger then
+vis.lastDanger = isDanger
+vis.Box.Color3 = camColor
+vis.Box.SurfaceColor3 = camColor
+vis.Label.TextColor3 = camColor
+end
+local distInt = math.floor(dist)
+local limitBadge = ""
+if Config.EHCameraLimit then
+limitBadge = info.limit and string.format(" | Лимит: %d км/ч", info.limit) or " | РАДАР"
+end
+local warnTag = isDanger and "\n<font color='#FCA5A5'>⚠ СБРОСЬ СКОРОСТЬ!</font>" or ""
+local newTxt = string.format("📸 КАМЕРА [%dm]%s%s", distInt, limitBadge, warnTag)
+if vis.lastText ~= newTxt then
+vis.lastText = newTxt
+vis.Label.Text = newTxt
+end
+end
+end
+end
+local itemMaxRadius = Config.EHItemRadius or 350
+for entity, vis in pairs(EHItemVisuals) do
+local info = DiscoveredEHItems[entity]
+local promptDisabled = (info and info.prompt and info.prompt.Parent and not info.prompt.Enabled)
+local dist = (myRoot and info and info.part and info.part.Parent) and (info.part.Position - myRoot.Position).Magnitude or math.huge
+if not Config.EHItemESP or not entity.Parent or not info or not info.part or not info.part.Parent or promptDisabled or dist > itemMaxRadius then
+pcall(function()
+if vis.HL then vis.HL:Destroy() end
+if vis.Box then vis.Box:Destroy() end
+if vis.BB then vis.BB:Destroy() end
+end)
+EHItemVisuals[entity] = nil
+end
+end
+if Config.EHItemESP and myRoot then
+local activeItemHLCount = 0
+for _, v in pairs(EHItemVisuals) do
+if v.HL then activeItemHLCount = activeItemHLCount + 1 end
+end
+for entity, info in pairs(DiscoveredEHItems) do
+local promptReady = (not info.prompt) or (info.prompt.Parent and info.prompt.Enabled)
+if entity.Parent and info.part and info.part.Parent and promptReady then
+local dist = (info.part.Position - myRoot.Position).Magnitude
+if dist <= itemMaxRadius then
+local liveName, liveCash = inspectEHLootAndCash(entity, info.prompt)
+info.name = liveName
+info.cash = liveCash
+local col = info.isRegister and Color3.fromRGB(74, 222, 128) or Color3.fromRGB(56, 189, 248)
+local vis = EHItemVisuals[entity]
+if not vis then
+local hl = nil
+if activeItemHLCount < 20 then
+hl = Instance.new("Highlight")
+hl.Name = "EH_Item_HL"
+hl.Adornee = entity
+hl.FillColor = col
+hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+hl.FillTransparency = 0.35
+hl.OutlineTransparency = 0.1
+hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+hl.Parent = EspContainer
+activeItemHLCount = activeItemHLCount + 1
+end
+local bb = Instance.new("BillboardGui")
+bb.Name = "EH_Item_Tag"
+bb.Adornee = info.part
+bb.Size = UDim2.new(0, 185, 0, 36)
+bb.StudsOffset = Vector3.new(0, 2.2, 0)
+bb.AlwaysOnTop = true
+bb.MaxDistance = 2500
+bb.Parent = EspContainer
+local lbl = Instance.new("TextLabel", bb)
+lbl.Size = UDim2.new(1, 0, 1, 0)
+lbl.BackgroundTransparency = 1
+lbl.TextColor3 = col
+lbl.Font = Enum.Font.GothamBold
+lbl.TextSize = 10
+lbl.TextStrokeTransparency = 0.12
+lbl.TextStrokeColor3 = Color3.fromRGB(10, 10, 14)
+lbl.RichText = true
+vis = {HL = hl, BB = bb, Label = lbl, lastText = ""}
+EHItemVisuals[entity] = vis
+end
+local dInt = math.floor(dist)
+local txt
+if info.isRegister then
+local cashStr = info.cash and ("$" .. tostring(info.cash)) or "КАССА / СЕЙФ"
+txt = string.format("💵 %s [%dm]", cashStr, dInt)
+else
+local valStr = info.cash and (" ($" .. tostring(info.cash) .. ")") or ""
+txt = string.format("📦 %s%s [%dm]", tostring(info.name), valStr, dInt)
+end
+if vis.lastText ~= txt then
+vis.lastText = txt
+vis.Label.Text = txt
+end
+end
+end
+end
+end
+if Config.EHCameraAlertHUD then
+local totalCams = 0
+for ent, _ in pairs(DiscoveredEHCameras) do
+if ent.Parent then totalCams = totalCams + 1 end
+end
+if nearestCam then
+local nDist = math.floor(nearestDist)
+local limTxt = nearestCam.limit and (tostring(nearestCam.limit) .. " км/ч") or "Не указан"
+local statusTxt = (nDist <= 150) and "<font color='#F87171'><b>⚠ В ЗОНЕ ВСПЫШКИ КАМЕРЫ!</b></font>"
+or (nDist <= 320 and "<font color='#FBBF24'><b>Приближение к камере скорости</b></font>" or "<font color='#4ADE80'>Камера далеко — путь чист</font>")
+showModeHUD(
+"EMERGENCY HAMBURG • АНТИ-РАДАР",
+string.format(
+"Камер на карте: <b>%d</b>\nТвоя скорость: <font color='#38BDF8'><b>~%d км/ч</b></font>\nБлижайшая камера: <font color='#FBBF24'><b>%dm</b></font> (Лимит: %s)\n%s",
+totalCams, currentKmh, nDist, limTxt, statusTxt
+)
+)
+else
+showModeHUD(
+"EMERGENCY HAMBURG • АНТИ-РАДАР",
+string.format("Камер на карте: <b>%d</b>\n<font color='#9CA3AF'>Нажмите «Обновить скан камер», если карта ещё прогружается.</font>", totalCams)
+)
+end
+end
+end
+table.insert(threads, task.spawn(function()
+while running do
+task.wait(0.25)
+if Config.ActiveGameMode == "EmergencyHamburg" then
+pcall(function()
+if (tick() - lastFullEHScanTick) > 15 and not isEHScanning then
+scanEmergencyHamburgCamerasAsync(false)
+end
+syncEHCameraVisuals()
+end)
+end
+end
+end))
+buildEmergencyHamburgMode = function(parent)
+createFeatureCard(parent, "EHACShield", {
+callback = function(state)
+if state then
+sanitizeAntiCheatConnections()
+grantClientPhysicsAuthority()
+end
+end
+})
+createButton(parent, "EHScanBtn", function()
+scanEmergencyHamburgCamerasAsync(true)
+end)
+createFeatureCard(parent, "EHCameraESP", {
+callback = function(state)
+if not state then
+for _, v in pairs(EHCameraVisuals) do
+pcall(function()
+if v.HL then v.HL:Destroy() end
+if v.Box then v.Box:Destroy() end
+if v.BB then v.BB:Destroy() end
+end)
+end
+table.clear(EHCameraVisuals)
+else
+syncEHCameraVisuals()
+end
+end,
+sub = {
+{ type = "toggle", key = "EHCameraLimit" },
+{ type = "number", key = "EHCameraDist", min = 100, max = 10000 },
+{ type = "toggle", key = "EHCameraAlertHUD", callback = function(state) if not state then modeHUD.Visible = false end end }
+}
+})
+createFeatureCard(parent, "EHItemESP", {
+callback = function(state)
+if not state then
+for _, v in pairs(EHItemVisuals) do
+pcall(function()
+if v.HL then v.HL:Destroy() end
+if v.Box then v.Box:Destroy() end
+if v.BB then v.BB:Destroy() end
+end)
+end
+table.clear(EHItemVisuals)
+else
+syncEHCameraVisuals()
+end
+end,
+sub = {
+{ type = "number", key = "EHItemRadius", min = 30, max = 2500 }
+}
+})
+sanitizeAntiCheatConnections()
+grantClientPhysicsAuthority()
+scanEmergencyHamburgCamerasAsync(true)
+EHDescendantConn = Svc.Workspace.DescendantAdded:Connect(function(desc)
+if running and Config.ActiveGameMode == "EmergencyHamburg" then
+if desc:IsA("ProximityPrompt") or desc:IsA("ClickDetector") or desc:IsA("Tool") then
+task.defer(function()
+tryRegisterEHItemNode(desc)
+end)
+else
+local nl = desc.Name:lower()
+if nl:find("camera") or nl:find("blitzer") or nl:find("radar") or nl:find("trap") then
+task.defer(function()
+tryRegisterEHCameraNode(desc)
+end)
+end
+end
+end
+end)
+end
+end
 local clearAllDoorsVisuals, disconnectDoorsListener, buildDoorsMode
 do
-    local DoorsVisuals = {}
-    local DoorsConn = nil
-    local isDoorsScanning = false
-
-    clearAllDoorsVisuals = function()
-        for _, v in pairs(DoorsVisuals) do
-            pcall(function()
-                if v.HL then v.HL:Destroy() end
-                if v.BB then v.BB:Destroy() end
-            end)
-        end
-        table.clear(DoorsVisuals)
-    end
-
-    disconnectDoorsListener = function()
-        if DoorsConn then
-            pcall(function() DoorsConn:Disconnect() end)
-            DoorsConn = nil
-        end
-    end
-
-    local function registerDoorsEntity(obj)
-        if not obj or not obj.Parent or DoorsVisuals[obj] then return end
-        local nl = obj.Name:lower()
-        local labelTxt = nil
-        local col = nil
-
-        if nl == "door" and obj.Parent and obj.Parent:IsA("Model") then
-            labelTxt = "🚪 ДВЕРЬ"
-            col = Color3.fromRGB(74, 222, 128)
-        elseif nl == "keyobtain" or nl == "leverforgate" or nl == "libraryhintpaper" or nl == "fuseobtain" or nl == "breakerpolepickup" then
-            labelTxt = "🔑 " .. obj.Name:upper()
-            col = Color3.fromRGB(251, 191, 36)
-        end
-
-        if labelTxt and col then
-            local part = getTargetPart(obj)
-            if part then
-                local hl = Instance.new("Highlight")
-                hl.Name = "Doors_HL"
-                hl.Adornee = obj
-                hl.FillColor = col
-                hl.OutlineColor = Color3.fromRGB(255, 255, 255)
-                hl.FillTransparency = 0.45
-                hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-                hl.Parent = EspContainer
-
-                local bb = Instance.new("BillboardGui")
-                bb.Name = "Doors_Tag"
-                bb.Adornee = part
-                bb.Size = UDim2.new(0, 150, 0, 30)
-                bb.StudsOffset = Vector3.new(0, 2.2, 0)
-                bb.AlwaysOnTop = true
-                bb.MaxDistance = 1500
-                bb.Parent = EspContainer
-
-                local lbl = Instance.new("TextLabel", bb)
-                lbl.Size = UDim2.new(1, 0, 1, 0)
-                lbl.BackgroundTransparency = 1
-                lbl.Text = labelTxt
-                lbl.TextColor3 = col
-                lbl.Font = Enum.Font.GothamBold
-                lbl.TextSize = 10
-                lbl.TextStrokeTransparency = 0.15
-
-                DoorsVisuals[obj] = { HL = hl, BB = bb }
-            end
-        end
-    end
-
-    local function scanDoorsRoomsAsync()
-        if isDoorsScanning then return end
-        isDoorsScanning = true
-        task.spawn(function()
-            local curRooms = Svc.Workspace:FindFirstChild("CurrentRooms")
-            if curRooms then
-                for _, desc in ipairs(curRooms:GetDescendants()) do
-                    if not running or Config.ActiveGameMode ~= "Doors" then
-                        isDoorsScanning = false
-                        return
-                    end
-                    if Config.DoorsDoorESP then
-                        registerDoorsEntity(desc)
-                    end
-                end
-            end
-            isDoorsScanning = false
-        end)
-    end
-
-    table.insert(connections, Svc.RunService.RenderStepped:Connect(function()
-        if not running or Config.ActiveGameMode ~= "Doors" then return end
-
-        if Config.DoorsAutoScreech then
-            local cam = Svc.Workspace.CurrentCamera
-            local screech = cam and cam:FindFirstChild("Screech") or Svc.Workspace:FindFirstChild("Screech")
-            if screech then
-                local sPart = getTargetPart(screech)
-                if sPart and cam then
-                    cam.CFrame = CFrame.new(cam.CFrame.Position, sPart.Position)
-                end
-            end
-        end
-
-        if Config.DoorsAvoidEyes then
-            local eyes = Svc.Workspace:FindFirstChild("Eyes") or Svc.Workspace:FindFirstChild("Lookman")
-            if eyes then
-                local cam = Svc.Workspace.CurrentCamera
-                if cam then
-                    local look = cam.CFrame.LookVector
-                    if look.Y > -0.45 then
-                        local downLook = Vector3.new(look.X, -0.75, look.Z).Unit
-                        cam.CFrame = CFrame.new(cam.CFrame.Position, cam.CFrame.Position + downLook)
-                    end
-                end
-            end
-        end
-    end))
-
-    table.insert(threads, task.spawn(function()
-        while running do
-            task.wait(0.25)
-            if Config.ActiveGameMode == "Doors" then
-                pcall(function()
-                    if Config.DoorsNoDarkness then
-                        Svc.Lighting.Brightness = 2
-                        Svc.Lighting.Ambient = Color3.fromRGB(185, 185, 195)
-                        Svc.Lighting.FogEnd = 100000
-                    end
-
-                    local myChar = getCharacter(LocalPlayer)
-                    local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
-
-                    if Config.DoorsEntityAlert then
-                        local activeMonsters = {}
-                        for _, child in ipairs(Svc.Workspace:GetChildren()) do
-                            local nl = child.Name:lower()
-                            if nl:find("rush") or nl:find("ambush") or nl:find("eyes") or nl:find("figure") or nl:find("seek") or nl:find("halt") then
-                                local mPart = getTargetPart(child)
-                                local dist = (myRoot and mPart) and math.floor((mPart.Position - myRoot.Position).Magnitude) or 0
-                                table.insert(activeMonsters, { name = child.Name, dist = dist, isRush = (nl:find("rush") or nl:find("ambush")) })
-                            end
-                        end
-
-                        if #activeMonsters > 0 then
-                            local lines = { "<font color='#F87171'><b>⚠ ВНИМАНИЕ! ОБНАРУЖЕН МОНСТР:</b></font>\n" }
-                            local needHide = false
-                            for _, m in ipairs(activeMonsters) do
-                                lines[#lines + 1] = string.format("👹 <b>%s</b> — дистанция: <font color='#FBBF24'><b>%dm</b></font>", m.name, m.dist)
-                                if m.isRush and m.dist < 220 then
-                                    needHide = true
-                                end
-                            end
-                            if needHide then
-                                lines[#lines + 1] = "\n<font color='#4ADE80'><b>▶ НЕМЕДЛЕННО ПРЯЧЬСЯ В ШКАФ!</b></font>"
-                                if Config.DoorsAutoCloset and myRoot then
-                                    local curRooms = Svc.Workspace:FindFirstChild("CurrentRooms")
-                                    if curRooms then
-                                        for _, desc in ipairs(curRooms:GetDescendants()) do
-                                            if desc:IsA("ProximityPrompt") and desc.Enabled then
-                                                local pn = desc.Parent and desc.Parent.Parent and desc.Parent.Parent.Name:lower() or ""
-                                                if pn:find("wardrobe") or pn:find("closet") or pn:find("bed") then
-                                                    local pPart = getTargetPart(desc.Parent)
-                                                    if pPart and (pPart.Position - myRoot.Position).Magnitude <= 18 then
-                                                        triggerPrompt(desc)
-                                                        break
-                                                    end
-                                                end
-                                            end
-                                        end
-                                    end
-                                end
-                            end
-                            showModeHUD("DOORS • РАДАР МОНСТРОВ", table.concat(lines, "\n"))
-                        else
-                            showModeHUD("DOORS • МОНИТОРИНГ", "<font color='#4ADE80'>✔ Путь чист — монстров рядом нет</font>\nЩит анти-чита DOORS: <b>АКТИВЕН</b>")
-                        end
-                    end
-                end)
-            end
-        end
-    end))
-
-    buildDoorsMode = function(parent)
-        createFeatureCard(parent, "DoorsACShield")
-        createFeatureCard(parent, "DoorsEntityAlert", {
-            callback = function(state)
-                if not state then modeHUD.Visible = false end
-            end
-        })
-        createFeatureCard(parent, "DoorsDoorESP", {
-            callback = function(state)
-                if state then scanDoorsRoomsAsync() else clearAllDoorsVisuals() end
-            end
-        })
-        createFeatureCard(parent, "DoorsAutoScreech")
-        createFeatureCard(parent, "DoorsAvoidEyes")
-        createFeatureCard(parent, "DoorsAutoCloset")
-        createFeatureCard(parent, "DoorsNoDarkness")
-
-        if Config.DoorsDoorESP then
-            scanDoorsRoomsAsync()
-        end
-        DoorsConn = Svc.Workspace.DescendantAdded:Connect(function(desc)
-            if running and Config.ActiveGameMode == "Doors" and Config.DoorsDoorESP then
-                task.defer(function()
-                    registerDoorsEntity(desc)
-                end)
-            end
-        end)
-    end
+local DoorsVisuals = {}
+local DoorsConn = nil
+local isDoorsScanning = false
+clearAllDoorsVisuals = function()
+for _, v in pairs(DoorsVisuals) do
+pcall(function()
+if v.HL then v.HL:Destroy() end
+if v.BB then v.BB:Destroy() end
+end)
 end
-
------------------------------------------------------------
--- РЕЖИМ: BLOXSTRIKE
------------------------------------------------------------
+table.clear(DoorsVisuals)
+end
+disconnectDoorsListener = function()
+if DoorsConn then
+pcall(function() DoorsConn:Disconnect() end)
+DoorsConn = nil
+end
+end
+local function registerDoorsEntity(obj)
+if not obj or not obj.Parent or DoorsVisuals[obj] then return end
+local nl = obj.Name:lower()
+local labelTxt = nil
+local col = nil
+if nl == "door" and obj.Parent and obj.Parent:IsA("Model") then
+labelTxt = "🚪 ДВЕРЬ"
+col = Color3.fromRGB(74, 222, 128)
+elseif nl == "keyobtain" or nl == "leverforgate" or nl == "libraryhintpaper" or nl == "fuseobtain" or nl == "breakerpolepickup" then
+labelTxt = "🔑 " .. obj.Name:upper()
+col = Color3.fromRGB(251, 191, 36)
+end
+if labelTxt and col then
+local part = getTargetPart(obj)
+if part then
+local hl = Instance.new("Highlight")
+hl.Name = "Doors_HL"
+hl.Adornee = obj
+hl.FillColor = col
+hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+hl.FillTransparency = 0.45
+hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+hl.Parent = EspContainer
+local bb = Instance.new("BillboardGui")
+bb.Name = "Doors_Tag"
+bb.Adornee = part
+bb.Size = UDim2.new(0, 150, 0, 30)
+bb.StudsOffset = Vector3.new(0, 2.2, 0)
+bb.AlwaysOnTop = true
+bb.MaxDistance = 1500
+bb.Parent = EspContainer
+local lbl = Instance.new("TextLabel", bb)
+lbl.Size = UDim2.new(1, 0, 1, 0)
+lbl.BackgroundTransparency = 1
+lbl.Text = labelTxt
+lbl.TextColor3 = col
+lbl.Font = Enum.Font.GothamBold
+lbl.TextSize = 10
+lbl.TextStrokeTransparency = 0.15
+DoorsVisuals[obj] = { HL = hl, BB = bb }
+end
+end
+end
+local function scanDoorsRoomsAsync()
+if isDoorsScanning then return end
+isDoorsScanning = true
+task.spawn(function()
+local curRooms = Svc.Workspace:FindFirstChild("CurrentRooms")
+if curRooms then
+for _, desc in ipairs(curRooms:GetDescendants()) do
+if not running or Config.ActiveGameMode ~= "Doors" then
+isDoorsScanning = false
+return
+end
+if Config.DoorsDoorESP then
+registerDoorsEntity(desc)
+end
+end
+end
+isDoorsScanning = false
+end)
+end
+table.insert(connections, Svc.RunService.RenderStepped:Connect(function()
+if not running or Config.ActiveGameMode ~= "Doors" then return end
+if Config.DoorsAutoScreech then
+local cam = Svc.Workspace.CurrentCamera
+local screech = cam and cam:FindFirstChild("Screech") or Svc.Workspace:FindFirstChild("Screech")
+if screech then
+local sPart = getTargetPart(screech)
+if sPart and cam then
+cam.CFrame = CFrame.new(cam.CFrame.Position, sPart.Position)
+end
+end
+end
+if Config.DoorsAvoidEyes then
+local eyes = Svc.Workspace:FindFirstChild("Eyes") or Svc.Workspace:FindFirstChild("Lookman")
+if eyes then
+local cam = Svc.Workspace.CurrentCamera
+if cam then
+local look = cam.CFrame.LookVector
+if look.Y > -0.45 then
+local downLook = Vector3.new(look.X, -0.75, look.Z).Unit
+cam.CFrame = CFrame.new(cam.CFrame.Position, cam.CFrame.Position + downLook)
+end
+end
+end
+end
+end))
+table.insert(threads, task.spawn(function()
+while running do
+task.wait(0.25)
+if Config.ActiveGameMode == "Doors" then
+pcall(function()
+if Config.DoorsNoDarkness then
+Svc.Lighting.Brightness = 2
+Svc.Lighting.Ambient = Color3.fromRGB(185, 185, 195)
+Svc.Lighting.FogEnd = 100000
+end
+local myChar = getCharacter(LocalPlayer)
+local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+if Config.DoorsEntityAlert then
+local activeMonsters = {}
+for _, child in ipairs(Svc.Workspace:GetChildren()) do
+local nl = child.Name:lower()
+if nl:find("rush") or nl:find("ambush") or nl:find("eyes") or nl:find("figure") or nl:find("seek") or nl:find("halt") then
+local mPart = getTargetPart(child)
+local dist = (myRoot and mPart) and math.floor((mPart.Position - myRoot.Position).Magnitude) or 0
+table.insert(activeMonsters, { name = child.Name, dist = dist, isRush = (nl:find("rush") or nl:find("ambush")) })
+end
+end
+if #activeMonsters > 0 then
+local lines = { "<font color='#F87171'><b>⚠ ВНИМАНИЕ! ОБНАРУЖЕН МОНСТР:</b></font>\n" }
+local needHide = false
+for _, m in ipairs(activeMonsters) do
+lines[#lines + 1] = string.format("👹 <b>%s</b> — дистанция: <font color='#FBBF24'><b>%dm</b></font>", m.name, m.dist)
+if m.isRush and m.dist < 220 then
+needHide = true
+end
+end
+if needHide then
+lines[#lines + 1] = "\n<font color='#4ADE80'><b>▶ НЕМЕДЛЕННО ПРЯЧЬСЯ В ШКАФ!</b></font>"
+if Config.DoorsAutoCloset and myRoot then
+local curRooms = Svc.Workspace:FindFirstChild("CurrentRooms")
+if curRooms then
+for _, desc in ipairs(curRooms:GetDescendants()) do
+if desc:IsA("ProximityPrompt") and desc.Enabled then
+local pn = desc.Parent and desc.Parent.Parent and desc.Parent.Parent.Name:lower() or ""
+if pn:find("wardrobe") or pn:find("closet") or pn:find("bed") then
+local pPart = getTargetPart(desc.Parent)
+if pPart and (pPart.Position - myRoot.Position).Magnitude <= 18 then
+triggerPrompt(desc)
+break
+end
+end
+end
+end
+end
+end
+end
+showModeHUD("DOORS • РАДАР МОНСТРОВ", table.concat(lines, "\n"))
+else
+showModeHUD("DOORS • МОНИТОРИНГ", "<font color='#4ADE80'>✔ Путь чист — монстров рядом нет</font>\nЩит анти-чита DOORS: <b>АКТИВЕН</b>")
+end
+end
+end)
+end
+end
+end))
+buildDoorsMode = function(parent)
+createFeatureCard(parent, "DoorsACShield")
+createFeatureCard(parent, "DoorsEntityAlert", {
+callback = function(state)
+if not state then modeHUD.Visible = false end
+end
+})
+createFeatureCard(parent, "DoorsDoorESP", {
+callback = function(state)
+if state then scanDoorsRoomsAsync() else clearAllDoorsVisuals() end
+end
+})
+createFeatureCard(parent, "DoorsAutoScreech")
+createFeatureCard(parent, "DoorsAvoidEyes")
+createFeatureCard(parent, "DoorsAutoCloset")
+createFeatureCard(parent, "DoorsNoDarkness")
+if Config.DoorsDoorESP then
+scanDoorsRoomsAsync()
+end
+DoorsConn = Svc.Workspace.DescendantAdded:Connect(function(desc)
+if running and Config.ActiveGameMode == "Doors" and Config.DoorsDoorESP then
+task.defer(function()
+registerDoorsEntity(desc)
+end)
+end
+end)
+end
+end
 local clearAllBSVisuals, buildBloxStrikeMode
 do
-    local BSBombVisuals = {}
-
-    clearAllBSVisuals = function()
-        for _, v in pairs(BSBombVisuals) do
-            pcall(function()
-                if v.HL then v.HL:Destroy() end
-                if v.BB then v.BB:Destroy() end
-            end)
-        end
-        table.clear(BSBombVisuals)
-    end
-
-    table.insert(threads, task.spawn(function()
-        while running do
-            task.wait(0.2)
-            if Config.ActiveGameMode == "BloxStrike" then
-                pcall(function()
-                    if Config.BSNoFlashSmoke then
-                        local pg = LocalPlayer:FindFirstChild("PlayerGui")
-                        if pg then
-                            for _, g in ipairs(pg:GetDescendants()) do
-                                if (g:IsA("Frame") or g:IsA("ImageLabel")) and g.Visible and g.Size.X.Scale >= 0.9 and g.Size.Y.Scale >= 0.9 then
-                                    local gName = g.Name:lower()
-                                    local pName = g.Parent and g.Parent.Name:lower() or ""
-                                    if (gName:find("flash") or gName:find("blind") or pName:find("flash") or pName:find("blind"))
-                                        and not (gName:find("shop") or gName:find("buy") or gName:find("store") or gName:find("menu") or pName:find("shop") or pName:find("buy")) then
-                                        g.Visible = false
-                                    end
-                                end
-                            end
-                        end
-                        for _, eff in ipairs(Svc.Lighting:GetChildren()) do
-                            if eff:IsA("ColorCorrectionEffect") and eff.Brightness > 0.4 then
-                                eff.Brightness = 0
-                            end
-                        end
-                        for _, obj in ipairs(Svc.Workspace:GetChildren()) do
-                            if obj.Name:lower():find("smoke") then
-                                for _, d in ipairs(obj:GetDescendants()) do
-                                    if d:IsA("ParticleEmitter") then
-                                        d.Enabled = false
-                                    elseif d:IsA("BasePart") then
-                                        d.Transparency = 0.92
-                                    end
-                                end
-                            end
-                        end
-                    end
-
-                    if Config.BSNoRecoilSpread then
-                        local char = getCharacter(LocalPlayer)
-                        local tool = char and char:FindFirstChildOfClass("Tool")
-                        if tool then
-                            for _, attr in ipairs({"Recoil", "Spread", "Kickback", "Bloom"}) do
-                                if tool:GetAttribute(attr) ~= nil then
-                                    tool:SetAttribute(attr, 0)
-                                end
-                            end
-                            for _, d in ipairs(tool:GetDescendants()) do
-                                if (d:IsA("NumberValue") or d:IsA("IntValue")) then
-                                    local nl = d.Name:lower()
-                                    if nl:find("recoil") or nl:find("spread") or nl:find("kick") or nl:find("bloom") then
-                                        d.Value = 0
-                                    end
-                                end
-                            end
-                        end
-                    end
-
-                    for obj, vis in pairs(BSBombVisuals) do
-                        if not Config.BSBombESP or not obj.Parent then
-                            pcall(function()
-                                if vis.HL then vis.HL:Destroy() end
-                                if vis.BB then vis.BB:Destroy() end
-                            end)
-                            BSBombVisuals[obj] = nil
-                        end
-                    end
-
-                    if Config.BSBombESP then
-                        for _, obj in ipairs(Svc.Workspace:GetChildren()) do
-                            local nl = obj.Name:lower()
-                            if nl == "c4" or nl:find("plantedbomb") or nl:find("bomb_planted") then
-                                local part = getTargetPart(obj)
-                                if part and not BSBombVisuals[obj] then
-                                    local hl = Instance.new("Highlight")
-                                    hl.Adornee = obj
-                                    hl.FillColor = Color3.fromRGB(239, 68, 68)
-                                    hl.OutlineColor = Color3.fromRGB(255, 255, 255)
-                                    hl.FillTransparency = 0.25
-                                    hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-                                    hl.Parent = EspContainer
-
-                                    local bb = Instance.new("BillboardGui")
-                                    bb.Adornee = part
-                                    bb.Size = UDim2.new(0, 160, 0, 34)
-                                    bb.StudsOffset = Vector3.new(0, 2.5, 0)
-                                    bb.AlwaysOnTop = true
-                                    bb.Parent = EspContainer
-
-                                    local lbl = Instance.new("TextLabel", bb)
-                                    lbl.Size = UDim2.new(1, 0, 1, 0)
-                                    lbl.BackgroundTransparency = 1
-                                    lbl.Text = "💣 БОМБА (C4)"
-                                    lbl.TextColor3 = Color3.fromRGB(248, 113, 113)
-                                    lbl.Font = Enum.Font.GothamBold
-                                    lbl.TextSize = 11
-                                    lbl.TextStrokeTransparency = 0.1
-
-                                    BSBombVisuals[obj] = { HL = hl, BB = bb, Label = lbl, Part = part }
-                                end
-                            end
-                        end
-                    end
-                end)
-            end
-        end
-    end))
-
-    table.insert(connections, Svc.RunService.Heartbeat:Connect(function()
-        if not running or Config.ActiveGameMode ~= "BloxStrike" or not Config.BSBunnyHop then return end
-        if Svc.UserInputService:IsKeyDown(Enum.KeyCode.Space) then
-            local char = getCharacter(LocalPlayer)
-            local root = char and char:FindFirstChild("HumanoidRootPart")
-            local hum = char and char:FindFirstChildOfClass("Humanoid")
-            if root and hum then
-                if hum.FloorMaterial ~= Enum.Material.Air then
-                    hum:ChangeState(Enum.HumanoidStateType.Jumping)
-                end
-                if hum.MoveDirection.Magnitude > 0.05 then
-                    local dir = Vector3.new(hum.MoveDirection.X, 0, hum.MoveDirection.Z).Unit
-                    local cur = root.AssemblyLinearVelocity
-                    root.AssemblyLinearVelocity = Vector3.new(dir.X * 28, cur.Y, dir.Z * 28)
-                end
-            end
-        end
-    end))
-
-    buildBloxStrikeMode = function(parent)
-        createFeatureCard(parent, "BloxStrikeACShield")
-        createFeatureCard(parent, "BSEnemyESP", {
-            callback = function(state)
-                Config.ESPOn = state
-                Config.ESPTagsOn = state
-                Config.ESPTeamCheck = true
-            end
-        })
-        createFeatureCard(parent, "BSSilentAim", {
-            sub = {
-                { type = "number", key = "BSFOV", min = 15, max = 600 },
-                { type = "number", key = "BSHeadChance", min = 1, max = 100 }
-            }
-        })
-        createFeatureCard(parent, "BSNoRecoilSpread")
-        createFeatureCard(parent, "BSNoFlashSmoke")
-        createFeatureCard(parent, "BSBombESP", {
-            callback = function(state)
-                if not state then clearAllBSVisuals() end
-            end
-        })
-        createFeatureCard(parent, "BSBunnyHop")
-    end
+local BSBombVisuals = {}
+clearAllBSVisuals = function()
+for _, v in pairs(BSBombVisuals) do
+pcall(function()
+if v.HL then v.HL:Destroy() end
+if v.BB then v.BB:Destroy() end
+end)
 end
-
------------------------------------------------------------
--- РЕЖИМ: MURDER MYSTERY 2 (MM2)
------------------------------------------------------------
+table.clear(BSBombVisuals)
+end
+table.insert(threads, task.spawn(function()
+while running do
+task.wait(0.2)
+if Config.ActiveGameMode == "BloxStrike" then
+pcall(function()
+if Config.BSNoFlashSmoke then
+local pg = LocalPlayer:FindFirstChild("PlayerGui")
+if pg then
+for _, g in ipairs(pg:GetDescendants()) do
+if (g:IsA("Frame") or g:IsA("ImageLabel")) and g.Visible and g.Size.X.Scale >= 0.9 and g.Size.Y.Scale >= 0.9 then
+local gName = g.Name:lower()
+local pName = g.Parent and g.Parent.Name:lower() or ""
+if (gName:find("flash") or gName:find("blind") or pName:find("flash") or pName:find("blind"))
+and not (gName:find("shop") or gName:find("buy") or gName:find("store") or gName:find("menu") or pName:find("shop") or pName:find("buy")) then
+g.Visible = false
+end
+end
+end
+end
+for _, eff in ipairs(Svc.Lighting:GetChildren()) do
+if eff:IsA("ColorCorrectionEffect") and eff.Brightness > 0.4 then
+eff.Brightness = 0
+end
+end
+for _, obj in ipairs(Svc.Workspace:GetChildren()) do
+if obj.Name:lower():find("smoke") then
+for _, d in ipairs(obj:GetDescendants()) do
+if d:IsA("ParticleEmitter") then
+d.Enabled = false
+elseif d:IsA("BasePart") then
+d.Transparency = 0.92
+end
+end
+end
+end
+end
+if Config.BSNoRecoilSpread then
+local char = getCharacter(LocalPlayer)
+local tool = char and char:FindFirstChildOfClass("Tool")
+if tool then
+for _, attr in ipairs({"Recoil", "Spread", "Kickback", "Bloom"}) do
+if tool:GetAttribute(attr) ~= nil then
+tool:SetAttribute(attr, 0)
+end
+end
+for _, d in ipairs(tool:GetDescendants()) do
+if (d:IsA("NumberValue") or d:IsA("IntValue")) then
+local nl = d.Name:lower()
+if nl:find("recoil") or nl:find("spread") or nl:find("kick") or nl:find("bloom") then
+d.Value = 0
+end
+end
+end
+end
+end
+for obj, vis in pairs(BSBombVisuals) do
+if not Config.BSBombESP or not obj.Parent then
+pcall(function()
+if vis.HL then vis.HL:Destroy() end
+if vis.BB then vis.BB:Destroy() end
+end)
+BSBombVisuals[obj] = nil
+end
+end
+if Config.BSBombESP then
+for _, obj in ipairs(Svc.Workspace:GetChildren()) do
+local nl = obj.Name:lower()
+if nl == "c4" or nl:find("plantedbomb") or nl:find("bomb_planted") then
+local part = getTargetPart(obj)
+if part and not BSBombVisuals[obj] then
+local hl = Instance.new("Highlight")
+hl.Adornee = obj
+hl.FillColor = Color3.fromRGB(239, 68, 68)
+hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+hl.FillTransparency = 0.25
+hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+hl.Parent = EspContainer
+local bb = Instance.new("BillboardGui")
+bb.Adornee = part
+bb.Size = UDim2.new(0, 160, 0, 34)
+bb.StudsOffset = Vector3.new(0, 2.5, 0)
+bb.AlwaysOnTop = true
+bb.Parent = EspContainer
+local lbl = Instance.new("TextLabel", bb)
+lbl.Size = UDim2.new(1, 0, 1, 0)
+lbl.BackgroundTransparency = 1
+lbl.Text = "💣 БОМБА (C4)"
+lbl.TextColor3 = Color3.fromRGB(248, 113, 113)
+lbl.Font = Enum.Font.GothamBold
+lbl.TextSize = 11
+lbl.TextStrokeTransparency = 0.1
+BSBombVisuals[obj] = { HL = hl, BB = bb, Label = lbl, Part = part }
+end
+end
+end
+end
+end)
+end
+end
+end))
+table.insert(connections, Svc.RunService.Heartbeat:Connect(function()
+if not running or Config.ActiveGameMode ~= "BloxStrike" or not Config.BSBunnyHop then return end
+if Svc.UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+local char = getCharacter(LocalPlayer)
+local root = char and char:FindFirstChild("HumanoidRootPart")
+local hum = char and char:FindFirstChildOfClass("Humanoid")
+if root and hum then
+if hum.FloorMaterial ~= Enum.Material.Air then
+hum:ChangeState(Enum.HumanoidStateType.Jumping)
+end
+if hum.MoveDirection.Magnitude > 0.05 then
+local dir = Vector3.new(hum.MoveDirection.X, 0, hum.MoveDirection.Z).Unit
+local cur = root.AssemblyLinearVelocity
+root.AssemblyLinearVelocity = Vector3.new(dir.X * 28, cur.Y, dir.Z * 28)
+end
+end
+end
+end))
+buildBloxStrikeMode = function(parent)
+createFeatureCard(parent, "BloxStrikeACShield")
+createFeatureCard(parent, "BSEnemyESP", {
+callback = function(state)
+Config.ESPOn = state
+Config.ESPTagsOn = state
+Config.ESPTeamCheck = true
+end
+})
+createFeatureCard(parent, "BSSilentAim", {
+sub = {
+{ type = "number", key = "BSFOV", min = 15, max = 600 },
+{ type = "number", key = "BSHeadChance", min = 1, max = 100 }
+}
+})
+createFeatureCard(parent, "BSNoRecoilSpread")
+createFeatureCard(parent, "BSNoFlashSmoke")
+createFeatureCard(parent, "BSBombESP", {
+callback = function(state)
+if not state then clearAllBSVisuals() end
+end
+})
+createFeatureCard(parent, "BSBunnyHop")
+end
+end
 local clearAllMM2Visuals, buildMM2Mode
 do
-    local MM2RoleHighlights = {}
-    local MM2GunVisual = nil
-
-    clearAllMM2Visuals = function()
-        for _, hl in pairs(MM2RoleHighlights) do
-            pcall(function() hl:Destroy() end)
-        end
-        table.clear(MM2RoleHighlights)
-        if MM2GunVisual then
-            pcall(function()
-                if MM2GunVisual.HL then MM2GunVisual.HL:Destroy() end
-                if MM2GunVisual.BB then MM2GunVisual.BB:Destroy() end
-            end)
-            MM2GunVisual = nil
-        end
-    end
-
-    local function detectMM2PlayerRole(player)
-        local char = getCharacter(player)
-        local bp = player:FindFirstChild("Backpack")
-        local function hasItem(nameLow)
-            if char then
-                for _, c in ipairs(char:GetChildren()) do
-                    if c:IsA("Tool") and c.Name:lower():find(nameLow) then return true end
-                end
-            end
-            if bp then
-                for _, c in ipairs(bp:GetChildren()) do
-                    if c:IsA("Tool") and c.Name:lower():find(nameLow) then return true end
-                end
-            end
-            return false
-        end
-        if hasItem("knife") then return "Murderer" end
-        if hasItem("gun") or hasItem("revolver") then return "Sheriff" end
-        return "Innocent"
-    end
-
-    table.insert(threads, task.spawn(function()
-        while running do
-            task.wait(0.35)
-            if Config.ActiveGameMode == "MurderMystery2" then
-                pcall(function()
-                    local murdererName = "Неизвестен"
-                    local sheriffName = "Неизвестен"
-
-                    for _, p in ipairs(Svc.Players:GetPlayers()) do
-                        if p ~= LocalPlayer then
-                            local role = detectMM2PlayerRole(p)
-                            if role == "Murderer" then murdererName = p.DisplayName end
-                            if role == "Sheriff" then sheriffName = p.DisplayName end
-
-                            local char = getCharacter(p)
-                            if Config.MM2RoleESP and char and char.Parent then
-                                local hl = MM2RoleHighlights[p]
-                                if not hl or hl.Adornee ~= char or not hl.Parent then
-                                    if hl then pcall(function() hl:Destroy() end) end
-                                    hl = Instance.new("Highlight")
-                                    hl.Name = "MM2_Role_HL"
-                                    hl.Adornee = char
-                                    hl.OutlineColor = Color3.fromRGB(255, 255, 255)
-                                    hl.FillTransparency = 0.35
-                                    hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-                                    hl.Parent = EspContainer
-                                    MM2RoleHighlights[p] = hl
-                                end
-                                if role == "Murderer" then
-                                    hl.FillColor = Color3.fromRGB(239, 68, 68)
-                                elseif role == "Sheriff" then
-                                    hl.FillColor = Color3.fromRGB(59, 130, 246)
-                                else
-                                    hl.FillColor = Color3.fromRGB(34, 197, 94)
-                                end
-                            elseif MM2RoleHighlights[p] then
-                                pcall(function() MM2RoleHighlights[p]:Destroy() end)
-                                MM2RoleHighlights[p] = nil
-                            end
-                        end
-                    end
-
-                    local gunDrop = Svc.Workspace:FindFirstChild("GunDrop", true)
-                    if Config.MM2GunESP and gunDrop and gunDrop:IsA("BasePart") then
-                        if not MM2GunVisual or MM2GunVisual.Part ~= gunDrop then
-                            if MM2GunVisual then
-                                pcall(function()
-                                    if MM2GunVisual.HL then MM2GunVisual.HL:Destroy() end
-                                    if MM2GunVisual.BB then MM2GunVisual.BB:Destroy() end
-                                end)
-                            end
-                            local hl = Instance.new("Highlight")
-                            hl.Adornee = gunDrop
-                            hl.FillColor = Color3.fromRGB(56, 189, 248)
-                            hl.FillTransparency = 0.2
-                            hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-                            hl.Parent = EspContainer
-
-                            local bb = Instance.new("BillboardGui")
-                            bb.Adornee = gunDrop
-                            bb.Size = UDim2.new(0, 150, 0, 30)
-                            bb.StudsOffset = Vector3.new(0, 2, 0)
-                            bb.AlwaysOnTop = true
-                            bb.Parent = EspContainer
-
-                            local lbl = Instance.new("TextLabel", bb)
-                            lbl.Size = UDim2.new(1, 0, 1, 0)
-                            lbl.BackgroundTransparency = 1
-                            lbl.Text = "🔫 ПИСТОЛЕТ ШЕРИФА!"
-                            lbl.TextColor3 = Color3.fromRGB(56, 189, 248)
-                            lbl.Font = Enum.Font.GothamBold
-                            lbl.TextSize = 10
-                            lbl.TextStrokeTransparency = 0.1
-
-                            MM2GunVisual = { Part = gunDrop, HL = hl, BB = bb }
-                        end
-                    elseif MM2GunVisual then
-                        pcall(function()
-                            if MM2GunVisual.HL then MM2GunVisual.HL:Destroy() end
-                            if MM2GunVisual.BB then MM2GunVisual.BB:Destroy() end
-                        end)
-                        MM2GunVisual = nil
-                    end
-
-                    showModeHUD(
-                        "MURDER MYSTERY 2 • РОЛИ",
-                        string.format(
-                            "🔪 Убийца: <font color='#F87171'><b>%s</b></font>\n🔫 Шериф: <font color='#38BDF8'><b>%s</b></font>\nПистолет на земле: <b>%s</b>",
-                            murdererName, sheriffName, (gunDrop and "ДА!" or "Нет")
-                        )
-                    )
-                end)
-            end
-        end
-    end))
-
-    table.insert(threads, task.spawn(function()
-        while running do
-            if Config.ActiveGameMode == "MurderMystery2" and Config.MM2CoinFarm then
-                local myChar = getCharacter(LocalPlayer)
-                local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
-                local coinContainer = Svc.Workspace:FindFirstChild("CoinContainer", true)
-                if myRoot and coinContainer then
-                    local nearestCoin = nil
-                    local minD = math.huge
-                    for _, c in ipairs(coinContainer:GetChildren()) do
-                        if c:IsA("BasePart") and c.Transparency < 0.9 then
-                            local d = (c.Position - myRoot.Position).Magnitude
-                            if d < minD and d < 250 then
-                                minD = d
-                                nearestCoin = c
-                            end
-                        end
-                    end
-                    if nearestCoin then
-                        myRoot.CFrame = CFrame.new(nearestCoin.Position + Vector3.new(0, 1.5, 0))
-                    end
-                end
-                task.wait(math.clamp(Config.MM2CoinDelay or 0.35, 0.2, 2.0))
-            else
-                task.wait(0.25)
-            end
-        end
-    end))
-
-    buildMM2Mode = function(parent)
-        createFeatureCard(parent, "MM2ACShield")
-        createFeatureCard(parent, "MM2RoleESP", {
-            callback = function(state)
-                if not state then clearAllMM2Visuals() end
-            end
-        })
-        createFeatureCard(parent, "MM2GunESP")
-        createButton(parent, "MM2GrabGunBtn", function()
-            local gunDrop = Svc.Workspace:FindFirstChild("GunDrop", true)
-            local myChar = getCharacter(LocalPlayer)
-            local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
-            if gunDrop and gunDrop:IsA("BasePart") and myRoot then
-                local oldCF = myRoot.CFrame
-                myRoot.CFrame = gunDrop.CFrame
-                task.wait(0.12)
-                myRoot.CFrame = oldCF
-            end
-        end)
-        createFeatureCard(parent, "MM2CoinFarm", {
-            sub = {
-                { type = "number", key = "MM2CoinDelay", min = 0.2, max = 2 }
-            }
-        })
-        createButton(parent, "MM2ShootMurdererBtn", function()
-            for _, p in ipairs(Svc.Players:GetPlayers()) do
-                if p ~= LocalPlayer and detectMM2PlayerRole(p) == "Murderer" then
-                    local mChar = getCharacter(p)
-                    local mRoot = mChar and mChar:FindFirstChild("HumanoidRootPart")
-                    local cam = Svc.Workspace.CurrentCamera
-                    if mRoot and cam then
-                        cam.CFrame = CFrame.new(cam.CFrame.Position, mRoot.Position)
-                        performMouseClick(false)
-                    end
-                    break
-                end
-            end
-        end)
-    end
+local MM2RoleHighlights = {}
+local MM2GunVisual = nil
+clearAllMM2Visuals = function()
+for _, hl in pairs(MM2RoleHighlights) do
+pcall(function() hl:Destroy() end)
 end
-
------------------------------------------------------------
--- РЕЖИМ: ZACH'S SERVICE STATION
------------------------------------------------------------
+table.clear(MM2RoleHighlights)
+if MM2GunVisual then
+pcall(function()
+if MM2GunVisual.HL then MM2GunVisual.HL:Destroy() end
+if MM2GunVisual.BB then MM2GunVisual.BB:Destroy() end
+end)
+MM2GunVisual = nil
+end
+end
+local function detectMM2PlayerRole(player)
+local char = getCharacter(player)
+local bp = player:FindFirstChild("Backpack")
+local function hasItem(nameLow)
+if char then
+for _, c in ipairs(char:GetChildren()) do
+if c:IsA("Tool") and c.Name:lower():find(nameLow) then return true end
+end
+end
+if bp then
+for _, c in ipairs(bp:GetChildren()) do
+if c:IsA("Tool") and c.Name:lower():find(nameLow) then return true end
+end
+end
+return false
+end
+if hasItem("knife") then return "Murderer" end
+if hasItem("gun") or hasItem("revolver") then return "Sheriff" end
+return "Innocent"
+end
+table.insert(threads, task.spawn(function()
+while running do
+task.wait(0.35)
+if Config.ActiveGameMode == "MurderMystery2" then
+pcall(function()
+local murdererName = "Неизвестен"
+local sheriffName = "Неизвестен"
+for _, p in ipairs(Svc.Players:GetPlayers()) do
+if p ~= LocalPlayer then
+local role = detectMM2PlayerRole(p)
+if role == "Murderer" then murdererName = p.DisplayName end
+if role == "Sheriff" then sheriffName = p.DisplayName end
+local char = getCharacter(p)
+if Config.MM2RoleESP and char and char.Parent then
+local hl = MM2RoleHighlights[p]
+if not hl or hl.Adornee ~= char or not hl.Parent then
+if hl then pcall(function() hl:Destroy() end) end
+hl = Instance.new("Highlight")
+hl.Name = "MM2_Role_HL"
+hl.Adornee = char
+hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+hl.FillTransparency = 0.35
+hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+hl.Parent = EspContainer
+MM2RoleHighlights[p] = hl
+end
+if role == "Murderer" then
+hl.FillColor = Color3.fromRGB(239, 68, 68)
+elseif role == "Sheriff" then
+hl.FillColor = Color3.fromRGB(59, 130, 246)
+else
+hl.FillColor = Color3.fromRGB(34, 197, 94)
+end
+elseif MM2RoleHighlights[p] then
+pcall(function() MM2RoleHighlights[p]:Destroy() end)
+MM2RoleHighlights[p] = nil
+end
+end
+end
+local gunDrop = Svc.Workspace:FindFirstChild("GunDrop", true)
+if Config.MM2GunESP and gunDrop and gunDrop:IsA("BasePart") then
+if not MM2GunVisual or MM2GunVisual.Part ~= gunDrop then
+if MM2GunVisual then
+pcall(function()
+if MM2GunVisual.HL then MM2GunVisual.HL:Destroy() end
+if MM2GunVisual.BB then MM2GunVisual.BB:Destroy() end
+end)
+end
+local hl = Instance.new("Highlight")
+hl.Adornee = gunDrop
+hl.FillColor = Color3.fromRGB(56, 189, 248)
+hl.FillTransparency = 0.2
+hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+hl.Parent = EspContainer
+local bb = Instance.new("BillboardGui")
+bb.Adornee = gunDrop
+bb.Size = UDim2.new(0, 150, 0, 30)
+bb.StudsOffset = Vector3.new(0, 2, 0)
+bb.AlwaysOnTop = true
+bb.Parent = EspContainer
+local lbl = Instance.new("TextLabel", bb)
+lbl.Size = UDim2.new(1, 0, 1, 0)
+lbl.BackgroundTransparency = 1
+lbl.Text = "🔫 ПИСТОЛЕТ ШЕРИФА!"
+lbl.TextColor3 = Color3.fromRGB(56, 189, 248)
+lbl.Font = Enum.Font.GothamBold
+lbl.TextSize = 10
+lbl.TextStrokeTransparency = 0.1
+MM2GunVisual = { Part = gunDrop, HL = hl, BB = bb }
+end
+elseif MM2GunVisual then
+pcall(function()
+if MM2GunVisual.HL then MM2GunVisual.HL:Destroy() end
+if MM2GunVisual.BB then MM2GunVisual.BB:Destroy() end
+end)
+MM2GunVisual = nil
+end
+showModeHUD(
+"MURDER MYSTERY 2 • РОЛИ",
+string.format(
+"🔪 Убийца: <font color='#F87171'><b>%s</b></font>\n🔫 Шериф: <font color='#38BDF8'><b>%s</b></font>\nПистолет на земле: <b>%s</b>",
+murdererName, sheriffName, (gunDrop and "ДА!" or "Нет")
+)
+)
+end)
+end
+end
+end))
+table.insert(threads, task.spawn(function()
+while running do
+if Config.ActiveGameMode == "MurderMystery2" and Config.MM2CoinFarm then
+local myChar = getCharacter(LocalPlayer)
+local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+local coinContainer = Svc.Workspace:FindFirstChild("CoinContainer", true)
+if myRoot and coinContainer then
+local nearestCoin = nil
+local minD = math.huge
+for _, c in ipairs(coinContainer:GetChildren()) do
+if c:IsA("BasePart") and c.Transparency < 0.9 then
+local d = (c.Position - myRoot.Position).Magnitude
+if d < minD and d < 250 then
+minD = d
+nearestCoin = c
+end
+end
+end
+if nearestCoin then
+myRoot.CFrame = CFrame.new(nearestCoin.Position + Vector3.new(0, 1.5, 0))
+end
+end
+task.wait(math.clamp(Config.MM2CoinDelay or 0.35, 0.2, 2.0))
+else
+task.wait(0.25)
+end
+end
+end))
+buildMM2Mode = function(parent)
+createFeatureCard(parent, "MM2ACShield")
+createFeatureCard(parent, "MM2RoleESP", {
+callback = function(state)
+if not state then clearAllMM2Visuals() end
+end
+})
+createFeatureCard(parent, "MM2GunESP")
+createButton(parent, "MM2GrabGunBtn", function()
+local gunDrop = Svc.Workspace:FindFirstChild("GunDrop", true)
+local myChar = getCharacter(LocalPlayer)
+local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+if gunDrop and gunDrop:IsA("BasePart") and myRoot then
+local oldCF = myRoot.CFrame
+myRoot.CFrame = gunDrop.CFrame
+task.wait(0.12)
+myRoot.CFrame = oldCF
+end
+end)
+createFeatureCard(parent, "MM2CoinFarm", {
+sub = {
+{ type = "number", key = "MM2CoinDelay", min = 0.2, max = 2 }
+}
+})
+createButton(parent, "MM2ShootMurdererBtn", function()
+for _, p in ipairs(Svc.Players:GetPlayers()) do
+if p ~= LocalPlayer and detectMM2PlayerRole(p) == "Murderer" then
+local mChar = getCharacter(p)
+local mRoot = mChar and mChar:FindFirstChild("HumanoidRootPart")
+local cam = Svc.Workspace.CurrentCamera
+if mRoot and cam then
+cam.CFrame = CFrame.new(cam.CFrame.Position, mRoot.Position)
+performMouseClick(false)
+end
+break
+end
+end
+end)
+end
+end
 local clearAllZSSVisuals, disconnectZSSListener, buildZachsServiceStationMode
 do
-    local ZSSVisuals = {}
-    local DiscoveredZSSTasks = {}
-    local ZSSDescendantConn = nil
-    local isZSSScanning = false
-    local lastFullZSSScanTick = 0
-
-    clearAllZSSVisuals = function()
-        for _, v in pairs(ZSSVisuals) do
-            pcall(function()
-                if v.HL then v.HL:Destroy() end
-                if v.BB then v.BB:Destroy() end
-            end)
-        end
-        table.clear(ZSSVisuals)
-    end
-
-    disconnectZSSListener = function()
-        if ZSSDescendantConn then
-            pcall(function() ZSSDescendantConn:Disconnect() end)
-            ZSSDescendantConn = nil
-        end
-    end
-
-    local function classifyZSSTaskNode(inst)
-        if not inst or not inst.Parent then return end
-        if isLocalCharPart(inst) then return end
-
-        local prompt = inst:IsA("ProximityPrompt") and inst or nil
-        local clickDet = inst:IsA("ClickDetector") and inst or nil
-        if not prompt and not clickDet then return end
-
-        local entity = inst.Parent
-        if not entity or entity == Svc.Workspace then return end
-        if entity:IsA("BasePart") and entity.Parent and entity.Parent:IsA("Model") and entity.Parent ~= Svc.Workspace then
-            local _, sz = entity.Parent:GetBoundingBox()
-            if sz.Magnitude <= 26 then
-                entity = entity.Parent
-            end
-        end
-
-        if DiscoveredZSSTasks[entity] then return end
-
-        local cur = entity.Parent
-        while cur and cur ~= Svc.Workspace do
-            if cur:FindFirstChildOfClass("Humanoid") or cur:IsA("Backpack") then
-                return
-            end
-            cur = cur.Parent
-        end
-
-        local nl = entity.Name:lower()
-        local pl = entity.Parent and entity.Parent.Name:lower() or ""
-        local act = prompt and (prompt.ActionText .. " " .. prompt.ObjectText):lower() or ""
-        local full = nl .. " " .. pl .. " " .. act
-
-        if full:find("sit") or full:find("chair") or full:find("bench") or full:find("wardrobe")
-            or full:find("uniform") or full:find("accessory") or full:find("clothes") or full:find("retire") then
-            return
-        end
-
-        local category = nil
-        local tagLabel = nil
-        local col = nil
-
-        if full:find("repair") or full:find("fix") or full:find("broken") or full:find("transformer") or full:find("wrench") then
-            category = "Repair"
-            tagLabel = "🔧 РЕМОНТ"
-            col = Color3.fromRGB(249, 115, 22)
-        elseif full:find("fuel") or full:find("nozzle") or full:find("pump") or full:find("gas") or full:find("tank") or full:find("windshield") then
-            category = "Refuel"
-            tagLabel = "⛽ ЗАПРАВКА / СТЕКЛО"
-            col = Color3.fromRGB(239, 68, 68)
-        elseif full:find("stain") or full:find("dirt") or full:find("spill") or full:find("mop") or full:find("trash")
-            or full:find("litter") or full:find("garbage") or full:find("clean") or full:find("wipe") or full:find("window") or full:find("wash") then
-            category = "Janitor"
-            tagLabel = "🧹 УБОРКА / МУСОР"
-            col = Color3.fromRGB(56, 189, 248)
-        elseif full:find("scan") or full:find("checkout") or full:find("register") or full:find("cashier")
-            or full:find("stock") or full:find("restock") or full:find("shelf") or full:find("shelves") or full:find("box") or full:find("crate") then
-            category = "CashierStock"
-            tagLabel = "🛒 КАССА / ПОЛКА"
-            col = Color3.fromRGB(74, 222, 128)
-        end
-
-        if not category then return end
-
-        local part = getTargetPart(entity)
-        if not part or not part.Parent then return end
-
-        DiscoveredZSSTasks[entity] = {
-            entity = entity,
-            part = part,
-            prompt = prompt,
-            clickDet = clickDet,
-            category = category,
-            label = tagLabel,
-            color = col
-        }
-    end
-
-    local function scanZSSStationAsync(notifyUser)
-        if isZSSScanning then return end
-        isZSSScanning = true
-        lastFullZSSScanTick = tick()
-
-        task.spawn(function()
-            table.clear(DiscoveredZSSTasks)
-            local descendants = Svc.Workspace:GetDescendants()
-            for i = 1, #descendants do
-                if not running or Config.ActiveGameMode ~= "ZachsServiceStation" then
-                    isZSSScanning = false
-                    return
-                end
-                local d = descendants[i]
-                if d:IsA("ProximityPrompt") or d:IsA("ClickDetector") then
-                    classifyZSSTaskNode(d)
-                end
-                if i % 900 == 0 then
-                    task.wait()
-                end
-            end
-            isZSSScanning = false
-
-            if notifyUser then
-                local cnt = 0
-                for ent, _ in pairs(DiscoveredZSSTasks) do
-                    if ent.Parent then cnt = cnt + 1 end
-                end
-                game:GetService("StarterGui"):SetCore("SendNotification", {
-                    Title = "Zach's Service Station",
-                    Text = string.format("Найдено рабочих точек: %d", cnt),
-                    Duration = 3
-                })
-            end
-        end)
-    end
-
-    local function isZSSTaskActive(info)
-        if not info or not info.entity or not info.entity.Parent or not info.part or not info.part.Parent then
-            return false
-        end
-        if info.prompt then
-            if not info.prompt.Parent or not info.prompt.Enabled then
-                return false
-            end
-        end
-        return true
-    end
-
-    local function isCategoryAllowedForWork(cat)
-        if cat == "Refuel" then return Config.ZSSAutoRefuel end
-        if cat == "Janitor" then return Config.ZSSAutoJanitor end
-        if cat == "CashierStock" then return Config.ZSSAutoCashierStock end
-        if cat == "Repair" then return Config.ZSSAutoRepair end
-        return false
-    end
-
-    local function findNearestZSSTargetPart(filterKeyword)
-        local myChar = getCharacter(LocalPlayer)
-        local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
-        local bestPart = nil
-        local bestDist = math.huge
-        for _, info in pairs(DiscoveredZSSTasks) do
-            if info.part and info.part.Parent then
-                local nl = (info.entity.Name .. " " .. info.category):lower()
-                if nl:find(filterKeyword) then
-                    local d = myRoot and (info.part.Position - myRoot.Position).Magnitude or 0
-                    if d < bestDist then
-                        bestDist = d
-                        bestPart = info.part
-                    end
-                end
-            end
-        end
-        return bestPart
-    end
-
-    table.insert(threads, task.spawn(function()
-        local lastWalkGoalTick = 0
-        while running do
-            task.wait(0.22)
-            if Config.ActiveGameMode == "ZachsServiceStation" then
-                pcall(function()
-                    if (tick() - lastFullZSSScanTick) > 12 and not isZSSScanning then
-                        scanZSSStationAsync(false)
-                    end
-
-                    local myChar = getCharacter(LocalPlayer)
-                    local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
-                    local myHum = myChar and myChar:FindFirstChildOfClass("Humanoid")
-
-                    for entity, vis in pairs(ZSSVisuals) do
-                        local info = DiscoveredZSSTasks[entity]
-                        if not Config.ZSSTaskESP or not isZSSTaskActive(info) then
-                            pcall(function()
-                                if vis.HL then vis.HL:Destroy() end
-                                if vis.BB then vis.BB:Destroy() end
-                            end)
-                            ZSSVisuals[entity] = nil
-                        end
-                    end
-
-                    local counts = { Refuel = 0, Janitor = 0, CashierStock = 0, Repair = 0 }
-                    local nearestWorkInfo = nil
-                    local nearestWorkDist = math.huge
-                    local workRadius = Config.ZSSWorkRadius or 22
-                    local activeHLCount = 0
-                    for _, v in pairs(ZSSVisuals) do
-                        if v.HL then activeHLCount = activeHLCount + 1 end
-                    end
-
-                    for entity, info in pairs(DiscoveredZSSTasks) do
-                        if isZSSTaskActive(info) then
-                            counts[info.category] = (counts[info.category] or 0) + 1
-                            local dist = myRoot and (info.part.Position - myRoot.Position).Magnitude or math.huge
-
-                            if Config.ZSSTaskESP then
-                                local vis = ZSSVisuals[entity]
-                                if not vis then
-                                    local hl = nil
-                                    if activeHLCount < 22 then
-                                        hl = Instance.new("Highlight")
-                                        hl.Name = "ZSS_Task_HL"
-                                        hl.Adornee = entity
-                                        hl.FillColor = info.color
-                                        hl.OutlineColor = Color3.fromRGB(255, 255, 255)
-                                        hl.FillTransparency = 0.4
-                                        hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-                                        hl.Parent = EspContainer
-                                        activeHLCount = activeHLCount + 1
-                                    end
-
-                                    local bb = Instance.new("BillboardGui")
-                                    bb.Name = "ZSS_Task_Tag"
-                                    bb.Adornee = info.part
-                                    bb.Size = UDim2.new(0, 175, 0, 32)
-                                    bb.StudsOffset = Vector3.new(0, 2.2, 0)
-                                    bb.AlwaysOnTop = true
-                                    bb.MaxDistance = 1200
-                                    bb.Parent = EspContainer
-
-                                    local lbl = Instance.new("TextLabel", bb)
-                                    lbl.Size = UDim2.new(1, 0, 1, 0)
-                                    lbl.BackgroundTransparency = 1
-                                    lbl.TextColor3 = info.color
-                                    lbl.Font = Enum.Font.GothamBold
-                                    lbl.TextSize = 10
-                                    lbl.TextStrokeTransparency = 0.12
-                                    lbl.TextStrokeColor3 = Color3.fromRGB(10, 10, 14)
-
-                                    vis = { HL = hl, BB = bb, Label = lbl, lastDist = -1 }
-                                    ZSSVisuals[entity] = vis
-                                end
-
-                                local dInt = math.floor(dist)
-                                if vis.lastDist ~= dInt then
-                                    vis.lastDist = dInt
-                                    vis.Label.Text = string.format("%s [%dm]", info.label, dInt)
-                                end
-                            end
-
-                            if Config.ZSSAutoWork and myRoot and isCategoryAllowedForWork(info.category) then
-                                if dist <= workRadius then
-                                    if info.prompt and info.prompt.Enabled then
-                                        triggerPrompt(info.prompt)
-                                    elseif info.clickDet and fireclickdetector then
-                                        pcall(function() fireclickdetector(info.clickDet) end)
-                                    end
-                                end
-                                if dist < nearestWorkDist and dist < 260 then
-                                    nearestWorkDist = dist
-                                    nearestWorkInfo = info
-                                end
-                            end
-                        end
-                    end
-
-                    if Config.ZSSAutoWork and Config.ZSSAutoWalkFarm and myRoot and myHum and nearestWorkInfo then
-                        if nearestWorkDist > (workRadius * 0.7) and (tick() - lastWalkGoalTick) > 0.65 then
-                            lastWalkGoalTick = tick()
-                            myHum:MoveTo(nearestWorkInfo.part.Position)
-                        end
-                    end
-
-                    if Config.ZSSStatusHUD then
-                        local totalActive = counts.Refuel + counts.Janitor + counts.CashierStock + counts.Repair
-                        local workState = Config.ZSSAutoWork
-                            and (Config.ZSSAutoWalkFarm and "<font color='#4ADE80'><b>AFK АВТО-ФАРМ</b></font>" or "<font color='#38BDF8'><b>АВТО-РАБОТА РЯДОМ</b></font>")
-                            or "<font color='#9CA3AF'>Ручной режим</font>"
-                        showModeHUD(
-                            "ZACH'S SERVICE STATION • РАДАР",
-                            string.format(
-                                "Режим: %s | Активных задач: <b>%d</b>\n⛽ Заправка / Стёкла: <font color='#F87171'><b>%d</b></font>\n🧹 Уборка / Мусор: <font color='#38BDF8'><b>%d</b></font>\n🛒 Касса / Полки: <font color='#4ADE80'><b>%d</b></font>\n🔧 Ремонт оборудования: <font color='#FBBF24'><b>%d</b></font>",
-                                workState, totalActive, counts.Refuel, counts.Janitor, counts.CashierStock, counts.Repair
-                            )
-                        )
-                    end
-                end)
-            end
-        end
-    end))
-
-    buildZachsServiceStationMode = function(parent)
-        createButton(parent, "ZSSScanBtn", function()
-            scanZSSStationAsync(true)
-        end)
-
-        createFeatureCard(parent, "ZSSTaskESP", {
-            callback = function(state)
-                if not state then clearAllZSSVisuals() end
-            end,
-            sub = {
-                { type = "toggle", key = "ZSSStatusHUD", callback = function(state) if not state then modeHUD.Visible = false end end }
-            }
-        })
-
-        createFeatureCard(parent, "ZSSAutoWork", {
-            sub = {
-                { type = "number", key = "ZSSWorkRadius", min = 6, max = 60 },
-                { type = "toggle", key = "ZSSAutoRefuel" },
-                { type = "toggle", key = "ZSSAutoJanitor" },
-                { type = "toggle", key = "ZSSAutoCashierStock" },
-                { type = "toggle", key = "ZSSAutoRepair" },
-                { type = "toggle", key = "ZSSAutoWalkFarm" }
-            }
-        })
-
-        createButton(parent, "ZSSTpPumpBtn", function()
-            local p = findNearestZSSTargetPart("refuel") or findNearestZSSTargetPart("pump")
-            if p then secureMove(p.Position + Vector3.new(0, 3, 4)) end
-        end)
-
-        createButton(parent, "ZSSTpRegisterBtn", function()
-            local p = findNearestZSSTargetPart("cashier") or findNearestZSSTargetPart("register") or findNearestZSSTargetPart("scan")
-            if p then secureMove(p.Position + Vector3.new(0, 3, 3)) end
-        end)
-
-        createButton(parent, "ZSSTpGarageBtn", function()
-            local p = findNearestZSSTargetPart("repair") or findNearestZSSTargetPart("wash")
-            if p then secureMove(p.Position + Vector3.new(0, 3, 4)) end
-        end)
-
-        scanZSSStationAsync(true)
-        ZSSDescendantConn = Svc.Workspace.DescendantAdded:Connect(function(desc)
-            if running and Config.ActiveGameMode == "ZachsServiceStation" then
-                if desc:IsA("ProximityPrompt") or desc:IsA("ClickDetector") then
-                    task.defer(function()
-                        classifyZSSTaskNode(desc)
-                    end)
-                end
-            end
-        end)
-    end
-end
-
------------------------------------------------------------
--- УПРАВЛЕНИЕ ДИНАМИЧЕСКИМИ РЕЖИМАМИ ИГРЫ
------------------------------------------------------------
-local function clearDynamicTab()
-    if currentDynamicTabFrame then
-        currentDynamicTabFrame:Destroy()
-        currentDynamicTabFrame = nil
-    end
-
-    local dynamicBtn = categoryScroll:FindFirstChild("TabBtn_Dynamic")
-    if dynamicBtn then
-        for i, btn in ipairs(tabButtons) do
-            if btn == dynamicBtn then
-                table.remove(tabButtons, i)
-                break
-            end
-        end
-        dynamicBtn:Destroy()
-    end
-
-    local filteredUI = {}
-    for _, item in ipairs(UI_Elements) do
-        if item.instance and item.instance.Parent then
-            table.insert(filteredUI, item)
-        end
-    end
-    UI_Elements = filteredUI
-
-    updateTabPositions()
-
-    if activeTab == "Dynamic" then
-        activateTabByName("Movement")
-    end
-end
-
-local function setGameMode(modeName)
-    clearDynamicTab()
-    disconnectStealListener()
-    clearAllStealVisuals()
-    disconnectEHListener()
-    clearAllEHVisuals()
-    disconnectDoorsListener()
-    clearAllDoorsVisuals()
-    clearAllBSVisuals()
-    clearAllMM2Visuals()
-    disconnectZSSListener()
-    clearAllZSSVisuals()
-    disconnectDEListener()
-    clearAllDEVisuals()
-    table.clear(DECachedCheckpoints)
-    Config.DERecordActive = false
-    DEActiveRunToken = DEActiveRunToken + 1
-    setVehicleFlightNoClip(nil, false)
-    modeHUD.Visible = false
-    lastHUDTitle, lastHUDBody = "", ""
-
-    if modeName == "None" or modeName == "Отсутствует" then
-        Config.ActiveGameMode = "None"
-        return
-    end
-
-    currentDynamicTabFrame = createTab("Dynamic", "TabDynamic")
-
-    if modeName == "Driving Empire" then
-        Config.ActiveGameMode = "DrivingEmpire"
-        buildDrivingEmpireMode(currentDynamicTabFrame)
-    elseif modeName == "Steal or Die" then
-        Config.ActiveGameMode = "StealOrDie"
-        buildStealOrDieMode(currentDynamicTabFrame)
-        lastFullStealScanTick = tick()
-        scanStealOrDieMapAsync(true, syncStealVisuals)
-        StealDescendantConn = Svc.Workspace.DescendantAdded:Connect(function(desc)
-            if running and Config.ActiveGameMode == "StealOrDie" then
-                task.defer(function()
-                    classifySingleStealNode(desc)
-                end)
-            end
-        end)
-    elseif modeName == "Emergency Hamburg" then
-        Config.ActiveGameMode = "EmergencyHamburg"
-        buildEmergencyHamburgMode(currentDynamicTabFrame)
-    elseif modeName == "Doors" then
-        Config.ActiveGameMode = "Doors"
-        buildDoorsMode(currentDynamicTabFrame)
-    elseif modeName == "BloxStrike" then
-        Config.ActiveGameMode = "BloxStrike"
-        buildBloxStrikeMode(currentDynamicTabFrame)
-    elseif modeName == "Murder Mystery 2" then
-        Config.ActiveGameMode = "MurderMystery2"
-        buildMM2Mode(currentDynamicTabFrame)
-    elseif modeName == "Zach's Service Station" then
-        Config.ActiveGameMode = "ZachsServiceStation"
-        buildZachsServiceStationMode(currentDynamicTabFrame)
-    end
-
-    refreshAllTranslations()
-    activateTabByName("Dynamic")
-end
-
-do
-    local funTab = createTab("Fun", "TabUtilities")
-
-    createToggle(funTab, "InstantInteract", function(state)
-        if state then
-            task.spawn(function()
-                for i, prompt in ipairs(Svc.Workspace:GetDescendants()) do
-                    if prompt:IsA("ProximityPrompt") and prompt.HoldDuration > 0 then
-                        prompt.HoldDuration = 0
-                    end
-                    if i % 500 == 0 then task.wait() end
-                end
-            end)
-        end
-    end)
-    createFeatureCard(funTab, "SpinBot", {
-        sub = {
-            { type = "number", key = "SpinSpeed", min = 1, max = 100000 }
-        }
-    })
-    createFeatureCard(funTab, "LowGravity", {
-        sub = {
-            { type = "number", key = "GravityValue", min = 0, max = 100000 }
-        }
-    })
-    createToggle(funTab, "ChatSpam")
-    createToggle(funTab, "JesusWalk")
-    createToggle(funTab, "SitSpam")
-    createToggle(funTab, "RagdollSelf")
-    local deletedPartsCache = {}
-    createFeatureCard(funTab, "ClickDeleteTool")
-    createButton(funTab, "RestoreDeletedBtn", function()
-        for _, rec in ipairs(deletedPartsCache) do
-            if rec.part then
-                pcall(function()
-                    rec.part.Parent = rec.parent
-                end)
-            end
-        end
-        table.clear(deletedPartsCache)
-    end)
-
-    createFeatureCard(funTab, "AntiFlingOn")
-    createButton(funTab, "ServerHopNewBtn", function()
-        HopToRandomServer()
-    end)
-
-    table.insert(connections, Svc.UserInputService.InputBegan:Connect(function(input, gpe)
-        if not gpe and Config.ClickDeleteTool and input.UserInputType == Enum.UserInputType.MouseButton1 then
-            if Svc.UserInputService:IsKeyDown(Enum.KeyCode.LeftAlt) then
-                local mouse = LocalPlayer:GetMouse()
-                local targ = mouse and mouse.Target
-                if targ and targ:IsA("BasePart") and not isLocalCharPart(targ) then
-                    table.insert(deletedPartsCache, { part = targ, parent = targ.Parent })
-                    targ.Parent = nil
-                end
-            end
-        end
-    end))
-
-    table.insert(connections, Svc.RunService.Stepped:Connect(function()
-        if not running or not Config.AntiFlingOn then return end
-        for _, p in ipairs(Svc.Players:GetPlayers()) do
-            if p ~= LocalPlayer then
-                local c = getCharacter(p)
-                if c then
-                    for _, part in ipairs(c:GetChildren()) do
-                        if part:IsA("BasePart") and part.CanCollide then
-                            part.CanCollide = false
-                        end
-                    end
-                end
-            end
-        end
-    end))
-
-    createButton(funTab, "GetTpTool", function()
-        pcall(function()
-            local tool = Instance.new("Tool")
-            tool.RequiresHandle = false
-            tool.Name = "VectorWarp"
-            tool.Activated:Connect(function()
-                local mouse = LocalPlayer:GetMouse()
-                local root = getCharacter(LocalPlayer) and getCharacter(LocalPlayer):FindFirstChild("HumanoidRootPart")
-                if root and mouse and mouse.Hit then
-                    root.CFrame = CFrame.new(mouse.Hit.Position + Vector3.new(0, 3, 0))
-                end
-            end)
-            tool.Parent = LocalPlayer.Backpack
-        end)
-    end)
-
-    table.insert(connections, Svc.ProximityPromptService.PromptButtonHoldBegan:Connect(function(prompt)
-        if running and Config.InstantInteract and prompt and prompt.Parent then
-            prompt.HoldDuration = 0
-            triggerPrompt(prompt)
-        end
-    end))
-
-    table.insert(connections, Svc.RunService.Heartbeat:Connect(function()
-        if not running then return end
-        if not Config.SpinBot and not Config.LowGravity and not Config.JesusWalk and not Config.SitSpam and not Config.RagdollSelf then
-            return
-        end
-        pcall(function()
-            local char = getCharacter(LocalPlayer)
-            local root = char and char:FindFirstChild("HumanoidRootPart")
-            local hum = char and char:FindFirstChildOfClass("Humanoid")
-
-            if Config.SpinBot and root then
-                root.CFrame = root.CFrame * CFrame.Angles(0, math.rad(Config.SpinSpeed), 0)
-            end
-
-            if Config.LowGravity then
-                workspace.Gravity = Config.GravityValue
-            elseif workspace.Gravity ~= 196.2 then
-                workspace.Gravity = 196.2
-            end
-
-            if Config.JesusWalk and root then
-                if root.Position.Y < 3 then
-                    root.AssemblyLinearVelocity = Vector3.new(root.AssemblyLinearVelocity.X, 0, root.AssemblyLinearVelocity.Z)
-                    root.CFrame = CFrame.new(root.Position.X, 3, root.Position.Z)
-                end
-            end
-
-            if Config.SitSpam and hum then hum.Sit = not hum.Sit end
-            if Config.RagdollSelf and hum then hum:ChangeState(Enum.HumanoidStateType.Physics) end
-        end)
-    end))
-
-    table.insert(threads, task.spawn(function()
-        while running do
-            task.wait(4)
-            if Config.ChatSpam then
-                pcall(function()
-                    local events = game:GetService("ReplicatedStorage"):FindFirstChild("DefaultChatSystemChatEvents")
-                    if events then
-                        events.SayMessageRequest:FireServer(Config.SpamText, "All")
-                    else
-                        game:GetService("TextChatService").TextChannels.RBXGeneral:SendAsync(Config.SpamText)
-                    end
-                end)
-            end
-        end
-    end))
-end
-
--- System Секция
-local sysTab = createTab("System", "TabSystem")
-
-createDropdown(sysTab, "LangLabel", {"Русский", "English"}, function(selected)
-    Config.LangLabel = selected
-    if selected == "Русский" then
-        Config.Language = "RU"
-    else
-        Config.Language = "EN"
-    end
-    refreshAllTranslations()
+local ZSSVisuals = {}
+local DiscoveredZSSTasks = {}
+local ZSSDescendantConn = nil
+local isZSSScanning = false
+local lastFullZSSScanTick = 0
+clearAllZSSVisuals = function()
+for _, v in pairs(ZSSVisuals) do
+pcall(function()
+if v.HL then v.HL:Destroy() end
+if v.BB then v.BB:Destroy() end
 end)
-
-createDropdown(sysTab, "ActiveGameModeLabel", {"None", "Doors", "BloxStrike", "Murder Mystery 2", "Driving Empire", "Steal or Die", "Emergency Hamburg", "Zach's Service Station"}, function(selected)
-    Config.ActiveGameModeLabel = selected
-    setGameMode(selected)
-end)
-
-createFeatureCard(sysTab, "AntiCheatBypass", {
-    callback = function(state)
-        if state then
-            sanitizeAntiCheatConnections()
-            grantClientPhysicsAuthority()
-        end
-    end,
-    sub = {
-        { type = "toggle", key = "ACStealthLegitMode" }
-    }
+end
+table.clear(ZSSVisuals)
+end
+disconnectZSSListener = function()
+if ZSSDescendantConn then
+pcall(function() ZSSDescendantConn:Disconnect() end)
+ZSSDescendantConn = nil
+end
+end
+local function classifyZSSTaskNode(inst)
+if not inst or not inst.Parent then return end
+if isLocalCharPart(inst) then return end
+local prompt = inst:IsA("ProximityPrompt") and inst or nil
+local clickDet = inst:IsA("ClickDetector") and inst or nil
+if not prompt and not clickDet then return end
+local entity = inst.Parent
+if not entity or entity == Svc.Workspace then return end
+if entity:IsA("BasePart") and entity.Parent and entity.Parent:IsA("Model") and entity.Parent ~= Svc.Workspace then
+local _, sz = entity.Parent:GetBoundingBox()
+if sz.Magnitude <= 26 then
+entity = entity.Parent
+end
+end
+if DiscoveredZSSTasks[entity] then return end
+local cur = entity.Parent
+while cur and cur ~= Svc.Workspace do
+if cur:FindFirstChildOfClass("Humanoid") or cur:IsA("Backpack") then
+return
+end
+cur = cur.Parent
+end
+local nl = entity.Name:lower()
+local pl = entity.Parent and entity.Parent.Name:lower() or ""
+local act = prompt and (prompt.ActionText .. " " .. prompt.ObjectText):lower() or ""
+local full = nl .. " " .. pl .. " " .. act
+if full:find("sit") or full:find("chair") or full:find("bench") or full:find("wardrobe")
+or full:find("uniform") or full:find("accessory") or full:find("clothes") or full:find("retire") then
+return
+end
+local category = nil
+local tagLabel = nil
+local col = nil
+if full:find("repair") or full:find("fix") or full:find("broken") or full:find("transformer") or full:find("wrench") then
+category = "Repair"
+tagLabel = "🔧 РЕМОНТ"
+col = Color3.fromRGB(249, 115, 22)
+elseif full:find("fuel") or full:find("nozzle") or full:find("pump") or full:find("gas") or full:find("tank") or full:find("windshield") then
+category = "Refuel"
+tagLabel = "⛽ ЗАПРАВКА / СТЕКЛО"
+col = Color3.fromRGB(239, 68, 68)
+elseif full:find("stain") or full:find("dirt") or full:find("spill") or full:find("mop") or full:find("trash")
+or full:find("litter") or full:find("garbage") or full:find("clean") or full:find("wipe") or full:find("window") or full:find("wash") then
+category = "Janitor"
+tagLabel = "🧹 УБОРКА / МУСОР"
+col = Color3.fromRGB(56, 189, 248)
+elseif full:find("scan") or full:find("checkout") or full:find("register") or full:find("cashier")
+or full:find("stock") or full:find("restock") or full:find("shelf") or full:find("shelves") or full:find("box") or full:find("crate") then
+category = "CashierStock"
+tagLabel = "🛒 КАССА / ПОЛКА"
+col = Color3.fromRGB(74, 222, 128)
+end
+if not category then return end
+local part = getTargetPart(entity)
+if not part or not part.Parent then return end
+DiscoveredZSSTasks[entity] = {
+entity = entity,
+part = part,
+prompt = prompt,
+clickDet = clickDet,
+category = category,
+label = tagLabel,
+color = col
+}
+end
+local function scanZSSStationAsync(notifyUser)
+if isZSSScanning then return end
+isZSSScanning = true
+lastFullZSSScanTick = tick()
+task.spawn(function()
+table.clear(DiscoveredZSSTasks)
+local descendants = Svc.Workspace:GetDescendants()
+for i = 1, #descendants do
+if not running or Config.ActiveGameMode ~= "ZachsServiceStation" then
+isZSSScanning = false
+return
+end
+local d = descendants[i]
+if d:IsA("ProximityPrompt") or d:IsA("ClickDetector") then
+classifyZSSTaskNode(d)
+end
+if i % 900 == 0 then
+task.wait()
+end
+end
+isZSSScanning = false
+if notifyUser then
+local cnt = 0
+for ent, _ in pairs(DiscoveredZSSTasks) do
+if ent.Parent then cnt = cnt + 1 end
+end
+game:GetService("StarterGui"):SetCore("SendNotification", {
+Title = "Zach's Service Station",
+Text = string.format("Найдено рабочих точек: %d", cnt),
+Duration = 3
 })
-
+end
+end)
+end
+local function isZSSTaskActive(info)
+if not info or not info.entity or not info.entity.Parent or not info.part or not info.part.Parent then
+return false
+end
+if info.prompt then
+if not info.prompt.Parent or not info.prompt.Enabled then
+return false
+end
+end
+return true
+end
+local function isCategoryAllowedForWork(cat)
+if cat == "Refuel" then return Config.ZSSAutoRefuel end
+if cat == "Janitor" then return Config.ZSSAutoJanitor end
+if cat == "CashierStock" then return Config.ZSSAutoCashierStock end
+if cat == "Repair" then return Config.ZSSAutoRepair end
+return false
+end
+local function findNearestZSSTargetPart(filterKeyword)
+local myChar = getCharacter(LocalPlayer)
+local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+local bestPart = nil
+local bestDist = math.huge
+for _, info in pairs(DiscoveredZSSTasks) do
+if info.part and info.part.Parent then
+local nl = (info.entity.Name .. " " .. info.category):lower()
+if nl:find(filterKeyword) then
+local d = myRoot and (info.part.Position - myRoot.Position).Magnitude or 0
+if d < bestDist then
+bestDist = d
+bestPart = info.part
+end
+end
+end
+end
+return bestPart
+end
+table.insert(threads, task.spawn(function()
+local lastWalkGoalTick = 0
+while running do
+task.wait(0.22)
+if Config.ActiveGameMode == "ZachsServiceStation" then
+pcall(function()
+if (tick() - lastFullZSSScanTick) > 12 and not isZSSScanning then
+scanZSSStationAsync(false)
+end
+local myChar = getCharacter(LocalPlayer)
+local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+local myHum = myChar and myChar:FindFirstChildOfClass("Humanoid")
+for entity, vis in pairs(ZSSVisuals) do
+local info = DiscoveredZSSTasks[entity]
+if not Config.ZSSTaskESP or not isZSSTaskActive(info) then
+pcall(function()
+if vis.HL then vis.HL:Destroy() end
+if vis.BB then vis.BB:Destroy() end
+end)
+ZSSVisuals[entity] = nil
+end
+end
+local counts = { Refuel = 0, Janitor = 0, CashierStock = 0, Repair = 0 }
+local nearestWorkInfo = nil
+local nearestWorkDist = math.huge
+local workRadius = Config.ZSSWorkRadius or 22
+local activeHLCount = 0
+for _, v in pairs(ZSSVisuals) do
+if v.HL then activeHLCount = activeHLCount + 1 end
+end
+for entity, info in pairs(DiscoveredZSSTasks) do
+if isZSSTaskActive(info) then
+counts[info.category] = (counts[info.category] or 0) + 1
+local dist = myRoot and (info.part.Position - myRoot.Position).Magnitude or math.huge
+if Config.ZSSTaskESP then
+local vis = ZSSVisuals[entity]
+if not vis then
+local hl = nil
+if activeHLCount < 22 then
+hl = Instance.new("Highlight")
+hl.Name = "ZSS_Task_HL"
+hl.Adornee = entity
+hl.FillColor = info.color
+hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+hl.FillTransparency = 0.4
+hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+hl.Parent = EspContainer
+activeHLCount = activeHLCount + 1
+end
+local bb = Instance.new("BillboardGui")
+bb.Name = "ZSS_Task_Tag"
+bb.Adornee = info.part
+bb.Size = UDim2.new(0, 175, 0, 32)
+bb.StudsOffset = Vector3.new(0, 2.2, 0)
+bb.AlwaysOnTop = true
+bb.MaxDistance = 1200
+bb.Parent = EspContainer
+local lbl = Instance.new("TextLabel", bb)
+lbl.Size = UDim2.new(1, 0, 1, 0)
+lbl.BackgroundTransparency = 1
+lbl.TextColor3 = info.color
+lbl.Font = Enum.Font.GothamBold
+lbl.TextSize = 10
+lbl.TextStrokeTransparency = 0.12
+lbl.TextStrokeColor3 = Color3.fromRGB(10, 10, 14)
+vis = { HL = hl, BB = bb, Label = lbl, lastDist = -1 }
+ZSSVisuals[entity] = vis
+end
+local dInt = math.floor(dist)
+if vis.lastDist ~= dInt then
+vis.lastDist = dInt
+vis.Label.Text = string.format("%s [%dm]", info.label, dInt)
+end
+end
+if Config.ZSSAutoWork and myRoot and isCategoryAllowedForWork(info.category) then
+if dist <= workRadius then
+if info.prompt and info.prompt.Enabled then
+triggerPrompt(info.prompt)
+elseif info.clickDet and fireclickdetector then
+pcall(function() fireclickdetector(info.clickDet) end)
+end
+end
+if dist < nearestWorkDist and dist < 260 then
+nearestWorkDist = dist
+nearestWorkInfo = info
+end
+end
+end
+end
+if Config.ZSSAutoWork and Config.ZSSAutoWalkFarm and myRoot and myHum and nearestWorkInfo then
+if nearestWorkDist > (workRadius * 0.7) and (tick() - lastWalkGoalTick) > 0.65 then
+lastWalkGoalTick = tick()
+myHum:MoveTo(nearestWorkInfo.part.Position)
+end
+end
+if Config.ZSSStatusHUD then
+local totalActive = counts.Refuel + counts.Janitor + counts.CashierStock + counts.Repair
+local workState = Config.ZSSAutoWork
+and (Config.ZSSAutoWalkFarm and "<font color='#4ADE80'><b>AFK АВТО-ФАРМ</b></font>" or "<font color='#38BDF8'><b>АВТО-РАБОТА РЯДОМ</b></font>")
+or "<font color='#9CA3AF'>Ручной режим</font>"
+showModeHUD(
+"ZACH'S SERVICE STATION • РАДАР",
+string.format(
+"Режим: %s | Активных задач: <b>%d</b>\n⛽ Заправка / Стёкла: <font color='#F87171'><b>%d</b></font>\n🧹 Уборка / Мусор: <font color='#38BDF8'><b>%d</b></font>\n🛒 Касса / Полки: <font color='#4ADE80'><b>%d</b></font>\n🔧 Ремонт оборудования: <font color='#FBBF24'><b>%d</b></font>",
+workState, totalActive, counts.Refuel, counts.Janitor, counts.CashierStock, counts.Repair
+)
+)
+end
+end)
+end
+end
+end))
+buildZachsServiceStationMode = function(parent)
+createButton(parent, "ZSSScanBtn", function()
+scanZSSStationAsync(true)
+end)
+createFeatureCard(parent, "ZSSTaskESP", {
+callback = function(state)
+if not state then clearAllZSSVisuals() end
+end,
+sub = {
+{ type = "toggle", key = "ZSSStatusHUD", callback = function(state) if not state then modeHUD.Visible = false end end }
+}
+})
+createFeatureCard(parent, "ZSSAutoWork", {
+sub = {
+{ type = "number", key = "ZSSWorkRadius", min = 6, max = 60 },
+{ type = "toggle", key = "ZSSAutoRefuel" },
+{ type = "toggle", key = "ZSSAutoJanitor" },
+{ type = "toggle", key = "ZSSAutoCashierStock" },
+{ type = "toggle", key = "ZSSAutoRepair" },
+{ type = "toggle", key = "ZSSAutoWalkFarm" }
+}
+})
+createButton(parent, "ZSSTpPumpBtn", function()
+local p = findNearestZSSTargetPart("refuel") or findNearestZSSTargetPart("pump")
+if p then secureMove(p.Position + Vector3.new(0, 3, 4)) end
+end)
+createButton(parent, "ZSSTpRegisterBtn", function()
+local p = findNearestZSSTargetPart("cashier") or findNearestZSSTargetPart("register") or findNearestZSSTargetPart("scan")
+if p then secureMove(p.Position + Vector3.new(0, 3, 3)) end
+end)
+createButton(parent, "ZSSTpGarageBtn", function()
+local p = findNearestZSSTargetPart("repair") or findNearestZSSTargetPart("wash")
+if p then secureMove(p.Position + Vector3.new(0, 3, 4)) end
+end)
+scanZSSStationAsync(true)
+ZSSDescendantConn = Svc.Workspace.DescendantAdded:Connect(function(desc)
+if running and Config.ActiveGameMode == "ZachsServiceStation" then
+if desc:IsA("ProximityPrompt") or desc:IsA("ClickDetector") then
+task.defer(function()
+classifyZSSTaskNode(desc)
+end)
+end
+end
+end)
+end
+end
+local function clearDynamicTab()
+if currentDynamicTabFrame then
+currentDynamicTabFrame:Destroy()
+currentDynamicTabFrame = nil
+end
+local dynamicBtn = categoryScroll:FindFirstChild("TabBtn_Dynamic")
+if dynamicBtn then
+for i, btn in ipairs(tabButtons) do
+if btn == dynamicBtn then
+table.remove(tabButtons, i)
+break
+end
+end
+dynamicBtn:Destroy()
+end
+local filteredUI = {}
+for _, item in ipairs(UI_Elements) do
+if item.instance and item.instance.Parent then
+table.insert(filteredUI, item)
+end
+end
+UI_Elements = filteredUI
+updateTabPositions()
+if activeTab == "Dynamic" then
+activateTabByName("Movement")
+end
+end
+local function setGameMode(modeName)
+clearDynamicTab()
+disconnectStealListener()
+clearAllStealVisuals()
+disconnectEHListener()
+clearAllEHVisuals()
+disconnectDoorsListener()
+clearAllDoorsVisuals()
+clearAllBSVisuals()
+clearAllMM2Visuals()
+disconnectZSSListener()
+clearAllZSSVisuals()
+disconnectDEListener()
+clearAllDEVisuals()
+table.clear(DECachedCheckpoints)
+Config.DERecordActive = false
+DEActiveRunToken = DEActiveRunToken + 1
+setVehicleFlightNoClip(nil, false)
+modeHUD.Visible = false
+lastHUDTitle, lastHUDBody = "", ""
+if modeName == "None" or modeName == "Отсутствует" then
+Config.ActiveGameMode = "None"
+return
+end
+currentDynamicTabFrame = createTab("Dynamic", "TabDynamic")
+if modeName == "Driving Empire" then
+Config.ActiveGameMode = "DrivingEmpire"
+buildDrivingEmpireMode(currentDynamicTabFrame)
+elseif modeName == "Steal or Die" then
+Config.ActiveGameMode = "StealOrDie"
+buildStealOrDieMode(currentDynamicTabFrame)
+lastFullStealScanTick = tick()
+scanStealOrDieMapAsync(true, syncStealVisuals)
+StealDescendantConn = Svc.Workspace.DescendantAdded:Connect(function(desc)
+if running and Config.ActiveGameMode == "StealOrDie" then
+task.defer(function()
+classifySingleStealNode(desc)
+end)
+end
+end)
+elseif modeName == "Emergency Hamburg" then
+Config.ActiveGameMode = "EmergencyHamburg"
+buildEmergencyHamburgMode(currentDynamicTabFrame)
+elseif modeName == "Doors" then
+Config.ActiveGameMode = "Doors"
+buildDoorsMode(currentDynamicTabFrame)
+elseif modeName == "BloxStrike" then
+Config.ActiveGameMode = "BloxStrike"
+buildBloxStrikeMode(currentDynamicTabFrame)
+elseif modeName == "Murder Mystery 2" then
+Config.ActiveGameMode = "MurderMystery2"
+buildMM2Mode(currentDynamicTabFrame)
+elseif modeName == "Zach's Service Station" then
+Config.ActiveGameMode = "ZachsServiceStation"
+buildZachsServiceStationMode(currentDynamicTabFrame)
+end
+refreshAllTranslations()
+activateTabByName("Dynamic")
+end
+do
+local funTab = createTab("Fun", "TabUtilities")
+createToggle(funTab, "InstantInteract", function(state)
+if state then
+task.spawn(function()
+for i, prompt in ipairs(Svc.Workspace:GetDescendants()) do
+if prompt:IsA("ProximityPrompt") and prompt.HoldDuration > 0 then
+prompt.HoldDuration = 0
+end
+if i % 500 == 0 then task.wait() end
+end
+end)
+end
+end)
+createFeatureCard(funTab, "SpinBot", {
+sub = {
+{ type = "number", key = "SpinSpeed", min = 1, max = 100000 }
+}
+})
+createFeatureCard(funTab, "LowGravity", {
+sub = {
+{ type = "number", key = "GravityValue", min = 0, max = 100000 }
+}
+})
+createToggle(funTab, "ChatSpam")
+createToggle(funTab, "JesusWalk")
+createToggle(funTab, "SitSpam")
+createToggle(funTab, "RagdollSelf")
+local deletedPartsCache = {}
+createFeatureCard(funTab, "ClickDeleteTool")
+createButton(funTab, "RestoreDeletedBtn", function()
+for _, rec in ipairs(deletedPartsCache) do
+if rec.part then
+pcall(function()
+rec.part.Parent = rec.parent
+end)
+end
+end
+table.clear(deletedPartsCache)
+end)
+createFeatureCard(funTab, "AntiFlingOn")
+createButton(funTab, "ServerHopNewBtn", function()
+HopToRandomServer()
+end)
+table.insert(connections, Svc.UserInputService.InputBegan:Connect(function(input, gpe)
+if not gpe and Config.ClickDeleteTool and input.UserInputType == Enum.UserInputType.MouseButton1 then
+if Svc.UserInputService:IsKeyDown(Enum.KeyCode.LeftAlt) then
+local mouse = LocalPlayer:GetMouse()
+local targ = mouse and mouse.Target
+if targ and targ:IsA("BasePart") and not isLocalCharPart(targ) then
+table.insert(deletedPartsCache, { part = targ, parent = targ.Parent })
+targ.Parent = nil
+end
+end
+end
+end))
+table.insert(connections, Svc.RunService.Stepped:Connect(function()
+if not running or not Config.AntiFlingOn then return end
+for _, p in ipairs(Svc.Players:GetPlayers()) do
+if p ~= LocalPlayer then
+local c = getCharacter(p)
+if c then
+for _, part in ipairs(c:GetChildren()) do
+if part:IsA("BasePart") and part.CanCollide then
+part.CanCollide = false
+end
+end
+end
+end
+end
+end))
+createButton(funTab, "GetTpTool", function()
+pcall(function()
+local tool = Instance.new("Tool")
+tool.RequiresHandle = false
+tool.Name = "VectorWarp"
+tool.Activated:Connect(function()
+local mouse = LocalPlayer:GetMouse()
+local root = getCharacter(LocalPlayer) and getCharacter(LocalPlayer):FindFirstChild("HumanoidRootPart")
+if root and mouse and mouse.Hit then
+root.CFrame = CFrame.new(mouse.Hit.Position + Vector3.new(0, 3, 0))
+end
+end)
+tool.Parent = LocalPlayer.Backpack
+end)
+end)
+table.insert(connections, Svc.ProximityPromptService.PromptButtonHoldBegan:Connect(function(prompt)
+if running and Config.InstantInteract and prompt and prompt.Parent then
+prompt.HoldDuration = 0
+triggerPrompt(prompt)
+end
+end))
+table.insert(connections, Svc.RunService.Heartbeat:Connect(function()
+if not running then return end
+if not Config.SpinBot and not Config.LowGravity and not Config.JesusWalk and not Config.SitSpam and not Config.RagdollSelf then
+return
+end
+pcall(function()
+local char = getCharacter(LocalPlayer)
+local root = char and char:FindFirstChild("HumanoidRootPart")
+local hum = char and char:FindFirstChildOfClass("Humanoid")
+if Config.SpinBot and root then
+root.CFrame = root.CFrame * CFrame.Angles(0, math.rad(Config.SpinSpeed), 0)
+end
+if Config.LowGravity then
+workspace.Gravity = Config.GravityValue
+elseif workspace.Gravity ~= 196.2 then
+workspace.Gravity = 196.2
+end
+if Config.JesusWalk and root then
+if root.Position.Y < 3 then
+root.AssemblyLinearVelocity = Vector3.new(root.AssemblyLinearVelocity.X, 0, root.AssemblyLinearVelocity.Z)
+root.CFrame = CFrame.new(root.Position.X, 3, root.Position.Z)
+end
+end
+if Config.SitSpam and hum then hum.Sit = not hum.Sit end
+if Config.RagdollSelf and hum then hum:ChangeState(Enum.HumanoidStateType.Physics) end
+end)
+end))
+table.insert(threads, task.spawn(function()
+while running do
+task.wait(4)
+if Config.ChatSpam then
+pcall(function()
+local events = game:GetService("ReplicatedStorage"):FindFirstChild("DefaultChatSystemChatEvents")
+if events then
+events.SayMessageRequest:FireServer(Config.SpamText, "All")
+else
+game:GetService("TextChatService").TextChannels.RBXGeneral:SendAsync(Config.SpamText)
+end
+end)
+end
+end
+end))
+end
+local sysTab = createTab("System", "TabSystem")
+createDropdown(sysTab, "LangLabel", {"Русский", "English"}, function(selected)
+Config.LangLabel = selected
+if selected == "Русский" then
+Config.Language = "RU"
+else
+Config.Language = "EN"
+end
+refreshAllTranslations()
+end)
+createDropdown(sysTab, "ActiveGameModeLabel", {"None", "Doors", "BloxStrike", "Murder Mystery 2", "Driving Empire", "Steal or Die", "Emergency Hamburg", "Zach's Service Station"}, function(selected)
+Config.ActiveGameModeLabel = selected
+setGameMode(selected)
+end)
+createFeatureCard(sysTab, "AntiCheatBypass", {
+callback = function(state)
+if state then
+sanitizeAntiCheatConnections()
+grantClientPhysicsAuthority()
+end
+end,
+sub = {
+{ type = "toggle", key = "ACStealthLegitMode" }
+}
+})
 do
 local acStatusFrame = Instance.new("Frame", getNextBentoColumn(sysTab))
 acStatusFrame.Size = UDim2.new(1, 0, 0, 36)
 acStatusFrame.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
 Instance.new("UICorner", acStatusFrame).CornerRadius = UDim.new(0, 8)
 Instance.new("UIStroke", acStatusFrame).Color = Color3.fromRGB(36, 42, 54)
-
 local acStatusLabel = Instance.new("TextLabel", acStatusFrame)
 acStatusLabel.Size = UDim2.new(0.92, 0, 1, 0)
 acStatusLabel.Position = UDim2.new(0.04, 0, 0, 0)
@@ -9581,156 +8528,140 @@ acStatusLabel.Font = Enum.Font.Code
 acStatusLabel.TextSize = 8.5
 acStatusLabel.TextXAlignment = Enum.TextXAlignment.Left
 acStatusLabel.TextTruncate = Enum.TextTruncate.AtEnd
-
 end
 local function updateACStatusLabel()
-    if Config.AntiCheatBypass then
-        acStatusLabel.Text = "🛡 " .. langStr("ACShieldStatusLabel") .. tostring(ACBlockedCount)
-        acStatusLabel.TextColor3 = Color3.fromRGB(74, 222, 128)
-        if accShieldBadge then accShieldBadge.Text = "AC Shield: v750 OK" end
-    else
-        acStatusLabel.Text = "⚠ " .. langStr("ACShieldOffLabel")
-        acStatusLabel.TextColor3 = Color3.fromRGB(248, 113, 113)
-        if accShieldBadge then accShieldBadge.Text = "AC Shield: OFF" end
-    end
+if Config.AntiCheatBypass then
+acStatusLabel.Text = "🛡 " .. langStr("ACShieldStatusLabel") .. tostring(ACBlockedCount)
+acStatusLabel.TextColor3 = Color3.fromRGB(74, 222, 128)
+if accShieldBadge then accShieldBadge.Text = "AC Shield: v750 OK" end
+else
+acStatusLabel.Text = "⚠ " .. langStr("ACShieldOffLabel")
+acStatusLabel.TextColor3 = Color3.fromRGB(248, 113, 113)
+if accShieldBadge then accShieldBadge.Text = "AC Shield: OFF" end
+end
 end
 updateACStatusLabel()
 table.insert(UI_Elements, {instance = acStatusLabel, key = "ACShieldStatusLabel", updateFunc = updateACStatusLabel})
-
 table.insert(threads, task.spawn(function()
-    local lastShownCount = -1
-    while running do
-        task.wait(1.0)
-        if lastShownCount ~= ACBlockedCount then
-            lastShownCount = ACBlockedCount
-            updateACStatusLabel()
-        end
-    end
+local lastShownCount = -1
+while running do
+task.wait(1.0)
+if lastShownCount ~= ACBlockedCount then
+lastShownCount = ACBlockedCount
+updateACStatusLabel()
+end
+end
 end))
-
 createButton(sysTab, "ACReapplyBtn", function()
-    sanitizeAntiCheatConnections()
-    grantClientPhysicsAuthority()
-    updateACStatusLabel()
-    game:GetService("StarterGui"):SetCore("SendNotification", {
-        Title = "KRESTIK HUB",
-        Text = "Roblox Anti-Cheat Shield обновлён!",
-        Duration = 2.5
-    })
-end)
-
-createFeatureCard(sysTab, "StaffDetectorOn", {
-    sub = {
-        { type = "toggle", key = "StaffAutoLeave" }
-    }
+sanitizeAntiCheatConnections()
+grantClientPhysicsAuthority()
+updateACStatusLabel()
+game:GetService("StarterGui"):SetCore("SendNotification", {
+Title = "KRESTIK HUB",
+Text = "Roblox Anti-Cheat Shield обновлён!",
+Duration = 2.5
 })
-
+end)
+createFeatureCard(sysTab, "StaffDetectorOn", {
+sub = {
+{ type = "toggle", key = "StaffAutoLeave" }
+}
+})
 createToggle(sysTab, "AntiAFK")
 createFeatureCard(sysTab, "ActiveArrayListOn")
-
 do
-    local arrayHUD = Instance.new("Frame", gui)
-    arrayHUD.Name = "KrestikArrayList"
-    arrayHUD.Size = UDim2.new(0, 210, 0, 240)
-    arrayHUD.Position = UDim2.new(1, -220, 0, 12)
-    arrayHUD.BackgroundTransparency = 1
-    arrayHUD.Visible = false
-    arrayHUD.ZIndex = 44
-
-    local arrText = Instance.new("TextLabel", arrayHUD)
-    arrText.Size = UDim2.new(1, 0, 1, 0)
-    arrText.BackgroundTransparency = 1
-    arrText.Font = Enum.Font.Code
-    arrText.TextSize = 10
-    arrText.TextColor3 = Color3.fromRGB(56, 189, 248)
-    arrText.TextXAlignment = Enum.TextXAlignment.Right
-    arrText.TextYAlignment = Enum.TextYAlignment.Top
-    arrText.TextStrokeTransparency = 0.2
-    arrText.RichText = true
-
-    local trackedKeys = {
-        "SpeedOn", "FlyOn", "NoClipOn", "JumpOn", "AirWalkOn", "BHopOn", "DesyncOn",
-        "WallClimbOn", "AntiVoidOn", "SwimInAirOn", "NoSlowdownOn", "AimbotOn",
-        "SilentAimOn", "Triggerbot", "HitboxOn", "AutoParryOn", "RapidFireOn",
-        "NoRecoilOn", "ReachOn", "VehicleSpeedOn", "VehicleFlyOn", "ESPOn",
-        "FreeCamOn", "WorldVisualsOn", "Fullbright", "TweenTP", "ClickTP",
-        "OrbitPlayerOn", "AutoCollectOrbs", "AntiFlingOn"
-    }
-
-    table.insert(threads, task.spawn(function()
-        while running do
-            task.wait(0.35)
-            arrayHUD.Visible = Config.ActiveArrayListOn
-            if Config.ActiveArrayListOn then
-                local activeLines = { "<font color='#FFFFFF'><b>KRESTIK HUB</b></font>" }
-                for _, k in ipairs(trackedKeys) do
-                    if Config[k] == true then
-                        activeLines[#activeLines + 1] = "• " .. langStr(k)
-                    end
-                end
-                arrText.Text = table.concat(activeLines, "\n")
-            end
-        end
-    end))
+local arrayHUD = Instance.new("Frame", gui)
+arrayHUD.Name = "KrestikArrayList"
+arrayHUD.Size = UDim2.new(0, 210, 0, 240)
+arrayHUD.Position = UDim2.new(1, -220, 0, 12)
+arrayHUD.BackgroundTransparency = 1
+arrayHUD.Visible = false
+arrayHUD.ZIndex = 44
+local arrText = Instance.new("TextLabel", arrayHUD)
+arrText.Size = UDim2.new(1, 0, 1, 0)
+arrText.BackgroundTransparency = 1
+arrText.Font = Enum.Font.Code
+arrText.TextSize = 10
+arrText.TextColor3 = Color3.fromRGB(56, 189, 248)
+arrText.TextXAlignment = Enum.TextXAlignment.Right
+arrText.TextYAlignment = Enum.TextYAlignment.Top
+arrText.TextStrokeTransparency = 0.2
+arrText.RichText = true
+local trackedKeys = {
+"SpeedOn", "FlyOn", "NoClipOn", "JumpOn", "AirWalkOn", "BHopOn", "DesyncOn",
+"WallClimbOn", "AntiVoidOn", "SwimInAirOn", "NoSlowdownOn", "AimbotOn",
+"SilentAimOn", "Triggerbot", "HitboxOn", "AutoParryOn", "RapidFireOn",
+"NoRecoilOn", "ReachOn", "VehicleSpeedOn", "VehicleFlyOn", "ESPOn",
+"FreeCamOn", "WorldVisualsOn", "Fullbright", "TweenTP", "ClickTP",
+"OrbitPlayerOn", "AutoCollectOrbs", "AntiFlingOn"
+}
+table.insert(threads, task.spawn(function()
+while running do
+task.wait(0.35)
+arrayHUD.Visible = Config.ActiveArrayListOn
+if Config.ActiveArrayListOn then
+local activeLines = { "<font color='#FFFFFF'><b>KRESTIK HUB</b></font>" }
+for _, k in ipairs(trackedKeys) do
+if Config[k] == true then
+activeLines[#activeLines + 1] = "• " .. langStr(k)
 end
-
+end
+arrText.Text = table.concat(activeLines, "\n")
+end
+end
+end))
+end
 do
-    local checkedStaffUsers = {}
-    local function checkPlayerIsStaff(player)
-        if not running or not Config.StaffDetectorOn or not player or player == LocalPlayer then return end
-        if checkedStaffUsers[player.UserId] then return end
-        checkedStaffUsers[player.UserId] = true
-
-        task.spawn(function()
-            local isStaff = false
-            local reason = ""
-
-            if game.CreatorType == Enum.CreatorType.User and player.UserId == game.CreatorId then
-                isStaff = true
-                reason = "Создатель игры (Owner)"
-            elseif game.CreatorType == Enum.CreatorType.Group and game.CreatorId > 0 then
-                local okRank, rank = pcall(function()
-                    return player:GetRankInGroup(game.CreatorId)
-                end)
-                local okRole, role = pcall(function()
-                    return player:GetRoleInGroup(game.CreatorId)
-                end)
-                local roleLow = okRole and tostring(role):lower() or ""
-                if (okRank and type(rank) == "number" and rank >= 100)
-                    or roleLow:find("admin") or roleLow:find("mod") or roleLow:find("staff")
-                    or roleLow:find("dev") or roleLow:find("owner") or roleLow:find("creator") or roleLow:find("helper") then
-                    isStaff = true
-                    reason = string.format("%s (Rank %s)", tostring(role or "Staff"), tostring(rank or "?"))
-                end
-            end
-
-            if isStaff and running and Config.StaffDetectorOn then
-                game:GetService("StarterGui"):SetCore("SendNotification", {
-                    Title = "⚠ STAFF DETECTOR!",
-                    Text = string.format("На сервер зашёл %s (%s) — %s", player.DisplayName, player.Name, reason),
-                    Duration = 8
-                })
-                if Config.StaffAutoLeave then
-                    task.wait(0.6)
-                    LocalPlayer:Kick("[KRESTIK HUB] Обнаружен модератор/админ: " .. player.Name)
-                end
-            end
-        end)
-    end
-
-    for _, p in ipairs(Svc.Players:GetPlayers()) do
-        checkPlayerIsStaff(p)
-    end
-    table.insert(connections, Svc.Players.PlayerAdded:Connect(checkPlayerIsStaff))
+local checkedStaffUsers = {}
+local function checkPlayerIsStaff(player)
+if not running or not Config.StaffDetectorOn or not player or player == LocalPlayer then return end
+if checkedStaffUsers[player.UserId] then return end
+checkedStaffUsers[player.UserId] = true
+task.spawn(function()
+local isStaff = false
+local reason = ""
+if game.CreatorType == Enum.CreatorType.User and player.UserId == game.CreatorId then
+isStaff = true
+reason = "Создатель игры (Owner)"
+elseif game.CreatorType == Enum.CreatorType.Group and game.CreatorId > 0 then
+local okRank, rank = pcall(function()
+return player:GetRankInGroup(game.CreatorId)
+end)
+local okRole, role = pcall(function()
+return player:GetRoleInGroup(game.CreatorId)
+end)
+local roleLow = okRole and tostring(role):lower() or ""
+if (okRank and type(rank) == "number" and rank >= 100)
+or roleLow:find("admin") or roleLow:find("mod") or roleLow:find("staff")
+or roleLow:find("dev") or roleLow:find("owner") or roleLow:find("creator") or roleLow:find("helper") then
+isStaff = true
+reason = string.format("%s (Rank %s)", tostring(role or "Staff"), tostring(rank or "?"))
 end
-
+end
+if isStaff and running and Config.StaffDetectorOn then
+game:GetService("StarterGui"):SetCore("SendNotification", {
+Title = "⚠ STAFF DETECTOR!",
+Text = string.format("На сервер зашёл %s (%s) — %s", player.DisplayName, player.Name, reason),
+Duration = 8
+})
+if Config.StaffAutoLeave then
+task.wait(0.6)
+LocalPlayer:Kick("[KRESTIK HUB] Обнаружен модератор/админ: " .. player.Name)
+end
+end
+end)
+end
+for _, p in ipairs(Svc.Players:GetPlayers()) do
+checkPlayerIsStaff(p)
+end
+table.insert(connections, Svc.Players.PlayerAdded:Connect(checkPlayerIsStaff))
+end
 do
 local bindFrame = Instance.new("Frame", getNextBentoColumn(sysTab))
 bindFrame.Size = UDim2.new(1, 0, 0, 36)
 bindFrame.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
 Instance.new("UICorner", bindFrame).CornerRadius = UDim.new(0, 8)
 Instance.new("UIStroke", bindFrame).Color = Color3.fromRGB(36, 42, 54)
-
 local bindLabel = Instance.new("TextLabel", bindFrame)
 bindLabel.Size = UDim2.new(0.52, 0, 1, 0)
 bindLabel.Position = UDim2.new(0.04, 0, 0, 0)
@@ -9741,7 +8672,6 @@ bindLabel.TextXAlignment = Enum.TextXAlignment.Left
 bindLabel.TextTruncate = Enum.TextTruncate.AtEnd
 bindLabel.BackgroundTransparency = 1
 registerText(bindLabel, "MenuBind")
-
 local bindBtn = Instance.new("TextButton", bindFrame)
 bindBtn.Size = UDim2.new(0, 92, 0, 20)
 bindBtn.Position = UDim2.new(0.96, -92, 0.5, -10)
@@ -9752,251 +8682,228 @@ bindBtn.Font = Enum.Font.GothamBold
 bindBtn.TextSize = 8.5
 Instance.new("UICorner", bindBtn).CornerRadius = UDim.new(0, 5)
 Instance.new("UIStroke", bindBtn).Color = Config.BorderColor
-
 isConfiguringMenuBind = false
 bindBtn.MouseButton1Click:Connect(function()
-    playClickSound()
-    isConfiguringMenuBind = true
-    bindBtn.Text = "..."
+playClickSound()
+isConfiguringMenuBind = true
+bindBtn.Text = "..."
 end)
-
 table.insert(connections, Svc.UserInputService.InputBegan:Connect(function(input, gpe)
-    if isConfiguringMenuBind and not gpe then
-        if input.UserInputType == Enum.UserInputType.Keyboard then
-            if input.KeyCode ~= Enum.KeyCode.Unknown then
-                currentBind = input.KeyCode
-                bindBtn.Text = currentBind.Name
-                isConfiguringMenuBind = false
-            end
-        end
-    end
+if isConfiguringMenuBind and not gpe then
+if input.UserInputType == Enum.UserInputType.Keyboard then
+if input.KeyCode ~= Enum.KeyCode.Unknown then
+currentBind = input.KeyCode
+bindBtn.Text = currentBind.Name
+isConfiguringMenuBind = false
+end
+end
+end
 end))
-
 end
--- Менеджер сохранения и загрузки конфигов (KrestikHub_Config.json)
 do
-    local CONFIG_FILE = "KrestikHub_Config.json"
-    local EXCLUDED_SAVE_KEYS = {
-        DERecordActive = true,
-        FreeCamOn = true,
-        ThemeColor = true,
-        ThemeAccent = true,
-        BGColor = true,
-        PanelColor = true,
-        BorderColor = true
-    }
-
-    local function syncAllVisualControlsFromConfig()
-        Config.LangLabel = (Config.Language == "EN") and "English" or "Русский"
-
-        local internalToDisplayMode = {
-            ["None"] = "None",
-            ["Doors"] = "Doors",
-            ["BloxStrike"] = "BloxStrike",
-            ["MurderMystery2"] = "Murder Mystery 2",
-            ["DrivingEmpire"] = "Driving Empire",
-            ["StealOrDie"] = "Steal or Die",
-            ["EmergencyHamburg"] = "Emergency Hamburg",
-            ["ZachsServiceStation"] = "Zach's Service Station"
-        }
-        local targetDisplayMode = internalToDisplayMode[Config.ActiveGameMode] or Config.ActiveGameModeLabel or "None"
-        Config.ActiveGameModeLabel = targetDisplayMode
-
-        if bindBtn and bindBtn.Parent then
-            bindBtn.Text = currentBind.Name
-        end
-
-        for k, v in pairs(Config) do
-            if type(v) == "boolean" then
-                local card = tabsContainer:FindFirstChild(k, true)
-                local sw = card and card:FindFirstChild("Switch", true)
-                local dot = sw and sw:FindFirstChild("Dot")
-                local sDot = card and card:FindFirstChild("StatusDot", true)
-                if sw and dot then
-                    sw.BackgroundColor3 = v and Config.ThemeColor or Color3.fromRGB(38, 42, 52)
-                    dot.Position = v and UDim2.new(1, -11, 0.5, -4) or UDim2.new(0, 3, 0.5, -4)
-                end
-                if sDot then
-                    sDot.BackgroundColor3 = v and Config.ThemeColor or Color3.fromRGB(63, 68, 82)
-                end
-            end
-        end
-
-        refreshAllTranslations()
-    end
-
-    local function saveHubConfigToFile()
-        if not writefile then
-            game:GetService("StarterGui"):SetCore("SendNotification", {
-                Title = "KRESTIK HUB",
-                Text = "Экзекутор не поддерживает writefile!",
-                Duration = 3
-            })
-            return
-        end
-        Config.LangLabel = (Config.Language == "EN") and "English" or "Русский"
-        local dumpCfg = {}
-        for k, v in pairs(Config) do
-            if not EXCLUDED_SAVE_KEYS[k] then
-                if type(v) == "number" or type(v) == "boolean" or type(v) == "string" then
-                    dumpCfg[k] = v
-                end
-            end
-        end
-        local payload = {
-            config = dumpCfg,
-            binds = ConfigKeyToBindName,
-            menuBind = currentBind.Name
-        }
-        pcall(function()
-            writefile(CONFIG_FILE, Svc.HttpService:JSONEncode(payload))
-        end)
-        game:GetService("StarterGui"):SetCore("SendNotification", {
-            Title = "KRESTIK HUB",
-            Text = "Конфиг, язык, режим и клавиша меню сохранены!",
-            Duration = 3
-        })
-    end
-
-    local function loadHubConfigFromFile(silent)
-        if not readfile or not isfile then return false end
-        local okRead, raw = pcall(function()
-            if isfile(CONFIG_FILE) then
-                return readfile(CONFIG_FILE)
-            end
-            return nil
-        end)
-        if not okRead or not raw or raw == "" then
-            if not silent then
-                game:GetService("StarterGui"):SetCore("SendNotification", {
-                    Title = "KRESTIK HUB",
-                    Text = "Файл конфига пока не найден!",
-                    Duration = 3
-                })
-            end
-            return false
-        end
-        local okDec, data = pcall(function()
-            return Svc.HttpService:JSONDecode(raw)
-        end)
-        if not okDec or type(data) ~= "table" then return false end
-
-        local savedModeToRestore = nil
-
-        if type(data.config) == "table" then
-            for k, v in pairs(data.config) do
-                if k == "ActiveGameMode" or k == "ActiveGameModeLabel" then
-                    savedModeToRestore = v
-                elseif Config[k] ~= nil and not EXCLUDED_SAVE_KEYS[k] then
-                    if type(v) == "number" or type(v) == "boolean" or type(v) == "string" then
-                        Config[k] = v
-                    end
-                end
-            end
-        end
-
-        if type(data.menuBind) == "string" and data.menuBind ~= "" then
-            local okMB, mbCode = pcall(function() return Enum.KeyCode[data.menuBind] end)
-            if okMB and mbCode and mbCode ~= Enum.KeyCode.Unknown then
-                currentBind = mbCode
-            end
-        end
-
-        if type(data.binds) == "table" then
-            table.clear(FeatureBinds)
-            table.clear(ConfigKeyToBindName)
-            for cfgKey, keyName in pairs(data.binds) do
-                local okCode, code = pcall(function() return Enum.KeyCode[keyName] end)
-                if okCode and code and code ~= Enum.KeyCode.Unknown then
-                    ConfigKeyToBindName[cfgKey] = keyName
-                    FeatureBinds[code] = {
-                        type = (type(Config[cfgKey]) == "boolean") and "toggle" or "button",
-                        configKey = cfgKey,
-                        callback = FeatureCallbacks[cfgKey]
-                    }
-                end
-            end
-        end
-
-        if savedModeToRestore then
-            local internalToDisplayMode = {
-                ["None"] = "None",
-                ["Doors"] = "Doors",
-                ["BloxStrike"] = "BloxStrike",
-                ["MurderMystery2"] = "Murder Mystery 2",
-                ["DrivingEmpire"] = "Driving Empire",
-                ["StealOrDie"] = "Steal or Die",
-                ["EmergencyHamburg"] = "Emergency Hamburg",
-                ["ZachsServiceStation"] = "Zach's Service Station"
-            }
-            local displayMode = internalToDisplayMode[savedModeToRestore] or savedModeToRestore
-            if displayMode ~= Config.ActiveGameModeLabel then
-                Config.ActiveGameModeLabel = displayMode
-                setGameMode(displayMode)
-                if type(data.config) == "table" then
-                    for k, v in pairs(data.config) do
-                        if k ~= "ActiveGameMode" and k ~= "ActiveGameModeLabel" and Config[k] ~= nil and not EXCLUDED_SAVE_KEYS[k] then
-                            if type(v) == "number" or type(v) == "boolean" or type(v) == "string" then
-                                Config[k] = v
-                            end
-                        end
-                    end
-                end
-            end
-        end
-
-        syncAllVisualControlsFromConfig()
-
-        if not silent then
-            game:GetService("StarterGui"):SetCore("SendNotification", {
-                Title = "KRESTIK HUB",
-                Text = "Конфиг, язык, режим и клавиша меню загружены!",
-                Duration = 3
-            })
-        end
-        return true
-    end
-
-    createButton(sysTab, "SaveConfigBtn", saveHubConfigToFile)
-    createButton(sysTab, "LoadConfigBtn", function()
-        loadHubConfigFromFile(false)
-    end)
-
-    task.defer(function()
-        loadHubConfigFromFile(true)
-    end)
+local CONFIG_FILE = "KrestikHub_Config.json"
+local EXCLUDED_SAVE_KEYS = {
+DERecordActive = true,
+FreeCamOn = true,
+ThemeColor = true,
+ThemeAccent = true,
+BGColor = true,
+PanelColor = true,
+BorderColor = true
+}
+local function syncAllVisualControlsFromConfig()
+Config.LangLabel = (Config.Language == "EN") and "English" or "Русский"
+local internalToDisplayMode = {
+["None"] = "None",
+["Doors"] = "Doors",
+["BloxStrike"] = "BloxStrike",
+["MurderMystery2"] = "Murder Mystery 2",
+["DrivingEmpire"] = "Driving Empire",
+["StealOrDie"] = "Steal or Die",
+["EmergencyHamburg"] = "Emergency Hamburg",
+["ZachsServiceStation"] = "Zach's Service Station"
+}
+local targetDisplayMode = internalToDisplayMode[Config.ActiveGameMode] or Config.ActiveGameModeLabel or "None"
+Config.ActiveGameModeLabel = targetDisplayMode
+if bindBtn and bindBtn.Parent then
+bindBtn.Text = currentBind.Name
 end
-
+for k, v in pairs(Config) do
+if type(v) == "boolean" then
+local card = tabsContainer:FindFirstChild(k, true)
+local sw = card and card:FindFirstChild("Switch", true)
+local dot = sw and sw:FindFirstChild("Dot")
+local sDot = card and card:FindFirstChild("StatusDot", true)
+if sw and dot then
+sw.BackgroundColor3 = v and Config.ThemeColor or Color3.fromRGB(38, 42, 52)
+dot.Position = v and UDim2.new(1, -11, 0.5, -4) or UDim2.new(0, 3, 0.5, -4)
+end
+if sDot then
+sDot.BackgroundColor3 = v and Config.ThemeColor or Color3.fromRGB(63, 68, 82)
+end
+end
+end
+refreshAllTranslations()
+end
+local function saveHubConfigToFile()
+if not writefile then
+game:GetService("StarterGui"):SetCore("SendNotification", {
+Title = "KRESTIK HUB",
+Text = "Экзекутор не поддерживает writefile!",
+Duration = 3
+})
+return
+end
+Config.LangLabel = (Config.Language == "EN") and "English" or "Русский"
+local dumpCfg = {}
+for k, v in pairs(Config) do
+if not EXCLUDED_SAVE_KEYS[k] then
+if type(v) == "number" or type(v) == "boolean" or type(v) == "string" then
+dumpCfg[k] = v
+end
+end
+end
+local payload = {
+config = dumpCfg,
+binds = ConfigKeyToBindName,
+menuBind = currentBind.Name
+}
+pcall(function()
+writefile(CONFIG_FILE, Svc.HttpService:JSONEncode(payload))
+end)
+game:GetService("StarterGui"):SetCore("SendNotification", {
+Title = "KRESTIK HUB",
+Text = "Конфиг, язык, режим и клавиша меню сохранены!",
+Duration = 3
+})
+end
+local function loadHubConfigFromFile(silent)
+if not readfile or not isfile then return false end
+local okRead, raw = pcall(function()
+if isfile(CONFIG_FILE) then
+return readfile(CONFIG_FILE)
+end
+return nil
+end)
+if not okRead or not raw or raw == "" then
+if not silent then
+game:GetService("StarterGui"):SetCore("SendNotification", {
+Title = "KRESTIK HUB",
+Text = "Файл конфига пока не найден!",
+Duration = 3
+})
+end
+return false
+end
+local okDec, data = pcall(function()
+return Svc.HttpService:JSONDecode(raw)
+end)
+if not okDec or type(data) ~= "table" then return false end
+local savedModeToRestore = nil
+if type(data.config) == "table" then
+for k, v in pairs(data.config) do
+if k == "ActiveGameMode" or k == "ActiveGameModeLabel" then
+savedModeToRestore = v
+elseif Config[k] ~= nil and not EXCLUDED_SAVE_KEYS[k] then
+if type(v) == "number" or type(v) == "boolean" or type(v) == "string" then
+Config[k] = v
+end
+end
+end
+end
+if type(data.menuBind) == "string" and data.menuBind ~= "" then
+local okMB, mbCode = pcall(function() return Enum.KeyCode[data.menuBind] end)
+if okMB and mbCode and mbCode ~= Enum.KeyCode.Unknown then
+currentBind = mbCode
+end
+end
+if type(data.binds) == "table" then
+table.clear(FeatureBinds)
+table.clear(ConfigKeyToBindName)
+for cfgKey, keyName in pairs(data.binds) do
+local okCode, code = pcall(function() return Enum.KeyCode[keyName] end)
+if okCode and code and code ~= Enum.KeyCode.Unknown then
+ConfigKeyToBindName[cfgKey] = keyName
+FeatureBinds[code] = {
+type = (type(Config[cfgKey]) == "boolean") and "toggle" or "button",
+configKey = cfgKey,
+callback = FeatureCallbacks[cfgKey]
+}
+end
+end
+end
+if savedModeToRestore then
+local internalToDisplayMode = {
+["None"] = "None",
+["Doors"] = "Doors",
+["BloxStrike"] = "BloxStrike",
+["MurderMystery2"] = "Murder Mystery 2",
+["DrivingEmpire"] = "Driving Empire",
+["StealOrDie"] = "Steal or Die",
+["EmergencyHamburg"] = "Emergency Hamburg",
+["ZachsServiceStation"] = "Zach's Service Station"
+}
+local displayMode = internalToDisplayMode[savedModeToRestore] or savedModeToRestore
+if displayMode ~= Config.ActiveGameModeLabel then
+Config.ActiveGameModeLabel = displayMode
+setGameMode(displayMode)
+if type(data.config) == "table" then
+for k, v in pairs(data.config) do
+if k ~= "ActiveGameMode" and k ~= "ActiveGameModeLabel" and Config[k] ~= nil and not EXCLUDED_SAVE_KEYS[k] then
+if type(v) == "number" or type(v) == "boolean" or type(v) == "string" then
+Config[k] = v
+end
+end
+end
+end
+end
+end
+syncAllVisualControlsFromConfig()
+if not silent then
+game:GetService("StarterGui"):SetCore("SendNotification", {
+Title = "KRESTIK HUB",
+Text = "Конфиг, язык, режим и клавиша меню загружены!",
+Duration = 3
+})
+end
+return true
+end
+createButton(sysTab, "SaveConfigBtn", saveHubConfigToFile)
+createButton(sysTab, "LoadConfigBtn", function()
+loadHubConfigFromFile(false)
+end)
+task.defer(function()
+loadHubConfigFromFile(true)
+end)
+end
 createButton(sysTab, "FpsBoost", function()
-    task.spawn(function()
-        pcall(function()
-            Svc.Lighting.GlobalShadows = false
-            Svc.Lighting.FogEnd = 9e9
-            settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
-        end)
-        local descendants = Svc.Workspace:GetDescendants()
-        for i = 1, #descendants do
-            local obj = descendants[i]
-            if obj:IsA("Texture") or obj:IsA("Decal") or obj:IsA("ParticleEmitter") or obj:IsA("Trail") then
-                pcall(function() obj:Destroy() end)
-            elseif obj:IsA("BasePart") then
-                obj.Material = Enum.Material.SmoothPlastic
-                obj.CastShadow = false
-            end
-            if i % 500 == 0 then task.wait() end
-        end
-        game:GetService("StarterGui"):SetCore("SendNotification", {
-            Title = "KRESTIK HUB",
-            Text = "Ultra FPS Boost применён!",
-            Duration = 3
-        })
-    end)
+task.spawn(function()
+pcall(function()
+Svc.Lighting.GlobalShadows = false
+Svc.Lighting.FogEnd = 9e9
+settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
 end)
-
+local descendants = Svc.Workspace:GetDescendants()
+for i = 1, #descendants do
+local obj = descendants[i]
+if obj:IsA("Texture") or obj:IsA("Decal") or obj:IsA("ParticleEmitter") or obj:IsA("Trail") then
+pcall(function() obj:Destroy() end)
+elseif obj:IsA("BasePart") then
+obj.Material = Enum.Material.SmoothPlastic
+obj.CastShadow = false
+end
+if i % 500 == 0 then task.wait() end
+end
+game:GetService("StarterGui"):SetCore("SendNotification", {
+Title = "KRESTIK HUB",
+Text = "Ultra FPS Boost применён!",
+Duration = 3
+})
+end)
+end)
 createButton(sysTab, "Discord", function()
-    pcall(function() setclipboard("https://discord.gg/krestikhub") end)
+pcall(function() setclipboard("https://discord.gg/krestikhub") end)
 end)
-
 local killBtn = Instance.new("TextButton", getNextBentoColumn(sysTab))
 killBtn.Size = UDim2.new(1, 0, 0, 36)
 killBtn.BackgroundColor3 = Color3.fromRGB(45, 22, 26)
@@ -10007,98 +8914,87 @@ Instance.new("UICorner", killBtn).CornerRadius = UDim.new(0, 8)
 local killStroke = Instance.new("UIStroke", killBtn)
 killStroke.Color = Color3.fromRGB(110, 32, 38)
 registerText(killBtn, "Unload")
-
 killBtn.MouseEnter:Connect(function()
-    killBtn.BackgroundColor3 = Color3.fromRGB(65, 26, 32)
+killBtn.BackgroundColor3 = Color3.fromRGB(65, 26, 32)
 end)
 killBtn.MouseLeave:Connect(function()
-    killBtn.BackgroundColor3 = Color3.fromRGB(45, 22, 26)
+killBtn.BackgroundColor3 = Color3.fromRGB(45, 22, 26)
 end)
-
 local function unloadHubCleanly()
-    running = false
-
-    disconnectStealListener()
-    for _, conn in ipairs(connections) do
-        pcall(function() conn:Disconnect() end)
-    end
-
-    pcall(function()
-        stopSpectatingPlayer()
-        restoreOriginalCollisions()
-        if destroyAirWalkPlatform then destroyAirWalkPlatform() end
-        if restoreAllExpandedHitboxes then restoreAllExpandedHitboxes() end
-        if toggleFreeCamState and Config.FreeCamOn then toggleFreeCamState(false) end
-        clearAllStealVisuals()
-        disconnectEHListener()
-        clearAllEHVisuals()
-        disconnectDoorsListener()
-        clearAllDoorsVisuals()
-        clearAllBSVisuals()
-        clearAllMM2Visuals()
-        disconnectZSSListener()
-        clearAllZSSVisuals()
-        disconnectDEListener()
-        clearAllDEVisuals()
-        DEActiveRunToken = DEActiveRunToken + 1
-        setVehicleFlightNoClip(nil, false)
-        for p, _ in pairs(PlayerESPRegistry) do
-            destroyPlayerESP(p)
-        end
-        for seat, orig in pairs(OriginalSeatStats) do
-            if seat and seat.Parent and seat:IsA("VehicleSeat") then
-                seat.MaxSpeed = orig.MaxSpeed
-                seat.Torque = orig.Torque
-            end
-        end
-        Svc.Lighting.Brightness = OriginalLighting.Brightness
-        Svc.Lighting.ClockTime = OriginalLighting.ClockTime
-        Svc.Lighting.FogEnd = OriginalLighting.FogEnd
-        Svc.Lighting.GlobalShadows = OriginalLighting.GlobalShadows
-        Svc.Lighting.Ambient = OriginalLighting.Ambient
-    end)
-
-    pcall(function()
-        EspContainer:Destroy()
-    end)
-
-    workspace.Gravity = 196.2
-    if Svc.Workspace.CurrentCamera then
-        Svc.Workspace.CurrentCamera.FieldOfView = 70
-    end
-    pcall(function() gui:Destroy() end)
+running = false
+disconnectStealListener()
+for _, conn in ipairs(connections) do
+pcall(function() conn:Disconnect() end)
 end
-
 pcall(function()
-    local env = (getgenv and getgenv()) or _G
-    if env then
-        env._KrestikHubCleanup = unloadHubCleanly
-    end
+stopSpectatingPlayer()
+restoreOriginalCollisions()
+if destroyAirWalkPlatform then destroyAirWalkPlatform() end
+if restoreAllExpandedHitboxes then restoreAllExpandedHitboxes() end
+if toggleFreeCamState and Config.FreeCamOn then toggleFreeCamState(false) end
+clearAllStealVisuals()
+disconnectEHListener()
+clearAllEHVisuals()
+disconnectDoorsListener()
+clearAllDoorsVisuals()
+clearAllBSVisuals()
+clearAllMM2Visuals()
+disconnectZSSListener()
+clearAllZSSVisuals()
+disconnectDEListener()
+clearAllDEVisuals()
+DEActiveRunToken = DEActiveRunToken + 1
+setVehicleFlightNoClip(nil, false)
+for p, _ in pairs(PlayerESPRegistry) do
+destroyPlayerESP(p)
+end
+for seat, orig in pairs(OriginalSeatStats) do
+if seat and seat.Parent and seat:IsA("VehicleSeat") then
+seat.MaxSpeed = orig.MaxSpeed
+seat.Torque = orig.Torque
+end
+end
+Svc.Lighting.Brightness = OriginalLighting.Brightness
+Svc.Lighting.ClockTime = OriginalLighting.ClockTime
+Svc.Lighting.FogEnd = OriginalLighting.FogEnd
+Svc.Lighting.GlobalShadows = OriginalLighting.GlobalShadows
+Svc.Lighting.Ambient = OriginalLighting.Ambient
 end)
-
+pcall(function()
+EspContainer:Destroy()
+end)
+workspace.Gravity = 196.2
+if Svc.Workspace.CurrentCamera then
+Svc.Workspace.CurrentCamera.FieldOfView = 70
+end
+pcall(function() gui:Destroy() end)
+end
+pcall(function()
+local env = (getgenv and getgenv()) or _G
+if env then
+env._KrestikHubCleanup = unloadHubCleanly
+end
+end)
 killBtn.MouseButton1Click:Connect(function()
-    playClickSound()
-    unloadHubCleanly()
+playClickSound()
+unloadHubCleanly()
 end)
-
 activateTabByName("Movement")
 refreshAllTranslations()
-
 table.insert(connections, LocalPlayer.Idled:Connect(function()
-    if Config.AntiAFK and running then
-        pcall(function()
-            local virtualUser = game:GetService("VirtualUser")
-            virtualUser:Button2Down(Vector2.new(0, 0), Svc.Workspace.CurrentCamera.CFrame)
-            task.wait(0.2)
-            virtualUser:Button2Up(Vector2.new(0, 0), Svc.Workspace.CurrentCamera.CFrame)
-        end)
-    end
-end))
-
+if Config.AntiAFK and running then
 pcall(function()
-    game:GetService("StarterGui"):SetCore("SendNotification", {
-        Title = "KRESTIK HUB",
-        Text = "Neverlose Bento Edition loaded.\nPress Right Shift to toggle GUI.",
-        Duration = 5
-    })
+local virtualUser = game:GetService("VirtualUser")
+virtualUser:Button2Down(Vector2.new(0, 0), Svc.Workspace.CurrentCamera.CFrame)
+task.wait(0.2)
+virtualUser:Button2Up(Vector2.new(0, 0), Svc.Workspace.CurrentCamera.CFrame)
+end)
+end
+end))
+pcall(function()
+game:GetService("StarterGui"):SetCore("SendNotification", {
+Title = "KRESTIK HUB",
+Text = "Neverlose Bento Edition loaded.\nPress Right Shift to toggle GUI.",
+Duration = 5
+})
 end)
