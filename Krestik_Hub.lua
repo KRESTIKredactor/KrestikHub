@@ -11,21 +11,21 @@ local function getSafeService(name)
 end
 
 local Svc = {
-    Svc.Players = getSafeService("Players"),
-    Svc.RunService = getSafeService("RunService"),
-    Svc.UserInputService = getSafeService("UserInputService"),
-    Svc.TweenService = getSafeService("TweenService"),
-    Svc.SoundService = getSafeService("SoundService"),
-    Svc.Workspace = getSafeService("Workspace"),
-    Svc.HttpService = getSafeService("HttpService"),
-    Svc.TeleportService = getSafeService("TeleportService"),
-    Svc.ReplicatedStorage = getSafeService("ReplicatedStorage"),
-    Svc.Lighting = getSafeService("Lighting"),
-    Svc.ProximityPromptService = getSafeService("ProximityPromptService"),
-    Svc.CollectionService = getSafeService("CollectionService"),
-    Svc.LogService = getSafeService("LogService"),
-    Svc.ScriptContext = getSafeService("ScriptContext"),
-    Svc.Stats = getSafeService("Stats")
+    Players = getSafeService("Players"),
+    RunService = getSafeService("RunService"),
+    UserInputService = getSafeService("UserInputService"),
+    TweenService = getSafeService("TweenService"),
+    SoundService = getSafeService("SoundService"),
+    Workspace = getSafeService("Workspace"),
+    HttpService = getSafeService("HttpService"),
+    TeleportService = getSafeService("TeleportService"),
+    ReplicatedStorage = getSafeService("ReplicatedStorage"),
+    Lighting = getSafeService("Lighting"),
+    ProximityPromptService = getSafeService("ProximityPromptService"),
+    CollectionService = getSafeService("CollectionService"),
+    LogService = getSafeService("LogService"),
+    ScriptContext = getSafeService("ScriptContext"),
+    Stats = getSafeService("Stats")
 }
 local LocalPlayer = Svc.Players.LocalPlayer
 
@@ -5152,8 +5152,7 @@ table.insert(threads, task.spawn(function()
                 local nameHex = item.espHex or (item.isTeam and "#86EFAC" or "#67E8F9")
                 local teamHeader = ""
                 if Config.ESPShowTeamRole and item.groupLabel and item.groupLabel ~= "" then
-                    teamHeader = string.format("<font color='%s'><b>[%s]</b></font>
-", nameHex, item.groupLabel)
+                    teamHeader = string.format("<font color='%s'><b>[%s]</b></font>\n", nameHex, item.groupLabel)
                 end
                 local newText = string.format("%s<font color='%s'>%s</font> [%dm]%s%s%s", teamHeader, nameHex, entry.player.DisplayName, math.floor(item.dist), hpText, streamTag, weaponText)
                 if entry.lastText ~= newText then
