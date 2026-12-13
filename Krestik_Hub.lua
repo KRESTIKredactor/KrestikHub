@@ -41,6 +41,7 @@ local Config = {
     LangLabel = "Русский",
     AntiAFK = true,
     AntiCheatBypass = true,
+    ACStealthLegitMode = true,
     ActiveGameMode = "None",
     ActiveGameModeLabel = "None", 
 
@@ -306,7 +307,8 @@ local Translations = {
         LangLabel = "Language",
         ActiveGameModeLabel = "Active Game Mode",
         AntiAfk = "Anti-AFK",
-        AntiCheatBypass = "Roblox Anti-Cheat Bypass (Full Shield)",
+        AntiCheatBypass = "Roblox Anti-Cheat Bypass (v750 Shield)",
+        ACStealthLegitMode = "Legit Stealth Mode (Zero Metamethod Hooks when idle)",
         ACShieldStatusLabel = "Roblox AC Shield: ACTIVE | Intercepted: ",
         ACShieldOffLabel = "Roblox AC Shield: DISABLED",
         ACReapplyBtn = "Refresh AC Bypass & Clean Hooks",
@@ -592,7 +594,8 @@ local Translations = {
         LangLabel = "Язык интерфейса",
         ActiveGameModeLabel = "Активный режим игры",
         AntiAfk = "Защита от отключения (Anti-AFK)",
-        AntiCheatBypass = "Обход анти-чита Roblox (Полная защита)",
+        AntiCheatBypass = "Обход анти-чита Roblox (Обновлён под v750)",
+        ACStealthLegitMode = "Легит-стелс режим (Не трогать метаметоды в простое)",
         ACShieldStatusLabel = "Щит Roblox AC: АКТИВЕН | Перехвачено: ",
         ACShieldOffLabel = "Щит Roblox AC: ОТКЛЮЧЕН",
         ACReapplyBtn = "Обновить обход и очистить ловушки AC",
@@ -1256,13 +1259,23 @@ local function sanitizeAntiCheatConnections()
     end
 end
 
+local function hasAggressivePhysicsFeatureEnabled()
+    return Config.SpeedOn or Config.FlyOn or Config.NoClipOn or Config.JumpOn or Config.InfJumpOn
+        or Config.VehicleSpeedOn or Config.VehicleFlyOn or Config.DERecordActive
+        or Config.SilentAimOn or Config.HitboxOn or Config.LowGravity or Config.SpinBot or Config.JesusWalk
+        or (Config.ActiveGameMode == "BloxStrike" and Config.BSSilentAim)
+end
+
 local function grantClientPhysicsAuthority()
+    if Config.ACStealthLegitMode and not hasAggressivePhysicsFeatureEnabled() then
+        return
+    end
     pcall(function()
         if setsimulationradius then
-            setsimulationradius(math.huge, math.huge)
+            setsimulationradius(1000, 1000)
         elseif sethiddenproperty then
-            sethiddenproperty(LocalPlayer, "MaximumSimulationRadius", math.huge)
-            sethiddenproperty(LocalPlayer, "SimulationRadius", math.huge)
+            sethiddenproperty(LocalPlayer, "MaximumSimulationRadius", 1000)
+            sethiddenproperty(LocalPlayer, "SimulationRadius", 1000)
         end
     end)
 end
@@ -1292,7 +1305,7 @@ pcall(function()
 
         local old_index
         old_index = hookmetamethod(game, "__index", newcclosure(function(self, key)
-            if running and (Config.AntiCheatBypass or (Config.ActiveGameMode == "EmergencyHamburg" and Config.EHACShield)) and not checkcaller() then
+            if running and (Config.AntiCheatBypass or (Config.ActiveGameMode == "EmergencyHamburg" and Config.EHACShield)) and (not Config.ACStealthLegitMode or hasAggressivePhysicsFeatureEnabled()) and not checkcaller() then
                 if self == LocalPlayer and (key == "Kick" or key == "kick") then
                     ACBlockedCount = ACBlockedCount + 1
                     return dummyKickFn
@@ -1373,7 +1386,7 @@ pcall(function()
 
         local old_newindex
         old_newindex = hookmetamethod(game, "__newindex", newcclosure(function(self, key, value)
-            if running and (Config.AntiCheatBypass or (Config.ActiveGameMode == "EmergencyHamburg" and Config.EHACShield)) and not checkcaller() then
+            if running and (Config.AntiCheatBypass or (Config.ActiveGameMode == "EmergencyHamburg" and Config.EHACShield)) and (not Config.ACStealthLegitMode or hasAggressivePhysicsFeatureEnabled()) and not checkcaller() then
                 if key == "CanCollide" and value == true then
                     if (Config.DERecordActive or Config.VehicleFlyOn) and CachedVehiclePartSet[self] then
                         return
@@ -1397,7 +1410,7 @@ pcall(function()
         local old_namecall
         old_namecall = hookmetamethod(game, "__namecall", newcclosure(function(self, ...)
             local method = getnamecallmethod()
-            if running and (Config.AntiCheatBypass or (Config.ActiveGameMode == "EmergencyHamburg" and Config.EHACShield)) and not checkcaller() then
+            if running and (Config.AntiCheatBypass or (Config.ActiveGameMode == "EmergencyHamburg" and Config.EHACShield)) and (not Config.ACStealthLegitMode or hasAggressivePhysicsFeatureEnabled()) and not checkcaller() then
                 if typeof(self) == "Instance" then
                     if self == LocalPlayer and (method == "Kick" or method == "kick") then
                         ACBlockedCount = ACBlockedCount + 1
@@ -9416,12 +9429,17 @@ createDropdown(sysTab, "ActiveGameModeLabel", {"None", "Doors", "BloxStrike", "M
     setGameMode(selected)
 end)
 
-createToggle(sysTab, "AntiCheatBypass", function(state)
-    if state then
-        sanitizeAntiCheatConnections()
-        grantClientPhysicsAuthority()
-    end
-end)
+createFeatureCard(sysTab, "AntiCheatBypass", {
+    callback = function(state)
+        if state then
+            sanitizeAntiCheatConnections()
+            grantClientPhysicsAuthority()
+        end
+    end,
+    sub = {
+        { type = "toggle", key = "ACStealthLegitMode" }
+    }
+})
 
 local acStatusFrame = Instance.new("Frame", sysTab)
 acStatusFrame.Size = UDim2.new(0.98, 0, 0, 26)
