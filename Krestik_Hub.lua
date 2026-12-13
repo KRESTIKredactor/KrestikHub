@@ -10,22 +10,24 @@ local function getSafeService(name)
     return okRaw and rawSvc or nil
 end
 
-local Players = getSafeService("Players")
-local RunService = getSafeService("RunService")
-local UserInputService = getSafeService("UserInputService")
-local TweenService = getSafeService("TweenService")
-local SoundService = getSafeService("SoundService")
-local Workspace = getSafeService("Workspace")
-local HttpService = getSafeService("HttpService")
-local TeleportService = getSafeService("TeleportService")
-local ReplicatedStorage = getSafeService("ReplicatedStorage")
-local Lighting = getSafeService("Lighting")
-local ProximityPromptService = getSafeService("ProximityPromptService")
-local CollectionService = getSafeService("CollectionService")
-local LogService = getSafeService("LogService")
-local ScriptContext = getSafeService("ScriptContext")
-local Stats = getSafeService("Stats")
-local LocalPlayer = Players.LocalPlayer
+local Svc = {
+    Svc.Players = getSafeService("Players"),
+    Svc.RunService = getSafeService("RunService"),
+    Svc.UserInputService = getSafeService("UserInputService"),
+    Svc.TweenService = getSafeService("TweenService"),
+    Svc.SoundService = getSafeService("SoundService"),
+    Svc.Workspace = getSafeService("Workspace"),
+    Svc.HttpService = getSafeService("HttpService"),
+    Svc.TeleportService = getSafeService("TeleportService"),
+    Svc.ReplicatedStorage = getSafeService("ReplicatedStorage"),
+    Svc.Lighting = getSafeService("Lighting"),
+    Svc.ProximityPromptService = getSafeService("ProximityPromptService"),
+    Svc.CollectionService = getSafeService("CollectionService"),
+    Svc.LogService = getSafeService("LogService"),
+    Svc.ScriptContext = getSafeService("ScriptContext"),
+    Svc.Stats = getSafeService("Stats")
+}
+local LocalPlayer = Svc.Players.LocalPlayer
 
 local running = true
 local connections = {}
@@ -100,6 +102,8 @@ local Config = {
 
     ESPOn = false,
     ESPTagsOn = true,
+    ESPShowTeamRole = true,
+    ESPColorMode = "Smart Role & Team",
     ESPShowHP = true,
     ESPBoxesOn = false,
     ESPTracers = false,
@@ -312,6 +316,7 @@ local Translations = {
         LangLabel = "Language",
         ActiveGameModeLabel = "Active Game Mode",
         AntiAfk = "Anti-AFK",
+        AntiAFK = "Anti-AFK",
         AntiCheatBypass = "Roblox Anti-Cheat Bypass (v750 Shield)",
         ACStealthLegitMode = "Legit Stealth Mode (Zero Metamethod Hooks when idle)",
         ACShieldStatusLabel = "Roblox AC Shield: ACTIVE | Intercepted: ",
@@ -363,6 +368,8 @@ local Translations = {
         Triggerbot = "Triggerbot",
         ESPOn = "ESP Highlight Enabled",
         ESPTagsOn = "Name & Distance Tags",
+        ESPShowTeamRole = "Show Team / Role Name",
+        ESPColorMode = "ESP Color Mode",
         ESPShowHP = "Show Health (HP) in Tags",
         ESPBoxesOn = "3D ESP Boxes",
         ESPTracers = "Tracers",
@@ -599,6 +606,7 @@ local Translations = {
         LangLabel = "Язык интерфейса",
         ActiveGameModeLabel = "Активный режим игры",
         AntiAfk = "Защита от отключения (Anti-AFK)",
+        AntiAFK = "Защита от отключения (Anti-AFK)",
         AntiCheatBypass = "Обход анти-чита Roblox (Обновлён под v750)",
         ACStealthLegitMode = "Легит-стелс режим (Не трогать метаметоды в простое)",
         ACShieldStatusLabel = "Щит Roblox AC: АКТИВЕН | Перехвачено: ",
@@ -650,6 +658,8 @@ local Translations = {
         Triggerbot = "Автоматический выстрел (Trigger)",
         ESPOn = "Подсветка игроков (Highlight)",
         ESPTagsOn = "Имена, дистанция и статус",
+        ESPShowTeamRole = "Показывать название команды / роли",
+        ESPColorMode = "Режим расцветки ESP",
         ESPShowHP = "Отображать здоровье (HP)",
         ESPBoxesOn = "3D Границы объектов (Боксы)",
         ESPTracers = "Линии до целей (Трассеры)",
@@ -921,18 +931,50 @@ local function performMouseClick(isRight)
             return
         end
     end
-    pcall(function()
-        local vim = game:GetService("VirtualInputManager")
-        local pos = UserInputService:GetMouseLocation()
-        local btn = isRight and 1 or 0
-        vim:SendMouseButtonEvent(pos.X, pos.Y, btn, true, game, 1)
-        task.wait(0.01)
-        vim:SendMouseButtonEvent(pos.X, pos.Y, btn, false, game, 1)
+    task.spawn(function()
+        pcall(function()
+            local vim = game:GetService("VirtualInputManager")
+            local pos = UserInputService:GetMouseLocation()
+            local btn = isRight and 1 or 0
+            vim:SendMouseButtonEvent(pos.X, pos.Y, btn, true, game, 1)
+            task.wait(0.01)
+            vim:SendMouseButtonEvent(pos.X, pos.Y, btn, false, game, 1)
+        end)
     end)
 end
 
 local function RejoinCurrentServer()
     TeleportService:Teleport(game.PlaceId, LocalPlayer)
+end
+
+local function HopToRandomServer()
+    local placeId = game.PlaceId
+    local url = string.format("https://games.roblox.com/v1/games/%s/servers/Public?sortOrder=Desc&excludeFullGames=true&limit=100", tostring(placeId))
+    game:GetService("StarterGui"):SetCore("SendNotification", {
+        Title = "KRESTIK HUB",
+        Text = langStr("ServerHopNewBtn") .. "...",
+        Duration = 3
+    })
+    task.spawn(function()
+        local ok, raw = pcall(function() return game:HttpGet(url) end)
+        if ok and raw then
+            local okDec, data = pcall(function() return HttpService:JSONDecode(raw) end)
+            if okDec and type(data) == "table" and type(data.data) == "table" then
+                local candidates = {}
+                for _, srv in ipairs(data.data) do
+                    if srv.id and srv.id ~= game.JobId and (tonumber(srv.playing) or 0) < (tonumber(srv.maxPlayers) or 0) then
+                        table.insert(candidates, srv.id)
+                    end
+                end
+                if #candidates > 0 then
+                    local chosen = candidates[math.random(1, #candidates)]
+                    TeleportService:TeleportToPlaceInstance(placeId, chosen, LocalPlayer)
+                    return
+                end
+            end
+        end
+        RejoinCurrentServer()
+    end)
 end
 
 local function JoinLowestPlayerServer()
@@ -1575,6 +1617,7 @@ mainFrame.BorderSizePixel = 0
 mainFrame.Active = true
 mainFrame.ClipsDescendants = true
 
+do
 local mainCorner = Instance.new("UICorner", mainFrame)
 mainCorner.CornerRadius = UDim.new(0, 10)
 
@@ -1851,6 +1894,7 @@ Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 6)
 local closeStroke = Instance.new("UIStroke", closeBtn)
 closeStroke.Color = Color3.fromRGB(36, 44, 58)
 
+end
 local OpenDropdowns = {}
 local function closeAllDropdowns(exceptContainer)
     for cont, setClosed in pairs(OpenDropdowns) do
@@ -2073,7 +2117,13 @@ local function refreshAllTranslations()
     end
 end
 
+local isConfiguringMenuBind = false
+local FeatureCallbacks = {}
+
 table.insert(connections, UserInputService.InputBegan:Connect(function(input, gpe)
+    if isConfiguringMenuBind then
+        return
+    end
     if input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode == currentBind then
         toggleMenu()
         return
@@ -2549,6 +2599,9 @@ local function createFeatureCard(parent, featureKey, opts)
     settingsBtnStroke.Color = Color3.fromRGB(45, 54, 68)
 
     local mainCallback = opts.callback
+    if mainCallback then
+        FeatureCallbacks[featureKey] = mainCallback
+    end
     if opts.isButton then
         local runBtn = Instance.new("TextButton", headerRow)
         runBtn.Size = UDim2.new(0, 56, 0, 20)
@@ -4186,13 +4239,14 @@ do
             targetLockedPlayer = nil
         end
 
-        if Config.Triggerbot then
+        if Config.Triggerbot and (tick() - (Config._lastTriggerTick or 0)) >= 0.065 then
             local mouse = LocalPlayer:GetMouse()
             local target = mouse.Target
             if target and target.Parent and target.Parent:FindFirstChildOfClass("Humanoid") then
                 local targetPlayer = Players:GetPlayerFromCharacter(target.Parent)
                 if targetPlayer and targetPlayer ~= LocalPlayer then
                     if not (Config.AimbotTeamCheck and LocalPlayer.Team ~= nil and targetPlayer.Team == LocalPlayer.Team) then
+                        Config._lastTriggerTick = tick()
                         performMouseClick(false)
                     end
                 end
@@ -4214,6 +4268,8 @@ local OriginalLighting = {
 
 createFeatureCard(espTab, "ESPOn", {
     sub = {
+        { type = "dropdown", key = "ESPColorMode", options = {"Smart Role & Team", "Team Color Only", "Ally / Enemy"} },
+        { type = "toggle", key = "ESPShowTeamRole" },
         { type = "toggle", key = "ESPStreamBypass" },
         { type = "toggle", key = "ESPChams" },
         { type = "toggle", key = "ESPTagsOn" },
@@ -4399,6 +4455,7 @@ espPlayersHUD.Visible = Config.ESPPlayersHUD
 espPlayersHUD.ZIndex = 48
 applyCyanDarkGradient(espPlayersHUD, 135, false)
 Instance.new("UICorner", espPlayersHUD).CornerRadius = UDim.new(0, 10)
+do
 local espHUDStroke = Instance.new("UIStroke", espPlayersHUD)
 espHUDStroke.Color = Color3.fromRGB(255, 255, 255)
 espHUDStroke.Thickness = 1.2
@@ -4464,6 +4521,7 @@ espHUDListLayout.SortOrder = Enum.SortOrder.LayoutOrder
 local espHUDPad = Instance.new("UIPadding", espHUDScroll)
 espHUDPad.PaddingRight = UDim.new(0, 4)
 
+end
 local ESPHudRows = {}
 for idx = 1, 50 do
     local row = Instance.new("Frame", espHUDScroll)
@@ -4492,6 +4550,211 @@ end
 
 local lastESPHudTick = 0
 local lastESPHudTitle = ""
+
+-- Умный определитель команды и роли игрока с индивидуальной расцветкой
+local SmartRolePalette = {
+    Color3.fromRGB(239, 68, 68),   -- Ярко-красный
+    Color3.fromRGB(59, 130, 246),  -- Синий
+    Color3.fromRGB(34, 197, 94),   -- Изумрудный
+    Color3.fromRGB(249, 115, 22),  -- Оранжевый
+    Color3.fromRGB(168, 85, 247),  -- Фиолетовый
+    Color3.fromRGB(236, 72, 153),  -- Розовый
+    Color3.fromRGB(250, 204, 21),  -- Золотой
+    Color3.fromRGB(20, 184, 166),  -- Бирюзовый
+    Color3.fromRGB(132, 204, 22),  -- Лаймовый
+    Color3.fromRGB(244, 63, 94),   -- Малиновый
+    Color3.fromRGB(99, 102, 241),  -- Индиго
+    Color3.fromRGB(6, 182, 212),   -- Циан
+    Color3.fromRGB(217, 70, 239),  -- Маджента
+    Color3.fromRGB(245, 158, 11),  -- Янтарный
+    Color3.fromRGB(16, 185, 129),  -- Мятный
+    Color3.fromRGB(14, 165, 233)   -- Небесный
+}
+
+local function color3ToHex(col)
+    local r = math.clamp(math.floor(col.R * 255 + 0.5), 0, 255)
+    local g = math.clamp(math.floor(col.G * 255 + 0.5), 0, 255)
+    local b = math.clamp(math.floor(col.B * 255 + 0.5), 0, 255)
+    return string.format("#%02X%02X%02X", r, g, b)
+end
+
+local function hashStringToPaletteColor(str)
+    local h = 5381
+    for i = 1, #str do
+        h = ((h * 33) + string.byte(str, i)) % 104729
+    end
+    return SmartRolePalette[(h % #SmartRolePalette) + 1]
+end
+
+local function boostTeamColorIfDull(col)
+    local h, s, v = col:ToHSV()
+    if s < 0.25 or v < 0.35 then
+        return nil
+    end
+    return Color3.fromHSV(h, math.max(s, 0.72), math.max(v, 0.88))
+end
+
+local function getKeywordRoleColor(roleNameLower)
+    if roleNameLower:find("murder") or roleNameLower:find("killer") or roleNameLower:find("impostor")
+        or roleNameLower:find("criminal") or roleNameLower:find("terror") or roleNameLower:find("bandit")
+        or roleNameLower:find("mafia") or roleNameLower:find("villain") or roleNameLower:find("traitor")
+        or roleNameLower:find("seeker") or roleNameLower:find("hunter") or roleNameLower:find("slasher")
+        or roleNameLower:find("убийц") or roleNameLower:find("маньяк") or roleNameLower:find("криминал")
+        or roleNameLower:find("бандит") or roleNameLower:find("преступ") or roleNameLower == "red" or roleNameLower:find("red team") then
+        return Color3.fromRGB(239, 68, 68)
+    elseif roleNameLower:find("sheriff") or roleNameLower:find("police") or roleNameLower:find("swat")
+        or roleNameLower:find("cop") or roleNameLower:find("guard") or roleNameLower:find("security")
+        or roleNameLower:find("detective") or roleNameLower:find("marshal") or roleNameLower:find("fbi")
+        or roleNameLower:find("counter") or roleNameLower:find("шериф") or roleNameLower:find("полиц")
+        or roleNameLower:find("спецназ") or roleNameLower:find("охран") or roleNameLower == "blue" or roleNameLower:find("blue team") then
+        return Color3.fromRGB(59, 130, 246)
+    elseif roleNameLower:find("innocent") or roleNameLower:find("civilian") or roleNameLower:find("citizen")
+        or roleNameLower:find("survivor") or roleNameLower:find("crew") or roleNameLower:find("bystander")
+        or roleNameLower:find("hider") or roleNameLower:find("peace") or roleNameLower:find("мирн")
+        or roleNameLower:find("граждан") or roleNameLower:find("выжив") or roleNameLower == "green" or roleNameLower:find("green team") then
+        return Color3.fromRGB(34, 197, 94)
+    elseif roleNameLower:find("prison") or roleNameLower:find("inmate") or roleNameLower:find("fugitive")
+        or roleNameLower:find("suspect") or roleNameLower:find("заключ") or roleNameLower == "orange" or roleNameLower:find("orange team") then
+        return Color3.fromRGB(249, 115, 22)
+    elseif roleNameLower:find("medic") or roleNameLower:find("doctor") or roleNameLower:find("ems")
+        or roleNameLower:find("paramedic") or roleNameLower:find("nurse") or roleNameLower:find("медик")
+        or roleNameLower:find("врач") or roleNameLower == "pink" then
+        return Color3.fromRGB(236, 72, 153)
+    elseif roleNameLower:find("hero") or roleNameLower:find("vip") or roleNameLower:find("boss")
+        or roleNameLower:find("leader") or roleNameLower:find("king") or roleNameLower:find("герой")
+        or roleNameLower == "yellow" or roleNameLower:find("yellow team") then
+        return Color3.fromRGB(250, 204, 21)
+    elseif roleNameLower:find("zombie") or roleNameLower:find("infected") or roleNameLower:find("monster")
+        or roleNameLower:find("mutant") or roleNameLower:find("ghost") or roleNameLower:find("alien")
+        or roleNameLower:find("зомби") or roleNameLower:find("монстр") or roleNameLower == "purple" then
+        return Color3.fromRGB(168, 85, 247)
+    end
+    return nil
+end
+
+local RoleAttrCandidates = {"Role", "role", "Team", "team", "Faction", "faction", "Class", "class", "Job", "job", "Side", "side", "Alignment", "Group"}
+
+local function detectPlayerRoleAndTeam(player, char)
+    local teamName = (player.Team and player.Team.Name ~= "") and player.Team.Name or nil
+    local roleName = nil
+
+    -- 1. Проверка атрибутов на Player и Character
+    for _, attrKey in ipairs(RoleAttrCandidates) do
+        local v = player:GetAttribute(attrKey)
+        if type(v) == "string" and v ~= "" and v ~= "None" then
+            roleName = v
+            break
+        end
+        if char then
+            local cv = char:GetAttribute(attrKey)
+            if type(cv) == "string" and cv ~= "" and cv ~= "None" then
+                roleName = cv
+                break
+            end
+        end
+    end
+
+    -- 2. Проверка StringValue / leaderstats внутри Player и Character
+    if not roleName then
+        local containers = {player, player:FindFirstChild("leaderstats"), char}
+        for _, cont in ipairs(containers) do
+            if cont then
+                for _, attrKey in ipairs(RoleAttrCandidates) do
+                    local valObj = cont:FindFirstChild(attrKey)
+                    if valObj and valObj:IsA("StringValue") and valObj.Value ~= "" and valObj.Value ~= "None" then
+                        roleName = valObj.Value
+                        break
+                    end
+                end
+                if roleName then break end
+            end
+        end
+    end
+
+    -- 3. Эвристика по предметам в руках / рюкзаке (если нет явной роли и команды, либо для уточнения)
+    local inferredToolRole = nil
+    local hasKnife, hasGun, hasCuffs, hasKeycard, hasMedkit = false, false, false, false, false
+    local function scanTools(container)
+        if not container then return end
+        for _, item in ipairs(container:GetChildren()) do
+            if item:IsA("Tool") then
+                local nl = item.Name:lower()
+                if nl:find("knife") or nl:find("dagger") or nl:find("machete") or nl:find("scythe") or nl:find("нож") then
+                    hasKnife = true
+                elseif nl:find("gun") or nl:find("revolver") or nl:find("pistol") or nl:find("taser") or nl:find("glock") or nl:find("пистолет") then
+                    hasGun = true
+                elseif nl:find("handcuff") or nl:find("cuff") or nl:find("baton") or nl:find("наруч") then
+                    hasCuffs = true
+                elseif nl:find("keycard") or nl:find("crowbar") or nl:find("lockpick") or nl:find("отмыч") then
+                    hasKeycard = true
+                elseif nl:find("medkit") or nl:find("bandage") or nl:find("heal") or nl:find("аптеч") then
+                    hasMedkit = true
+                end
+            end
+        end
+    end
+    scanTools(char)
+    scanTools(player:FindFirstChild("Backpack"))
+
+    if hasKnife then
+        inferredToolRole = "Murderer"
+    elseif hasCuffs then
+        inferredToolRole = "Police"
+    elseif hasGun and (Config.ActiveGameMode == "MurderMystery2" or not teamName) then
+        inferredToolRole = "Sheriff"
+    elseif hasKeycard and not teamName then
+        inferredToolRole = "Criminal"
+    elseif hasMedkit and not teamName then
+        inferredToolRole = "Medic"
+    end
+
+    -- Формируем итоговое название команды / роли
+    local displayGroup = nil
+    if teamName and roleName and teamName:lower() ~= roleName:lower() then
+        displayGroup = teamName .. " • " .. roleName
+    elseif roleName then
+        displayGroup = roleName
+    elseif teamName then
+        if inferredToolRole and (teamName:lower() == "neutral" or teamName:lower() == "players" or teamName:lower() == "lobby") then
+            displayGroup = inferredToolRole
+        else
+            displayGroup = teamName
+        end
+    elseif inferredToolRole then
+        displayGroup = inferredToolRole
+    else
+        displayGroup = (Config.Language == "EN") and "Neutral" or "Без команды"
+    end
+
+    -- Вычисляем цвет для этой команды / роли
+    local isAlly = (LocalPlayer.Team ~= nil and player.Team == LocalPlayer.Team)
+    local mode = Config.ESPColorMode or "Smart Role & Team"
+    local finalColor
+
+    if mode == "Ally / Enemy" then
+        finalColor = isAlly and Color3.fromRGB(90, 235, 130) or Config.ThemeColor
+    elseif mode == "Team Color Only" then
+        if player.Team then
+            finalColor = boostTeamColorIfDull(player.TeamColor.Color) or hashStringToPaletteColor(player.Team.Name)
+        else
+            finalColor = hashStringToPaletteColor(displayGroup)
+        end
+    else
+        -- Smart Role & Team: приоритет ключевым ролям -> яркому TeamColor -> уникальному цвету из палитры по имени роли/команды
+        local keySrc = ((roleName or "") .. " " .. (inferredToolRole or "") .. " " .. (teamName or "")):lower()
+        local kwColor = getKeywordRoleColor(keySrc)
+        if kwColor then
+            finalColor = kwColor
+        elseif player.Team and player.Team.Name:lower() ~= "neutral" then
+            local boosted = boostTeamColorIfDull(player.TeamColor.Color)
+            finalColor = boosted or hashStringToPaletteColor(player.Team.Name)
+        else
+            finalColor = hashStringToPaletteColor(displayGroup)
+        end
+    end
+
+    return displayGroup, finalColor, color3ToHex(finalColor), isAlly
+end
 
 local PlayerESPRegistry = {}
 local LastKnownPlayerPositions = {}
@@ -4774,7 +5037,7 @@ table.insert(threads, task.spawn(function()
                         entry.skelLine2.Visible = false
                     else
                         local dist = (worldPos - myRoot.Position).Magnitude
-                        local isTeam = (LocalPlayer.Team ~= nil and player.Team == LocalPlayer.Team)
+                        local groupLabel, espColor, espHex, isTeam = detectPlayerRoleAndTeam(player, char)
                         local skip = (Config.ESPTeamCheck and isTeam) or (dist > Config.ESPDistanceLimit)
 
                         if skip then
@@ -4791,8 +5054,8 @@ table.insert(threads, task.spawn(function()
                             entry.root = root
                             entry.activeDist = dist
                             entry.activePos = worldPos
+                            entry.activeColor = espColor
 
-                            local espColor = isTeam and Color3.fromRGB(90, 235, 130) or Config.ThemeColor
                             table.insert(visibleCandidates, {
                                 entry = entry,
                                 dist = dist,
@@ -4800,6 +5063,8 @@ table.insert(threads, task.spawn(function()
                                 root = root,
                                 isStreamedOut = isStreamedOut,
                                 espColor = espColor,
+                                espHex = espHex,
+                                groupLabel = groupLabel,
                                 isTeam = isTeam
                             })
                         end
@@ -4884,8 +5149,13 @@ table.insert(threads, task.spawn(function()
                 end
 
                 local streamTag = item.isStreamedOut and " <font color='#FBBF24'>[FAR]</font>" or ""
-                local nameHex = item.isTeam and "#86EFAC" or "#67E8F9"
-                local newText = string.format("<font color='%s'>%s</font> [%dm]%s%s%s", nameHex, entry.player.DisplayName, math.floor(item.dist), hpText, streamTag, weaponText)
+                local nameHex = item.espHex or (item.isTeam and "#86EFAC" or "#67E8F9")
+                local teamHeader = ""
+                if Config.ESPShowTeamRole and item.groupLabel and item.groupLabel ~= "" then
+                    teamHeader = string.format("<font color='%s'><b>[%s]</b></font>
+", nameHex, item.groupLabel)
+                end
+                local newText = string.format("%s<font color='%s'>%s</font> [%dm]%s%s%s", teamHeader, nameHex, entry.player.DisplayName, math.floor(item.dist), hpText, streamTag, weaponText)
                 if entry.lastText ~= newText then
                     entry.lastText = newText
                     entry.label.Text = newText
@@ -4908,6 +5178,7 @@ table.insert(threads, task.spawn(function()
                         local hum = char and char:FindFirstChildOfClass("Humanoid")
                         local dist = (myRoot and wPos) and math.floor((wPos - myRoot.Position).Magnitude) or 999999
                         if dist <= Config.ESPDistanceLimit or not wPos then
+                            local grpLabel, _, grpHex = detectPlayerRoleAndTeam(player, char)
                             local hp = (hum and hum.Health) and math.max(0, math.floor(hum.Health)) or 0
                             local maxHp = (hum and hum.MaxHealth and hum.MaxHealth > 0) and math.floor(hum.MaxHealth) or 100
                             table.insert(rowsData, {
@@ -4917,7 +5188,9 @@ table.insert(threads, task.spawn(function()
                                 hasPos = (myRoot ~= nil and wPos ~= nil),
                                 hp = hp,
                                 maxHp = maxHp,
-                                isTeam = isTeam
+                                isTeam = isTeam,
+                                groupLabel = grpLabel,
+                                groupHex = grpHex
                             })
                         end
                     end
@@ -4953,15 +5226,16 @@ table.insert(threads, task.spawn(function()
                         end)
                     end
                     local isSpec = (SpectatingPlayer == item.player)
-                    local nameCol = isSpec and "#FBBF24" or (item.isTeam and "#86EFAC" or "#67E8F9")
+                    local nameCol = isSpec and "#FBBF24" or (item.groupHex or (item.isTeam and "#86EFAC" or "#67E8F9"))
                     local specBadge = isSpec and "👁 " or ""
+                    local teamTag = (Config.ESPShowTeamRole and item.groupLabel) and string.format("<font color='%s'>[%s]</font> ", nameCol, item.groupLabel) or ""
                     local hpRatio = math.clamp(item.hp / math.max(1, item.maxHp), 0, 1)
                     local hpCol = (item.hp <= 0) and "#9CA3AF" or (hpRatio > 0.6 and "#4ADE80" or (hpRatio > 0.3 and "#FBBF24" or "#F87171"))
                     local distStr = item.hasPos and (tostring(item.dist) .. "m") or "?"
                     local hpStr = (item.hp > 0) and string.format("%d HP", item.hp) or "DEAD"
                     local rowTxt = string.format(
-                        "<font color='#9CA3AF'>%02d.</font> %s<font color='%s'><b>%s</b></font>  <font color='#38BDF8'>[%s]</font>  <font color='%s'>[%s]</font>",
-                        i, specBadge, nameCol, item.name, distStr, hpCol, hpStr
+                        "<font color='#9CA3AF'>%02d.</font> %s%s<font color='%s'><b>%s</b></font> <font color='#38BDF8'>[%s]</font> <font color='%s'>[%s]</font>",
+                        i, specBadge, teamTag, nameCol, item.name, distStr, hpCol, hpStr
                     )
                     if slot.lastText ~= rowTxt then
                         slot.lastText = rowTxt
@@ -5055,9 +5329,13 @@ do
 
         for _, entry in pairs(PlayerESPRegistry) do
             if entry.isVisibleNow and entry.activePos then
+                local activeCol = entry.activeColor or Config.ThemeColor
                 if Config.ESPTracers then
                     local tPos = (entry.root and entry.root.Parent) and entry.root.Position or entry.activePos
                     entry.line.Visible = true
+                    if entry.line.Color3 ~= activeCol then
+                        entry.line.Color3 = activeCol
+                    end
                     entry.line.Length = (tPos - myRoot.Position).Magnitude
                     entry.line.CFrame = CFrame.new(myRoot.Position - Vector3.new(0, 2.5, 0), tPos)
                 else
@@ -5071,6 +5349,7 @@ do
                     local rArm = entry.char:FindFirstChild("RightUpperArm") or entry.char:FindFirstChild("Right Arm")
                     if head and torso then
                         entry.skelLine1.Visible = true
+                        entry.skelLine1.Color3 = activeCol
                         entry.skelLine1.Length = (head.Position - torso.Position).Magnitude
                         entry.skelLine1.CFrame = CFrame.new(head.Position, torso.Position)
                     else
@@ -5078,6 +5357,7 @@ do
                     end
                     if lArm and rArm then
                         entry.skelLine2.Visible = true
+                        entry.skelLine2.Color3 = activeCol
                         entry.skelLine2.Length = (lArm.Position - rArm.Position).Magnitude
                         entry.skelLine2.CFrame = CFrame.new(lArm.Position, rArm.Position)
                     else
@@ -5533,6 +5813,7 @@ modeHUD.Visible = false
 modeHUD.ZIndex = 50
 applyCyanDarkGradient(modeHUD, 135, false)
 Instance.new("UICorner", modeHUD).CornerRadius = UDim.new(0, 10)
+do
 local modeHUDStroke = Instance.new("UIStroke", modeHUD)
 modeHUDStroke.Color = Color3.fromRGB(255, 255, 255)
 modeHUDStroke.Thickness = 1.2
@@ -5597,6 +5878,7 @@ modeHUDBody.TextWrapped = true
 modeHUDBody.RichText = true
 modeHUDBody.ZIndex = 52
 
+end
 local lastHUDTitle, lastHUDBody = "", ""
 local function showModeHUD(titleText, bodyText)
     if lastHUDTitle ~= titleText then
@@ -8685,8 +8967,8 @@ do
         if not prompt and not clickDet then return end
 
         local entity = inst.Parent
-        if not entity or entity == Workspace then return end
-        if entity:IsA("BasePart") and entity.Parent and entity.Parent:IsA("Model") and entity.Parent ~= Workspace then
+        if not entity or entity == Svc.Workspace then return end
+        if entity:IsA("BasePart") and entity.Parent and entity.Parent:IsA("Model") and entity.Parent ~= Svc.Workspace then
             local _, sz = entity.Parent:GetBoundingBox()
             if sz.Magnitude <= 26 then
                 entity = entity.Parent
@@ -8696,7 +8978,7 @@ do
         if DiscoveredZSSTasks[entity] then return end
 
         local cur = entity.Parent
-        while cur and cur ~= Workspace do
+        while cur and cur ~= Svc.Workspace do
             if cur:FindFirstChildOfClass("Humanoid") or cur:IsA("Backpack") then
                 return
             end
@@ -8760,7 +9042,7 @@ do
 
         task.spawn(function()
             table.clear(DiscoveredZSSTasks)
-            local descendants = Workspace:GetDescendants()
+            local descendants = Svc.Workspace:GetDescendants()
             for i = 1, #descendants do
                 if not running or Config.ActiveGameMode ~= "ZachsServiceStation" then
                     isZSSScanning = false
@@ -8996,7 +9278,7 @@ do
         end)
 
         scanZSSStationAsync(true)
-        ZSSDescendantConn = Workspace.DescendantAdded:Connect(function(desc)
+        ZSSDescendantConn = Svc.Workspace.DescendantAdded:Connect(function(desc)
             if running and Config.ActiveGameMode == "ZachsServiceStation" then
                 if desc:IsA("ProximityPrompt") or desc:IsA("ClickDetector") then
                     task.defer(function()
@@ -9079,7 +9361,7 @@ local function setGameMode(modeName)
         buildStealOrDieMode(currentDynamicTabFrame)
         lastFullStealScanTick = tick()
         scanStealOrDieMapAsync(true, syncStealVisuals)
-        StealDescendantConn = Workspace.DescendantAdded:Connect(function(desc)
+        StealDescendantConn = Svc.Workspace.DescendantAdded:Connect(function(desc)
             if running and Config.ActiveGameMode == "StealOrDie" then
                 task.defer(function()
                     classifySingleStealNode(desc)
@@ -9113,7 +9395,7 @@ do
     createToggle(funTab, "InstantInteract", function(state)
         if state then
             task.spawn(function()
-                for i, prompt in ipairs(Workspace:GetDescendants()) do
+                for i, prompt in ipairs(Svc.Workspace:GetDescendants()) do
                     if prompt:IsA("ProximityPrompt") and prompt.HoldDuration > 0 then
                         prompt.HoldDuration = 0
                     end
@@ -9151,12 +9433,12 @@ do
 
     createFeatureCard(funTab, "AntiFlingOn")
     createButton(funTab, "ServerHopNewBtn", function()
-        RejoinCurrentServer()
+        HopToRandomServer()
     end)
 
-    table.insert(connections, UserInputService.InputBegan:Connect(function(input, gpe)
+    table.insert(connections, Svc.UserInputService.InputBegan:Connect(function(input, gpe)
         if not gpe and Config.ClickDeleteTool and input.UserInputType == Enum.UserInputType.MouseButton1 then
-            if UserInputService:IsKeyDown(Enum.KeyCode.LeftAlt) then
+            if Svc.UserInputService:IsKeyDown(Enum.KeyCode.LeftAlt) then
                 local mouse = LocalPlayer:GetMouse()
                 local targ = mouse and mouse.Target
                 if targ and targ:IsA("BasePart") and not isLocalCharPart(targ) then
@@ -9167,9 +9449,9 @@ do
         end
     end))
 
-    table.insert(connections, RunService.Stepped:Connect(function()
+    table.insert(connections, Svc.RunService.Stepped:Connect(function()
         if not running or not Config.AntiFlingOn then return end
-        for _, p in ipairs(Players:GetPlayers()) do
+        for _, p in ipairs(Svc.Players:GetPlayers()) do
             if p ~= LocalPlayer then
                 local c = getCharacter(p)
                 if c then
@@ -9199,14 +9481,14 @@ do
         end)
     end)
 
-    table.insert(connections, ProximityPromptService.PromptButtonHoldBegan:Connect(function(prompt)
+    table.insert(connections, Svc.ProximityPromptService.PromptButtonHoldBegan:Connect(function(prompt)
         if running and Config.InstantInteract and prompt and prompt.Parent then
             prompt.HoldDuration = 0
             triggerPrompt(prompt)
         end
     end))
 
-    table.insert(connections, RunService.Heartbeat:Connect(function()
+    table.insert(connections, Svc.RunService.Heartbeat:Connect(function()
         if not running then return end
         if not Config.SpinBot and not Config.LowGravity and not Config.JesusWalk and not Config.SitSpam and not Config.RagdollSelf then
             return
@@ -9285,6 +9567,7 @@ createFeatureCard(sysTab, "AntiCheatBypass", {
     }
 })
 
+do
 local acStatusFrame = Instance.new("Frame", getNextBentoColumn(sysTab))
 acStatusFrame.Size = UDim2.new(1, 0, 0, 36)
 acStatusFrame.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
@@ -9300,6 +9583,7 @@ acStatusLabel.TextSize = 8.5
 acStatusLabel.TextXAlignment = Enum.TextXAlignment.Left
 acStatusLabel.TextTruncate = Enum.TextTruncate.AtEnd
 
+end
 local function updateACStatusLabel()
     if Config.AntiCheatBypass then
         acStatusLabel.Text = "🛡 " .. langStr("ACShieldStatusLabel") .. tostring(ACBlockedCount)
@@ -9435,12 +9719,13 @@ do
         end)
     end
 
-    for _, p in ipairs(Players:GetPlayers()) do
+    for _, p in ipairs(Svc.Players:GetPlayers()) do
         checkPlayerIsStaff(p)
     end
-    table.insert(connections, Players.PlayerAdded:Connect(checkPlayerIsStaff))
+    table.insert(connections, Svc.Players.PlayerAdded:Connect(checkPlayerIsStaff))
 end
 
+do
 local bindFrame = Instance.new("Frame", getNextBentoColumn(sysTab))
 bindFrame.Size = UDim2.new(1, 0, 0, 36)
 bindFrame.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
@@ -9469,14 +9754,14 @@ bindBtn.TextSize = 8.5
 Instance.new("UICorner", bindBtn).CornerRadius = UDim.new(0, 5)
 Instance.new("UIStroke", bindBtn).Color = Config.BorderColor
 
-local isConfiguringMenuBind = false
+isConfiguringMenuBind = false
 bindBtn.MouseButton1Click:Connect(function()
     playClickSound()
     isConfiguringMenuBind = true
     bindBtn.Text = "..."
 end)
 
-table.insert(connections, UserInputService.InputBegan:Connect(function(input, gpe)
+table.insert(connections, Svc.UserInputService.InputBegan:Connect(function(input, gpe)
     if isConfiguringMenuBind and not gpe then
         if input.UserInputType == Enum.UserInputType.Keyboard then
             if input.KeyCode ~= Enum.KeyCode.Unknown then
@@ -9488,6 +9773,7 @@ table.insert(connections, UserInputService.InputBegan:Connect(function(input, gp
     end
 end))
 
+end
 -- Менеджер сохранения и загрузки конфигов (KrestikHub_Config.json)
 do
     local CONFIG_FILE = "KrestikHub_Config.json"
@@ -9564,7 +9850,7 @@ do
             menuBind = currentBind.Name
         }
         pcall(function()
-            writefile(CONFIG_FILE, HttpService:JSONEncode(payload))
+            writefile(CONFIG_FILE, Svc.HttpService:JSONEncode(payload))
         end)
         game:GetService("StarterGui"):SetCore("SendNotification", {
             Title = "KRESTIK HUB",
@@ -9592,7 +9878,7 @@ do
             return false
         end
         local okDec, data = pcall(function()
-            return HttpService:JSONDecode(raw)
+            return Svc.HttpService:JSONDecode(raw)
         end)
         if not okDec or type(data) ~= "table" then return false end
 
@@ -9626,7 +9912,8 @@ do
                     ConfigKeyToBindName[cfgKey] = keyName
                     FeatureBinds[code] = {
                         type = (type(Config[cfgKey]) == "boolean") and "toggle" or "button",
-                        configKey = cfgKey
+                        configKey = cfgKey,
+                        callback = FeatureCallbacks[cfgKey]
                     }
                 end
             end
@@ -9684,11 +9971,11 @@ end
 createButton(sysTab, "FpsBoost", function()
     task.spawn(function()
         pcall(function()
-            Lighting.GlobalShadows = false
-            Lighting.FogEnd = 9e9
+            Svc.Lighting.GlobalShadows = false
+            Svc.Lighting.FogEnd = 9e9
             settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
         end)
-        local descendants = Workspace:GetDescendants()
+        local descendants = Svc.Workspace:GetDescendants()
         for i = 1, #descendants do
             local obj = descendants[i]
             if obj:IsA("Texture") or obj:IsA("Decal") or obj:IsA("ParticleEmitter") or obj:IsA("Trail") then
@@ -9738,6 +10025,7 @@ local function unloadHubCleanly()
     end
 
     pcall(function()
+        stopSpectatingPlayer()
         restoreOriginalCollisions()
         if destroyAirWalkPlatform then destroyAirWalkPlatform() end
         if restoreAllExpandedHitboxes then restoreAllExpandedHitboxes() end
@@ -9764,11 +10052,11 @@ local function unloadHubCleanly()
                 seat.Torque = orig.Torque
             end
         end
-        Lighting.Brightness = OriginalLighting.Brightness
-        Lighting.ClockTime = OriginalLighting.ClockTime
-        Lighting.FogEnd = OriginalLighting.FogEnd
-        Lighting.GlobalShadows = OriginalLighting.GlobalShadows
-        Lighting.Ambient = OriginalLighting.Ambient
+        Svc.Lighting.Brightness = OriginalLighting.Brightness
+        Svc.Lighting.ClockTime = OriginalLighting.ClockTime
+        Svc.Lighting.FogEnd = OriginalLighting.FogEnd
+        Svc.Lighting.GlobalShadows = OriginalLighting.GlobalShadows
+        Svc.Lighting.Ambient = OriginalLighting.Ambient
     end)
 
     pcall(function()
@@ -9776,6 +10064,9 @@ local function unloadHubCleanly()
     end)
 
     workspace.Gravity = 196.2
+    if Svc.Workspace.CurrentCamera then
+        Svc.Workspace.CurrentCamera.FieldOfView = 70
+    end
     pcall(function() gui:Destroy() end)
 end
 
@@ -9798,9 +10089,9 @@ table.insert(connections, LocalPlayer.Idled:Connect(function()
     if Config.AntiAFK and running then
         pcall(function()
             local virtualUser = game:GetService("VirtualUser")
-            virtualUser:Button2Down(Vector2.new(0, 0), Workspace.CurrentCamera.CFrame)
+            virtualUser:Button2Down(Vector2.new(0, 0), Svc.Workspace.CurrentCamera.CFrame)
             task.wait(0.2)
-            virtualUser:Button2Up(Vector2.new(0, 0), Workspace.CurrentCamera.CFrame)
+            virtualUser:Button2Up(Vector2.new(0, 0), Svc.Workspace.CurrentCamera.CFrame)
         end)
     end
 end))
