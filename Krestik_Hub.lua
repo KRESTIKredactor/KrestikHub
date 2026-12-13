@@ -892,7 +892,7 @@ end
 
 local function playClickSound()
     pcall(function()
-        local sound = Instance.new("Sound", SoundService)
+        local sound = Instance.new("Sound", Svc.SoundService)
         sound.SoundId = "rbxassetid://8233519154"
         sound.Volume = 0.08
         sound:Play()
@@ -934,7 +934,7 @@ local function performMouseClick(isRight)
     task.spawn(function()
         pcall(function()
             local vim = game:GetService("VirtualInputManager")
-            local pos = UserInputService:GetMouseLocation()
+            local pos = Svc.UserInputService:GetMouseLocation()
             local btn = isRight and 1 or 0
             vim:SendMouseButtonEvent(pos.X, pos.Y, btn, true, game, 1)
             task.wait(0.01)
@@ -944,7 +944,7 @@ local function performMouseClick(isRight)
 end
 
 local function RejoinCurrentServer()
-    TeleportService:Teleport(game.PlaceId, LocalPlayer)
+    Svc.TeleportService:Teleport(game.PlaceId, LocalPlayer)
 end
 
 local function HopToRandomServer()
@@ -958,7 +958,7 @@ local function HopToRandomServer()
     task.spawn(function()
         local ok, raw = pcall(function() return game:HttpGet(url) end)
         if ok and raw then
-            local okDec, data = pcall(function() return HttpService:JSONDecode(raw) end)
+            local okDec, data = pcall(function() return Svc.HttpService:JSONDecode(raw) end)
             if okDec and type(data) == "table" and type(data.data) == "table" then
                 local candidates = {}
                 for _, srv in ipairs(data.data) do
@@ -968,7 +968,7 @@ local function HopToRandomServer()
                 end
                 if #candidates > 0 then
                     local chosen = candidates[math.random(1, #candidates)]
-                    TeleportService:TeleportToPlaceInstance(placeId, chosen, LocalPlayer)
+                    Svc.TeleportService:TeleportToPlaceInstance(placeId, chosen, LocalPlayer)
                     return
                 end
             end
@@ -990,11 +990,11 @@ local function JoinLowestPlayerServer()
     task.spawn(function()
         local success, result = pcall(function() return game:HttpGet(url) end)
         if success and result then
-            local data = HttpService:JSONDecode(result)
+            local data = Svc.HttpService:JSONDecode(result)
             if data and data.data then
                 for _, server in ipairs(data.data) do
                     if server.playing < server.maxPlayers and server.id ~= game.JobId then
-                        TeleportService:TeleportToPlaceInstance(placeId, server.id, LocalPlayer)
+                        Svc.TeleportService:TeleportToPlaceInstance(placeId, server.id, LocalPlayer)
                         return
                     end
                 end
@@ -1030,7 +1030,7 @@ local function CreateOrJoinEmptyPublicServer()
             if not ok or not raw then break end
 
             local okDec, data = pcall(function()
-                return HttpService:JSONDecode(raw)
+                return Svc.HttpService:JSONDecode(raw)
             end)
             if not okDec or type(data) ~= "table" or type(data.data) ~= "table" then break end
 
@@ -1065,7 +1065,7 @@ local function CreateOrJoinEmptyPublicServer()
                 Duration = 3
             })
             task.wait(0.3)
-            TeleportService:TeleportToPlaceInstance(placeId, bestServerId, LocalPlayer)
+            Svc.TeleportService:TeleportToPlaceInstance(placeId, bestServerId, LocalPlayer)
         else
             game:GetService("StarterGui"):SetCore("SendNotification", {
                 Title = "KRESTIK HUB",
@@ -1079,13 +1079,13 @@ local function CreateOrJoinEmptyPublicServer()
             end)
             if okOpt and tpOpts then
                 local okTp = pcall(function()
-                    TeleportService:TeleportAsync(placeId, {LocalPlayer}, tpOpts)
+                    Svc.TeleportService:TeleportAsync(placeId, {LocalPlayer}, tpOpts)
                 end)
                 if not okTp then
-                    TeleportService:Teleport(placeId, LocalPlayer)
+                    Svc.TeleportService:Teleport(placeId, LocalPlayer)
                 end
             else
-                TeleportService:Teleport(placeId, LocalPlayer)
+                Svc.TeleportService:Teleport(placeId, LocalPlayer)
             end
         end
     end)
@@ -1240,8 +1240,8 @@ local function sanitizeAntiCheatConnections()
     if not getconnections then return end
     local signalsToClean = {
         LocalPlayer and LocalPlayer.Idled,
-        LogService and LogService.MessageOut,
-        ScriptContext and ScriptContext.Error
+        Svc.LogService and Svc.LogService.MessageOut,
+        Svc.ScriptContext and Svc.ScriptContext.Error
     }
 
     local char = getCharacter(LocalPlayer)
@@ -1397,7 +1397,7 @@ pcall(function()
                             if key == "Target" then return stPart end
                         end
                     end
-                elseif key == "Gravity" and self == Workspace then
+                elseif key == "Gravity" and self == Svc.Workspace then
                     return 196.2
                 end
             end
@@ -1420,7 +1420,7 @@ pcall(function()
                         if key == "JumpHeight" and Config.JumpOn then return end
                         if key == "PlatformStand" and value == true and (Config.FlyOn or Config.AntiRagdoll) then return end
                     end
-                elseif key == "Gravity" and self == Workspace and Config.LowGravity then
+                elseif key == "Gravity" and self == Svc.Workspace and Config.LowGravity then
                     return
                 end
             end
@@ -1469,7 +1469,7 @@ pcall(function()
                         return st
                     end
 
-                    if (method == "Raycast" and self == Workspace) or method == "FindPartOnRay" or method == "FindPartOnRayWithIgnoreList" or method == "FindPartOnRayWithWhitelist" then
+                    if (method == "Raycast" and self == Svc.Workspace) or method == "FindPartOnRay" or method == "FindPartOnRayWithIgnoreList" or method == "FindPartOnRayWithWhitelist" then
                         if (Config.SilentAimOn or (Config.ActiveGameMode == "BloxStrike" and Config.BSSilentAim)) and _G._KrestikGetSilentTarget then
                             local stPart = _G._KrestikGetSilentTarget()
                             if stPart and stPart.Parent then
@@ -1650,7 +1650,7 @@ local function makeDraggable(dragHandle, targetFrame)
         end
     end)
 
-    table.insert(connections, UserInputService.InputChanged:Connect(function(input)
+    table.insert(connections, Svc.UserInputService.InputChanged:Connect(function(input)
         if input == dragInput and dragging then
             local delta = input.Position - dragStart
             targetFrame.Position = UDim2.new(
@@ -1768,7 +1768,7 @@ if LocalPlayer and LocalPlayer.UserId then
     avatarImg.Image = string.format("rbxthumb://type=AvatarHeadShot&id=%d&w=100&h=100", LocalPlayer.UserId)
     task.spawn(function()
         local okThumb, thumbUrl, isReady = pcall(function()
-            return Players:GetUserThumbnailAsync(LocalPlayer.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
+            return Svc.Players:GetUserThumbnailAsync(LocalPlayer.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
         end)
         if okThumb and isReady and thumbUrl and thumbUrl ~= "" and avatarImg and avatarImg.Parent then
             avatarImg.Image = thumbUrl
@@ -2120,7 +2120,7 @@ end
 local isConfiguringMenuBind = false
 local FeatureCallbacks = {}
 
-table.insert(connections, UserInputService.InputBegan:Connect(function(input, gpe)
+table.insert(connections, Svc.UserInputService.InputBegan:Connect(function(input, gpe)
     if isConfiguringMenuBind then
         return
     end
@@ -3114,7 +3114,7 @@ do
         lastDashTick = now
         local char = getCharacter(LocalPlayer)
         local root = char and char:FindFirstChild("HumanoidRootPart")
-        local cam = Workspace.CurrentCamera
+        local cam = Svc.Workspace.CurrentCamera
         if root and cam then
             local look = Vector3.new(cam.CFrame.LookVector.X, 0.15, cam.CFrame.LookVector.Z)
             if look.Magnitude > 0.01 then
@@ -3123,7 +3123,7 @@ do
         end
     end
 
-    table.insert(connections, RunService.Heartbeat:Connect(function()
+    table.insert(connections, Svc.RunService.Heartbeat:Connect(function()
         if not running then return end
         local char = getCharacter(LocalPlayer)
         local root = char and char:FindFirstChild("HumanoidRootPart")
@@ -3147,7 +3147,7 @@ do
             local rayP = RaycastParams.new()
             rayP.FilterType = Enum.RaycastFilterType.Exclude
             rayP.FilterDescendantsInstances = {char}
-            local wallHit = Workspace:Raycast(root.Position, root.CFrame.LookVector * 2.6, rayP)
+            local wallHit = Svc.Workspace:Raycast(root.Position, root.CFrame.LookVector * 2.6, rayP)
             if wallHit and wallHit.Instance and wallHit.Instance.CanCollide and math.abs(wallHit.Normal.Y) < 0.4 then
                 local curV = root.AssemblyLinearVelocity
                 root.AssemblyLinearVelocity = Vector3.new(curV.X, Config.WallClimbSpeed or 38, curV.Z)
@@ -3181,7 +3181,7 @@ do
         airWalkY = nil
     end
 
-    table.insert(connections, RunService.Heartbeat:Connect(function(dt)
+    table.insert(connections, Svc.RunService.Heartbeat:Connect(function(dt)
         if not running then return end
         local char = getCharacter(LocalPlayer)
         local root = char and char:FindFirstChild("HumanoidRootPart")
@@ -3200,18 +3200,18 @@ do
                 airWalkPart.CanCollide = true
                 airWalkPart.Transparency = 1
                 airWalkPart.Material = Enum.Material.SmoothPlastic
-                airWalkPart.Parent = Workspace
+                airWalkPart.Parent = Svc.Workspace
                 airWalkY = root.Position.Y - 3.5 + (Config.AirWalkOffset or 0)
             end
 
-            if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
+            if Svc.UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
                 airWalkPart.CanCollide = false
                 airWalkY = root.Position.Y - 3.5 + (Config.AirWalkOffset or 0)
             else
                 airWalkPart.CanCollide = true
-                if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+                if Svc.UserInputService:IsKeyDown(Enum.KeyCode.Space) then
                     airWalkY = math.max(airWalkY or (root.Position.Y - 3.5), root.Position.Y - 3.5 + (Config.AirWalkOffset or 0))
-                elseif UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
+                elseif Svc.UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
                     airWalkY = (airWalkY or (root.Position.Y - 3.5)) - (18 * math.clamp(dt, 0.001, 0.1))
                 end
             end
@@ -3224,7 +3224,7 @@ do
             end
         end
 
-        if Config.BHopOn and not Config.FlyOn and UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+        if Config.BHopOn and not Config.FlyOn and Svc.UserInputService:IsKeyDown(Enum.KeyCode.Space) then
             if hum.FloorMaterial ~= Enum.Material.Air then
                 hum:ChangeState(Enum.HumanoidStateType.Jumping)
             end
@@ -3265,7 +3265,7 @@ do
     end))
 end
 
-table.insert(connections, RunService.Heartbeat:Connect(function(dt)
+table.insert(connections, Svc.RunService.Heartbeat:Connect(function(dt)
     if not running then return end
     local char = getCharacter(LocalPlayer)
     local root = char and char:FindFirstChild("HumanoidRootPart")
@@ -3275,15 +3275,15 @@ table.insert(connections, RunService.Heartbeat:Connect(function(dt)
     dt = math.clamp(dt, 0.001, 0.1)
 
     if Config.FlyOn then
-        local camera = Workspace.CurrentCamera
+        local camera = Svc.Workspace.CurrentCamera
         local moveDir = Vector3.new(0, 0, 0)
 
-        if UserInputService:IsKeyDown(Enum.KeyCode.W) then moveDir = moveDir + camera.CFrame.LookVector end
-        if UserInputService:IsKeyDown(Enum.KeyCode.S) then moveDir = moveDir - camera.CFrame.LookVector end
-        if UserInputService:IsKeyDown(Enum.KeyCode.A) then moveDir = moveDir - camera.CFrame.RightVector end
-        if UserInputService:IsKeyDown(Enum.KeyCode.D) then moveDir = moveDir + camera.CFrame.RightVector end
-        if UserInputService:IsKeyDown(Enum.KeyCode.Space) then moveDir = moveDir + Vector3.new(0, 1, 0) end
-        if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then moveDir = moveDir - Vector3.new(0, 1, 0) end
+        if Svc.UserInputService:IsKeyDown(Enum.KeyCode.W) then moveDir = moveDir + camera.CFrame.LookVector end
+        if Svc.UserInputService:IsKeyDown(Enum.KeyCode.S) then moveDir = moveDir - camera.CFrame.LookVector end
+        if Svc.UserInputService:IsKeyDown(Enum.KeyCode.A) then moveDir = moveDir - camera.CFrame.RightVector end
+        if Svc.UserInputService:IsKeyDown(Enum.KeyCode.D) then moveDir = moveDir + camera.CFrame.RightVector end
+        if Svc.UserInputService:IsKeyDown(Enum.KeyCode.Space) then moveDir = moveDir + Vector3.new(0, 1, 0) end
+        if Svc.UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then moveDir = moveDir - Vector3.new(0, 1, 0) end
 
         if moveDir.Magnitude > 0 then
             moveDir = moveDir.Unit
@@ -3303,9 +3303,9 @@ table.insert(connections, RunService.Heartbeat:Connect(function(dt)
         if isClimbing then
             local climbSpeed = math.clamp(Config.SpeedPower * 0.45, 20, 120)
             local yVel = 0
-            if UserInputService:IsKeyDown(Enum.KeyCode.W) then
+            if Svc.UserInputService:IsKeyDown(Enum.KeyCode.W) then
                 yVel = climbSpeed
-            elseif UserInputService:IsKeyDown(Enum.KeyCode.S) then
+            elseif Svc.UserInputService:IsKeyDown(Enum.KeyCode.S) then
                 yVel = -climbSpeed
             end
             if yVel ~= 0 then
@@ -3326,13 +3326,13 @@ table.insert(connections, RunService.Heartbeat:Connect(function(dt)
 
                     local chestOrigin = root.Position + Vector3.new(0, 0.5, 0)
                     local checkDist = math.clamp(targetSpeed * dt + 2.2, 2.5, 6.0)
-                    local hit = Workspace:Raycast(chestOrigin, flatDir * checkDist, rayParams)
+                    local hit = Svc.Workspace:Raycast(chestOrigin, flatDir * checkDist, rayParams)
 
                     if hit and hit.Instance and hit.Instance.CanCollide then
                         local normal = hit.Normal
                         if math.abs(normal.Y) < 0.65 then
                             local headOrigin = root.Position + Vector3.new(0, 2.4, 0)
-                            local upperHit = Workspace:Raycast(headOrigin, flatDir * checkDist, rayParams)
+                            local upperHit = Svc.Workspace:Raycast(headOrigin, flatDir * checkDist, rayParams)
                             if not upperHit then
                                 root.CFrame = root.CFrame + Vector3.new(0, 0.35, 0)
                             else
@@ -3379,13 +3379,13 @@ local function applyPersistentNoClip()
     local root = char:FindFirstChild("HumanoidRootPart")
     local keepFloorSolid = false
 
-    if Config.SmartNoClip and not Config.FlyOn and root and not UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
+    if Config.SmartNoClip and not Config.FlyOn and root and not Svc.UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
         local rayParams = RaycastParams.new()
         rayParams.FilterType = Enum.RaycastFilterType.Exclude
         rayParams.FilterDescendantsInstances = {char}
         rayParams.IgnoreWater = true
 
-        local floorHit = Workspace:Raycast(root.Position, Vector3.new(0, -4.2, 0), rayParams)
+        local floorHit = Svc.Workspace:Raycast(root.Position, Vector3.new(0, -4.2, 0), rayParams)
         if floorHit and floorHit.Instance and floorHit.Instance.CanCollide and floorHit.Normal.Y > 0.65 then
             keepFloorSolid = true
         end
@@ -3408,10 +3408,10 @@ local function applyPersistentNoClip()
     end
 end
 
-table.insert(connections, RunService.Stepped:Connect(applyPersistentNoClip))
-table.insert(connections, RunService.PreSimulation:Connect(applyPersistentNoClip))
+table.insert(connections, Svc.RunService.Stepped:Connect(applyPersistentNoClip))
+table.insert(connections, Svc.RunService.PreSimulation:Connect(applyPersistentNoClip))
 
-table.insert(connections, UserInputService.JumpRequest:Connect(function()
+table.insert(connections, Svc.UserInputService.JumpRequest:Connect(function()
     if not running then return end
     pcall(function()
         local char = getCharacter(LocalPlayer)
@@ -3555,12 +3555,12 @@ do
 
         local fovLimit = isBS and (Config.BSFOV or 140) or (Config.SilentAimFOV or 160)
         local partPref = isBS and "Head" or (Config.SilentAimPart or "Head")
-        local cam = Workspace.CurrentCamera
+        local cam = Svc.Workspace.CurrentCamera
         if not cam then return nil, nil end
-        local mousePos = UserInputService:GetMouseLocation()
+        local mousePos = Svc.UserInputService:GetMouseLocation()
 
         local bestPart, bestPlayer, bestDist = nil, nil, fovLimit
-        for _, p in ipairs(Players:GetPlayers()) do
+        for _, p in ipairs(Svc.Players:GetPlayers()) do
             if p ~= LocalPlayer then
                 local isTeam = (Config.AimbotTeamCheck and LocalPlayer.Team ~= nil and p.Team == LocalPlayer.Team)
                 if not isTeam then
@@ -3626,7 +3626,7 @@ do
                             handle.Massless = true
                         end
                     end
-                    if Config.RapidFireOn and UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) then
+                    if Config.RapidFireOn and Svc.UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) then
                         pcall(function() tool:Activate() end)
                     end
                 end
@@ -3635,11 +3635,11 @@ do
     end))
 
     local prevCamLook = nil
-    table.insert(connections, RunService.RenderStepped:Connect(function()
+    table.insert(connections, Svc.RunService.RenderStepped:Connect(function()
         if not running then return end
         if Config.NoRecoilOn or (Config.ActiveGameMode == "BloxStrike" and Config.BSNoRecoilSpread) then
-            local cam = Workspace.CurrentCamera
-            if cam and UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) then
+            local cam = Svc.Workspace.CurrentCamera
+            if cam and Svc.UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) then
                 if prevCamLook then
                     local curLook = cam.CFrame.LookVector
                     if (curLook.Y - prevCamLook.Y) > 0.002 and (curLook.Y - prevCamLook.Y) < 0.08 then
@@ -3686,7 +3686,7 @@ do
                 local transp = math.clamp(tonumber(Config.HitboxTransparency) or 0.7, 0, 1)
                 local targetVec = Vector3.new(sz, sz, sz)
 
-                for _, p in ipairs(Players:GetPlayers()) do
+                for _, p in ipairs(Svc.Players:GetPlayers()) do
                     if p ~= LocalPlayer then
                         local isTeam = (Config.AimbotTeamCheck and LocalPlayer.Team ~= nil and p.Team == LocalPlayer.Team)
                         local char = getCharacter(p)
@@ -3744,7 +3744,7 @@ do
         end
     end
 
-    table.insert(connections, RunService.Heartbeat:Connect(function()
+    table.insert(connections, Svc.RunService.Heartbeat:Connect(function()
         if not running or not Config.AutoParryOn then return end
         local myChar = getCharacter(LocalPlayer)
         local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
@@ -3752,7 +3752,7 @@ do
 
         local maxDist = Config.AutoParryDist or 18
 
-        for _, obj in ipairs(Workspace:GetChildren()) do
+        for _, obj in ipairs(Svc.Workspace:GetChildren()) do
             if obj:IsA("BasePart") and not obj.Anchored and not isLocalCharPart(obj) then
                 local vel = obj.AssemblyLinearVelocity
                 local speed = vel.Magnitude
@@ -3783,7 +3783,7 @@ do
             end
         end
 
-        for _, p in ipairs(Players:GetPlayers()) do
+        for _, p in ipairs(Svc.Players:GetPlayers()) do
             if p ~= LocalPlayer then
                 local isTeam = (Config.AimbotTeamCheck and LocalPlayer.Team ~= nil and p.Team == LocalPlayer.Team)
                 if not isTeam then
@@ -3860,7 +3860,7 @@ createFeatureCard(vehicleTab, "VehicleDriftTune", {
 })
 createFeatureCard(vehicleTab, "VehicleWaterDrive")
 
-table.insert(connections, RunService.Heartbeat:Connect(function(dt)
+table.insert(connections, Svc.RunService.Heartbeat:Connect(function(dt)
     if not running then return end
     if not Config.VehicleInfiniteNitro and not Config.VehicleGodMode and not Config.VehicleDriftTune and not Config.VehicleWaterDrive then
         return
@@ -3904,7 +3904,7 @@ table.insert(connections, RunService.Heartbeat:Connect(function(dt)
             end
         end
 
-        if Config.VehicleDriftTune and (UserInputService:IsKeyDown(Enum.KeyCode.A) or UserInputService:IsKeyDown(Enum.KeyCode.D)) then
+        if Config.VehicleDriftTune and (Svc.UserInputService:IsKeyDown(Enum.KeyCode.A) or Svc.UserInputService:IsKeyDown(Enum.KeyCode.D)) then
             local rawLook = seat.CFrame.LookVector
             local flatLook = Vector3.new(rawLook.X, 0, rawLook.Z)
             if flatLook.Magnitude > 0.01 then
@@ -3925,7 +3925,7 @@ table.insert(connections, RunService.Heartbeat:Connect(function(dt)
     end)
 end))
 
-table.insert(connections, RunService.Heartbeat:Connect(function(dt)
+table.insert(connections, Svc.RunService.Heartbeat:Connect(function(dt)
     if not running then return end
     if not Config.VehicleFlyOn and not Config.VehicleSpeedOn and not Config.VehicleNoFlip and not Config.VehicleInstantBrake then
         return
@@ -3938,26 +3938,26 @@ table.insert(connections, RunService.Heartbeat:Connect(function(dt)
         if not seat or not rootPart then return end
 
         if Config.VehicleFlyOn then
-            local camera = Workspace.CurrentCamera
+            local camera = Svc.Workspace.CurrentCamera
             local moveDir = Vector3.new(0, 0, 0)
 
-            if UserInputService:IsKeyDown(Enum.KeyCode.W) then moveDir = moveDir + camera.CFrame.LookVector end
-            if UserInputService:IsKeyDown(Enum.KeyCode.S) then moveDir = moveDir - camera.CFrame.LookVector end
-            if UserInputService:IsKeyDown(Enum.KeyCode.A) then moveDir = moveDir - camera.CFrame.RightVector end
-            if UserInputService:IsKeyDown(Enum.KeyCode.D) then moveDir = moveDir + camera.CFrame.RightVector end
-            if UserInputService:IsKeyDown(Enum.KeyCode.Space) then moveDir = moveDir + Vector3.new(0, 1, 0) end
-            if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then moveDir = moveDir - Vector3.new(0, 1, 0) end
+            if Svc.UserInputService:IsKeyDown(Enum.KeyCode.W) then moveDir = moveDir + camera.CFrame.LookVector end
+            if Svc.UserInputService:IsKeyDown(Enum.KeyCode.S) then moveDir = moveDir - camera.CFrame.LookVector end
+            if Svc.UserInputService:IsKeyDown(Enum.KeyCode.A) then moveDir = moveDir - camera.CFrame.RightVector end
+            if Svc.UserInputService:IsKeyDown(Enum.KeyCode.D) then moveDir = moveDir + camera.CFrame.RightVector end
+            if Svc.UserInputService:IsKeyDown(Enum.KeyCode.Space) then moveDir = moveDir + Vector3.new(0, 1, 0) end
+            if Svc.UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then moveDir = moveDir - Vector3.new(0, 1, 0) end
 
             if moveDir.Magnitude > 0 then
                 moveDir = moveDir.Unit
             end
 
-            rootPart.AssemblyLinearVelocity = (moveDir * Config.VehicleFlySpeed) + Vector3.new(0, Workspace.Gravity * dt * 0.5, 0)
+            rootPart.AssemblyLinearVelocity = (moveDir * Config.VehicleFlySpeed) + Vector3.new(0, Svc.Workspace.Gravity * dt * 0.5, 0)
             rootPart.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
             return
         end
 
-        if Config.VehicleInstantBrake and UserInputService:IsKeyDown(Enum.KeyCode.B) then
+        if Config.VehicleInstantBrake and Svc.UserInputService:IsKeyDown(Enum.KeyCode.B) then
             local curVel = rootPart.AssemblyLinearVelocity
             rootPart.AssemblyLinearVelocity = Vector3.new(curVel.X * 0.72, curVel.Y, curVel.Z * 0.72)
             rootPart.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
@@ -3977,8 +3977,8 @@ table.insert(connections, RunService.Heartbeat:Connect(function(dt)
             if seat:IsA("VehicleSeat") and seat.ThrottleFloat ~= 0 then
                 throttle = seat.ThrottleFloat
             else
-                if UserInputService:IsKeyDown(Enum.KeyCode.W) then throttle = throttle + 1 end
-                if UserInputService:IsKeyDown(Enum.KeyCode.S) then throttle = throttle - 1 end
+                if Svc.UserInputService:IsKeyDown(Enum.KeyCode.W) then throttle = throttle + 1 end
+                if Svc.UserInputService:IsKeyDown(Enum.KeyCode.S) then throttle = throttle - 1 end
             end
 
             if math.abs(throttle) > 0.05 then
@@ -4023,7 +4023,7 @@ table.insert(connections, RunService.Heartbeat:Connect(function(dt)
     end)
 end))
 
-table.insert(connections, UserInputService.InputBegan:Connect(function(input, gpe)
+table.insert(connections, Svc.UserInputService.InputBegan:Connect(function(input, gpe)
     if gpe or not running then return end
     if input.KeyCode == Enum.KeyCode.Space and Config.VehicleJumpOn then
         pcall(function()
@@ -4069,7 +4069,7 @@ do
     fovStroke.Transparency = 0.5
 
     local function isPartVisible(part, char)
-        local camera = Workspace.CurrentCamera
+        local camera = Svc.Workspace.CurrentCamera
         local origin = camera.CFrame.Position
         local destination = part.Position
         local direction = destination - origin
@@ -4093,12 +4093,12 @@ do
         if targetLockedPlayer and targetLockedPlayer.Parent and targetLockedPlayer.Parent:FindFirstChild("Humanoid") then
             local hum = targetLockedPlayer.Parent.Humanoid
             if hum.Health > 0 then
-                local camera = Workspace.CurrentCamera
+                local camera = Svc.Workspace.CurrentCamera
                 local targetPart = targetLockedPlayer.Parent:FindFirstChild(Config.AimbotPart) or targetLockedPlayer
                 local screenPos, onScreen = camera:WorldToViewportPoint(targetPart.Position)
 
                 if onScreen then
-                    local mousePos = UserInputService:GetMouseLocation()
+                    local mousePos = Svc.UserInputService:GetMouseLocation()
                     local dist = (Vector2.new(screenPos.X, screenPos.Y) - mousePos).Magnitude
 
                     if dist <= Config.AimbotFOV then
@@ -4114,10 +4114,10 @@ do
 
         local closest = nil
         local maxDistance = Config.AimbotFOV
-        local camera = Workspace.CurrentCamera
-        local mousePos = UserInputService:GetMouseLocation()
+        local camera = Svc.Workspace.CurrentCamera
+        local mousePos = Svc.UserInputService:GetMouseLocation()
 
-        for _, p in ipairs(Players:GetPlayers()) do
+        for _, p in ipairs(Svc.Players:GetPlayers()) do
             if p ~= LocalPlayer then
                 local char = getCharacter(p)
                 if char and char:FindFirstChild("Humanoid") then
@@ -4148,7 +4148,7 @@ do
         return closest
     end
 
-    table.insert(connections, RunService.RenderStepped:Connect(function()
+    table.insert(connections, Svc.RunService.RenderStepped:Connect(function()
         if not running then return end
 
         if Config.AntiRagdoll then
@@ -4165,7 +4165,7 @@ do
 
         fovCircle.Visible = Config.ShowFOV
         if Config.ShowFOV then
-            local mousePos = UserInputService:GetMouseLocation()
+            local mousePos = Svc.UserInputService:GetMouseLocation()
             local targetSize = Config.AimbotFOV * 2
             fovCircle.Size = UDim2.new(0, targetSize, 0, targetSize)
             fovCircle.Position = UDim2.new(0, mousePos.X, 0, mousePos.Y)
@@ -4178,20 +4178,20 @@ do
 
         local isPressed = false
         if Config.AimbotBind == "MouseButton2" then
-            isPressed = UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2)
+            isPressed = Svc.UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2)
         elseif Config.AimbotBind == "MouseButton1" then
-            isPressed = UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1)
+            isPressed = Svc.UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1)
         else
             local success, code = pcall(function() return Enum.KeyCode[Config.AimbotBind] end)
             if success and code then 
-                isPressed = UserInputService:IsKeyDown(code) 
+                isPressed = Svc.UserInputService:IsKeyDown(code) 
             end
         end
 
         if isPressed then
             local target = getClosestPlayerToMouse()
             if target then
-                local camera = Workspace.CurrentCamera
+                local camera = Svc.Workspace.CurrentCamera
                 local targetPos = target.Position
 
                 if Config.AimbotPrediction then
@@ -4224,7 +4224,7 @@ do
                 elseif Config.AimbotMethod == "Mouse Emulation" and mousemoverel then
                     local screenPos, onScreen = camera:WorldToViewportPoint(targetPos)
                     if onScreen then
-                        local mousePos = UserInputService:GetMouseLocation()
+                        local mousePos = Svc.UserInputService:GetMouseLocation()
                         if Config.AimbotSmoothness <= 0 then
                             mousemoverel(screenPos.X - mousePos.X, screenPos.Y - mousePos.Y)
                         else
@@ -4243,7 +4243,7 @@ do
             local mouse = LocalPlayer:GetMouse()
             local target = mouse.Target
             if target and target.Parent and target.Parent:FindFirstChildOfClass("Humanoid") then
-                local targetPlayer = Players:GetPlayerFromCharacter(target.Parent)
+                local targetPlayer = Svc.Players:GetPlayerFromCharacter(target.Parent)
                 if targetPlayer and targetPlayer ~= LocalPlayer then
                     if not (Config.AimbotTeamCheck and LocalPlayer.Team ~= nil and targetPlayer.Team == LocalPlayer.Team) then
                         Config._lastTriggerTick = tick()
@@ -4259,11 +4259,11 @@ end
 -- VISUALS СЕКЦИЯ
 -----------------------------------------------------------
 local OriginalLighting = {
-    Brightness = Lighting.Brightness,
-    ClockTime = Lighting.ClockTime,
-    FogEnd = Lighting.FogEnd,
-    GlobalShadows = Lighting.GlobalShadows,
-    Ambient = Lighting.Ambient
+    Brightness = Svc.Lighting.Brightness,
+    ClockTime = Svc.Lighting.ClockTime,
+    FogEnd = Svc.Lighting.FogEnd,
+    GlobalShadows = Svc.Lighting.GlobalShadows,
+    Ambient = Svc.Lighting.Ambient
 }
 
 createFeatureCard(espTab, "ESPOn", {
@@ -4293,8 +4293,8 @@ createFeatureCard(espTab, "CrosshairOn", {
 
 createFeatureCard(espTab, "CameraFOVOn", {
     callback = function(state)
-        if not state and Workspace.CurrentCamera then
-            Workspace.CurrentCamera.FieldOfView = 70
+        if not state and Svc.Workspace.CurrentCamera then
+            Svc.Workspace.CurrentCamera.FieldOfView = 70
         end
     end,
     sub = {
@@ -4333,11 +4333,11 @@ createFeatureCard(espTab, "WorldVisualsOn", {
     callback = function(state)
         if not state and not Config.Fullbright then
             pcall(function()
-                Lighting.Brightness = OriginalLighting.Brightness
-                Lighting.ClockTime = OriginalLighting.ClockTime
-                Lighting.FogEnd = OriginalLighting.FogEnd
-                Lighting.GlobalShadows = OriginalLighting.GlobalShadows
-                Lighting.Ambient = OriginalLighting.Ambient
+                Svc.Lighting.Brightness = OriginalLighting.Brightness
+                Svc.Lighting.ClockTime = OriginalLighting.ClockTime
+                Svc.Lighting.FogEnd = OriginalLighting.FogEnd
+                Svc.Lighting.GlobalShadows = OriginalLighting.GlobalShadows
+                Svc.Lighting.Ambient = OriginalLighting.Ambient
             end)
         end
     end,
@@ -4352,11 +4352,11 @@ createFeatureCard(espTab, "Fullbright", {
     callback = function(state)
         if not state and not Config.WorldVisualsOn then
             pcall(function()
-                Lighting.Brightness = OriginalLighting.Brightness
-                Lighting.ClockTime = OriginalLighting.ClockTime
-                Lighting.FogEnd = OriginalLighting.FogEnd
-                Lighting.GlobalShadows = OriginalLighting.GlobalShadows
-                Lighting.Ambient = OriginalLighting.Ambient
+                Svc.Lighting.Brightness = OriginalLighting.Brightness
+                Svc.Lighting.ClockTime = OriginalLighting.ClockTime
+                Svc.Lighting.FogEnd = OriginalLighting.FogEnd
+                Svc.Lighting.GlobalShadows = OriginalLighting.GlobalShadows
+                Svc.Lighting.Ambient = OriginalLighting.Ambient
             end)
         end
     end
@@ -4369,7 +4369,7 @@ do
     local fcRotating = false
 
     toggleFreeCamState = function(enabled)
-        local cam = Workspace.CurrentCamera
+        local cam = Svc.Workspace.CurrentCamera
         local char = getCharacter(LocalPlayer)
         local hum = char and char:FindFirstChildOfClass("Humanoid")
         if enabled then
@@ -4391,28 +4391,28 @@ do
         end
     end
 
-    table.insert(connections, UserInputService.InputBegan:Connect(function(input, gpe)
+    table.insert(connections, Svc.UserInputService.InputBegan:Connect(function(input, gpe)
         if not gpe and Config.FreeCamOn and input.UserInputType == Enum.UserInputType.MouseButton2 then
             fcRotating = true
         end
     end))
 
-    table.insert(connections, UserInputService.InputEnded:Connect(function(input)
+    table.insert(connections, Svc.UserInputService.InputEnded:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton2 then
             fcRotating = false
         end
     end))
 
-    table.insert(connections, UserInputService.InputChanged:Connect(function(input)
+    table.insert(connections, Svc.UserInputService.InputChanged:Connect(function(input)
         if Config.FreeCamOn and fcRotating and input.UserInputType == Enum.UserInputType.MouseMovement then
             fcYaw = fcYaw - (input.Delta.X * 0.0035)
             fcPitch = math.clamp(fcPitch - (input.Delta.Y * 0.0035), -1.52, 1.52)
         end
     end))
 
-    table.insert(connections, RunService.RenderStepped:Connect(function(dt)
+    table.insert(connections, Svc.RunService.RenderStepped:Connect(function(dt)
         if not running or not Config.FreeCamOn then return end
-        local cam = Workspace.CurrentCamera
+        local cam = Svc.Workspace.CurrentCamera
         if not cam then return end
         if cam.CameraType ~= Enum.CameraType.Scriptable then
             cam.CameraType = Enum.CameraType.Scriptable
@@ -4421,14 +4421,14 @@ do
         dt = math.clamp(dt, 0.001, 0.1)
         local rotCF = CFrame.fromOrientation(fcPitch, fcYaw, 0)
         local move = Vector3.new()
-        if UserInputService:IsKeyDown(Enum.KeyCode.W) then move = move + rotCF.LookVector end
-        if UserInputService:IsKeyDown(Enum.KeyCode.S) then move = move - rotCF.LookVector end
-        if UserInputService:IsKeyDown(Enum.KeyCode.A) then move = move - rotCF.RightVector end
-        if UserInputService:IsKeyDown(Enum.KeyCode.D) then move = move + rotCF.RightVector end
-        if UserInputService:IsKeyDown(Enum.KeyCode.Space) or UserInputService:IsKeyDown(Enum.KeyCode.E) then
+        if Svc.UserInputService:IsKeyDown(Enum.KeyCode.W) then move = move + rotCF.LookVector end
+        if Svc.UserInputService:IsKeyDown(Enum.KeyCode.S) then move = move - rotCF.LookVector end
+        if Svc.UserInputService:IsKeyDown(Enum.KeyCode.A) then move = move - rotCF.RightVector end
+        if Svc.UserInputService:IsKeyDown(Enum.KeyCode.D) then move = move + rotCF.RightVector end
+        if Svc.UserInputService:IsKeyDown(Enum.KeyCode.Space) or Svc.UserInputService:IsKeyDown(Enum.KeyCode.E) then
             move = move + Vector3.new(0, 1, 0)
         end
-        if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) or UserInputService:IsKeyDown(Enum.KeyCode.Q) then
+        if Svc.UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) or Svc.UserInputService:IsKeyDown(Enum.KeyCode.Q) then
             move = move - Vector3.new(0, 1, 0)
         end
         if move.Magnitude > 0 then
@@ -4762,7 +4762,7 @@ local SpectatingPlayer = nil
 
 local function stopSpectatingPlayer()
     SpectatingPlayer = nil
-    local cam = Workspace.CurrentCamera
+    local cam = Svc.Workspace.CurrentCamera
     local char = getCharacter(LocalPlayer)
     local hum = char and char:FindFirstChildOfClass("Humanoid")
     if cam and hum then
@@ -4777,7 +4777,7 @@ local function toggleSpectatePlayer(targetPlr)
     end
     local char = getCharacter(targetPlr)
     local hum = char and char:FindFirstChildOfClass("Humanoid")
-    local cam = Workspace.CurrentCamera
+    local cam = Svc.Workspace.CurrentCamera
     if cam and hum then
         SpectatingPlayer = targetPlr
         cam.CameraSubject = hum
@@ -4888,7 +4888,7 @@ local function ensurePlayerESP(player)
 
     local line = Instance.new("LineHandleAdornment")
     line.Name = "PlayerESP_Line"
-    line.Adornee = Workspace.Terrain
+    line.Adornee = Svc.Workspace.Terrain
     line.Color3 = Config.ThemeColor
     line.Thickness = 1.2
     line.AlwaysOnTop = true
@@ -4897,7 +4897,7 @@ local function ensurePlayerESP(player)
 
     local skelLine1 = Instance.new("LineHandleAdornment")
     skelLine1.Name = "PlayerESP_Skel1"
-    skelLine1.Adornee = Workspace.Terrain
+    skelLine1.Adornee = Svc.Workspace.Terrain
     skelLine1.Color3 = Color3.fromRGB(255, 255, 255)
     skelLine1.Thickness = 1.6
     skelLine1.AlwaysOnTop = true
@@ -4906,7 +4906,7 @@ local function ensurePlayerESP(player)
 
     local skelLine2 = Instance.new("LineHandleAdornment")
     skelLine2.Name = "PlayerESP_Skel2"
-    skelLine2.Adornee = Workspace.Terrain
+    skelLine2.Adornee = Svc.Workspace.Terrain
     skelLine2.Color3 = Color3.fromRGB(255, 255, 255)
     skelLine2.Thickness = 1.6
     skelLine2.AlwaysOnTop = true
@@ -4936,17 +4936,17 @@ local function ensurePlayerESP(player)
     return entry
 end
 
-for _, p in ipairs(Players:GetPlayers()) do
+for _, p in ipairs(Svc.Players:GetPlayers()) do
     if p ~= LocalPlayer then
         ensurePlayerESP(p)
     end
 end
-table.insert(connections, Players.PlayerAdded:Connect(function(p)
+table.insert(connections, Svc.Players.PlayerAdded:Connect(function(p)
     if p ~= LocalPlayer then
         ensurePlayerESP(p)
     end
 end))
-table.insert(connections, Players.PlayerRemoving:Connect(function(p)
+table.insert(connections, Svc.Players.PlayerRemoving:Connect(function(p)
     LastKnownPlayerPositions[p] = nil
     if SpectatingPlayer == p then
         stopSpectatingPlayer()
@@ -4959,7 +4959,7 @@ table.insert(threads, task.spawn(function()
     while running do
         task.wait(1.2)
         if Config.ESPStreamBypass and (Config.ESPOn or Config.ESPTagsOn or Config.ESPTracers) and LocalPlayer.RequestStreamAroundAsync then
-            local allPlrs = Players:GetPlayers()
+            local allPlrs = Svc.Players:GetPlayers()
             if #allPlrs > 1 then
                 streamIdx = (streamIdx % #allPlrs) + 1
                 local targetP = allPlrs[streamIdx]
@@ -4983,17 +4983,17 @@ table.insert(threads, task.spawn(function()
         if Config.Fullbright or Config.WorldVisualsOn then
             pcall(function()
                 if Config.Fullbright then
-                    Lighting.Brightness = 2
-                    Lighting.ClockTime = 14
-                    Lighting.FogEnd = 100000
-                    Lighting.GlobalShadows = false
-                    Lighting.Ambient = Color3.fromRGB(190, 195, 210)
+                    Svc.Lighting.Brightness = 2
+                    Svc.Lighting.ClockTime = 14
+                    Svc.Lighting.FogEnd = 100000
+                    Svc.Lighting.GlobalShadows = false
+                    Svc.Lighting.Ambient = Color3.fromRGB(190, 195, 210)
                 end
                 if Config.WorldVisualsOn then
-                    Lighting.ClockTime = Config.WorldTime or 14
+                    Svc.Lighting.ClockTime = Config.WorldTime or 14
                     if Config.NoFogBlur then
-                        Lighting.FogEnd = 100000
-                        for _, eff in ipairs(Lighting:GetChildren()) do
+                        Svc.Lighting.FogEnd = 100000
+                        for _, eff in ipairs(Svc.Lighting:GetChildren()) do
                             if eff:IsA("Atmosphere") then
                                 eff.Density = 0
                             elseif eff:IsA("BlurEffect") or eff:IsA("DepthOfFieldEffect") then
@@ -5003,14 +5003,14 @@ table.insert(threads, task.spawn(function()
                     end
                     local amb = Config.WorldAmbient
                     if amb == "Crimson Night" then
-                        Lighting.Ambient = Color3.fromRGB(165, 55, 70)
-                        Lighting.OutdoorAmbient = Color3.fromRGB(120, 40, 55)
+                        Svc.Lighting.Ambient = Color3.fromRGB(165, 55, 70)
+                        Svc.Lighting.OutdoorAmbient = Color3.fromRGB(120, 40, 55)
                     elseif amb == "Cyber Cyan" then
-                        Lighting.Ambient = Color3.fromRGB(55, 155, 195)
-                        Lighting.OutdoorAmbient = Color3.fromRGB(45, 120, 165)
+                        Svc.Lighting.Ambient = Color3.fromRGB(55, 155, 195)
+                        Svc.Lighting.OutdoorAmbient = Color3.fromRGB(45, 120, 165)
                     elseif amb == "Bright Day" then
-                        Lighting.Brightness = 2.4
-                        Lighting.Ambient = Color3.fromRGB(205, 210, 220)
+                        Svc.Lighting.Brightness = 2.4
+                        Svc.Lighting.Ambient = Color3.fromRGB(205, 210, 220)
                     end
                 end
             end)
@@ -5022,7 +5022,7 @@ table.insert(threads, task.spawn(function()
 
         local visibleCandidates = {}
 
-        for _, player in ipairs(Players:GetPlayers()) do
+        for _, player in ipairs(Svc.Players:GetPlayers()) do
             if player ~= LocalPlayer then
                 local entry = PlayerESPRegistry[player] or ensurePlayerESP(player)
                 if entry then
@@ -5169,7 +5169,7 @@ table.insert(threads, task.spawn(function()
             end
 
             local rowsData = {}
-            for _, player in ipairs(Players:GetPlayers()) do
+            for _, player in ipairs(Svc.Players:GetPlayers()) do
                 if player ~= LocalPlayer then
                     local isTeam = (LocalPlayer.Team ~= nil and player.Team == LocalPlayer.Team)
                     if not (Config.ESPTeamCheck and isTeam) then
@@ -5293,11 +5293,11 @@ do
     chRight.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
     chRight.BorderSizePixel = 0
 
-    table.insert(connections, RunService.RenderStepped:Connect(function()
+    table.insert(connections, Svc.RunService.RenderStepped:Connect(function()
         if not running then return end
 
-        if Config.CameraFOVOn and not Config.FreeCamOn and Workspace.CurrentCamera then
-            Workspace.CurrentCamera.FieldOfView = Config.CameraFOVValue or 90
+        if Config.CameraFOVOn and not Config.FreeCamOn and Svc.Workspace.CurrentCamera then
+            Svc.Workspace.CurrentCamera.FieldOfView = Config.CameraFOVValue or 90
         end
 
         chContainer.Visible = Config.CrosshairOn
@@ -5390,7 +5390,7 @@ local function secureMove(pos)
             local dist = (root.Position - pos).Magnitude
             local speed = Config.TweenTPSpeed or 100
             local time = dist / speed
-            local tween = TweenService:Create(root, TweenInfo.new(time, Enum.EasingStyle.Linear), {CFrame = CFrame.new(pos)})
+            local tween = Svc.TweenService:Create(root, TweenInfo.new(time, Enum.EasingStyle.Linear), {CFrame = CFrame.new(pos)})
             tween:Play()
             tween.Completed:Wait()
         else
@@ -5477,7 +5477,7 @@ do
             pcall(function()
                 if isfile(WAYPOINTS_FILE) then
                     local raw = readfile(WAYPOINTS_FILE)
-                    local dec = HttpService:JSONDecode(raw)
+                    local dec = Svc.HttpService:JSONDecode(raw)
                     if type(dec) == "table" then
                         allGamesWaypoints = dec
                     end
@@ -5492,7 +5492,7 @@ do
     local function saveWaypointsToDisk()
         if writefile then
             pcall(function()
-                writefile(WAYPOINTS_FILE, HttpService:JSONEncode(allGamesWaypoints))
+                writefile(WAYPOINTS_FILE, Svc.HttpService:JSONEncode(allGamesWaypoints))
             end)
         end
     end
@@ -5664,7 +5664,7 @@ do
 end
 
 createButton(teleportTab, "WarpRandomBtn", function()
-    local playersList = Players:GetPlayers()
+    local playersList = Svc.Players:GetPlayers()
     local targets = {}
     for _, p in ipairs(playersList) do
         local char = getCharacter(p)
@@ -5683,7 +5683,7 @@ createButton(teleportTab, "WarpClosestBtn", function()
     if myRoot then
         local closest = nil
         local minDist = math.huge
-        for _, p in ipairs(Players:GetPlayers()) do
+        for _, p in ipairs(Svc.Players:GetPlayers()) do
             local char = getCharacter(p)
             if p ~= LocalPlayer and char and char:FindFirstChild("HumanoidRootPart") then
                 local dist = (myRoot.Position - char.HumanoidRootPart.Position).Magnitude
@@ -5726,7 +5726,7 @@ createFeatureCard(teleportTab, "AutoCollectOrbs", {
 
 do
     local orbitAngle = 0
-    table.insert(connections, RunService.Heartbeat:Connect(function(dt)
+    table.insert(connections, Svc.RunService.Heartbeat:Connect(function(dt)
         if not running or not Config.OrbitPlayerOn then return end
         local myChar = getCharacter(LocalPlayer)
         local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
@@ -5734,7 +5734,7 @@ do
 
         local targetRoot = nil
         local minDist = math.huge
-        for _, p in ipairs(Players:GetPlayers()) do
+        for _, p in ipairs(Svc.Players:GetPlayers()) do
             if p ~= LocalPlayer then
                 local c = getCharacter(p)
                 local r = c and c:FindFirstChild("HumanoidRootPart")
@@ -5766,7 +5766,7 @@ do
                 local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
                 if myRoot and firetouchinterest then
                     local rad = Config.CollectRadius or 35
-                    for _, obj in ipairs(Workspace:GetDescendants()) do
+                    for _, obj in ipairs(Svc.Workspace:GetDescendants()) do
                         if obj:IsA("TouchTransmitter") and obj.Parent and obj.Parent:IsA("BasePart") then
                             local part = obj.Parent
                             local nl = part.Name:lower()
@@ -5788,9 +5788,9 @@ do
     end))
 end
 
-table.insert(connections, UserInputService.InputBegan:Connect(function(input, gpe)
+table.insert(connections, Svc.UserInputService.InputBegan:Connect(function(input, gpe)
     if not gpe and Config.ClickTP and input.UserInputType == Enum.UserInputType.MouseButton1 then
-        if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
+        if Svc.UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
             local mouse = LocalPlayer:GetMouse()
             if mouse and mouse.Hit then
                 secureMove(mouse.Hit.Position + Vector3.new(0, 3, 0))
@@ -6050,7 +6050,7 @@ do
 
     local function isStealMonsterModel(model)
         if not model or not model:IsA("Model") or not model.Parent then return false end
-        if Players:GetPlayerFromCharacter(model) ~= nil then return false end
+        if Svc.Players:GetPlayerFromCharacter(model) ~= nil then return false end
 
         local hum = model:FindFirstChildOfClass("Humanoid")
         local root = model:FindFirstChild("HumanoidRootPart") or model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart")
@@ -6120,7 +6120,7 @@ do
                 prompt = desc
             end
             entity = desc.Parent
-            if entity and entity.Parent and entity.Parent:IsA("Model") and entity.Parent ~= Workspace then
+            if entity and entity.Parent and entity.Parent:IsA("Model") and entity.Parent ~= Svc.Workspace then
                 entity = entity.Parent
             end
         elseif desc:IsA("Tool") then
@@ -6130,7 +6130,7 @@ do
             local vl = desc.Name:lower()
             if vl == "rarity" or vl == "worth" or vl == "sellvalue" or vl == "itemvalue" then
                 entity = desc.Parent
-                if entity.Parent and entity.Parent:IsA("Model") and entity.Parent ~= Workspace then
+                if entity.Parent and entity.Parent:IsA("Model") and entity.Parent ~= Svc.Workspace then
                     entity = entity.Parent
                 end
                 prompt = entity:FindFirstChildWhichIsA("ProximityPrompt", true)
@@ -6139,7 +6139,7 @@ do
             local pl = desc.Parent.Name:lower()
             local hasTag = false
             pcall(function()
-                for _, tag in ipairs(CollectionService:GetTags(desc)) do
+                for _, tag in ipairs(Svc.CollectionService:GetTags(desc)) do
                     local tl = tag:lower()
                     if tl:find("item") or tl:find("loot") or tl:find("steal") or tl:find("valuab") or tl:find("pickup") then
                         hasTag = true
@@ -6154,11 +6154,11 @@ do
             end
         end
 
-        if not entity or entity == Workspace or DiscoveredStealItems[entity] then return end
+        if not entity or entity == Svc.Workspace or DiscoveredStealItems[entity] then return end
         if entity:FindFirstChildOfClass("Humanoid") then return end
 
         local cur = entity.Parent
-        while cur and cur ~= Workspace do
+        while cur and cur ~= Svc.Workspace do
             if cur:FindFirstChildOfClass("Humanoid") or cur:IsA("Backpack") then
                 return
             end
@@ -6195,7 +6195,7 @@ do
             table.clear(DiscoveredStealMonsters)
             table.clear(DiscoveredStealExits)
 
-            local descendants = Workspace:GetDescendants()
+            local descendants = Svc.Workspace:GetDescendants()
             local total = #descendants
             for i = 1, total do
                 if not running or Config.ActiveGameMode ~= "StealOrDie" then
@@ -6812,7 +6812,7 @@ do
     local function resolveBestCheckpointHitbox(inst)
         if not inst or not inst.Parent then return nil, nil, nil, nil end
         local model = inst:IsA("Model") and inst or nil
-        if not model and inst.Parent and inst.Parent:IsA("Model") and inst.Parent ~= Workspace then
+        if not model and inst.Parent and inst.Parent:IsA("Model") and inst.Parent ~= Svc.Workspace then
             local pn = inst.Parent.Name:lower()
             if pn:find("check") or pn:find("gate") or pn:find("ring") or pn:find("finish") or pn:match("^%d+$") then
                 model = inst.Parent
@@ -6970,13 +6970,13 @@ do
 
             for _, tagName in ipairs({"Checkpoint", "RaceCheckpoint", "FinishLine", "RaceGate"}) do
                 pcall(function()
-                    for _, tagged in ipairs(CollectionService:GetTagged(tagName)) do
+                    for _, tagged in ipairs(Svc.CollectionService:GetTagged(tagName)) do
                         evaluateSingleCheckpointNode(tagged, rData, seenEntities, newFound)
                     end
                 end)
             end
 
-            local descendants = Workspace:GetDescendants()
+            local descendants = Svc.Workspace:GetDescendants()
             local total = #descendants
             for i = 1, total do
                 if not running or Config.ActiveGameMode ~= "DrivingEmpire" then
@@ -7044,7 +7044,7 @@ do
 
     local function ensureDECheckpointListener()
         if DEDescendantConn then return end
-        DEDescendantConn = Workspace.DescendantAdded:Connect(function(desc)
+        DEDescendantConn = Svc.Workspace.DescendantAdded:Connect(function(desc)
             if not running or Config.ActiveGameMode ~= "DrivingEmpire" then return end
             if desc:IsA("BasePart") then
                 if desc.CanCollide or desc.Transparency >= 0.96 then return end
@@ -7151,7 +7151,7 @@ do
     end
 
     local function sampleSmartRoadFloor(x, refY, z, rayParams)
-        local upHit = Workspace:Raycast(Vector3.new(x, refY + 2.0, z), Vector3.new(0, 42, 0), rayParams)
+        local upHit = Svc.Workspace:Raycast(Vector3.new(x, refY + 2.0, z), Vector3.new(0, 42, 0), rayParams)
         local startY, dropDist
         if upHit and upHit.Instance and (upHit.Instance.CanCollide or upHit.Instance:IsA("Terrain")) then
             startY = upHit.Position.Y - 1.0
@@ -7161,7 +7161,7 @@ do
             dropDist = 220
         end
 
-        local downHit = Workspace:Raycast(Vector3.new(x, startY, z), Vector3.new(0, -dropDist, 0), rayParams)
+        local downHit = Svc.Workspace:Raycast(Vector3.new(x, startY, z), Vector3.new(0, -dropDist, 0), rayParams)
         if downHit and downHit.Instance and (downHit.Instance.CanCollide or downHit.Instance:IsA("Terrain")) then
             return downHit.Position.Y, isRoadSurfaceHit(downHit), (upHit ~= nil)
         end
@@ -7325,7 +7325,7 @@ do
             sharedRayParams.IgnoreWater = true
 
             while running and Config.ActiveGameMode == "DrivingEmpire" and Config.DERecordActive and DEActiveRunToken == myToken do
-                local dt = RunService.Heartbeat:Wait()
+                local dt = Svc.RunService.Heartbeat:Wait()
                 dt = math.clamp(dt, 0.001, 0.08)
 
                 targetSec, minSec = enforceDERecordMinimum(false)
@@ -7549,7 +7549,7 @@ do
                     local smoothSeatCF = refPart.CFrame:Lerp(targetSeatCF, math.min(1, dt * 14))
                     smoothSeatCF = CFrame.new(nextPos) * smoothSeatCF.Rotation
 
-                    local antiGravVel = Vector3.new(0, Workspace.Gravity * dt * 0.5, 0)
+                    local antiGravVel = Vector3.new(0, Svc.Workspace.Gravity * dt * 0.5, 0)
                     local appliedVel = ((dist3D > 0.5) and (moveDir * smoothedSpeed) or Vector3.new(0, 0, 0)) + antiGravVel
 
                     if vehicleModel then
@@ -7780,7 +7780,7 @@ do
             end
         end
         checkInst(entity)
-        if entity.Parent and entity.Parent ~= Workspace then checkInst(entity.Parent) end
+        if entity.Parent and entity.Parent ~= Svc.Workspace then checkInst(entity.Parent) end
 
         for _, d in ipairs(entity:GetDescendants()) do
             if (d:IsA("IntValue") or d:IsA("NumberValue")) then
@@ -7816,7 +7816,7 @@ do
         if not isCameraName then return end
 
         local entity = inst
-        if not entity:IsA("Model") and entity.Parent and entity.Parent:IsA("Model") and entity.Parent ~= Workspace then
+        if not entity:IsA("Model") and entity.Parent and entity.Parent:IsA("Model") and entity.Parent ~= Svc.Workspace then
             local parentLow = entity.Parent.Name:lower()
             if parentLow:find("camera") or parentLow:find("blitzer") or parentLow:find("radar") or parentLow:find("trap") or parentLow:find("pole") then
                 entity = entity.Parent
@@ -7830,7 +7830,7 @@ do
         if not part or not part.Parent then return end
 
         local cur = entity.Parent
-        while cur and cur ~= Workspace do
+        while cur and cur ~= Svc.Workspace do
             if cur:FindFirstChildOfClass("Humanoid") or cur:IsA("Backpack") then return end
             cur = cur.Parent
         end
@@ -7857,7 +7857,7 @@ do
             end
         end
         readCashFromInst(entity)
-        if entity.Parent and entity.Parent ~= Workspace then readCashFromInst(entity.Parent) end
+        if entity.Parent and entity.Parent ~= Svc.Workspace then readCashFromInst(entity.Parent) end
 
         for _, d in ipairs(entity:GetDescendants()) do
             if d:IsA("IntValue") or d:IsA("NumberValue") then
@@ -7899,9 +7899,9 @@ do
             return
         end
 
-        if not entity or entity == Workspace then return end
+        if not entity or entity == Svc.Workspace then return end
 
-        if entity:IsA("BasePart") and entity.Parent and entity.Parent:IsA("Model") and entity.Parent ~= Workspace then
+        if entity:IsA("BasePart") and entity.Parent and entity.Parent:IsA("Model") and entity.Parent ~= Svc.Workspace then
             local parentModel = entity.Parent
             local _, pSize = parentModel:GetBoundingBox()
             if pSize.Magnitude <= 16 and #parentModel:GetDescendants() <= 45 then
@@ -7922,7 +7922,7 @@ do
         end
 
         local cur = entity.Parent
-        while cur and cur ~= Workspace do
+        while cur and cur ~= Svc.Workspace do
             if cur:FindFirstChildOfClass("Humanoid") or cur:IsA("Backpack") or cur:FindFirstChildOfClass("VehicleSeat") then return end
             cur = cur.Parent
         end
@@ -7980,13 +7980,13 @@ do
 
             for _, tagName in ipairs({"SpeedCamera", "SpeedTrap", "Blitzer", "RadarCamera"}) do
                 pcall(function()
-                    for _, tagged in ipairs(CollectionService:GetTagged(tagName)) do
+                    for _, tagged in ipairs(Svc.CollectionService:GetTagged(tagName)) do
                         tryRegisterEHCameraNode(tagged)
                     end
                 end)
             end
 
-            local descendants = Workspace:GetDescendants()
+            local descendants = Svc.Workspace:GetDescendants()
             local total = #descendants
             for i = 1, total do
                 if not running or Config.ActiveGameMode ~= "EmergencyHamburg" then
@@ -8314,7 +8314,7 @@ do
         sanitizeAntiCheatConnections()
         grantClientPhysicsAuthority()
         scanEmergencyHamburgCamerasAsync(true)
-        EHDescendantConn = Workspace.DescendantAdded:Connect(function(desc)
+        EHDescendantConn = Svc.Workspace.DescendantAdded:Connect(function(desc)
             if running and Config.ActiveGameMode == "EmergencyHamburg" then
                 if desc:IsA("ProximityPrompt") or desc:IsA("ClickDetector") or desc:IsA("Tool") then
                     task.defer(function()
@@ -8412,7 +8412,7 @@ do
         if isDoorsScanning then return end
         isDoorsScanning = true
         task.spawn(function()
-            local curRooms = Workspace:FindFirstChild("CurrentRooms")
+            local curRooms = Svc.Workspace:FindFirstChild("CurrentRooms")
             if curRooms then
                 for _, desc in ipairs(curRooms:GetDescendants()) do
                     if not running or Config.ActiveGameMode ~= "Doors" then
@@ -8428,12 +8428,12 @@ do
         end)
     end
 
-    table.insert(connections, RunService.RenderStepped:Connect(function()
+    table.insert(connections, Svc.RunService.RenderStepped:Connect(function()
         if not running or Config.ActiveGameMode ~= "Doors" then return end
 
         if Config.DoorsAutoScreech then
-            local cam = Workspace.CurrentCamera
-            local screech = cam and cam:FindFirstChild("Screech") or Workspace:FindFirstChild("Screech")
+            local cam = Svc.Workspace.CurrentCamera
+            local screech = cam and cam:FindFirstChild("Screech") or Svc.Workspace:FindFirstChild("Screech")
             if screech then
                 local sPart = getTargetPart(screech)
                 if sPart and cam then
@@ -8443,9 +8443,9 @@ do
         end
 
         if Config.DoorsAvoidEyes then
-            local eyes = Workspace:FindFirstChild("Eyes") or Workspace:FindFirstChild("Lookman")
+            local eyes = Svc.Workspace:FindFirstChild("Eyes") or Svc.Workspace:FindFirstChild("Lookman")
             if eyes then
-                local cam = Workspace.CurrentCamera
+                local cam = Svc.Workspace.CurrentCamera
                 if cam then
                     local look = cam.CFrame.LookVector
                     if look.Y > -0.45 then
@@ -8463,9 +8463,9 @@ do
             if Config.ActiveGameMode == "Doors" then
                 pcall(function()
                     if Config.DoorsNoDarkness then
-                        Lighting.Brightness = 2
-                        Lighting.Ambient = Color3.fromRGB(185, 185, 195)
-                        Lighting.FogEnd = 100000
+                        Svc.Lighting.Brightness = 2
+                        Svc.Lighting.Ambient = Color3.fromRGB(185, 185, 195)
+                        Svc.Lighting.FogEnd = 100000
                     end
 
                     local myChar = getCharacter(LocalPlayer)
@@ -8473,7 +8473,7 @@ do
 
                     if Config.DoorsEntityAlert then
                         local activeMonsters = {}
-                        for _, child in ipairs(Workspace:GetChildren()) do
+                        for _, child in ipairs(Svc.Workspace:GetChildren()) do
                             local nl = child.Name:lower()
                             if nl:find("rush") or nl:find("ambush") or nl:find("eyes") or nl:find("figure") or nl:find("seek") or nl:find("halt") then
                                 local mPart = getTargetPart(child)
@@ -8494,7 +8494,7 @@ do
                             if needHide then
                                 lines[#lines + 1] = "\n<font color='#4ADE80'><b>▶ НЕМЕДЛЕННО ПРЯЧЬСЯ В ШКАФ!</b></font>"
                                 if Config.DoorsAutoCloset and myRoot then
-                                    local curRooms = Workspace:FindFirstChild("CurrentRooms")
+                                    local curRooms = Svc.Workspace:FindFirstChild("CurrentRooms")
                                     if curRooms then
                                         for _, desc in ipairs(curRooms:GetDescendants()) do
                                             if desc:IsA("ProximityPrompt") and desc.Enabled then
@@ -8541,7 +8541,7 @@ do
         if Config.DoorsDoorESP then
             scanDoorsRoomsAsync()
         end
-        DoorsConn = Workspace.DescendantAdded:Connect(function(desc)
+        DoorsConn = Svc.Workspace.DescendantAdded:Connect(function(desc)
             if running and Config.ActiveGameMode == "Doors" and Config.DoorsDoorESP then
                 task.defer(function()
                     registerDoorsEntity(desc)
@@ -8587,12 +8587,12 @@ do
                                 end
                             end
                         end
-                        for _, eff in ipairs(Lighting:GetChildren()) do
+                        for _, eff in ipairs(Svc.Lighting:GetChildren()) do
                             if eff:IsA("ColorCorrectionEffect") and eff.Brightness > 0.4 then
                                 eff.Brightness = 0
                             end
                         end
-                        for _, obj in ipairs(Workspace:GetChildren()) do
+                        for _, obj in ipairs(Svc.Workspace:GetChildren()) do
                             if obj.Name:lower():find("smoke") then
                                 for _, d in ipairs(obj:GetDescendants()) do
                                     if d:IsA("ParticleEmitter") then
@@ -8636,7 +8636,7 @@ do
                     end
 
                     if Config.BSBombESP then
-                        for _, obj in ipairs(Workspace:GetChildren()) do
+                        for _, obj in ipairs(Svc.Workspace:GetChildren()) do
                             local nl = obj.Name:lower()
                             if nl == "c4" or nl:find("plantedbomb") or nl:find("bomb_planted") then
                                 local part = getTargetPart(obj)
@@ -8675,9 +8675,9 @@ do
         end
     end))
 
-    table.insert(connections, RunService.Heartbeat:Connect(function()
+    table.insert(connections, Svc.RunService.Heartbeat:Connect(function()
         if not running or Config.ActiveGameMode ~= "BloxStrike" or not Config.BSBunnyHop then return end
-        if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+        if Svc.UserInputService:IsKeyDown(Enum.KeyCode.Space) then
             local char = getCharacter(LocalPlayer)
             local root = char and char:FindFirstChild("HumanoidRootPart")
             local hum = char and char:FindFirstChildOfClass("Humanoid")
@@ -8771,7 +8771,7 @@ do
                     local murdererName = "Неизвестен"
                     local sheriffName = "Неизвестен"
 
-                    for _, p in ipairs(Players:GetPlayers()) do
+                    for _, p in ipairs(Svc.Players:GetPlayers()) do
                         if p ~= LocalPlayer then
                             local role = detectMM2PlayerRole(p)
                             if role == "Murderer" then murdererName = p.DisplayName end
@@ -8805,7 +8805,7 @@ do
                         end
                     end
 
-                    local gunDrop = Workspace:FindFirstChild("GunDrop", true)
+                    local gunDrop = Svc.Workspace:FindFirstChild("GunDrop", true)
                     if Config.MM2GunESP and gunDrop and gunDrop:IsA("BasePart") then
                         if not MM2GunVisual or MM2GunVisual.Part ~= gunDrop then
                             if MM2GunVisual then
@@ -8864,7 +8864,7 @@ do
             if Config.ActiveGameMode == "MurderMystery2" and Config.MM2CoinFarm then
                 local myChar = getCharacter(LocalPlayer)
                 local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
-                local coinContainer = Workspace:FindFirstChild("CoinContainer", true)
+                local coinContainer = Svc.Workspace:FindFirstChild("CoinContainer", true)
                 if myRoot and coinContainer then
                     local nearestCoin = nil
                     local minD = math.huge
@@ -8897,7 +8897,7 @@ do
         })
         createFeatureCard(parent, "MM2GunESP")
         createButton(parent, "MM2GrabGunBtn", function()
-            local gunDrop = Workspace:FindFirstChild("GunDrop", true)
+            local gunDrop = Svc.Workspace:FindFirstChild("GunDrop", true)
             local myChar = getCharacter(LocalPlayer)
             local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
             if gunDrop and gunDrop:IsA("BasePart") and myRoot then
@@ -8913,11 +8913,11 @@ do
             }
         })
         createButton(parent, "MM2ShootMurdererBtn", function()
-            for _, p in ipairs(Players:GetPlayers()) do
+            for _, p in ipairs(Svc.Players:GetPlayers()) do
                 if p ~= LocalPlayer and detectMM2PlayerRole(p) == "Murderer" then
                     local mChar = getCharacter(p)
                     local mRoot = mChar and mChar:FindFirstChild("HumanoidRootPart")
-                    local cam = Workspace.CurrentCamera
+                    local cam = Svc.Workspace.CurrentCamera
                     if mRoot and cam then
                         cam.CFrame = CFrame.new(cam.CFrame.Position, mRoot.Position)
                         performMouseClick(false)
