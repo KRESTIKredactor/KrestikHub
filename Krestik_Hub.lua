@@ -45,11 +45,16 @@ local Config = {
     ActiveGameMode = "None",
     ActiveGameModeLabel = "None", 
 
-    ThemeColor = Color3.fromRGB(220, 38, 38),
-    ThemeAccent = Color3.fromRGB(248, 113, 113),
-    BGColor = Color3.fromRGB(13, 13, 16),
-    PanelColor = Color3.fromRGB(22, 22, 27),
-    BorderColor = Color3.fromRGB(68, 24, 28),
+    -- Neverlose Bento Style Config (#06B6D4)
+    ThemeColor = Color3.fromRGB(6, 182, 212),
+    ThemeAccent = Color3.fromRGB(56, 189, 248),
+    BGColor = Color3.fromRGB(14, 15, 20),
+    PanelColor = Color3.fromRGB(21, 22, 28),
+    BorderColor = Color3.fromRGB(22, 78, 99),
+    CornerRadius = 10,
+    BgOpacity = 0.96,
+    StrokeWidth = 1.0,
+    ItemPaddingY = 8,
 
     SpeedOn = false,
     SpeedPower = 48,
@@ -885,30 +890,6 @@ local function playClickSound()
     end)
 end
 
-local function triggerGuiButton(btn)
-    if not btn or not btn.Parent then return false end
-    local clicked = false
-    if firesignal then
-        pcall(function()
-            if btn.MouseButton1Click then firesignal(btn.MouseButton1Click) clicked = true end
-            if btn.Activated then firesignal(btn.Activated) clicked = true end
-            if btn.MouseButton1Down then firesignal(btn.MouseButton1Down) end
-            if btn.MouseButton1Up then firesignal(btn.MouseButton1Up) end
-        end)
-    end
-    if not clicked then
-        pcall(function()
-            local vim = game:GetService("VirtualInputManager")
-            local pos = btn.AbsolutePosition + (btn.AbsoluteSize / 2)
-            vim:SendMouseButtonEvent(pos.X, pos.Y, 0, true, game, 1)
-            task.wait(0.01)
-            vim:SendMouseButtonEvent(pos.X, pos.Y, 0, false, game, 1)
-            clicked = true
-        end)
-    end
-    return clicked
-end
-
 local function triggerPrompt(prompt)
     if not prompt or not prompt.Parent or not prompt.Enabled then return false end
     if fireproximityprompt then
@@ -995,7 +976,6 @@ local function CreateOrJoinEmptyPublicServer()
         local lowestPlayers = math.huge
         local cursor = ""
 
-        -- Сканируем до 4 страниц серверов с сортировкой по возрастанию игроков (1 чел., самый свежий инстанс)
         for _ = 1, 4 do
             local url = string.format(
                 "https://games.roblox.com/v1/games/%s/servers/Public?sortOrder=Asc&excludeFullGames=true&limit=100%s",
@@ -1045,7 +1025,6 @@ local function CreateOrJoinEmptyPublicServer()
             task.wait(0.3)
             TeleportService:TeleportToPlaceInstance(placeId, bestServerId, LocalPlayer)
         else
-            -- Если в API нет пустых серверов, запрашиваем у матчмейкера новый чистый публичный сервер через TeleportOptions
             game:GetService("StarterGui"):SetCore("SendNotification", {
                 Title = "KRESTIK HUB",
                 Text = "Запуск нового публичного сервера через матчмейкер...",
@@ -1114,7 +1093,7 @@ local function generateNativeStealthName(prefix)
     return (prefix or "RobloxGui_") .. HttpService:GenerateGUID(false):gsub("-", ""):sub(1, 10)
 end
 
--- Безопасная выгрузка предыдущей копии хаба через Lua-среду (без следов в DataModel)
+-- Безопасная выгрузка предыдущей копии хаба через Lua-среду
 pcall(function()
     local env = (getgenv and getgenv()) or _G
     if env and type(env._KrestikHubCleanup) == "function" then
@@ -1194,7 +1173,7 @@ local function isLocalVehiclePart(inst)
 end
 
 -----------------------------------------------------------
--- УНИВЕРСАЛЬНЫЙ ОБХОД ROBLOX ANTI-CHEAT (BYFRON / CLIENT / SERVER SHIELD)
+-- УНИВЕРСАЛЬНЫЙ ОБХОД ROBLOX ANTI-CHEAT (v750 LEGIT STEALTH SHIELD)
 -----------------------------------------------------------
 local function isSuspiciousACName(rawName)
     local name = tostring(rawName):lower()
@@ -1287,7 +1266,6 @@ pcall(function()
             return nil
         end)
 
-        -- Прямой перехват LocalPlayer.Kick через hookfunction (на случай кэширования функции анти-читом)
         if hookfunction then
             pcall(function()
                 local origKick = LocalPlayer.Kick
@@ -1417,7 +1395,6 @@ pcall(function()
                         return nil
                     end
 
-                    -- Безопасное O(1) скрытие только прямых объектов хаба без вмешательства в UI игр (War Tycoon и др.)
                     if method == "GetChildren" and (self == targetParent or self == EspContainer) then
                         local res = old_namecall(self, ...)
                         if type(res) == "table" then
@@ -1439,7 +1416,6 @@ pcall(function()
                         return found
                     end
 
-                    -- Подмена состояния Humanoid (GetState) во время полета/NoClip/AntiRagdoll
                     if method == "GetState" and self:IsA("Humanoid") and isLocalCharPart(self) then
                         local st = old_namecall(self, ...)
                         if (Config.FlyOn or Config.NoClipOn or Config.DERecordActive) and (st == Enum.HumanoidStateType.PlatformStanding or st == Enum.HumanoidStateType.Physics or st == Enum.HumanoidStateType.StrafingNoPhysics) then
@@ -1451,7 +1427,6 @@ pcall(function()
                         return st
                     end
 
-                    -- Silent Aim перехват Raycast / FindPartOnRay для шутеров и BloxStrike
                     if (method == "Raycast" and self == Workspace) or method == "FindPartOnRay" or method == "FindPartOnRayWithIgnoreList" or method == "FindPartOnRayWithWhitelist" then
                         if (Config.SilentAimOn or (Config.ActiveGameMode == "BloxStrike" and Config.BSSilentAim)) and _G._KrestikGetSilentTarget then
                             local stPart = _G._KrestikGetSilentTarget()
@@ -1473,13 +1448,11 @@ pcall(function()
                         end
                     end
 
-                    -- Блокировка анти-чит ремоутов и телеметрии (не трогаем InvokeServer, чтобы не ломать загрузку UI игр)
                     if method == "FireServer" or method == "Fire" then
                         if isSuspiciousACName(self.Name) then
                             ACBlockedCount = ACBlockedCount + 1
                             return nil
                         end
-                        -- Блокируем передачу строк с сигнатурами экзекутора / стектрейса в репорт-ремоуты
                         local firstArg = select(1, ...)
                         if type(firstArg) == "string" then
                             local lowArg = firstArg:lower()
@@ -1558,68 +1531,57 @@ if not gui.Parent then
     end
 end
 
-local function applyRedBlackGradient(parentObj, rotationDeg, isHeader)
+local function applyCyanDarkGradient(parentObj, rotationDeg, isHeader)
     local grad = Instance.new("UIGradient")
     grad.Rotation = rotationDeg or 135
     if isHeader then
         grad.Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0.0, Color3.fromRGB(165, 22, 32)),
-            ColorSequenceKeypoint.new(0.45, Color3.fromRGB(58, 13, 18)),
-            ColorSequenceKeypoint.new(1.0, Color3.fromRGB(14, 14, 18))
+            ColorSequenceKeypoint.new(0.0, Color3.fromRGB(14, 116, 144)),
+            ColorSequenceKeypoint.new(0.5, Color3.fromRGB(17, 36, 48)),
+            ColorSequenceKeypoint.new(1.0, Color3.fromRGB(13, 15, 20))
         })
     else
         grad.Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0.0, Color3.fromRGB(52, 13, 18)),
-            ColorSequenceKeypoint.new(0.38, Color3.fromRGB(19, 14, 17)),
-            ColorSequenceKeypoint.new(1.0, Color3.fromRGB(10, 10, 13))
+            ColorSequenceKeypoint.new(0.0, Color3.fromRGB(16, 36, 48)),
+            ColorSequenceKeypoint.new(0.35, Color3.fromRGB(14, 16, 22)),
+            ColorSequenceKeypoint.new(1.0, Color3.fromRGB(11, 12, 16))
         })
     end
     grad.Parent = parentObj
     return grad
 end
 
-local function applyCrimsonStrokeGradient(strokeObj, rotationDeg)
+local function applyCyanStrokeGradient(strokeObj, rotationDeg)
     local grad = Instance.new("UIGradient")
     grad.Rotation = rotationDeg or 45
     grad.Color = ColorSequence.new({
-        ColorSequenceKeypoint.new(0.0, Color3.fromRGB(239, 68, 68)),
-        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(127, 29, 29)),
-        ColorSequenceKeypoint.new(1.0, Color3.fromRGB(32, 16, 20))
+        ColorSequenceKeypoint.new(0.0, Color3.fromRGB(6, 182, 212)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(14, 116, 144)),
+        ColorSequenceKeypoint.new(1.0, Color3.fromRGB(24, 34, 46))
     })
     grad.Parent = strokeObj
     return grad
 end
 
+-----------------------------------------------------------
+-- NEVERLOSE BENTO MAIN WINDOW (LEFT SIDEBAR + ACCOUNT + 2-COL BENTO)
+-----------------------------------------------------------
 local mainFrame = Instance.new("Frame", gui)
-mainFrame.Size = UDim2.new(0, 560, 0, 415)
-mainFrame.Position = UDim2.new(0.5, -280, 0.5, -207)
-mainFrame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+mainFrame.Size = UDim2.new(0, 680, 0, 445)
+mainFrame.Position = UDim2.new(0.5, -340, 0.5, -222)
+mainFrame.BackgroundColor3 = Color3.fromRGB(14, 15, 20)
+mainFrame.BackgroundTransparency = 0.04
 mainFrame.BorderSizePixel = 0
 mainFrame.Active = true
 mainFrame.ClipsDescendants = true
-applyRedBlackGradient(mainFrame, 135, false)
 
 local mainCorner = Instance.new("UICorner", mainFrame)
-mainCorner.CornerRadius = UDim.new(0, 8)
+mainCorner.CornerRadius = UDim.new(0, 10)
 
 local mainStroke = Instance.new("UIStroke", mainFrame)
 mainStroke.Color = Color3.fromRGB(255, 255, 255)
-mainStroke.Thickness = 1.3
-applyCrimsonStrokeGradient(mainStroke, 135)
-
--- Верхняя панель заголовка ("НАЗ" по макету)
-local topBar = Instance.new("Frame", mainFrame)
-topBar.Size = UDim2.new(1, 0, 0, 36)
-topBar.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-topBar.BorderSizePixel = 0
-applyRedBlackGradient(topBar, 0, true)
-
-local topBarDivider = Instance.new("Frame", topBar)
-topBarDivider.Size = UDim2.new(1, 0, 0, 1)
-topBarDivider.Position = UDim2.new(0, 0, 1, -1)
-topBarDivider.BackgroundColor3 = Color3.fromRGB(220, 38, 38)
-topBarDivider.BackgroundTransparency = 0.35
-topBarDivider.BorderSizePixel = 0
+mainStroke.Thickness = 1.2
+applyCyanStrokeGradient(mainStroke, 135)
 
 local function makeDraggable(dragHandle, targetFrame)
     local dragging = false
@@ -1658,39 +1620,236 @@ local function makeDraggable(dragHandle, targetFrame)
     end))
 end
 
-makeDraggable(topBar, mainFrame)
+-- LEFT VERTICAL SIDEBAR (158px)
+local leftSidebar = Instance.new("Frame", mainFrame)
+leftSidebar.Name = "NeverloseSidebar"
+leftSidebar.Size = UDim2.new(0, 158, 1, 0)
+leftSidebar.Position = UDim2.new(0, 0, 0, 0)
+leftSidebar.BackgroundColor3 = Color3.fromRGB(11, 12, 16)
+leftSidebar.BorderSizePixel = 0
 
-local topCorner = Instance.new("UICorner", topBar)
-topCorner.CornerRadius = UDim.new(0, 8)
+local sidebarDivider = Instance.new("Frame", leftSidebar)
+sidebarDivider.Size = UDim2.new(0, 1, 1, 0)
+sidebarDivider.Position = UDim2.new(1, -1, 0, 0)
+sidebarDivider.BackgroundColor3 = Color3.fromRGB(34, 42, 54)
+sidebarDivider.BorderSizePixel = 0
 
-local titleBadge = Instance.new("Frame", topBar)
-titleBadge.Size = UDim2.new(0, 8, 0, 8)
-titleBadge.Position = UDim2.new(0, 12, 0.5, -4)
-titleBadge.BackgroundColor3 = Color3.fromRGB(248, 113, 113)
-titleBadge.BorderSizePixel = 0
-Instance.new("UICorner", titleBadge).CornerRadius = UDim.new(1, 0)
+-- Brand Header inside Left Sidebar
+local brandHeader = Instance.new("Frame", leftSidebar)
+brandHeader.Size = UDim2.new(1, 0, 0, 48)
+brandHeader.BackgroundTransparency = 1
+makeDraggable(brandHeader, mainFrame)
 
-local titleLabel = Instance.new("TextLabel", topBar)
-titleLabel.Size = UDim2.new(0.65, 0, 1, 0)
-titleLabel.Position = UDim2.new(0, 26, 0, 0)
+local logoBox = Instance.new("Frame", brandHeader)
+logoBox.Size = UDim2.new(0, 26, 0, 26)
+logoBox.Position = UDim2.new(0, 12, 0.5, -13)
+logoBox.BackgroundColor3 = Color3.fromRGB(6, 182, 212)
+logoBox.BorderSizePixel = 0
+Instance.new("UICorner", logoBox).CornerRadius = UDim.new(0, 6)
+
+local logoTxt = Instance.new("TextLabel", logoBox)
+logoTxt.Size = UDim2.new(1, 0, 1, 0)
+logoTxt.BackgroundTransparency = 1
+logoTxt.Text = "K"
+logoTxt.TextColor3 = Color3.fromRGB(255, 255, 255)
+logoTxt.Font = Enum.Font.GothamBlack
+logoTxt.TextSize = 13
+
+local titleLabel = Instance.new("TextLabel", brandHeader)
+titleLabel.Size = UDim2.new(1, -46, 0, 16)
+titleLabel.Position = UDim2.new(0, 44, 0, 10)
 titleLabel.Text = langStr("Title")
-titleLabel.TextColor3 = Color3.fromRGB(252, 244, 245)
+titleLabel.TextColor3 = Color3.fromRGB(245, 248, 252)
 titleLabel.Font = Enum.Font.GothamBold
 titleLabel.TextSize = 11
 titleLabel.TextXAlignment = Enum.TextXAlignment.Left
 titleLabel.BackgroundTransparency = 1
 
+local subBrandLabel = Instance.new("TextLabel", brandHeader)
+subBrandLabel.Size = UDim2.new(1, -46, 0, 12)
+subBrandLabel.Position = UDim2.new(0, 44, 0, 26)
+subBrandLabel.Text = "NEVERLOSE BENTO"
+subBrandLabel.TextColor3 = Color3.fromRGB(6, 182, 212)
+subBrandLabel.Font = Enum.Font.Code
+subBrandLabel.TextSize = 8.5
+subBrandLabel.TextXAlignment = Enum.TextXAlignment.Left
+subBrandLabel.BackgroundTransparency = 1
+
+-- Vertical Category Navigation List
+local categoryScroll = Instance.new("ScrollingFrame", leftSidebar)
+categoryScroll.Size = UDim2.new(1, -12, 1, -116)
+categoryScroll.Position = UDim2.new(0, 6, 0, 52)
+categoryScroll.BackgroundTransparency = 1
+categoryScroll.BorderSizePixel = 0
+categoryScroll.ScrollBarThickness = 2
+categoryScroll.ScrollBarImageColor3 = Color3.fromRGB(6, 182, 212)
+categoryScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+categoryScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+
+local categoryLayout = Instance.new("UIListLayout", categoryScroll)
+categoryLayout.FillDirection = Enum.FillDirection.Vertical
+categoryLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+categoryLayout.Padding = UDim.new(0, 4)
+categoryLayout.SortOrder = Enum.SortOrder.LayoutOrder
+
+-- REAL ROBLOX ACCOUNT PROFILE CARD AT BOTTOM OF SIDEBAR
+local accountCard = Instance.new("Frame", leftSidebar)
+accountCard.Name = "RobloxAccountCard"
+accountCard.Size = UDim2.new(1, -14, 0, 52)
+accountCard.Position = UDim2.new(0, 7, 1, -59)
+accountCard.BackgroundColor3 = Color3.fromRGB(16, 18, 25)
+accountCard.BorderSizePixel = 0
+Instance.new("UICorner", accountCard).CornerRadius = UDim.new(0, 8)
+local accStroke = Instance.new("UIStroke", accountCard)
+accStroke.Color = Color3.fromRGB(22, 78, 99)
+accStroke.Thickness = 1
+
+local avatarFrame = Instance.new("Frame", accountCard)
+avatarFrame.Size = UDim2.new(0, 34, 0, 34)
+avatarFrame.Position = UDim2.new(0, 8, 0.5, -17)
+avatarFrame.BackgroundColor3 = Color3.fromRGB(22, 25, 34)
+avatarFrame.BorderSizePixel = 0
+Instance.new("UICorner", avatarFrame).CornerRadius = UDim.new(1, 0)
+local avStroke = Instance.new("UIStroke", avatarFrame)
+avStroke.Color = Color3.fromRGB(6, 182, 212)
+avStroke.Thickness = 1.2
+
+local avatarImg = Instance.new("ImageLabel", avatarFrame)
+avatarImg.Size = UDim2.new(1, 0, 1, 0)
+avatarImg.BackgroundTransparency = 1
+avatarImg.ScaleType = Enum.ScaleType.Crop
+Instance.new("UICorner", avatarImg).CornerRadius = UDim.new(1, 0)
+
+-- Подгружаем реальную аватарку игрока из Roblox
+if LocalPlayer and LocalPlayer.UserId then
+    avatarImg.Image = string.format("rbxthumb://type=AvatarHeadShot&id=%d&w=100&h=100", LocalPlayer.UserId)
+    task.spawn(function()
+        local okThumb, thumbUrl, isReady = pcall(function()
+            return Players:GetUserThumbnailAsync(LocalPlayer.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
+        end)
+        if okThumb and isReady and thumbUrl and thumbUrl ~= "" and avatarImg and avatarImg.Parent then
+            avatarImg.Image = thumbUrl
+        end
+    end)
+end
+
+local onlineDot = Instance.new("Frame", avatarFrame)
+onlineDot.Size = UDim2.new(0, 8, 0, 8)
+onlineDot.Position = UDim2.new(1, -8, 1, -8)
+onlineDot.BackgroundColor3 = Color3.fromRGB(52, 211, 153)
+onlineDot.BorderSizePixel = 0
+onlineDot.ZIndex = 3
+Instance.new("UICorner", onlineDot).CornerRadius = UDim.new(1, 0)
+local dotStroke = Instance.new("UIStroke", onlineDot)
+dotStroke.Color = Color3.fromRGB(16, 18, 25)
+dotStroke.Thickness = 1.5
+
+local accDisplayName = Instance.new("TextLabel", accountCard)
+accDisplayName.Size = UDim2.new(1, -50, 0, 15)
+accDisplayName.Position = UDim2.new(0, 48, 0, 7)
+accDisplayName.BackgroundTransparency = 1
+accDisplayName.Font = Enum.Font.GothamBold
+accDisplayName.TextSize = 10
+accDisplayName.TextColor3 = Color3.fromRGB(244, 246, 250)
+accDisplayName.TextXAlignment = Enum.TextXAlignment.Left
+accDisplayName.TextTruncate = Enum.TextTruncate.AtEnd
+accDisplayName.Text = (LocalPlayer and LocalPlayer.DisplayName) or "Player"
+
+local accUsername = Instance.new("TextLabel", accountCard)
+accUsername.Size = UDim2.new(1, -50, 0, 12)
+accUsername.Position = UDim2.new(0, 48, 0, 21)
+accUsername.BackgroundTransparency = 1
+accUsername.Font = Enum.Font.Code
+accUsername.TextSize = 8.5
+accUsername.TextColor3 = Color3.fromRGB(148, 163, 184)
+accUsername.TextXAlignment = Enum.TextXAlignment.Left
+accUsername.TextTruncate = Enum.TextTruncate.AtEnd
+accUsername.Text = "@" .. ((LocalPlayer and LocalPlayer.Name) or "user")
+
+local accShieldBadge = Instance.new("TextLabel", accountCard)
+accShieldBadge.Size = UDim2.new(1, -50, 0, 12)
+accShieldBadge.Position = UDim2.new(0, 48, 0, 34)
+accShieldBadge.BackgroundTransparency = 1
+accShieldBadge.Font = Enum.Font.Code
+accShieldBadge.TextSize = 8
+accShieldBadge.TextColor3 = Color3.fromRGB(52, 211, 153)
+accShieldBadge.TextXAlignment = Enum.TextXAlignment.Left
+accShieldBadge.Text = "AC Shield: v750"
+
+-- RIGHT MAIN WORKSPACE (Top Search Header + 2-Column Bento Grid)
+local rightWorkspace = Instance.new("Frame", mainFrame)
+rightWorkspace.Size = UDim2.new(1, -158, 1, 0)
+rightWorkspace.Position = UDim2.new(0, 158, 0, 0)
+rightWorkspace.BackgroundTransparency = 1
+
+local topBar = Instance.new("Frame", rightWorkspace)
+topBar.Size = UDim2.new(1, 0, 0, 44)
+topBar.BackgroundTransparency = 1
+makeDraggable(topBar, mainFrame)
+
+local searchBarFrame = Instance.new("Frame", topBar)
+searchBarFrame.Size = UDim2.new(1, -92, 0, 26)
+searchBarFrame.Position = UDim2.new(0, 12, 0.5, -13)
+searchBarFrame.BackgroundColor3 = Color3.fromRGB(20, 22, 29)
+searchBarFrame.BorderSizePixel = 0
+Instance.new("UICorner", searchBarFrame).CornerRadius = UDim.new(0, 7)
+local searchStroke = Instance.new("UIStroke", searchBarFrame)
+searchStroke.Color = Color3.fromRGB(36, 44, 58)
+
+local searchIcon = Instance.new("TextLabel", searchBarFrame)
+searchIcon.Size = UDim2.new(0, 24, 1, 0)
+searchIcon.Position = UDim2.new(0, 4, 0, 0)
+searchIcon.BackgroundTransparency = 1
+searchIcon.Text = "🔍"
+searchIcon.TextColor3 = Color3.fromRGB(6, 182, 212)
+searchIcon.Font = Enum.Font.GothamBold
+searchIcon.TextSize = 10
+
+local searchBox = Instance.new("TextBox", searchBarFrame)
+searchBox.Size = UDim2.new(1, -54, 1, 0)
+searchBox.Position = UDim2.new(0, 28, 0, 0)
+searchBox.BackgroundTransparency = 1
+searchBox.Text = ""
+searchBox.TextColor3 = Color3.fromRGB(240, 244, 248)
+searchBox.PlaceholderColor3 = Color3.fromRGB(120, 130, 145)
+searchBox.Font = Enum.Font.GothamMedium
+searchBox.TextSize = 10
+searchBox.TextXAlignment = Enum.TextXAlignment.Left
+searchBox.ClearTextOnFocus = false
+
+local searchClearBtn = Instance.new("TextButton", searchBarFrame)
+searchClearBtn.Size = UDim2.new(0, 20, 0, 18)
+searchClearBtn.Position = UDim2.new(1, -24, 0.5, -9)
+searchClearBtn.BackgroundColor3 = Color3.fromRGB(28, 36, 46)
+searchClearBtn.Text = "✕"
+searchClearBtn.TextColor3 = Color3.fromRGB(56, 189, 248)
+searchClearBtn.Font = Enum.Font.GothamBold
+searchClearBtn.TextSize = 9
+searchClearBtn.Visible = false
+Instance.new("UICorner", searchClearBtn).CornerRadius = UDim.new(0, 4)
+
+local verBadge = Instance.new("TextLabel", topBar)
+verBadge.Size = UDim2.new(0, 34, 0, 24)
+verBadge.Position = UDim2.new(1, -72, 0.5, -12)
+verBadge.BackgroundColor3 = Color3.fromRGB(20, 22, 29)
+verBadge.Text = "V0.9"
+verBadge.TextColor3 = Color3.fromRGB(148, 163, 184)
+verBadge.Font = Enum.Font.Code
+verBadge.TextSize = 9.5
+Instance.new("UICorner", verBadge).CornerRadius = UDim.new(0, 6)
+Instance.new("UIStroke", verBadge).Color = Color3.fromRGB(36, 44, 58)
+
 local closeBtn = Instance.new("TextButton", topBar)
-closeBtn.Size = UDim2.new(0, 22, 0, 22)
-closeBtn.Position = UDim2.new(1, -30, 0.5, -11)
-closeBtn.BackgroundColor3 = Color3.fromRGB(28, 16, 19)
+closeBtn.Size = UDim2.new(0, 24, 0, 24)
+closeBtn.Position = UDim2.new(1, -34, 0.5, -12)
+closeBtn.BackgroundColor3 = Color3.fromRGB(20, 22, 29)
 closeBtn.Text = "✕"
-closeBtn.TextColor3 = Color3.fromRGB(220, 195, 200)
+closeBtn.TextColor3 = Color3.fromRGB(185, 195, 210)
 closeBtn.Font = Enum.Font.GothamBold
 closeBtn.TextSize = 10
-Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 5)
+Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 6)
 local closeStroke = Instance.new("UIStroke", closeBtn)
-closeStroke.Color = Color3.fromRGB(120, 32, 38)
+closeStroke.Color = Color3.fromRGB(36, 44, 58)
 
 local OpenDropdowns = {}
 local function closeAllDropdowns(exceptContainer)
@@ -1719,14 +1878,14 @@ local function toggleMenu()
 end
 
 closeBtn.MouseEnter:Connect(function()
-    closeBtn.BackgroundColor3 = Color3.fromRGB(220, 38, 38)
+    closeBtn.BackgroundColor3 = Color3.fromRGB(6, 182, 212)
     closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    closeStroke.Color = Color3.fromRGB(255, 130, 130)
+    closeStroke.Color = Color3.fromRGB(103, 232, 249)
 end)
 closeBtn.MouseLeave:Connect(function()
-    closeBtn.BackgroundColor3 = Color3.fromRGB(28, 16, 19)
-    closeBtn.TextColor3 = Color3.fromRGB(220, 195, 200)
-    closeStroke.Color = Color3.fromRGB(120, 32, 38)
+    closeBtn.BackgroundColor3 = Color3.fromRGB(20, 22, 29)
+    closeBtn.TextColor3 = Color3.fromRGB(185, 195, 210)
+    closeStroke.Color = Color3.fromRGB(36, 44, 58)
 end)
 
 closeBtn.MouseButton1Click:Connect(function()
@@ -1734,108 +1893,73 @@ closeBtn.MouseButton1Click:Connect(function()
     toggleMenu()
 end)
 
--- Верхняя горизонтальная прокручиваемая лента категорий ("КАТЕГОРИИ ... СКРОЛ ->" по макету!)
-local categoryBarWrapper = Instance.new("Frame", mainFrame)
-categoryBarWrapper.Size = UDim2.new(1, 0, 0, 36)
-categoryBarWrapper.Position = UDim2.new(0, 0, 0, 36)
-categoryBarWrapper.BackgroundColor3 = Color3.fromRGB(16, 14, 18)
-categoryBarWrapper.BorderSizePixel = 0
-
-local categoryBarDivider = Instance.new("Frame", categoryBarWrapper)
-categoryBarDivider.Size = UDim2.new(1, 0, 0, 1)
-categoryBarDivider.Position = UDim2.new(0, 0, 1, -1)
-categoryBarDivider.BackgroundColor3 = Color3.fromRGB(145, 28, 36)
-categoryBarDivider.BackgroundTransparency = 0.4
-categoryBarDivider.BorderSizePixel = 0
-
-local categoryScroll = Instance.new("ScrollingFrame", categoryBarWrapper)
-categoryScroll.Size = UDim2.new(1, -16, 1, 0)
-categoryScroll.Position = UDim2.new(0, 8, 0, 0)
-categoryScroll.BackgroundTransparency = 1
-categoryScroll.BorderSizePixel = 0
-categoryScroll.ScrollBarThickness = 2
-categoryScroll.ScrollBarImageColor3 = Color3.fromRGB(220, 38, 38)
-categoryScroll.ScrollingDirection = Enum.ScrollingDirection.X
-categoryScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
-categoryScroll.AutomaticCanvasSize = Enum.AutomaticSize.X
-
-local categoryLayout = Instance.new("UIListLayout", categoryScroll)
-categoryLayout.FillDirection = Enum.FillDirection.Horizontal
-categoryLayout.VerticalAlignment = Enum.VerticalAlignment.Center
-categoryLayout.Padding = UDim.new(0, 6)
-categoryLayout.SortOrder = Enum.SortOrder.LayoutOrder
-
-local categoryPad = Instance.new("UIPadding", categoryScroll)
-categoryPad.PaddingLeft = UDim.new(0, 2)
-categoryPad.PaddingRight = UDim.new(0, 6)
-
--- Строка мгновенного поиска по всем функциям меню
-local searchBarFrame = Instance.new("Frame", mainFrame)
-searchBarFrame.Size = UDim2.new(1, -20, 0, 26)
-searchBarFrame.Position = UDim2.new(0, 10, 0, 76)
-searchBarFrame.BackgroundColor3 = Color3.fromRGB(16, 15, 20)
-searchBarFrame.BorderSizePixel = 0
-Instance.new("UICorner", searchBarFrame).CornerRadius = UDim.new(0, 5)
-local searchStroke = Instance.new("UIStroke", searchBarFrame)
-searchStroke.Color = Color3.fromRGB(58, 24, 29)
-
-local searchIcon = Instance.new("TextLabel", searchBarFrame)
-searchIcon.Size = UDim2.new(0, 24, 1, 0)
-searchIcon.Position = UDim2.new(0, 4, 0, 0)
-searchIcon.BackgroundTransparency = 1
-searchIcon.Text = "🔍"
-searchIcon.TextColor3 = Config.ThemeAccent
-searchIcon.Font = Enum.Font.GothamBold
-searchIcon.TextSize = 10
-
-local searchBox = Instance.new("TextBox", searchBarFrame)
-searchBox.Size = UDim2.new(1, -54, 1, 0)
-searchBox.Position = UDim2.new(0, 28, 0, 0)
-searchBox.BackgroundTransparency = 1
-searchBox.Text = ""
-searchBox.TextColor3 = Color3.fromRGB(240, 240, 246)
-searchBox.PlaceholderColor3 = Color3.fromRGB(130, 130, 145)
-searchBox.Font = Enum.Font.GothamMedium
-searchBox.TextSize = 10
-searchBox.TextXAlignment = Enum.TextXAlignment.Left
-searchBox.ClearTextOnFocus = false
-
-local searchClearBtn = Instance.new("TextButton", searchBarFrame)
-searchClearBtn.Size = UDim2.new(0, 20, 0, 18)
-searchClearBtn.Position = UDim2.new(1, -24, 0.5, -9)
-searchClearBtn.BackgroundColor3 = Color3.fromRGB(45, 20, 24)
-searchClearBtn.Text = "✕"
-searchClearBtn.TextColor3 = Color3.fromRGB(248, 113, 113)
-searchClearBtn.Font = Enum.Font.GothamBold
-searchClearBtn.TextSize = 9
-searchClearBtn.Visible = false
-Instance.new("UICorner", searchClearBtn).CornerRadius = UDim.new(0, 4)
-
--- Основная область контента под строкой поиска
-local tabsContainer = Instance.new("Frame", mainFrame)
-tabsContainer.Size = UDim2.new(1, -20, 1, -110)
-tabsContainer.Position = UDim2.new(0, 10, 0, 106)
+-- Основная 2-колоночная Bento-область контента
+local tabsContainer = Instance.new("Frame", rightWorkspace)
+tabsContainer.Size = UDim2.new(1, -20, 1, -52)
+tabsContainer.Position = UDim2.new(0, 12, 0, 44)
 tabsContainer.BackgroundTransparency = 1
 
-local searchResultsScroll = Instance.new("ScrollingFrame", tabsContainer)
-searchResultsScroll.Name = "SearchResultsTab"
-searchResultsScroll.Size = UDim2.new(1, 0, 1, 0)
-searchResultsScroll.BackgroundTransparency = 1
-searchResultsScroll.ScrollBarThickness = 3
-searchResultsScroll.ScrollBarImageColor3 = Config.ThemeColor
-searchResultsScroll.Visible = false
-searchResultsScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
-searchResultsScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+local function createBentoTwoColScroll(parentObj, name)
+    local sc = Instance.new("ScrollingFrame", parentObj)
+    sc.Name = name
+    sc.Size = UDim2.new(1, 0, 1, 0)
+    sc.BackgroundTransparency = 1
+    sc.ScrollBarThickness = 3
+    sc.ScrollBarImageColor3 = Config.ThemeColor
+    sc.Visible = false
+    sc.CanvasSize = UDim2.new(0, 0, 0, 0)
+    sc.AutomaticCanvasSize = Enum.AutomaticSize.Y
 
-local searchResLayout = Instance.new("UIListLayout", searchResultsScroll)
-searchResLayout.Padding = UDim.new(0, 6)
-searchResLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-searchResLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    local pad = Instance.new("UIPadding", sc)
+    pad.PaddingTop = UDim.new(0, 2)
+    pad.PaddingBottom = UDim.new(0, 8)
+    pad.PaddingRight = UDim.new(0, 6)
 
-local searchResPad = Instance.new("UIPadding", searchResultsScroll)
-searchResPad.PaddingTop = UDim.new(0, 2)
-searchResPad.PaddingBottom = UDim.new(0, 6)
-searchResPad.PaddingRight = UDim.new(0, 6)
+    local colLeft = Instance.new("Frame", sc)
+    colLeft.Name = "ColLeft"
+    colLeft.Size = UDim2.new(0.5, -4, 0, 0)
+    colLeft.Position = UDim2.new(0, 0, 0, 0)
+    colLeft.AutomaticSize = Enum.AutomaticSize.Y
+    colLeft.BackgroundTransparency = 1
+
+    local lLayout = Instance.new("UIListLayout", colLeft)
+    lLayout.Padding = UDim.new(0, 8)
+    lLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+    lLayout.SortOrder = Enum.SortOrder.LayoutOrder
+
+    local colRight = Instance.new("Frame", sc)
+    colRight.Name = "ColRight"
+    colRight.Size = UDim2.new(0.5, -4, 0, 0)
+    colRight.Position = UDim2.new(0.5, 4, 0, 0)
+    colRight.AutomaticSize = Enum.AutomaticSize.Y
+    colRight.BackgroundTransparency = 1
+
+    local rLayout = Instance.new("UIListLayout", colRight)
+    rLayout.Padding = UDim.new(0, 8)
+    rLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+    rLayout.SortOrder = Enum.SortOrder.LayoutOrder
+
+    sc:SetAttribute("CardCount", 0)
+    return sc
+end
+
+local function getNextBentoColumn(tabOrCol)
+    if not tabOrCol then return nil end
+    local colL = tabOrCol:FindFirstChild("ColLeft")
+    local colR = tabOrCol:FindFirstChild("ColRight")
+    if colL and colR then
+        local cnt = (tabOrCol:GetAttribute("CardCount") or 0) + 1
+        tabOrCol:SetAttribute("CardCount", cnt)
+        return (cnt % 2 == 1) and colL or colR
+    end
+    return tabOrCol
+end
+
+local searchResultsScroll = createBentoTwoColScroll(tabsContainer, "SearchResultsTab")
+
+local tabs = {}
+local tabButtons = {}
+local activeTab = nil
 
 local OriginalCardParents = {}
 local function applyMenuSearchFilter(queryText)
@@ -1861,36 +1985,50 @@ local function applyMenuSearchFilter(queryText)
     end
     searchResultsScroll.Visible = true
 
-    for tName, tFrame in pairs(tabs) do
-        for _, child in ipairs(tFrame:GetChildren()) do
-            if child:IsA("Frame") and child.Name ~= "" then
-                local combinedText = child.Name:lower()
-                for _, desc in ipairs(child:GetDescendants()) do
-                    if desc:IsA("TextLabel") and desc.Text ~= "" then
-                        combinedText = combinedText .. " " .. desc.Text:lower()
+    local sColL = searchResultsScroll:FindFirstChild("ColLeft")
+    local sColR = searchResultsScroll:FindFirstChild("ColRight")
+    local idx = 0
+
+    for _, tFrame in pairs(tabs) do
+        for _, colName in ipairs({"ColLeft", "ColRight"}) do
+            local col = tFrame:FindFirstChild(colName)
+            if col then
+                for _, child in ipairs(col:GetChildren()) do
+                    if child:IsA("Frame") and child.Name ~= "" then
+                        local combinedText = child.Name:lower()
+                        for _, desc in ipairs(child:GetDescendants()) do
+                            if desc:IsA("TextLabel") and desc.Text ~= "" then
+                                combinedText = combinedText .. " " .. desc.Text:lower()
+                            end
+                        end
+                        if combinedText:find(q, 1, true) then
+                            if not OriginalCardParents[child] then
+                                OriginalCardParents[child] = col
+                            end
+                            idx = idx + 1
+                            child.Parent = (idx % 2 == 1) and sColL or sColR
+                        end
                     end
-                end
-                if combinedText:find(q, 1, true) then
-                    if not OriginalCardParents[child] then
-                        OriginalCardParents[child] = tFrame
-                    end
-                    child.Parent = searchResultsScroll
                 end
             end
         end
     end
 
-    for _, child in ipairs(searchResultsScroll:GetChildren()) do
-        if child:IsA("Frame") and OriginalCardParents[child] then
-            local combinedText = child.Name:lower()
-            for _, desc in ipairs(child:GetDescendants()) do
-                if desc:IsA("TextLabel") and desc.Text ~= "" then
-                    combinedText = combinedText .. " " .. desc.Text:lower()
+    for _, sCol in ipairs({sColL, sColR}) do
+        if sCol then
+            for _, child in ipairs(sCol:GetChildren()) do
+                if child:IsA("Frame") and OriginalCardParents[child] then
+                    local combinedText = child.Name:lower()
+                    for _, desc in ipairs(child:GetDescendants()) do
+                        if desc:IsA("TextLabel") and desc.Text ~= "" then
+                            combinedText = combinedText .. " " .. desc.Text:lower()
+                        end
+                    end
+                    if not combinedText:find(q, 1, true) then
+                        child.Parent = OriginalCardParents[child]
+                        OriginalCardParents[child] = nil
+                    end
                 end
-            end
-            if not combinedText:find(q, 1, true) then
-                child.Parent = OriginalCardParents[child]
-                OriginalCardParents[child] = nil
             end
         end
     end
@@ -1905,10 +2043,6 @@ searchClearBtn.MouseButton1Click:Connect(function()
     searchBox.Text = ""
     applyMenuSearchFilter("")
 end)
-
-local tabs = {}
-local tabButtons = {}
-local activeTab = nil
 
 local activeBindingKey = nil
 local activeBindingType = nil
@@ -1985,10 +2119,10 @@ table.insert(connections, UserInputService.InputBegan:Connect(function(input, gp
         if bound.type == "toggle" then
             Config[bound.configKey] = not Config[bound.configKey]
             local toggleRef = tabsContainer:FindFirstChild(bound.configKey, true)
-            local switch = toggleRef and toggleRef:FindFirstChild("Switch")
+            local switch = toggleRef and toggleRef:FindFirstChild("Switch", true)
             local dot = switch and switch:FindFirstChild("Dot")
             if switch and dot then
-                switch.BackgroundColor3 = Config[bound.configKey] and Config.ThemeColor or Color3.fromRGB(38, 38, 46)
+                switch.BackgroundColor3 = Config[bound.configKey] and Config.ThemeColor or Color3.fromRGB(38, 42, 52)
                 dot.Position = Config[bound.configKey] and UDim2.new(1, -11, 0.5, -4) or UDim2.new(0, 3, 0.5, -4)
             end
             if bound.callback then bound.callback(Config[bound.configKey]) end
@@ -1999,8 +2133,18 @@ table.insert(connections, UserInputService.InputBegan:Connect(function(input, gp
 end))
 
 local function updateTabPositions()
-    -- Горизонтальный UIListLayout автоматически выстраивает видимые категории в ряд
 end
+
+local CategoryIcons = {
+    Movement = "⚡",
+    Combat = "🎯",
+    Vehicle = "🏎",
+    Visuals = "👁",
+    Teleport = "📍",
+    Dynamic = "🎮",
+    Fun = "🛠",
+    System = "🛡"
+}
 
 local function activateTabByName(name)
     if searchBox and searchBox.Text ~= "" then
@@ -2010,12 +2154,12 @@ local function activateTabByName(name)
     closeAllDropdowns(nil)
     closeAllSettingsDrawers(nil)
     for _, otherBtn in ipairs(tabButtons) do
-        otherBtn.BackgroundColor3 = Color3.fromRGB(22, 18, 22)
-        otherBtn.TextColor3 = Color3.fromRGB(185, 180, 188)
-        local stroke = otherBtn:FindFirstChildOfClass("UIStroke")
-        if stroke then stroke.Color = Color3.fromRGB(58, 24, 29) end
-        local uline = otherBtn:FindFirstChild("ActiveUnderline")
-        if uline then uline.Visible = false end
+        otherBtn.BackgroundColor3 = Color3.fromRGB(16, 18, 24)
+        otherBtn.BackgroundTransparency = 0.6
+        local lbl = otherBtn:FindFirstChild("TabText")
+        if lbl then lbl.TextColor3 = Color3.fromRGB(156, 163, 175) end
+        local bar = otherBtn:FindFirstChild("ActiveBar")
+        if bar then bar.Visible = false end
     end
     for _, otherTab in pairs(tabs) do
         otherTab.Visible = false
@@ -2024,93 +2168,69 @@ local function activateTabByName(name)
     local targetBtn = categoryScroll:FindFirstChild("TabBtn_" .. name)
     local targetTab = tabs[name]
     if targetBtn and targetTab then
-        targetBtn.BackgroundColor3 = Color3.fromRGB(185, 28, 36)
-        targetBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-        local stroke = targetBtn:FindFirstChildOfClass("UIStroke")
-        if stroke then stroke.Color = Color3.fromRGB(252, 125, 125) end
-        local uline = targetBtn:FindFirstChild("ActiveUnderline")
-        if uline then uline.Visible = true end
+        targetBtn.BackgroundColor3 = Color3.fromRGB(6, 182, 212)
+        targetBtn.BackgroundTransparency = 0.82
+        local lbl = targetBtn:FindFirstChild("TabText")
+        if lbl then lbl.TextColor3 = Color3.fromRGB(255, 255, 255) end
+        local bar = targetBtn:FindFirstChild("ActiveBar")
+        if bar then bar.Visible = true end
         targetTab.Visible = true
         activeTab = name
-        task.defer(function()
-            if targetBtn and targetBtn.Parent and categoryScroll and categoryScroll.Parent then
-                local btnRight = targetBtn.AbsolutePosition.X + targetBtn.AbsoluteSize.X
-                local viewRight = categoryScroll.AbsolutePosition.X + categoryScroll.AbsoluteSize.X
-                local btnLeft = targetBtn.AbsolutePosition.X
-                local viewLeft = categoryScroll.AbsolutePosition.X
-                if btnRight > viewRight then
-                    categoryScroll.CanvasPosition = Vector2.new(categoryScroll.CanvasPosition.X + (btnRight - viewRight) + 12, 0)
-                elseif btnLeft < viewLeft then
-                    categoryScroll.CanvasPosition = Vector2.new(math.max(0, categoryScroll.CanvasPosition.X - (viewLeft - btnLeft) - 12), 0)
-                end
-            end
-        end)
     end
 end
 
 local function createTab(name, displayNameKey)
-    local tabFrame = Instance.new("ScrollingFrame", tabsContainer)
-    tabFrame.Size = UDim2.new(1, 0, 1, 0)
-    tabFrame.BackgroundTransparency = 1
-    tabFrame.ScrollBarThickness = 3
-    tabFrame.ScrollBarImageColor3 = Config.ThemeColor
-    tabFrame.Visible = false
-    tabFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
-    tabFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
-
-    local layout = Instance.new("UIListLayout", tabFrame)
-    layout.Padding = UDim.new(0, 6)
-    layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-    layout.SortOrder = Enum.SortOrder.LayoutOrder
-
-    local padding = Instance.new("UIPadding", tabFrame)
-    padding.PaddingTop = UDim.new(0, 2)
-    padding.PaddingBottom = UDim.new(0, 6)
-    padding.PaddingRight = UDim.new(0, 6)
-
+    local tabFrame = createBentoTwoColScroll(tabsContainer, "Tab_" .. name)
     tabs[name] = tabFrame
 
     local btn = Instance.new("TextButton", categoryScroll)
     btn.Name = "TabBtn_" .. name
-    btn.Size = UDim2.new(0, 92, 0, 25)
-    btn.AutomaticSize = Enum.AutomaticSize.X
-    btn.BackgroundColor3 = Color3.fromRGB(22, 18, 22)
-    btn.TextColor3 = Color3.fromRGB(185, 180, 188)
-    btn.Font = Enum.Font.GothamBold
-    btn.TextSize = 10
-    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 5)
+    btn.Size = UDim2.new(1, -4, 0, 28)
+    btn.BackgroundColor3 = Color3.fromRGB(16, 18, 24)
+    btn.BackgroundTransparency = 0.6
+    btn.Text = ""
+    btn.BorderSizePixel = 0
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 7)
 
-    local btnPad = Instance.new("UIPadding", btn)
-    btnPad.PaddingLeft = UDim.new(0, 11)
-    btnPad.PaddingRight = UDim.new(0, 11)
+    local activeBar = Instance.new("Frame", btn)
+    activeBar.Name = "ActiveBar"
+    activeBar.Size = UDim2.new(0, 3, 0.65, 0)
+    activeBar.Position = UDim2.new(0, 0, 0.175, 0)
+    activeBar.BackgroundColor3 = Color3.fromRGB(6, 182, 212)
+    activeBar.BorderSizePixel = 0
+    activeBar.Visible = false
+    Instance.new("UICorner", activeBar).CornerRadius = UDim.new(1, 0)
 
-    local activeUnderline = Instance.new("Frame", btn)
-    activeUnderline.Name = "ActiveUnderline"
-    activeUnderline.Size = UDim2.new(0.7, 0, 0, 2)
-    activeUnderline.Position = UDim2.new(0.15, 0, 1, -2)
-    activeUnderline.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-    activeUnderline.BorderSizePixel = 0
-    activeUnderline.Visible = false
-    Instance.new("UICorner", activeUnderline).CornerRadius = UDim.new(1, 0)
+    local iconLbl = Instance.new("TextLabel", btn)
+    iconLbl.Size = UDim2.new(0, 20, 1, 0)
+    iconLbl.Position = UDim2.new(0, 8, 0, 0)
+    iconLbl.BackgroundTransparency = 1
+    iconLbl.Text = CategoryIcons[name] or "◈"
+    iconLbl.TextColor3 = Color3.fromRGB(56, 189, 248)
+    iconLbl.Font = Enum.Font.GothamBold
+    iconLbl.TextSize = 11
 
-    local btnStroke = Instance.new("UIStroke", btn)
-    btnStroke.Color = Color3.fromRGB(58, 24, 29)
-    btnStroke.Thickness = 1.0
-
-    registerText(btn, displayNameKey)
+    local txtLbl = Instance.new("TextLabel", btn)
+    txtLbl.Name = "TabText"
+    txtLbl.Size = UDim2.new(1, -32, 1, 0)
+    txtLbl.Position = UDim2.new(0, 30, 0, 0)
+    txtLbl.BackgroundTransparency = 1
+    txtLbl.TextColor3 = Color3.fromRGB(156, 163, 175)
+    txtLbl.Font = Enum.Font.GothamBold
+    txtLbl.TextSize = 10
+    txtLbl.TextXAlignment = Enum.TextXAlignment.Left
+    registerText(txtLbl, displayNameKey)
 
     btn.MouseEnter:Connect(function()
         if activeTab ~= name then
-            btn.BackgroundColor3 = Color3.fromRGB(36, 18, 22)
-            btn.TextColor3 = Color3.fromRGB(252, 165, 165)
-            btnStroke.Color = Color3.fromRGB(185, 28, 36)
+            btn.BackgroundTransparency = 0.2
+            txtLbl.TextColor3 = Color3.fromRGB(226, 232, 240)
         end
     end)
     btn.MouseLeave:Connect(function()
         if activeTab ~= name then
-            btn.BackgroundColor3 = Color3.fromRGB(22, 18, 22)
-            btn.TextColor3 = Color3.fromRGB(185, 180, 188)
-            btnStroke.Color = Color3.fromRGB(58, 24, 29)
+            btn.BackgroundTransparency = 0.6
+            txtLbl.TextColor3 = Color3.fromRGB(156, 163, 175)
         end
     end)
 
@@ -2124,30 +2244,31 @@ local function createTab(name, displayNameKey)
     return tabFrame
 end
 
--- Вспомогательные компактные контролы ВНУТРИ выпадающих настроек («Н») функции (чистый однотонный стиль, без градиента)
+-- Вспомогательные компактные контролы ВНУТРИ выпадающих настроек («Н»)
 local function addSubToggle(container, featureKey, callback)
     local row = Instance.new("Frame", container)
     row.Name = featureKey
     row.Size = UDim2.new(1, 0, 0, 26)
-    row.BackgroundColor3 = Color3.fromRGB(16, 16, 20)
-    Instance.new("UICorner", row).CornerRadius = UDim.new(0, 4)
-    Instance.new("UIStroke", row).Color = Color3.fromRGB(38, 38, 46)
+    row.BackgroundColor3 = Color3.fromRGB(15, 16, 21)
+    Instance.new("UICorner", row).CornerRadius = UDim.new(0, 6)
+    Instance.new("UIStroke", row).Color = Color3.fromRGB(34, 40, 52)
 
     local lbl = Instance.new("TextLabel", row)
     lbl.Size = UDim2.new(0.75, 0, 1, 0)
     lbl.Position = UDim2.new(0.03, 0, 0, 0)
     lbl.BackgroundTransparency = 1
-    lbl.TextColor3 = Color3.fromRGB(205, 205, 215)
+    lbl.TextColor3 = Color3.fromRGB(205, 212, 224)
     lbl.Font = Enum.Font.GothamMedium
-    lbl.TextSize = 9.5
+    lbl.TextSize = 9
     lbl.TextXAlignment = Enum.TextXAlignment.Left
+    lbl.TextTruncate = Enum.TextTruncate.AtEnd
     registerText(lbl, featureKey)
 
     local sw = Instance.new("TextButton", row)
     sw.Name = "Switch"
     sw.Size = UDim2.new(0, 26, 0, 13)
     sw.Position = UDim2.new(0.97, -26, 0.5, -6.5)
-    sw.BackgroundColor3 = Config[featureKey] and Config.ThemeColor or Color3.fromRGB(38, 38, 46)
+    sw.BackgroundColor3 = Config[featureKey] and Config.ThemeColor or Color3.fromRGB(38, 42, 52)
     sw.Text = ""
     Instance.new("UICorner", sw).CornerRadius = UDim.new(1, 0)
 
@@ -2161,7 +2282,7 @@ local function addSubToggle(container, featureKey, callback)
     sw.MouseButton1Click:Connect(function()
         playClickSound()
         Config[featureKey] = not Config[featureKey]
-        sw.BackgroundColor3 = Config[featureKey] and Config.ThemeColor or Color3.fromRGB(38, 38, 46)
+        sw.BackgroundColor3 = Config[featureKey] and Config.ThemeColor or Color3.fromRGB(38, 42, 52)
         dot.Position = Config[featureKey] and UDim2.new(1, -10, 0.5, -3.5) or UDim2.new(0, 3, 0.5, -3.5)
         if callback then callback(Config[featureKey]) end
     end)
@@ -2173,18 +2294,19 @@ local function addSubNumberInput(container, featureKey, minVal, maxVal, callback
 
     local row = Instance.new("Frame", container)
     row.Size = UDim2.new(1, 0, 0, 26)
-    row.BackgroundColor3 = Color3.fromRGB(16, 16, 20)
-    Instance.new("UICorner", row).CornerRadius = UDim.new(0, 4)
-    Instance.new("UIStroke", row).Color = Color3.fromRGB(38, 38, 46)
+    row.BackgroundColor3 = Color3.fromRGB(15, 16, 21)
+    Instance.new("UICorner", row).CornerRadius = UDim.new(0, 6)
+    Instance.new("UIStroke", row).Color = Color3.fromRGB(34, 40, 52)
 
     local lbl = Instance.new("TextLabel", row)
-    lbl.Size = UDim2.new(0.65, 0, 1, 0)
+    lbl.Size = UDim2.new(0.62, 0, 1, 0)
     lbl.Position = UDim2.new(0.03, 0, 0, 0)
     lbl.BackgroundTransparency = 1
-    lbl.TextColor3 = Color3.fromRGB(205, 205, 215)
+    lbl.TextColor3 = Color3.fromRGB(205, 212, 224)
     lbl.Font = Enum.Font.GothamMedium
-    lbl.TextSize = 9.5
+    lbl.TextSize = 9
     lbl.TextXAlignment = Enum.TextXAlignment.Left
+    lbl.TextTruncate = Enum.TextTruncate.AtEnd
 
     local box
     local function upd()
@@ -2197,15 +2319,15 @@ local function addSubNumberInput(container, featureKey, minVal, maxVal, callback
     table.insert(UI_Elements, {instance = lbl, key = featureKey, updateFunc = upd})
 
     box = Instance.new("TextBox", row)
-    box.Size = UDim2.new(0, 82, 0, 18)
-    box.Position = UDim2.new(0.97, -82, 0.5, -9)
-    box.BackgroundColor3 = Color3.fromRGB(12, 12, 15)
+    box.Size = UDim2.new(0, 64, 0, 18)
+    box.Position = UDim2.new(0.97, -64, 0.5, -9)
+    box.BackgroundColor3 = Color3.fromRGB(11, 12, 16)
     box.Text = tostring(Config[featureKey])
     box.TextColor3 = Config.ThemeAccent
     box.Font = Enum.Font.Code
-    box.TextSize = 9.5
-    Instance.new("UICorner", box).CornerRadius = UDim.new(0, 3)
-    Instance.new("UIStroke", box).Color = Color3.fromRGB(54, 54, 66)
+    box.TextSize = 9
+    Instance.new("UICorner", box).CornerRadius = UDim.new(0, 4)
+    Instance.new("UIStroke", box).Color = Color3.fromRGB(45, 55, 72)
 
     box.FocusLost:Connect(function()
         local num = tonumber(box.Text)
@@ -2223,31 +2345,33 @@ end
 local function addSubDropdown(container, featureKey, options, callback)
     local row = Instance.new("Frame", container)
     row.Size = UDim2.new(1, 0, 0, 26)
-    row.BackgroundColor3 = Color3.fromRGB(16, 16, 20)
-    Instance.new("UICorner", row).CornerRadius = UDim.new(0, 4)
-    Instance.new("UIStroke", row).Color = Color3.fromRGB(38, 38, 46)
+    row.BackgroundColor3 = Color3.fromRGB(15, 16, 21)
+    Instance.new("UICorner", row).CornerRadius = UDim.new(0, 6)
+    Instance.new("UIStroke", row).Color = Color3.fromRGB(34, 40, 52)
 
     local lbl = Instance.new("TextLabel", row)
-    lbl.Size = UDim2.new(0.54, 0, 1, 0)
+    lbl.Size = UDim2.new(0.48, 0, 1, 0)
     lbl.Position = UDim2.new(0.03, 0, 0, 0)
     lbl.BackgroundTransparency = 1
-    lbl.TextColor3 = Color3.fromRGB(205, 205, 215)
+    lbl.TextColor3 = Color3.fromRGB(205, 212, 224)
     lbl.Font = Enum.Font.GothamMedium
-    lbl.TextSize = 9.5
+    lbl.TextSize = 9
     lbl.TextXAlignment = Enum.TextXAlignment.Left
+    lbl.TextTruncate = Enum.TextTruncate.AtEnd
     registerText(lbl, featureKey)
 
     local button = Instance.new("TextButton", row)
     button.Name = "SubDropdownValueBtn"
-    button.Size = UDim2.new(0, 130, 0, 18)
-    button.Position = UDim2.new(0.97, -130, 0.5, -9)
-    button.BackgroundColor3 = Color3.fromRGB(12, 12, 15)
+    button.Size = UDim2.new(0, 102, 0, 18)
+    button.Position = UDim2.new(0.97, -102, 0.5, -9)
+    button.BackgroundColor3 = Color3.fromRGB(11, 12, 16)
     button.Text = tostring(Config[featureKey] or options[1] or "")
-    button.TextColor3 = Color3.fromRGB(235, 235, 242)
+    button.TextColor3 = Color3.fromRGB(235, 240, 248)
     button.Font = Enum.Font.GothamBold
-    button.TextSize = 9
-    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 3)
-    Instance.new("UIStroke", button).Color = Color3.fromRGB(54, 54, 66)
+    button.TextSize = 8.5
+    button.TextTruncate = Enum.TextTruncate.AtEnd
+    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 4)
+    Instance.new("UIStroke", button).Color = Color3.fromRGB(45, 55, 72)
 
     local function syncSubDropdownDisplay()
         if button and button.Parent and Config[featureKey] ~= nil then
@@ -2258,12 +2382,12 @@ local function addSubDropdown(container, featureKey, options, callback)
 
     local listActive = false
     local listFrame = Instance.new("Frame", gui)
-    listFrame.Size = UDim2.new(0, 130, 0, #options * 18)
-    listFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 19)
+    listFrame.Size = UDim2.new(0, 118, 0, #options * 18)
+    listFrame.BackgroundColor3 = Color3.fromRGB(14, 15, 20)
     listFrame.BorderSizePixel = 0
     listFrame.Visible = false
     listFrame.ZIndex = 130
-    Instance.new("UICorner", listFrame).CornerRadius = UDim.new(0, 4)
+    Instance.new("UICorner", listFrame).CornerRadius = UDim.new(0, 6)
     Instance.new("UIStroke", listFrame).Color = Config.ThemeColor
     Instance.new("UIListLayout", listFrame)
 
@@ -2285,12 +2409,12 @@ local function addSubDropdown(container, featureKey, options, callback)
         optBtn.Size = UDim2.new(1, 0, 0, 18)
         optBtn.BackgroundTransparency = 1
         optBtn.Text = tostring(opt)
-        optBtn.TextColor3 = Color3.fromRGB(185, 185, 195)
+        optBtn.TextColor3 = Color3.fromRGB(185, 195, 210)
         optBtn.Font = Enum.Font.GothamMedium
-        optBtn.TextSize = 9
+        optBtn.TextSize = 8.5
         optBtn.ZIndex = 131
         optBtn.MouseEnter:Connect(function() optBtn.TextColor3 = Config.ThemeAccent end)
-        optBtn.MouseLeave:Connect(function() optBtn.TextColor3 = Color3.fromRGB(185, 185, 195) end)
+        optBtn.MouseLeave:Connect(function() optBtn.TextColor3 = Color3.fromRGB(185, 195, 210) end)
         optBtn.MouseButton1Click:Connect(function()
             playClickSound()
             Config[featureKey] = opt
@@ -2313,18 +2437,20 @@ local function addSubDropdown(container, featureKey, options, callback)
     end)
 end
 
--- Умная карточка функции с выпадающей панелью настроек («Н») и биндом СВЕРХУ внутри настроек
+-- Bento-карточка функции в 2-колоночной сетке с выпадающим инлайн-ящиком настроек («Н»)
 local function createFeatureCard(parent, featureKey, opts)
     opts = opts or {}
-    local cardWrapper = Instance.new("Frame", parent)
+    local targetCol = getNextBentoColumn(parent)
+    local cardWrapper = Instance.new("Frame", targetCol)
     cardWrapper.Name = featureKey
-    cardWrapper.Size = UDim2.new(0.98, 0, 0, 34)
+    cardWrapper.Size = UDim2.new(1, 0, 0, 36)
     cardWrapper.AutomaticSize = Enum.AutomaticSize.Y
-    cardWrapper.BackgroundColor3 = Color3.fromRGB(21, 21, 26)
+    cardWrapper.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
     cardWrapper.BorderSizePixel = 0
-    Instance.new("UICorner", cardWrapper).CornerRadius = UDim.new(0, 5)
+    Instance.new("UICorner", cardWrapper).CornerRadius = UDim.new(0, 8)
     local cardStroke = Instance.new("UIStroke", cardWrapper)
-    cardStroke.Color = Color3.fromRGB(46, 46, 56)
+    cardStroke.Color = Color3.fromRGB(36, 42, 54)
+    cardStroke.Thickness = 1.0
 
     local cardLayout = Instance.new("UIListLayout", cardWrapper)
     cardLayout.SortOrder = Enum.SortOrder.LayoutOrder
@@ -2332,18 +2458,29 @@ local function createFeatureCard(parent, featureKey, opts)
 
     local headerRow = Instance.new("Frame", cardWrapper)
     headerRow.Name = "Header"
-    headerRow.Size = UDim2.new(1, 0, 0, 34)
+    headerRow.Size = UDim2.new(1, 0, 0, 36)
     headerRow.BackgroundTransparency = 1
     headerRow.LayoutOrder = 1
 
+    local statusDot = Instance.new("Frame", headerRow)
+    statusDot.Name = "StatusDot"
+    statusDot.Size = UDim2.new(0, 5, 0, 5)
+    statusDot.Position = UDim2.new(0, 9, 0.5, -2.5)
+    statusDot.BackgroundColor3 = Config[featureKey] and Config.ThemeColor or Color3.fromRGB(63, 68, 82)
+    statusDot.BorderSizePixel = 0
+    Instance.new("UICorner", statusDot).CornerRadius = UDim.new(1, 0)
+
+    local rightControlsWidth = opts.isButton and 94 or 66
+    local infoReserve = opts.infoKey and 22 or 0
+
     local label = Instance.new("TextLabel", headerRow)
-    label.Size = UDim2.new(0, 10, 1, 0)
-    label.AutomaticSize = Enum.AutomaticSize.X
-    label.Position = UDim2.new(0.03, 0, 0, 0)
-    label.TextColor3 = Color3.fromRGB(232, 232, 240)
+    label.Size = UDim2.new(1, -(22 + rightControlsWidth + infoReserve), 1, 0)
+    label.Position = UDim2.new(0, 19, 0, 0)
+    label.TextColor3 = Color3.fromRGB(235, 240, 248)
     label.Font = Enum.Font.GothamMedium
-    label.TextSize = 10
+    label.TextSize = 9.5
     label.TextXAlignment = Enum.TextXAlignment.Left
+    label.TextTruncate = Enum.TextTruncate.AtEnd
     label.BackgroundTransparency = 1
     registerText(label, featureKey)
 
@@ -2351,30 +2488,23 @@ local function createFeatureCard(parent, featureKey, opts)
     if opts.infoKey then
         local infoBtn = Instance.new("TextButton", headerRow)
         infoBtn.Name = "InfoBtn"
-        infoBtn.Size = UDim2.new(0, 16, 0, 16)
-        infoBtn.BackgroundColor3 = Color3.fromRGB(34, 22, 26)
+        infoBtn.Size = UDim2.new(0, 15, 0, 15)
+        infoBtn.Position = UDim2.new(1, -(rightControlsWidth + 20), 0.5, -7.5)
+        infoBtn.BackgroundColor3 = Color3.fromRGB(22, 34, 46)
         infoBtn.Text = "?"
-        infoBtn.TextColor3 = Color3.fromRGB(248, 113, 113)
+        infoBtn.TextColor3 = Color3.fromRGB(56, 189, 248)
         infoBtn.Font = Enum.Font.GothamBold
-        infoBtn.TextSize = 9.5
+        infoBtn.TextSize = 9
         Instance.new("UICorner", infoBtn).CornerRadius = UDim.new(1, 0)
         local infoStroke = Instance.new("UIStroke", infoBtn)
-        infoStroke.Color = Color3.fromRGB(130, 35, 42)
+        infoStroke.Color = Color3.fromRGB(14, 116, 144)
         infoStroke.Thickness = 1.0
-
-        local function syncInfoBtnPos()
-            if label and label.Parent and infoBtn and infoBtn.Parent then
-                infoBtn.Position = UDim2.new(0.03, label.AbsoluteSize.X + 7, 0.5, -8)
-            end
-        end
-        label:GetPropertyChangedSignal("AbsoluteSize"):Connect(syncInfoBtnPos)
-        task.defer(syncInfoBtnPos)
 
         infoBanner = Instance.new("Frame", cardWrapper)
         infoBanner.Name = "InfoBanner"
         infoBanner.Size = UDim2.new(1, 0, 0, 0)
         infoBanner.AutomaticSize = Enum.AutomaticSize.Y
-        infoBanner.BackgroundColor3 = Color3.fromRGB(28, 17, 21)
+        infoBanner.BackgroundColor3 = Color3.fromRGB(16, 28, 38)
         infoBanner.BorderSizePixel = 0
         infoBanner.Visible = false
         infoBanner.LayoutOrder = 1
@@ -2390,8 +2520,8 @@ local function createFeatureCard(parent, featureKey, opts)
         infoText.AutomaticSize = Enum.AutomaticSize.Y
         infoText.BackgroundTransparency = 1
         infoText.Font = Enum.Font.Gotham
-        infoText.TextSize = 9.5
-        infoText.TextColor3 = Color3.fromRGB(235, 210, 215)
+        infoText.TextSize = 9
+        infoText.TextColor3 = Color3.fromRGB(205, 232, 245)
         infoText.TextXAlignment = Enum.TextXAlignment.Left
         infoText.TextWrapped = true
         registerText(infoText, opts.infoKey)
@@ -2399,38 +2529,37 @@ local function createFeatureCard(parent, featureKey, opts)
         infoBtn.MouseButton1Click:Connect(function()
             playClickSound()
             infoBanner.Visible = not infoBanner.Visible
-            infoBtn.BackgroundColor3 = infoBanner.Visible and Config.ThemeColor or Color3.fromRGB(34, 22, 26)
-            infoBtn.TextColor3 = infoBanner.Visible and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(248, 113, 113)
+            infoBtn.BackgroundColor3 = infoBanner.Visible and Config.ThemeColor or Color3.fromRGB(22, 34, 46)
+            infoBtn.TextColor3 = infoBanner.Visible and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(56, 189, 248)
         end)
     end
 
-    -- Кнопка настроек «Н» справа (как на рисунке пользователя)
+    -- Кнопка настроек «Н» справа
     local settingsBtn = Instance.new("TextButton", headerRow)
     settingsBtn.Name = "SettingsBtn"
-    settingsBtn.Size = UDim2.new(0, 24, 0, 22)
-    settingsBtn.Position = UDim2.new(0.97, -24, 0.5, -11)
-    settingsBtn.BackgroundColor3 = Color3.fromRGB(28, 28, 35)
+    settingsBtn.Size = UDim2.new(0, 22, 0, 20)
+    settingsBtn.Position = UDim2.new(1, -28, 0.5, -10)
+    settingsBtn.BackgroundColor3 = Color3.fromRGB(26, 29, 38)
     settingsBtn.Text = "Н"
-    settingsBtn.TextColor3 = Color3.fromRGB(175, 175, 190)
+    settingsBtn.TextColor3 = Color3.fromRGB(170, 180, 195)
     settingsBtn.Font = Enum.Font.GothamBold
-    settingsBtn.TextSize = 10
-    Instance.new("UICorner", settingsBtn).CornerRadius = UDim.new(0, 4)
+    settingsBtn.TextSize = 9.5
+    Instance.new("UICorner", settingsBtn).CornerRadius = UDim.new(0, 5)
     local settingsBtnStroke = Instance.new("UIStroke", settingsBtn)
-    settingsBtnStroke.Color = Color3.fromRGB(54, 54, 66)
+    settingsBtnStroke.Color = Color3.fromRGB(45, 54, 68)
 
-    -- Быстрый тумблер или кнопка действия слева от «Н»
     local mainCallback = opts.callback
     if opts.isButton then
         local runBtn = Instance.new("TextButton", headerRow)
-        runBtn.Size = UDim2.new(0, 82, 0, 20)
-        runBtn.Position = UDim2.new(0.97, -112, 0.5, -10)
-        runBtn.BackgroundColor3 = Color3.fromRGB(32, 22, 25)
+        runBtn.Size = UDim2.new(0, 56, 0, 20)
+        runBtn.Position = UDim2.new(1, -88, 0.5, -10)
+        runBtn.BackgroundColor3 = Color3.fromRGB(16, 42, 54)
         runBtn.Text = "▶ RUN"
-        runBtn.TextColor3 = Color3.fromRGB(248, 113, 113)
+        runBtn.TextColor3 = Color3.fromRGB(56, 189, 248)
         runBtn.Font = Enum.Font.GothamBold
-        runBtn.TextSize = 9
-        Instance.new("UICorner", runBtn).CornerRadius = UDim.new(0, 4)
-        Instance.new("UIStroke", runBtn).Color = Color3.fromRGB(110, 32, 38)
+        runBtn.TextSize = 8.5
+        Instance.new("UICorner", runBtn).CornerRadius = UDim.new(0, 5)
+        Instance.new("UIStroke", runBtn).Color = Color3.fromRGB(14, 116, 144)
         runBtn.MouseButton1Click:Connect(function()
             playClickSound()
             if mainCallback then mainCallback() end
@@ -2438,9 +2567,9 @@ local function createFeatureCard(parent, featureKey, opts)
     else
         local switch = Instance.new("TextButton", headerRow)
         switch.Name = "Switch"
-        switch.Size = UDim2.new(0, 30, 0, 14)
-        switch.Position = UDim2.new(0.97, -60, 0.5, -7)
-        switch.BackgroundColor3 = Config[featureKey] and Config.ThemeColor or Color3.fromRGB(38, 38, 46)
+        switch.Size = UDim2.new(0, 28, 0, 14)
+        switch.Position = UDim2.new(1, -60, 0.5, -7)
+        switch.BackgroundColor3 = Config[featureKey] and Config.ThemeColor or Color3.fromRGB(38, 42, 52)
         switch.Text = ""
         Instance.new("UICorner", switch).CornerRadius = UDim.new(1, 0)
 
@@ -2454,26 +2583,27 @@ local function createFeatureCard(parent, featureKey, opts)
         switch.MouseButton1Click:Connect(function()
             playClickSound()
             Config[featureKey] = not Config[featureKey]
-            switch.BackgroundColor3 = Config[featureKey] and Config.ThemeColor or Color3.fromRGB(38, 38, 46)
+            switch.BackgroundColor3 = Config[featureKey] and Config.ThemeColor or Color3.fromRGB(38, 42, 52)
             dot.Position = Config[featureKey] and UDim2.new(1, -11, 0.5, -4) or UDim2.new(0, 3, 0.5, -4)
+            statusDot.BackgroundColor3 = Config[featureKey] and Config.ThemeColor or Color3.fromRGB(63, 68, 82)
             if mainCallback then mainCallback(Config[featureKey]) end
         end)
     end
 
-    -- Выпадающий блок настроек функции (появляется при клике на «Н»)
+    -- Выпадающий блок настроек функции (inline)
     local drawer = Instance.new("Frame", cardWrapper)
     drawer.Name = "SettingsDrawer"
     drawer.Size = UDim2.new(1, 0, 0, 0)
     drawer.AutomaticSize = Enum.AutomaticSize.Y
-    drawer.BackgroundColor3 = Color3.fromRGB(14, 14, 18)
+    drawer.BackgroundColor3 = Color3.fromRGB(13, 15, 20)
     drawer.BorderSizePixel = 0
     drawer.Visible = false
     drawer.LayoutOrder = 2
 
     local drawerDiv = Instance.new("Frame", drawer)
-    drawerDiv.Size = UDim2.new(0.94, 0, 0, 1)
-    drawerDiv.Position = UDim2.new(0.03, 0, 0, 0)
-    drawerDiv.BackgroundColor3 = Color3.fromRGB(48, 48, 58)
+    drawerDiv.Size = UDim2.new(0.92, 0, 0, 1)
+    drawerDiv.Position = UDim2.new(0.04, 0, 0, 0)
+    drawerDiv.BackgroundColor3 = Color3.fromRGB(36, 44, 58)
     drawerDiv.BorderSizePixel = 0
 
     local drawerBody = Instance.new("Frame", drawer)
@@ -2489,46 +2619,46 @@ local function createFeatureCard(parent, featureKey, opts)
     local drawerPad = Instance.new("UIPadding", drawerBody)
     drawerPad.PaddingTop = UDim.new(0, 6)
     drawerPad.PaddingBottom = UDim.new(0, 7)
-    drawerPad.PaddingLeft = UDim.new(0, 10)
-    drawerPad.PaddingRight = UDim.new(0, 10)
+    drawerPad.PaddingLeft = UDim.new(0, 8)
+    drawerPad.PaddingRight = UDim.new(0, 8)
 
-    -- САМЫЙ ВЕРХНИЙ ЭЛЕМЕНТ НАСТРОЕК («Н»): БИНД КЛАВИШИ ("а бинды там же в настройках сверху будут окей?")
     local bindRow = Instance.new("Frame", drawerBody)
     bindRow.Size = UDim2.new(1, 0, 0, 26)
-    bindRow.BackgroundColor3 = Color3.fromRGB(19, 17, 21)
+    bindRow.BackgroundColor3 = Color3.fromRGB(16, 24, 34)
     bindRow.LayoutOrder = 0
-    Instance.new("UICorner", bindRow).CornerRadius = UDim.new(0, 4)
-    Instance.new("UIStroke", bindRow).Color = Color3.fromRGB(68, 28, 34)
+    Instance.new("UICorner", bindRow).CornerRadius = UDim.new(0, 6)
+    Instance.new("UIStroke", bindRow).Color = Color3.fromRGB(22, 78, 99)
 
     local bindLbl = Instance.new("TextLabel", bindRow)
-    bindLbl.Size = UDim2.new(0.55, 0, 1, 0)
+    bindLbl.Size = UDim2.new(0.52, 0, 1, 0)
     bindLbl.Position = UDim2.new(0.03, 0, 0, 0)
     bindLbl.BackgroundTransparency = 1
-    bindLbl.TextColor3 = Color3.fromRGB(220, 195, 200)
+    bindLbl.TextColor3 = Color3.fromRGB(186, 230, 253)
     bindLbl.Font = Enum.Font.GothamBold
-    bindLbl.TextSize = 9.5
+    bindLbl.TextSize = 8.5
     bindLbl.TextXAlignment = Enum.TextXAlignment.Left
+    bindLbl.TextTruncate = Enum.TextTruncate.AtEnd
     registerText(bindLbl, "SettingsBindLabel")
 
     local clearBindBtn = Instance.new("TextButton", bindRow)
-    clearBindBtn.Size = UDim2.new(0, 20, 0, 18)
-    clearBindBtn.Position = UDim2.new(0.97, -20, 0.5, -9)
+    clearBindBtn.Size = UDim2.new(0, 18, 0, 18)
+    clearBindBtn.Position = UDim2.new(0.97, -18, 0.5, -9)
     clearBindBtn.BackgroundColor3 = Color3.fromRGB(45, 20, 24)
     clearBindBtn.Text = "✕"
     clearBindBtn.TextColor3 = Color3.fromRGB(248, 113, 113)
     clearBindBtn.Font = Enum.Font.GothamBold
-    clearBindBtn.TextSize = 9
-    Instance.new("UICorner", clearBindBtn).CornerRadius = UDim.new(0, 3)
+    clearBindBtn.TextSize = 8.5
+    Instance.new("UICorner", clearBindBtn).CornerRadius = UDim.new(0, 4)
 
     local bindKeyBtn = Instance.new("TextButton", bindRow)
-    bindKeyBtn.Size = UDim2.new(0, 88, 0, 18)
-    bindKeyBtn.Position = UDim2.new(0.97, -112, 0.5, -9)
-    bindKeyBtn.BackgroundColor3 = Color3.fromRGB(12, 12, 15)
+    bindKeyBtn.Size = UDim2.new(0, 68, 0, 18)
+    bindKeyBtn.Position = UDim2.new(0.97, -90, 0.5, -9)
+    bindKeyBtn.BackgroundColor3 = Color3.fromRGB(11, 12, 16)
     bindKeyBtn.TextColor3 = Config.ThemeAccent
     bindKeyBtn.Font = Enum.Font.Code
-    bindKeyBtn.TextSize = 9.5
-    Instance.new("UICorner", bindKeyBtn).CornerRadius = UDim.new(0, 3)
-    Instance.new("UIStroke", bindKeyBtn).Color = Color3.fromRGB(68, 28, 34)
+    bindKeyBtn.TextSize = 8.5
+    Instance.new("UICorner", bindKeyBtn).CornerRadius = UDim.new(0, 4)
+    Instance.new("UIStroke", bindKeyBtn).Color = Color3.fromRGB(22, 78, 99)
 
     local function updateBindBadge()
         local kName = ConfigKeyToBindName[featureKey]
@@ -2540,11 +2670,11 @@ local function createFeatureCard(parent, featureKey, opts)
             bindKeyBtn.TextColor3 = Config.ThemeAccent
         else
             bindKeyBtn.Text = "[ NONE ]"
-            bindKeyBtn.TextColor3 = Color3.fromRGB(130, 130, 145)
+            bindKeyBtn.TextColor3 = Color3.fromRGB(130, 140, 155)
         end
         clearBindBtn.Visible = (kName ~= nil)
         if not drawer.Visible then
-            settingsBtn.TextColor3 = kName and Config.ThemeAccent or Color3.fromRGB(175, 175, 190)
+            settingsBtn.TextColor3 = kName and Config.ThemeAccent or Color3.fromRGB(170, 180, 195)
         end
     end
     updateBindBadge()
@@ -2579,7 +2709,6 @@ local function createFeatureCard(parent, featureKey, opts)
         updateBindBadge()
     end)
 
-    -- Добавляем дочерние настройки этой функции (числа, режимы, под-переключатели)
     if opts.sub then
         for _, subItem in ipairs(opts.sub) do
             if subItem.type == "number" then
@@ -2597,13 +2726,13 @@ local function createFeatureCard(parent, featureKey, opts)
         if openState then
             settingsBtn.BackgroundColor3 = Config.ThemeColor
             settingsBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-            settingsBtnStroke.Color = Color3.fromRGB(252, 130, 130)
-            cardStroke.Color = Color3.fromRGB(165, 32, 42)
+            settingsBtnStroke.Color = Color3.fromRGB(103, 232, 249)
+            cardStroke.Color = Color3.fromRGB(6, 182, 212)
         else
-            settingsBtn.BackgroundColor3 = Color3.fromRGB(28, 28, 35)
-            settingsBtn.TextColor3 = ConfigKeyToBindName[featureKey] and Config.ThemeAccent or Color3.fromRGB(175, 175, 190)
-            settingsBtnStroke.Color = Color3.fromRGB(54, 54, 66)
-            cardStroke.Color = Color3.fromRGB(46, 46, 56)
+            settingsBtn.BackgroundColor3 = Color3.fromRGB(26, 29, 38)
+            settingsBtn.TextColor3 = ConfigKeyToBindName[featureKey] and Config.ThemeAccent or Color3.fromRGB(170, 180, 195)
+            settingsBtnStroke.Color = Color3.fromRGB(45, 54, 68)
+            cardStroke.Color = Color3.fromRGB(36, 42, 54)
             closeAllDropdowns(nil)
         end
     end
@@ -2623,93 +2752,41 @@ local function createFeatureCard(parent, featureKey, opts)
     return cardWrapper, drawerBody
 end
 
--- Обратная совместимость со стандартными вызовами (каждый имеет встроенные настройки «Н» и верхний бинд!)
 local function createToggle(parent, featureKey, callback)
     return createFeatureCard(parent, featureKey, { callback = callback })
 end
 
-local function createNumberInput(parent, featureKey, minVal, maxVal, callback)
-    minVal = minVal or 0
-    maxVal = maxVal or 100000
-
-    local inputFrame = Instance.new("Frame", parent)
-    inputFrame.Size = UDim2.new(0.98, 0, 0, 34)
-    inputFrame.BackgroundColor3 = Color3.fromRGB(21, 21, 26)
-    Instance.new("UICorner", inputFrame).CornerRadius = UDim.new(0, 5)
-    Instance.new("UIStroke", inputFrame).Color = Color3.fromRGB(46, 46, 56)
-
-    local label = Instance.new("TextLabel", inputFrame)
-    label.Size = UDim2.new(0.62, 0, 1, 0)
-    label.Position = UDim2.new(0.03, 0, 0, 0)
-    label.TextColor3 = Color3.fromRGB(232, 232, 240)
-    label.Font = Enum.Font.GothamMedium
-    label.TextSize = 10
-    label.TextXAlignment = Enum.TextXAlignment.Left
-    label.BackgroundTransparency = 1
-
-    local textBox
-    local function updateLabel()
-        label.Text = langStr(featureKey)
-        if textBox and not textBox:IsFocused() then
-            textBox.Text = tostring(Config[featureKey])
-        end
-    end
-    label.Text = langStr(featureKey)
-    table.insert(UI_Elements, {instance = label, key = featureKey, updateFunc = updateLabel})
-
-    -- Пустой прямоугольный ввод количества (как на рисунке пользователя)
-    textBox = Instance.new("TextBox", inputFrame)
-    textBox.Size = UDim2.new(0, 96, 0, 22)
-    textBox.Position = UDim2.new(0.97, -96, 0.5, -11)
-    textBox.BackgroundColor3 = Color3.fromRGB(14, 14, 18)
-    textBox.Text = tostring(Config[featureKey])
-    textBox.TextColor3 = Config.ThemeAccent
-    textBox.Font = Enum.Font.Code
-    textBox.TextSize = 10
-    Instance.new("UICorner", textBox).CornerRadius = UDim.new(0, 4)
-    Instance.new("UIStroke", textBox).Color = Color3.fromRGB(64, 64, 78)
-
-    textBox.FocusLost:Connect(function()
-        local num = tonumber(textBox.Text)
-        if num then
-            num = math.clamp(num, minVal, maxVal)
-            Config[featureKey] = num
-            textBox.Text = tostring(num)
-            if callback then callback(num) end
-        else
-            textBox.Text = tostring(Config[featureKey])
-        end
-    end)
-end
-
 local function createDropdown(parent, featureKey, options, callback)
-    local dropFrame = Instance.new("Frame", parent)
-    dropFrame.Size = UDim2.new(0.98, 0, 0, 34)
-    dropFrame.BackgroundColor3 = Color3.fromRGB(21, 21, 26)
-    Instance.new("UICorner", dropFrame).CornerRadius = UDim.new(0, 5)
-    Instance.new("UIStroke", dropFrame).Color = Color3.fromRGB(46, 46, 56)
+    local targetCol = getNextBentoColumn(parent)
+    local dropFrame = Instance.new("Frame", targetCol)
+    dropFrame.Size = UDim2.new(1, 0, 0, 36)
+    dropFrame.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
+    Instance.new("UICorner", dropFrame).CornerRadius = UDim.new(0, 8)
+    Instance.new("UIStroke", dropFrame).Color = Color3.fromRGB(36, 42, 54)
 
     local label = Instance.new("TextLabel", dropFrame)
-    label.Size = UDim2.new(0.52, 0, 1, 0)
-    label.Position = UDim2.new(0.03, 0, 0, 0)
-    label.TextColor3 = Color3.fromRGB(232, 232, 240)
+    label.Size = UDim2.new(0.46, 0, 1, 0)
+    label.Position = UDim2.new(0.04, 0, 0, 0)
+    label.TextColor3 = Color3.fromRGB(235, 240, 248)
     label.Font = Enum.Font.GothamMedium
-    label.TextSize = 10
+    label.TextSize = 9.5
     label.TextXAlignment = Enum.TextXAlignment.Left
+    label.TextTruncate = Enum.TextTruncate.AtEnd
     label.BackgroundTransparency = 1
     registerText(label, featureKey)
 
     local button = Instance.new("TextButton", dropFrame)
     button.Name = "DropdownValueBtn"
-    button.Size = UDim2.new(0, 138, 0, 21)
-    button.Position = UDim2.new(0.97, -138, 0.5, -10.5)
-    button.BackgroundColor3 = Color3.fromRGB(14, 14, 18)
+    button.Size = UDim2.new(0, 108, 0, 21)
+    button.Position = UDim2.new(0.96, -108, 0.5, -10.5)
+    button.BackgroundColor3 = Color3.fromRGB(13, 15, 20)
     button.Text = tostring(Config[featureKey] or options[1] or "")
-    button.TextColor3 = Color3.fromRGB(235, 235, 242)
+    button.TextColor3 = Color3.fromRGB(235, 240, 248)
     button.Font = Enum.Font.GothamBold
-    button.TextSize = 9
-    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 4)
-    Instance.new("UIStroke", button).Color = Color3.fromRGB(64, 64, 78)
+    button.TextSize = 8.5
+    button.TextTruncate = Enum.TextTruncate.AtEnd
+    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 5)
+    Instance.new("UIStroke", button).Color = Color3.fromRGB(45, 55, 72)
 
     local function syncDropdownDisplay()
         if button and button.Parent and Config[featureKey] ~= nil then
@@ -2720,14 +2797,13 @@ local function createDropdown(parent, featureKey, options, callback)
 
     local listActive = false
     local container = Instance.new("Frame", gui)
-    container.Size = UDim2.new(0, 138, 0, #options * 19)
-    container.BackgroundColor3 = Color3.fromRGB(15, 15, 19)
+    container.Size = UDim2.new(0, 128, 0, #options * 19)
+    container.BackgroundColor3 = Color3.fromRGB(14, 15, 20)
     container.BorderSizePixel = 0
     container.Visible = false
     container.ZIndex = 120
-    Instance.new("UICorner", container).CornerRadius = UDim.new(0, 4)
+    Instance.new("UICorner", container).CornerRadius = UDim.new(0, 6)
     Instance.new("UIStroke", container).Color = Config.ThemeColor
-
     Instance.new("UIListLayout", container)
 
     local function closeList()
@@ -2748,16 +2824,16 @@ local function createDropdown(parent, featureKey, options, callback)
         optBtn.Size = UDim2.new(1, 0, 0, 19)
         optBtn.BackgroundTransparency = 1
         optBtn.Text = tostring(opt)
-        optBtn.TextColor3 = Color3.fromRGB(185, 185, 195)
+        optBtn.TextColor3 = Color3.fromRGB(185, 195, 210)
         optBtn.Font = Enum.Font.GothamMedium
-        optBtn.TextSize = 9
+        optBtn.TextSize = 8.5
         optBtn.ZIndex = 121
         
         optBtn.MouseEnter:Connect(function()
             optBtn.TextColor3 = Config.ThemeAccent
         end)
         optBtn.MouseLeave:Connect(function()
-            optBtn.TextColor3 = Color3.fromRGB(185, 185, 195)
+            optBtn.TextColor3 = Color3.fromRGB(185, 195, 210)
         end)
 
         optBtn.MouseButton1Click:Connect(function()
@@ -2783,32 +2859,34 @@ local function createDropdown(parent, featureKey, options, callback)
 end
 
 local function createTextBox(parent, textKey, placeholderKey, callback)
-    local boxFrame = Instance.new("Frame", parent)
-    boxFrame.Size = UDim2.new(0.98, 0, 0, 34)
-    boxFrame.BackgroundColor3 = Color3.fromRGB(21, 21, 26)
-    Instance.new("UICorner", boxFrame).CornerRadius = UDim.new(0, 5)
-    Instance.new("UIStroke", boxFrame).Color = Color3.fromRGB(46, 46, 56)
+    local targetCol = getNextBentoColumn(parent)
+    local boxFrame = Instance.new("Frame", targetCol)
+    boxFrame.Size = UDim2.new(1, 0, 0, 36)
+    boxFrame.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
+    Instance.new("UICorner", boxFrame).CornerRadius = UDim.new(0, 8)
+    Instance.new("UIStroke", boxFrame).Color = Color3.fromRGB(36, 42, 54)
 
     local label = Instance.new("TextLabel", boxFrame)
     label.Size = UDim2.new(0.45, 0, 1, 0)
-    label.Position = UDim2.new(0.03, 0, 0, 0)
-    label.TextColor3 = Color3.fromRGB(232, 232, 240)
+    label.Position = UDim2.new(0.04, 0, 0, 0)
+    label.TextColor3 = Color3.fromRGB(235, 240, 248)
     label.Font = Enum.Font.GothamMedium
-    label.TextSize = 10
+    label.TextSize = 9.5
     label.TextXAlignment = Enum.TextXAlignment.Left
+    label.TextTruncate = Enum.TextTruncate.AtEnd
     label.BackgroundTransparency = 1
     registerText(label, textKey)
 
     local textBox = Instance.new("TextBox", boxFrame)
-    textBox.Size = UDim2.new(0, 145, 0, 21)
-    textBox.Position = UDim2.new(0.97, -145, 0.5, -10.5)
-    textBox.BackgroundColor3 = Color3.fromRGB(14, 14, 18)
+    textBox.Size = UDim2.new(0, 112, 0, 21)
+    textBox.Position = UDim2.new(0.96, -112, 0.5, -10.5)
+    textBox.BackgroundColor3 = Color3.fromRGB(13, 15, 20)
     textBox.Text = ""
-    textBox.TextColor3 = Color3.fromRGB(238, 238, 245)
+    textBox.TextColor3 = Color3.fromRGB(238, 242, 248)
     textBox.Font = Enum.Font.GothamBold
-    textBox.TextSize = 9
-    Instance.new("UICorner", textBox).CornerRadius = UDim.new(0, 4)
-    Instance.new("UIStroke", textBox).Color = Color3.fromRGB(64, 64, 78)
+    textBox.TextSize = 8.5
+    Instance.new("UICorner", textBox).CornerRadius = UDim.new(0, 5)
+    Instance.new("UIStroke", textBox).Color = Color3.fromRGB(45, 55, 72)
 
     local function updatePlaceholder()
         textBox.PlaceholderText = langStr(placeholderKey)
@@ -2832,7 +2910,7 @@ local espTab = createTab("Visuals", "TabVisuals")
 local teleportTab = createTab("Teleport", "TabTeleport")
 
 -----------------------------------------------------------
--- MOVEMENT СЕКЦИЯ (SPEEDHACK БЕЗ T-POSE + PERSISTENT NOCLIP)
+-- MOVEMENT СЕКЦИЯ
 -----------------------------------------------------------
 local OriginalCollideCache = {}
 
@@ -3037,7 +3115,6 @@ do
     end))
 end
 
--- Модуль AirWalk + BunnyHop + Desync
 local destroyAirWalkPlatform
 do
     local airWalkPart = nil
@@ -3061,7 +3138,6 @@ do
             return
         end
 
-        -- 1. Air Walk (невидимая платформа под ногами)
         if Config.AirWalkOn and not Config.FlyOn then
             if not airWalkPart or not airWalkPart.Parent then
                 airWalkPart = markStealthInstance(Instance.new("Part"))
@@ -3095,7 +3171,6 @@ do
             end
         end
 
-        -- 2. Bunny Hop (авто-прыжок при удержании Space с сохранением инерции)
         if Config.BHopOn and not Config.FlyOn and UserInputService:IsKeyDown(Enum.KeyCode.Space) then
             if hum.FloorMaterial ~= Enum.Material.Air then
                 hum:ChangeState(Enum.HumanoidStateType.Jumping)
@@ -3110,7 +3185,6 @@ do
         end
     end))
 
-    -- 3. Desync (кратковременная заморозка репликации позиции)
     table.insert(threads, task.spawn(function()
         while running do
             if Config.DesyncOn then
@@ -3241,7 +3315,6 @@ table.insert(connections, RunService.Heartbeat:Connect(function(dt)
                 end
             end
         end
-
     end
 end))
 
@@ -3378,10 +3451,10 @@ do
     targetHUDFrame.BorderSizePixel = 0
     targetHUDFrame.Visible = false
     targetHUDFrame.ZIndex = 46
-    applyRedBlackGradient(targetHUDFrame, 135, false)
-    Instance.new("UICorner", targetHUDFrame).CornerRadius = UDim.new(0, 6)
+    applyCyanDarkGradient(targetHUDFrame, 135, false)
+    Instance.new("UICorner", targetHUDFrame).CornerRadius = UDim.new(0, 8)
     local tHudStroke = Instance.new("UIStroke", targetHUDFrame)
-    tHudStroke.Color = Color3.fromRGB(220, 38, 38)
+    tHudStroke.Color = Color3.fromRGB(6, 182, 212)
     tHudStroke.Thickness = 1.2
     makeDraggable(targetHUDFrame, targetHUDFrame)
 
@@ -3391,7 +3464,7 @@ do
     tHudName.BackgroundTransparency = 1
     tHudName.Font = Enum.Font.GothamBold
     tHudName.TextSize = 10
-    tHudName.TextColor3 = Color3.fromRGB(248, 240, 242)
+    tHudName.TextColor3 = Color3.fromRGB(245, 248, 252)
     tHudName.TextXAlignment = Enum.TextXAlignment.Left
     tHudName.ZIndex = 47
 
@@ -3401,21 +3474,21 @@ do
     tHudSub.BackgroundTransparency = 1
     tHudSub.Font = Enum.Font.Code
     tHudSub.TextSize = 9
-    tHudSub.TextColor3 = Color3.fromRGB(248, 113, 113)
+    tHudSub.TextColor3 = Color3.fromRGB(56, 189, 248)
     tHudSub.TextXAlignment = Enum.TextXAlignment.Left
     tHudSub.ZIndex = 47
 
     local tHudHpBg = Instance.new("Frame", targetHUDFrame)
     tHudHpBg.Size = UDim2.new(0.92, 0, 0, 6)
     tHudHpBg.Position = UDim2.new(0.04, 0, 0, 44)
-    tHudHpBg.BackgroundColor3 = Color3.fromRGB(32, 20, 24)
+    tHudHpBg.BackgroundColor3 = Color3.fromRGB(20, 30, 42)
     tHudHpBg.BorderSizePixel = 0
     tHudHpBg.ZIndex = 47
     Instance.new("UICorner", tHudHpBg).CornerRadius = UDim.new(1, 0)
 
     local tHudHpFill = Instance.new("Frame", tHudHpBg)
     tHudHpFill.Size = UDim2.new(1, 0, 1, 0)
-    tHudHpFill.BackgroundColor3 = Color3.fromRGB(220, 38, 38)
+    tHudHpFill.BackgroundColor3 = Color3.fromRGB(6, 182, 212)
     tHudHpFill.BorderSizePixel = 0
     tHudHpFill.ZIndex = 48
     Instance.new("UICorner", tHudHpFill).CornerRadius = UDim.new(1, 0)
@@ -3596,7 +3669,6 @@ do
         end
     end))
 
-    -- Auto Parry (отслеживание летящих снарядов/мячей и замахов врагов в радиусе)
     local lastParryTick = 0
     local function triggerParryInput()
         local now = tick()
@@ -3627,7 +3699,6 @@ do
 
         local maxDist = Config.AutoParryDist or 18
 
-        -- 1. Проверка приближающихся быстрых снарядов / мячей (Blade Ball / Projectile games)
         for _, obj in ipairs(Workspace:GetChildren()) do
             if obj:IsA("BasePart") and not obj.Anchored and not isLocalCharPart(obj) then
                 local vel = obj.AssemblyLinearVelocity
@@ -3659,7 +3730,6 @@ do
             end
         end
 
-        -- 2. Проверка замаха оружием/мечом ближайшего противника
         for _, p in ipairs(Players:GetPlayers()) do
             if p ~= LocalPlayer then
                 local isTeam = (Config.AimbotTeamCheck and LocalPlayer.Team ~= nil and p.Team == LocalPlayer.Team)
@@ -3692,7 +3762,7 @@ do
 end
 
 -----------------------------------------------------------
--- VEHICLE СЕКЦИЯ (ПОЛНОСТЬЮ ПЕРЕРАБОТАНА БЕЗ БАГОВ ПОДВЕСКИ)
+-- VEHICLE СЕКЦИЯ
 -----------------------------------------------------------
 local OriginalSeatStats = {}
 local lastVehicleFlipTick = 0
@@ -4129,11 +4199,10 @@ do
             end
         end
     end))
-
 end
 
 -----------------------------------------------------------
--- VISUALS СЕКЦИЯ (ОПТИМИЗИРОВАННЫЙ ESP ИГРОКОВ + FULLBRIGHT)
+-- VISUALS СЕКЦИЯ
 -----------------------------------------------------------
 local OriginalLighting = {
     Brightness = Lighting.Brightness,
@@ -4237,7 +4306,6 @@ createFeatureCard(espTab, "Fullbright", {
     end
 })
 
--- Модуль FreeCam (клиентская камера — персонаж стоит на месте, сервер не отслеживает камеру)
 do
     local fcYaw = 0
     local fcPitch = 0
@@ -4312,7 +4380,6 @@ do
         end
         cam.CFrame = CFrame.new(fcPos) * rotCF
 
-        -- Удерживаем персонажа на месте, чтобы WASD не двигали тело во время осмотра картой
         local char = getCharacter(LocalPlayer)
         local root = char and char:FindFirstChild("HumanoidRootPart")
         if root then
@@ -4330,20 +4397,20 @@ espPlayersHUD.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 espPlayersHUD.BorderSizePixel = 0
 espPlayersHUD.Visible = Config.ESPPlayersHUD
 espPlayersHUD.ZIndex = 48
-applyRedBlackGradient(espPlayersHUD, 135, false)
-Instance.new("UICorner", espPlayersHUD).CornerRadius = UDim.new(0, 7)
+applyCyanDarkGradient(espPlayersHUD, 135, false)
+Instance.new("UICorner", espPlayersHUD).CornerRadius = UDim.new(0, 10)
 local espHUDStroke = Instance.new("UIStroke", espPlayersHUD)
 espHUDStroke.Color = Color3.fromRGB(255, 255, 255)
 espHUDStroke.Thickness = 1.2
-applyCrimsonStrokeGradient(espHUDStroke, 135)
+applyCyanStrokeGradient(espHUDStroke, 135)
 
 local espHUDTop = Instance.new("Frame", espPlayersHUD)
 espHUDTop.Size = UDim2.new(1, 0, 0, 26)
 espHUDTop.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-applyRedBlackGradient(espHUDTop, 0, true)
+applyCyanDarkGradient(espHUDTop, 0, true)
 espHUDTop.BorderSizePixel = 0
 espHUDTop.ZIndex = 49
-Instance.new("UICorner", espHUDTop).CornerRadius = UDim.new(0, 6)
+Instance.new("UICorner", espHUDTop).CornerRadius = UDim.new(0, 10)
 makeDraggable(espHUDTop, espPlayersHUD)
 
 local espHUDTitle = Instance.new("TextLabel", espHUDTop)
@@ -4362,21 +4429,21 @@ espHUDClose.Size = UDim2.new(0, 18, 0, 18)
 espHUDClose.Position = UDim2.new(1, -22, 0.5, -9)
 espHUDClose.BackgroundColor3 = Config.PanelColor
 espHUDClose.Text = "✕"
-espHUDClose.TextColor3 = Color3.fromRGB(180, 185, 200)
+espHUDClose.TextColor3 = Color3.fromRGB(180, 195, 210)
 espHUDClose.Font = Enum.Font.GothamBold
 espHUDClose.TextSize = 9
 espHUDClose.ZIndex = 50
-Instance.new("UICorner", espHUDClose).CornerRadius = UDim.new(0, 4)
+Instance.new("UICorner", espHUDClose).CornerRadius = UDim.new(0, 5)
 espHUDClose.MouseButton1Click:Connect(function()
     playClickSound()
     Config.ESPPlayersHUD = false
     espPlayersHUD.Visible = false
     local toggleRef = tabsContainer:FindFirstChild("ESPPlayersHUD", true)
-    local switch = toggleRef and toggleRef:FindFirstChild("Switch")
+    local switch = toggleRef and toggleRef:FindFirstChild("Switch", true)
     local dot = switch and switch:FindFirstChild("Dot")
     if switch and dot then
-        switch.BackgroundColor3 = Color3.fromRGB(45, 48, 60)
-        dot.Position = UDim2.new(0, 2, 0.5, -4)
+        switch.BackgroundColor3 = Color3.fromRGB(38, 42, 52)
+        dot.Position = UDim2.new(0, 3, 0.5, -4)
     end
 end)
 
@@ -4397,18 +4464,17 @@ espHUDListLayout.SortOrder = Enum.SortOrder.LayoutOrder
 local espHUDPad = Instance.new("UIPadding", espHUDScroll)
 espHUDPad.PaddingRight = UDim.new(0, 4)
 
--- Предсоздаём пул из 50 строк-карточек (0 лагов и пересозданий UI при обновлении списка)
 local ESPHudRows = {}
 for idx = 1, 50 do
     local row = Instance.new("Frame", espHUDScroll)
     row.Name = "ESPRow_" .. idx
     row.Size = UDim2.new(1, 0, 0, 20)
-    row.BackgroundColor3 = (idx % 2 == 1) and Color3.fromRGB(24, 24, 30) or Color3.fromRGB(19, 19, 24)
+    row.BackgroundColor3 = (idx % 2 == 1) and Color3.fromRGB(20, 23, 30) or Color3.fromRGB(16, 18, 24)
     row.BorderSizePixel = 0
     row.Visible = false
     row.LayoutOrder = idx
     row.ZIndex = 50
-    Instance.new("UICorner", row).CornerRadius = UDim.new(0, 3)
+    Instance.new("UICorner", row).CornerRadius = UDim.new(0, 4)
 
     local lbl = Instance.new("TextLabel", row)
     lbl.Size = UDim2.new(1, -8, 1, 0)
@@ -4416,7 +4482,7 @@ for idx = 1, 50 do
     lbl.BackgroundTransparency = 1
     lbl.Font = Enum.Font.Code
     lbl.TextSize = 9
-    lbl.TextColor3 = Color3.fromRGB(230, 235, 245)
+    lbl.TextColor3 = Color3.fromRGB(230, 238, 248)
     lbl.TextXAlignment = Enum.TextXAlignment.Left
     lbl.RichText = true
     lbl.ZIndex = 51
@@ -4460,7 +4526,6 @@ local function toggleSpectatePlayer(targetPlr)
     end
 end
 
--- Кэш позиций из атрибутов/персонажей для обхода StreamingEnabled (>2000m)
 local function resolvePlayerWorldPosition(player)
     local char = getCharacter(player)
     if char then
@@ -4819,7 +4884,7 @@ table.insert(threads, task.spawn(function()
                 end
 
                 local streamTag = item.isStreamedOut and " <font color='#FBBF24'>[FAR]</font>" or ""
-                local nameHex = item.isTeam and "#86EFAC" or "#FCA5A5"
+                local nameHex = item.isTeam and "#86EFAC" or "#67E8F9"
                 local newText = string.format("<font color='%s'>%s</font> [%dm]%s%s%s", nameHex, entry.player.DisplayName, math.floor(item.dist), hpText, streamTag, weaponText)
                 if entry.lastText ~= newText then
                     entry.lastText = newText
@@ -4888,7 +4953,7 @@ table.insert(threads, task.spawn(function()
                         end)
                     end
                     local isSpec = (SpectatingPlayer == item.player)
-                    local nameCol = isSpec and "#FBBF24" or (item.isTeam and "#86EFAC" or "#FCA5A5")
+                    local nameCol = isSpec and "#FBBF24" or (item.isTeam and "#86EFAC" or "#67E8F9")
                     local specBadge = isSpec and "👁 " or ""
                     local hpRatio = math.clamp(item.hp / math.max(1, item.maxHp), 0, 1)
                     local hpCol = (item.hp <= 0) and "#9CA3AF" or (hpRatio > 0.6 and "#4ADE80" or (hpRatio > 0.3 and "#FBBF24" or "#F87171"))
@@ -4932,7 +4997,7 @@ do
     chDot.AnchorPoint = Vector2.new(0.5, 0.5)
     chDot.Position = UDim2.new(0.5, 0, 0.5, 0)
     chDot.Size = UDim2.new(0, 2, 0, 2)
-    chDot.BackgroundColor3 = Color3.fromRGB(248, 113, 113)
+    chDot.BackgroundColor3 = Color3.fromRGB(6, 182, 212)
     chDot.BorderSizePixel = 0
 
     local chTop = Instance.new("Frame", chContainer)
@@ -5055,28 +5120,29 @@ local function secureMove(pos)
     end
 end
 
-local coordDisplay = Instance.new("Frame", teleportTab)
-coordDisplay.Size = UDim2.new(0.98, 0, 0, 34)
-coordDisplay.BackgroundColor3 = Color3.fromRGB(21, 21, 26)
-Instance.new("UICorner", coordDisplay).CornerRadius = UDim.new(0, 5)
-Instance.new("UIStroke", coordDisplay).Color = Color3.fromRGB(46, 46, 56)
+local coordDisplay = Instance.new("Frame", getNextBentoColumn(teleportTab))
+coordDisplay.Size = UDim2.new(1, 0, 0, 36)
+coordDisplay.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
+Instance.new("UICorner", coordDisplay).CornerRadius = UDim.new(0, 8)
+Instance.new("UIStroke", coordDisplay).Color = Color3.fromRGB(36, 42, 54)
 
 local coordLabel = Instance.new("TextLabel", coordDisplay)
-coordLabel.Size = UDim2.new(0.94, 0, 1, 0)
-coordLabel.Position = UDim2.new(0.03, 0, 0, 0)
+coordLabel.Size = UDim2.new(0.92, 0, 1, 0)
+coordLabel.Position = UDim2.new(0.04, 0, 0, 0)
 coordLabel.BackgroundTransparency = 1
-coordLabel.TextColor3 = Color3.fromRGB(185, 185, 198)
+coordLabel.TextColor3 = Color3.fromRGB(185, 195, 210)
 coordLabel.Font = Enum.Font.Code
-coordLabel.TextSize = 9.5
+coordLabel.TextSize = 8.5
 coordLabel.TextXAlignment = Enum.TextXAlignment.Left
+coordLabel.TextTruncate = Enum.TextTruncate.AtEnd
 
 local function updateCoordLabel()
     if savedCoords then
-        coordLabel.Text = "📍 " .. langStr("SavedLocLabel") .. string.format("X: %.1f, Y: %.1f, Z: %.1f", savedCoords.X, savedCoords.Y, savedCoords.Z)
+        coordLabel.Text = "📍 " .. langStr("SavedLocLabel") .. string.format("X: %.0f, Y: %.0f, Z: %.0f", savedCoords.X, savedCoords.Y, savedCoords.Z)
         coordLabel.TextColor3 = Config.ThemeAccent
     else
         coordLabel.Text = "📍 " .. langStr("SavedLocLabel") .. langStr("None")
-        coordLabel.TextColor3 = Color3.fromRGB(165, 165, 180)
+        coordLabel.TextColor3 = Color3.fromRGB(165, 175, 190)
     end
 end
 updateCoordLabel()
@@ -5154,35 +5220,36 @@ do
 
     loadWaypointsFromDisk()
 
-    local wpCard = Instance.new("Frame", teleportTab)
+    local wpCard = Instance.new("Frame", getNextBentoColumn(teleportTab))
     wpCard.Name = "WaypointsManagerCard"
-    wpCard.Size = UDim2.new(0.98, 0, 0, 165)
-    wpCard.BackgroundColor3 = Color3.fromRGB(21, 21, 26)
+    wpCard.Size = UDim2.new(1, 0, 0, 165)
+    wpCard.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
     wpCard.BorderSizePixel = 0
-    Instance.new("UICorner", wpCard).CornerRadius = UDim.new(0, 6)
-    Instance.new("UIStroke", wpCard).Color = Color3.fromRGB(68, 28, 34)
+    Instance.new("UICorner", wpCard).CornerRadius = UDim.new(0, 8)
+    Instance.new("UIStroke", wpCard).Color = Color3.fromRGB(22, 78, 99)
 
     local wpHeader = Instance.new("TextLabel", wpCard)
-    wpHeader.Size = UDim2.new(0.94, 0, 0, 24)
-    wpHeader.Position = UDim2.new(0.03, 0, 0, 4)
+    wpHeader.Size = UDim2.new(0.92, 0, 0, 24)
+    wpHeader.Position = UDim2.new(0.04, 0, 0, 4)
     wpHeader.BackgroundTransparency = 1
     wpHeader.Font = Enum.Font.GothamBold
-    wpHeader.TextSize = 10
+    wpHeader.TextSize = 9
     wpHeader.TextColor3 = Config.ThemeAccent
     wpHeader.TextXAlignment = Enum.TextXAlignment.Left
-    registerText(wpHeader, "CoordsManagerTitle", " [ID: " .. currentPlaceKey .. "]")
+    wpHeader.TextTruncate = Enum.TextTruncate.AtEnd
+    registerText(wpHeader, "CoordsManagerTitle")
 
     local wpNameBox = Instance.new("TextBox", wpCard)
-    wpNameBox.Size = UDim2.new(0.58, 0, 0, 22)
-    wpNameBox.Position = UDim2.new(0.03, 0, 0, 30)
-    wpNameBox.BackgroundColor3 = Color3.fromRGB(14, 14, 18)
+    wpNameBox.Size = UDim2.new(0.55, 0, 0, 22)
+    wpNameBox.Position = UDim2.new(0.04, 0, 0, 30)
+    wpNameBox.BackgroundColor3 = Color3.fromRGB(13, 15, 20)
     wpNameBox.Text = ""
-    wpNameBox.TextColor3 = Color3.fromRGB(238, 238, 245)
+    wpNameBox.TextColor3 = Color3.fromRGB(238, 242, 248)
     wpNameBox.Font = Enum.Font.GothamMedium
-    wpNameBox.TextSize = 9.5
+    wpNameBox.TextSize = 8.5
     wpNameBox.ClearTextOnFocus = false
-    Instance.new("UICorner", wpNameBox).CornerRadius = UDim.new(0, 4)
-    Instance.new("UIStroke", wpNameBox).Color = Color3.fromRGB(58, 58, 70)
+    Instance.new("UICorner", wpNameBox).CornerRadius = UDim.new(0, 5)
+    Instance.new("UIStroke", wpNameBox).Color = Color3.fromRGB(45, 55, 72)
 
     local function updateWpPh()
         wpNameBox.PlaceholderText = langStr("WaypointNamePh")
@@ -5191,26 +5258,26 @@ do
     table.insert(UI_Elements, {instance = wpNameBox, key = "WaypointNamePh", updateFunc = updateWpPh})
 
     local wpAddBtn = Instance.new("TextButton", wpCard)
-    wpAddBtn.Size = UDim2.new(0.34, 0, 0, 22)
-    wpAddBtn.Position = UDim2.new(0.63, 0, 0, 30)
-    wpAddBtn.BackgroundColor3 = Color3.fromRGB(165, 24, 32)
+    wpAddBtn.Size = UDim2.new(0.35, 0, 0, 22)
+    wpAddBtn.Position = UDim2.new(0.61, 0, 0, 30)
+    wpAddBtn.BackgroundColor3 = Color3.fromRGB(6, 182, 212)
     wpAddBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
     wpAddBtn.Font = Enum.Font.GothamBold
-    wpAddBtn.TextSize = 9
-    Instance.new("UICorner", wpAddBtn).CornerRadius = UDim.new(0, 4)
+    wpAddBtn.TextSize = 8.5
+    Instance.new("UICorner", wpAddBtn).CornerRadius = UDim.new(0, 5)
     registerText(wpAddBtn, "WaypointSaveBtn")
 
     local wpScroll = Instance.new("ScrollingFrame", wpCard)
-    wpScroll.Size = UDim2.new(0.94, 0, 0, 98)
-    wpScroll.Position = UDim2.new(0.03, 0, 0, 58)
-    wpScroll.BackgroundColor3 = Color3.fromRGB(14, 14, 18)
+    wpScroll.Size = UDim2.new(0.92, 0, 0, 98)
+    wpScroll.Position = UDim2.new(0.04, 0, 0, 58)
+    wpScroll.BackgroundColor3 = Color3.fromRGB(13, 15, 20)
     wpScroll.BorderSizePixel = 0
     wpScroll.ScrollBarThickness = 2
     wpScroll.ScrollBarImageColor3 = Config.ThemeColor
     wpScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
     wpScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
-    Instance.new("UICorner", wpScroll).CornerRadius = UDim.new(0, 4)
-    Instance.new("UIStroke", wpScroll).Color = Color3.fromRGB(38, 38, 46)
+    Instance.new("UICorner", wpScroll).CornerRadius = UDim.new(0, 6)
+    Instance.new("UIStroke", wpScroll).Color = Color3.fromRGB(34, 40, 52)
 
     local wpListLayout = Instance.new("UIListLayout", wpScroll)
     wpListLayout.Padding = UDim.new(0, 3)
@@ -5235,8 +5302,9 @@ do
             emptyLbl.Size = UDim2.new(1, 0, 0, 26)
             emptyLbl.BackgroundTransparency = 1
             emptyLbl.Font = Enum.Font.Gotham
-            emptyLbl.TextSize = 9.5
-            emptyLbl.TextColor3 = Color3.fromRGB(145, 145, 160)
+            emptyLbl.TextSize = 8.5
+            emptyLbl.TextColor3 = Color3.fromRGB(145, 155, 170)
+            emptyLbl.TextWrapped = true
             emptyLbl.Text = langStr("WaypointEmpty")
             return
         end
@@ -5244,39 +5312,40 @@ do
         for idx, wp in ipairs(list) do
             local row = Instance.new("Frame", wpScroll)
             row.Size = UDim2.new(1, 0, 0, 24)
-            row.BackgroundColor3 = Color3.fromRGB(22, 22, 28)
+            row.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
             row.LayoutOrder = idx
             Instance.new("UICorner", row).CornerRadius = UDim.new(0, 4)
 
             local infoLbl = Instance.new("TextLabel", row)
-            infoLbl.Size = UDim2.new(0.68, 0, 1, 0)
+            infoLbl.Size = UDim2.new(0.62, 0, 1, 0)
             infoLbl.Position = UDim2.new(0.03, 0, 0, 0)
             infoLbl.BackgroundTransparency = 1
             infoLbl.Font = Enum.Font.Code
-            infoLbl.TextSize = 9
-            infoLbl.TextColor3 = Color3.fromRGB(230, 230, 240)
+            infoLbl.TextSize = 8.5
+            infoLbl.TextColor3 = Color3.fromRGB(230, 238, 248)
             infoLbl.TextXAlignment = Enum.TextXAlignment.Left
-            infoLbl.Text = string.format("%d. %s (%.0f, %.0f, %.0f)", idx, tostring(wp.name), wp.x, wp.y, wp.z)
+            infoLbl.TextTruncate = Enum.TextTruncate.AtEnd
+            infoLbl.Text = string.format("%d. %s", idx, tostring(wp.name))
 
             local tpBtn = Instance.new("TextButton", row)
-            tpBtn.Size = UDim2.new(0, 42, 0, 18)
-            tpBtn.Position = UDim2.new(0.98, -66, 0.5, -9)
-            tpBtn.BackgroundColor3 = Color3.fromRGB(34, 22, 26)
+            tpBtn.Size = UDim2.new(0, 38, 0, 18)
+            tpBtn.Position = UDim2.new(0.98, -60, 0.5, -9)
+            tpBtn.BackgroundColor3 = Color3.fromRGB(16, 42, 54)
             tpBtn.Text = "▶ ТП"
-            tpBtn.TextColor3 = Color3.fromRGB(74, 222, 128)
+            tpBtn.TextColor3 = Color3.fromRGB(56, 189, 248)
             tpBtn.Font = Enum.Font.GothamBold
-            tpBtn.TextSize = 8.5
-            Instance.new("UICorner", tpBtn).CornerRadius = UDim.new(0, 3)
+            tpBtn.TextSize = 8
+            Instance.new("UICorner", tpBtn).CornerRadius = UDim.new(0, 4)
 
             local delBtn = Instance.new("TextButton", row)
-            delBtn.Size = UDim2.new(0, 20, 0, 18)
-            delBtn.Position = UDim2.new(0.98, -20, 0.5, -9)
+            delBtn.Size = UDim2.new(0, 18, 0, 18)
+            delBtn.Position = UDim2.new(0.98, -18, 0.5, -9)
             delBtn.BackgroundColor3 = Color3.fromRGB(52, 20, 24)
             delBtn.Text = "✕"
             delBtn.TextColor3 = Color3.fromRGB(248, 113, 113)
             delBtn.Font = Enum.Font.GothamBold
-            delBtn.TextSize = 9
-            Instance.new("UICorner", delBtn).CornerRadius = UDim.new(0, 3)
+            delBtn.TextSize = 8.5
+            Instance.new("UICorner", delBtn).CornerRadius = UDim.new(0, 4)
 
             tpBtn.MouseButton1Click:Connect(function()
                 playClickSound()
@@ -5462,20 +5531,20 @@ modeHUD.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 modeHUD.BorderSizePixel = 0
 modeHUD.Visible = false
 modeHUD.ZIndex = 50
-applyRedBlackGradient(modeHUD, 135, false)
-Instance.new("UICorner", modeHUD).CornerRadius = UDim.new(0, 7)
+applyCyanDarkGradient(modeHUD, 135, false)
+Instance.new("UICorner", modeHUD).CornerRadius = UDim.new(0, 10)
 local modeHUDStroke = Instance.new("UIStroke", modeHUD)
 modeHUDStroke.Color = Color3.fromRGB(255, 255, 255)
 modeHUDStroke.Thickness = 1.2
-applyCrimsonStrokeGradient(modeHUDStroke, 135)
+applyCyanStrokeGradient(modeHUDStroke, 135)
 
 local modeHUDTop = Instance.new("Frame", modeHUD)
 modeHUDTop.Size = UDim2.new(1, 0, 0, 26)
 modeHUDTop.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-applyRedBlackGradient(modeHUDTop, 0, true)
+applyCyanDarkGradient(modeHUDTop, 0, true)
 modeHUDTop.BorderSizePixel = 0
 modeHUDTop.ZIndex = 51
-Instance.new("UICorner", modeHUDTop).CornerRadius = UDim.new(0, 6)
+Instance.new("UICorner", modeHUDTop).CornerRadius = UDim.new(0, 10)
 makeDraggable(modeHUDTop, modeHUD)
 
 local modeHUDTitle = Instance.new("TextLabel", modeHUDTop)
@@ -5494,11 +5563,11 @@ modeHUDClose.Size = UDim2.new(0, 18, 0, 18)
 modeHUDClose.Position = UDim2.new(1, -22, 0.5, -9)
 modeHUDClose.BackgroundColor3 = Config.PanelColor
 modeHUDClose.Text = "✕"
-modeHUDClose.TextColor3 = Color3.fromRGB(180, 185, 200)
+modeHUDClose.TextColor3 = Color3.fromRGB(180, 195, 210)
 modeHUDClose.Font = Enum.Font.GothamBold
 modeHUDClose.TextSize = 9
 modeHUDClose.ZIndex = 52
-Instance.new("UICorner", modeHUDClose).CornerRadius = UDim.new(0, 4)
+Instance.new("UICorner", modeHUDClose).CornerRadius = UDim.new(0, 5)
 modeHUDClose.MouseButton1Click:Connect(function()
     playClickSound()
     modeHUD.Visible = false
@@ -5519,7 +5588,7 @@ modeHUDBody.Size = UDim2.new(1, -6, 0, 0)
 modeHUDBody.AutomaticSize = Enum.AutomaticSize.Y
 modeHUDBody.BackgroundTransparency = 1
 modeHUDBody.Text = ""
-modeHUDBody.TextColor3 = Color3.fromRGB(225, 230, 240)
+modeHUDBody.TextColor3 = Color3.fromRGB(225, 235, 245)
 modeHUDBody.Font = Enum.Font.Code
 modeHUDBody.TextSize = 10
 modeHUDBody.TextXAlignment = Enum.TextXAlignment.Left
@@ -5553,8 +5622,7 @@ local function getTargetPart(entity)
 end
 
 -----------------------------------------------------------
--- СИСТЕМА ESP ПРЕДМЕТОВ И МОНСТРА (ИИ) ДЛЯ STEAL OR DIE
--- Редкости: Common, Uncommon, Rare, Epic, Mythic, Legendary, Secret
+-- РЕЖИМ: STEAL OR DIE
 -----------------------------------------------------------
 local StealDescendantConn, clearAllStealVisuals, disconnectStealListener, classifySingleStealNode, scanStealOrDieMapAsync, syncStealVisuals, lastFullStealScanTick, buildStealOrDieMode
 do
@@ -5650,7 +5718,6 @@ do
             isUtilityTool = true
         end
 
-        -- ВАЖНО: проверяем "uncommon" ДО "common", так как "uncommon" содержит подстроку "common"!
         if low:find("secret") or low:find("секрет") then
             rarityKey = "Secret"
         elseif low:find("legendary") or low:find("легенд") then
@@ -5700,7 +5767,6 @@ do
         }
     end
 
-    -- Проверка, является ли модель Монстром / ИИ в Steal or Die
     local function isStealMonsterModel(model)
         if not model or not model:IsA("Model") or not model.Parent then return false end
         if Players:GetPlayerFromCharacter(model) ~= nil then return false end
@@ -5730,7 +5796,6 @@ do
     classifySingleStealNode = function(desc)
         if not desc or not desc.Parent then return end
 
-        -- 1. Проверка на Монстра (ИИ)
         if desc:IsA("Model") and not DiscoveredStealMonsters[desc] then
             if isStealMonsterModel(desc) then
                 local mPart = desc:FindFirstChild("HumanoidRootPart") or desc.PrimaryPart or desc:FindFirstChildWhichIsA("BasePart")
@@ -5749,7 +5814,6 @@ do
             end
         end
 
-        -- 2. Выходы и вентиляции
         if desc:IsA("Model") or desc:IsA("BasePart") then
             local nl = desc.Name:lower()
             if nl:find("exit") or nl:find("escape") or nl:find("extract") then
@@ -5767,7 +5831,6 @@ do
             end
         end
 
-        -- 3. Краденые предметы
         local entity = nil
         local prompt = nil
 
@@ -5896,7 +5959,6 @@ do
         end)
     end
 
-    -- Единая синхронизация ESP Предметов (с фильтром редкости), ESP Монстра (ИИ) и ESP Выхода
     syncStealVisuals = function()
         if not running or Config.ActiveGameMode ~= "StealOrDie" then
             clearAllStealVisuals()
@@ -5905,7 +5967,6 @@ do
 
         local minRank = StealMinRankMap[Config.StealMinRarity] or 1
 
-        -- 1. ESP Монстра (ИИ)
         for model, vis in pairs(StealMonsterVisuals) do
             if not Config.StealMonsterESP or not model.Parent or not DiscoveredStealMonsters[model] then
                 pcall(function()
@@ -5952,7 +6013,6 @@ do
             end
         end
 
-        -- 2. ESP Предметов с фильтрацией по выбранной минимальной редкости (StealMinRarity)
         for entity, vis in pairs(StealItemVisuals) do
             local info = DiscoveredStealItems[entity]
             local passRarity = info and ((info.meta.rank >= minRank) or info.meta.isTool)
@@ -6011,7 +6071,6 @@ do
             end
         end
 
-        -- 3. ESP Выхода и Вентиляций
         for entity, vis in pairs(StealExitVisuals) do
             if not Config.StealExitESP or not entity.Parent or not DiscoveredStealExits[entity] then
                 pcall(function()
@@ -6062,7 +6121,6 @@ do
         end
     end
 
-    -- Оптимизированный цикл обновления Steal or Die
     lastFullStealScanTick = 0
     table.insert(threads, task.spawn(function()
         while running do
@@ -6133,7 +6191,6 @@ do
                         end
                     end
 
-                    -- Радар лута (HUD) с учетом выбранного фильтра редкости
                     if Config.StealLootHUD then
                         local minRank = StealMinRankMap[Config.StealMinRarity] or 1
                         local sorted = {}
@@ -6304,11 +6361,10 @@ do
             end
         end)
     end
-
 end
 
 -----------------------------------------------------------
--- СИСТЕМА ПОЛЕТА НАД ДОРОГОЙ ПО КРУГАМ И ЧЕКПОИНТАМ ДЛЯ DRIVING EMPIRE
+-- РЕЖИМ: DRIVING EMPIRE
 -----------------------------------------------------------
 local DEActiveRunToken, DECachedCheckpoints, disconnectDEListener, setVehicleFlightNoClip, clearAllDEVisuals, buildDrivingEmpireMode
 do
@@ -6360,107 +6416,20 @@ do
         end
     end
 
-    -- База гонок Driving Empire с точным расчетом кругов (laps), чекпоинтов на круг и длины трассы
     local DrivingEmpireRaces = {
-        ["Auto Detect"] = {
-            aliases = {},
-            laps = 1,
-            minSec = 10,
-            defaultSec = 25,
-            cpPerLap = 12,
-            lapStuds = 9000,
-            cpDesc = "Авто-определение",
-            wrText = "Зависит от трассы",
-            avgText = "Авто-режим"
-        },
-        ["Drag Race (Vine Hill)"] = {
-            aliases = {"drag", "vine", "strip"},
-            laps = 1,
-            minSec = 5,
-            defaultSec = 6,
-            cpPerLap = 2,
-            lapStuds = 1650,
-            cpDesc = "1 круг • 2 точки (включая финиш)",
-            wrText = "~4–5+ сек",
-            avgText = "6–8 сек"
-        },
-        ["Highway Race"] = {
-            aliases = {"highway", "hwy"},
-            laps = 1,
-            minSec = 22,
-            defaultSec = 25,
-            cpPerLap = 12,
-            lapStuds = 13500,
-            cpDesc = "1 круг • вдоль шоссе",
-            wrText = "~23–25 сек",
-            avgText = "1:30–1:40"
-        },
-        ["Circuit Race (Joya Costa)"] = {
-            aliases = {"circuit", "joya", "costa", "speedway"},
-            laps = 2,
-            minSec = 125,
-            defaultSec = 130,
-            cpPerLap = 18,
-            lapStuds = 14250,
-            cpDesc = "2 круга (кольцевая трасса)",
-            wrText = "~127.1 сек (2:07.1)",
-            avgText = "2:20–2:40"
-        },
-        ["Cross Country Race"] = {
-            aliases = {"cross", "country"},
-            laps = 1,
-            minSec = 125,
-            defaultSec = 132,
-            cpPerLap = 45,
-            lapStuds = 34000,
-            cpDesc = "1 круг (почти вся карта)",
-            wrText = "~128–130 сек",
-            avgText = "3:30–4:15"
-        },
-        ["Drawbridge Sprint"] = {
-            aliases = {"drawbridge", "bridge", "sprint"},
-            laps = 1,
-            minSec = 72,
-            defaultSec = 76,
-            cpPerLap = 22,
-            lapStuds = 16500,
-            cpDesc = "1 круг (мост + город)",
-            wrText = "~74.1 сек (1:14.1)",
-            avgText = "1:20–1:40"
-        },
-        ["Rush Hour"] = {
-            aliases = {"rush", "hour", "wayfort", "downtown"},
-            laps = 1,
-            minSec = 22,
-            defaultSec = 26,
-            cpPerLap = 14,
-            lapStuds = 7200,
-            cpDesc = "1 круг (Wayfort)",
-            wrText = "~23–31 сек",
-            avgText = "40–60 сек"
-        },
-        ["Sandy Shores"] = {
-            aliases = {"sandy", "shores", "island", "offroad"},
-            laps = 3,
-            minSec = 65,
-            defaultSec = 75,
-            cpPerLap = 11,
-            lapStuds = 6200,
-            cpDesc = "3 круга (остров оффроуд)",
-            wrText = "Зависит от версии",
-            avgText = "3 круга по острову"
-        }
+        ["Auto Detect"] = { aliases = {}, laps = 1, minSec = 10, defaultSec = 25, cpPerLap = 12, lapStuds = 9000, cpDesc = "Авто-определение", wrText = "Зависит от трассы", avgText = "Авто-режим" },
+        ["Drag Race (Vine Hill)"] = { aliases = {"drag", "vine", "strip"}, laps = 1, minSec = 5, defaultSec = 6, cpPerLap = 2, lapStuds = 1650, cpDesc = "1 круг • 2 точки (включая финиш)", wrText = "~4–5+ сек", avgText = "6–8 сек" },
+        ["Highway Race"] = { aliases = {"highway", "hwy"}, laps = 1, minSec = 22, defaultSec = 25, cpPerLap = 12, lapStuds = 13500, cpDesc = "1 круг • вдоль шоссе", wrText = "~23–25 сек", avgText = "1:30–1:40" },
+        ["Circuit Race (Joya Costa)"] = { aliases = {"circuit", "joya", "costa", "speedway"}, laps = 2, minSec = 125, defaultSec = 130, cpPerLap = 18, lapStuds = 14250, cpDesc = "2 круга (кольцевая трасса)", wrText = "~127.1 сек (2:07.1)", avgText = "2:20–2:40" },
+        ["Cross Country Race"] = { aliases = {"cross", "country"}, laps = 1, minSec = 125, defaultSec = 132, cpPerLap = 45, lapStuds = 34000, cpDesc = "1 круг (почти вся карта)", wrText = "~128–130 сек", avgText = "3:30–4:15" },
+        ["Drawbridge Sprint"] = { aliases = {"drawbridge", "bridge", "sprint"}, laps = 1, minSec = 72, defaultSec = 76, cpPerLap = 22, lapStuds = 16500, cpDesc = "1 круг (мост + город)", wrText = "~74.1 сек (1:14.1)", avgText = "1:20–1:40" },
+        ["Rush Hour"] = { aliases = {"rush", "hour", "wayfort", "downtown"}, laps = 1, minSec = 22, defaultSec = 26, cpPerLap = 14, lapStuds = 7200, cpDesc = "1 круг (Wayfort)", wrText = "~23–31 сек", avgText = "40–60 сек" },
+        ["Sandy Shores"] = { aliases = {"sandy", "shores", "island", "offroad"}, laps = 3, minSec = 65, defaultSec = 75, cpPerLap = 11, lapStuds = 6200, cpDesc = "3 круга (остров оффроуд)", wrText = "Зависит от версии", avgText = "3 круга по острову" }
     }
 
     local DERaceDropdownOrder = {
-        "Drag Race (Vine Hill)",
-        "Highway Race",
-        "Circuit Race (Joya Costa)",
-        "Cross Country Race",
-        "Drawbridge Sprint",
-        "Rush Hour",
-        "Sandy Shores",
-        "Auto Detect"
+        "Drag Race (Vine Hill)", "Highway Race", "Circuit Race (Joya Costa)",
+        "Cross Country Race", "Drawbridge Sprint", "Rush Hour", "Sandy Shores", "Auto Detect"
     }
 
     clearAllDEVisuals = function()
@@ -6477,7 +6446,6 @@ do
         return DrivingEmpireRaces[Config.DERaceSelect] or DrivingEmpireRaces["Auto Detect"]
     end
 
-    -- Кэшированное чтение кругов из интерфейса Driving Empire (0 просадок FPS — без GetDescendants каждый кадр!)
     local CachedLapHudLabel = nil
     local LastLapHudScanTick = 0
 
@@ -6499,19 +6467,12 @@ do
     local function readDrivingEmpireLapHUD()
         if CachedLapHudLabel and CachedLapHudLabel.Parent and CachedLapHudLabel.Visible then
             local c, t = parseLapText(CachedLapHudLabel.Text)
-            if c and t then
-                return c, t
-            end
+            if c and t then return c, t end
         end
-
-        if (tick() - LastLapHudScanTick) < 1.5 then
-            return nil, nil
-        end
+        if (tick() - LastLapHudScanTick) < 1.5 then return nil, nil end
         LastLapHudScanTick = tick()
-
         local pg = LocalPlayer and LocalPlayer:FindFirstChild("PlayerGui")
         if not pg then return nil, nil end
-
         for _, obj in ipairs(pg:GetDescendants()) do
             if obj:IsA("TextLabel") and obj.Visible and obj.Text ~= "" and #obj.Text <= 24 then
                 local c, t = parseLapText(obj.Text)
@@ -6526,13 +6487,9 @@ do
 
     local function getTargetTotalLaps()
         local override = tonumber(Config.DELapsCount) or 0
-        if override >= 1 then
-            return math.floor(override)
-        end
+        if override >= 1 then return math.floor(override) end
         local _, hudTotal = readDrivingEmpireLapHUD()
-        if hudTotal and hudTotal >= 1 then
-            return hudTotal
-        end
+        if hudTotal and hudTotal >= 1 then return hudTotal end
         local rData = getSelectedRaceData()
         return rData.laps or 1
     end
@@ -6559,9 +6516,7 @@ do
 
     local function isCheckpointVisuallyActive(part, cpModel)
         if not part or not part.Parent then return false end
-        if part.CanTouch and part.Transparency < 0.95 then
-            return true
-        end
+        if part.CanTouch and part.Transparency < 0.95 then return true end
         local target = cpModel or part
         for _, d in ipairs(target:GetChildren()) do
             if (d:IsA("ParticleEmitter") or d:IsA("BillboardGui") or d:IsA("SurfaceGui") or d:IsA("PointLight") or d:IsA("SpotLight")) and d.Enabled then
@@ -6677,12 +6632,8 @@ do
         local gpl = (part.Parent and part.Parent.Parent) and part.Parent.Parent.Name:lower() or ""
         local fullPath = (nl .. " " .. mn .. " " .. pl .. " " .. gpl)
 
-        if (fullPath:find("join") or fullPath:find("lobby")) and not fullPath:find("finish") then
-            return
-        end
-        if nl:find("start") and not nl:find("finish") and not fullPath:find("checkpoint") and not fullPath:find("active") then
-            return
-        end
+        if (fullPath:find("join") or fullPath:find("lobby")) and not fullPath:find("finish") then return end
+        if nl:find("start") and not nl:find("finish") and not fullPath:find("checkpoint") and not fullPath:find("active") then return end
 
         seenEntities[keyEntity] = true
 
@@ -6758,20 +6709,14 @@ do
             end
 
             table.sort(newFound, function(a, b)
-                if a.isActive ~= b.isActive then
-                    return a.isActive
-                end
-                if a.order ~= b.order then
-                    return a.order < b.order
-                end
+                if a.isActive ~= b.isActive then return a.isActive end
+                if a.order ~= b.order then return a.order < b.order end
                 return a.score > b.score
             end)
 
             DECachedCheckpoints = newFound
             DEIsScanning = false
-            if onDone then
-                onDone(DECachedCheckpoints)
-            end
+            if onDone then onDone(DECachedCheckpoints) end
         end)
     end
 
@@ -6804,21 +6749,15 @@ do
         end
 
         table.sort(alive, function(a, b)
-            if a.isActive ~= b.isActive then
-                return a.isActive
-            end
-            if a.order ~= b.order then
-                return a.order < b.order
-            end
+            if a.isActive ~= b.isActive then return a.isActive end
+            if a.order ~= b.order then return a.order < b.order end
             return a.score > b.score
         end)
 
         DECachedCheckpoints = alive
-
         if #alive == 0 and (tick() - DELastFullScanTick) > 3.0 and not DEIsScanning then
             refreshDrivingEmpireCacheAsync(nil)
         end
-
         return alive
     end
 
@@ -6826,7 +6765,6 @@ do
         if DEDescendantConn then return end
         DEDescendantConn = Workspace.DescendantAdded:Connect(function(desc)
             if not running or Config.ActiveGameMode ~= "DrivingEmpire" then return end
-            -- Быстрый фильтр: игнорируем обычные коллизионные детали окружения, эффекты дыма и следы шин
             if desc:IsA("BasePart") then
                 if desc.CanCollide or desc.Transparency >= 0.96 then return end
                 local nl = desc.Name:lower()
@@ -6874,7 +6812,7 @@ do
             if idx <= 25 then
                 local vis = DECheckpointVisuals[cp.part]
                 if not vis then
-                    local col = cp.isFinish and Color3.fromRGB(34, 197, 94) or Color3.fromRGB(56, 189, 248)
+                    local col = cp.isFinish and Color3.fromRGB(34, 197, 94) or Color3.fromRGB(6, 182, 212)
                     local box = Instance.new("SelectionBox")
                     box.Name = "DE_CP_Box"
                     box.Adornee = cp.model or cp.part
@@ -6931,19 +6869,13 @@ do
         return false
     end
 
-    -- Умный двусторонний луч (вверх + вниз):
-    -- Если над точкой есть крыша туннеля -> бьет вниз из-под потолка туннеля (залетает в туннель!).
-    -- Если над точкой открытое небо -> бьет вниз с высоты +85 studs (НИКОГДА не проваливается под холмы и мосты!).
     local function sampleSmartRoadFloor(x, refY, z, rayParams)
         local upHit = Workspace:Raycast(Vector3.new(x, refY + 2.0, z), Vector3.new(0, 42, 0), rayParams)
-        local startY
-        local dropDist
+        local startY, dropDist
         if upHit and upHit.Instance and (upHit.Instance.CanCollide or upHit.Instance:IsA("Terrain")) then
-            -- Мы под сводом туннеля / моста: сканируем пол строго ниже потолка
             startY = upHit.Position.Y - 1.0
             dropDist = 55
         else
-            -- Открытое небо: сканируем сверху над любыми подъемами и холмами
             startY = refY + 85.0
             dropDist = 220
         end
@@ -6955,24 +6887,16 @@ do
         return nil, false, (upHit ~= nil)
     end
 
-    -- Точный расчет пола дороги под чекпоинтом (работает и в туннелях, и на открытых трассах без ухода под карту)
     local function getCheckpointRoadFloorY(cpEntry, rayParams)
         local cpPart = cpEntry.part
         local hitY = sampleSmartRoadFloor(cpPart.Position.X, cpPart.Position.Y, cpPart.Position.Z, rayParams)
-        if hitY then
-            return hitY
-        end
-        -- Если луч не задел поверхность, берем центр чекпоинта (никогда не берем низ хитбокса, который может быть закопан под асфальт!)
-        return cpPart.Position.Y - 2.0
+        return hitY or (cpPart.Position.Y - 2.0)
     end
 
-    -- Оптимизированный навигатор вдоль дороги (3 луча вместо 7 -> минимум нагрузки на CPU)
     local function computeRoadFollowingDirection(curPos, targetPos, fallbackDir, currentRoadY, cpRoadY, rayParams)
         local flatToTarget = Vector3.new(targetPos.X - curPos.X, 0, targetPos.Z - curPos.Z)
         local dist = flatToTarget.Magnitude
-        if dist < 2 then
-            return fallbackDir, currentRoadY
-        end
+        if dist < 2 then return fallbackDir, currentRoadY end
         local directDir = flatToTarget.Unit
 
         if dist <= 42 then
@@ -6993,21 +6917,14 @@ do
             else
                 local rad = math.rad(deg)
                 local cosA, sinA = math.cos(rad), math.sin(rad)
-                candDir = Vector3.new(
-                    directDir.X * cosA - directDir.Z * sinA,
-                    0,
-                    directDir.X * sinA + directDir.Z * cosA
-                ).Unit
+                candDir = Vector3.new(directDir.X * cosA - directDir.Z * sinA, 0, directDir.X * sinA + directDir.Z * cosA).Unit
             end
 
             local probePos = curPos + (candDir * 38)
             local gY, isRoad, inTunnel = sampleSmartRoadFloor(probePos.X, math.max(curPos.Y, expectedSlopeY), probePos.Z, rayParams)
-
             local alignScore = candDir:Dot(directDir) * 35
             local roadBonus = (isRoad or inTunnel) and 45 or 0
-            -- Штрафуем только резкие крыши зданий (+28 студов выше ожидаемого уклона дороги)
             local roofPenalty = (gY and (gY - expectedSlopeY) > 28) and -75 or 0
-
             local totalScore = alignScore + roadBonus + roofPenalty
             if totalScore > bestScore then
                 bestScore = totalScore
@@ -7021,7 +6938,6 @@ do
         return bestDir, lookaheadRoadY
     end
 
-    -- Поиск текущего активного чекпоинта по лучу навигации (Beam) игрока или машины
     local function getActiveBeamTargetPart()
         local char = getCharacter(LocalPlayer)
         if char then
@@ -7063,30 +6979,21 @@ do
             end
 
             local carParts = {refPart}
-            if rootPart and rootPart ~= refPart then
-                table.insert(carParts, rootPart)
-            end
+            if rootPart and rootPart ~= refPart then table.insert(carParts, rootPart) end
             for i = 1, math.min(8, #CachedVehiclePartsList) do
                 local p = CachedVehiclePartsList[i]
-                if p and p.Parent then
-                    table.insert(carParts, p)
-                end
+                if p and p.Parent then table.insert(carParts, p) end
             end
 
             for _, tPart in ipairs(touchTargets) do
-                for _, cPart in ipairs(carParts) do
-                    firetouchinterest(cPart, tPart, 0)
-                end
+                for _, cPart in ipairs(carParts) do firetouchinterest(cPart, tPart, 0) end
             end
             for _, tPart in ipairs(touchTargets) do
-                for _, cPart in ipairs(carParts) do
-                    firetouchinterest(cPart, tPart, 1)
-                end
+                for _, cPart in ipairs(carParts) do firetouchinterest(cPart, tPart, 1) end
             end
         end)
     end
 
-    -- Главный 60+ FPS цикл полета над дорогой с серверным подтверждением каждого чекпоинта (без откатов и сбросов!)
     local function startDrivingEmpireRunner()
         DEActiveRunToken = DEActiveRunToken + 1
         local myToken = DEActiveRunToken
@@ -7119,7 +7026,6 @@ do
             local lastNavTick = 0
             local cachedCpList = {}
 
-            -- Отслеживание подтверждения текущего чекпоинта сервером
             local activeTargetKey = nil
             local activeTargetStartTick = 0
             local activeTargetWasActive = false
@@ -7179,7 +7085,6 @@ do
                     end
                 end
 
-                -- Самовосстановление: если серверный луч (Beam) указывает на конкретный чекпоинт, снимаем с него пометку "взято"
                 local beamTarget = getActiveBeamTargetPart()
                 if beamTarget and beamTarget.Parent then
                     for _, cp in ipairs(cachedCpList) do
@@ -7230,7 +7135,6 @@ do
                         )
                     end
                 else
-                    -- Держим машину НЕ заанкоренной (Anchored = false), чтобы сервер и Touched засчитывали каждый чекпоинт!
                     if vehicleModel then
                         setVehicleFlightNoClip(vehicleModel, true)
                     end
@@ -7267,7 +7171,6 @@ do
                     local hoverOffset = Config.DEHoverHeight or 6
                     local cpRoadY = getCheckpointRoadFloorY(currentCP, sharedRayParams)
 
-                    -- При подлете ближе 32 студов к воротам плавно снижаемся прямо в центр триггера чекпоинта, чтобы гарантированно задеть хитбокс!
                     local horizDistNow = Vector2.new(cpPart.Position.X - refPart.Position.X, cpPart.Position.Z - refPart.Position.Z).Magnitude
                     local gatePassHeight = cpRoadY + cachedSeatClearance + hoverOffset
                     if horizDistNow <= 32 then
@@ -7276,7 +7179,6 @@ do
                     end
 
                     local targetPoint = Vector3.new(cpPart.Position.X, gatePassHeight, cpPart.Position.Z)
-
                     local toCpFlat = Vector3.new(targetPoint.X - refPart.Position.X, 0, targetPoint.Z - refPart.Position.Z)
                     local forwardFlat = (toCpFlat.Magnitude > 0.2) and toCpFlat.Unit or Vector3.new(refPart.CFrame.LookVector.X, 0, refPart.CFrame.LookVector.Z).Unit
 
@@ -7289,7 +7191,6 @@ do
                         targetPoint = Vector3.new(holdPoint.X, holdFloorY + cachedSeatClearance + hoverOffset, holdPoint.Z)
                         holdingBeforeFinish = true
                     elseif not holdingBeforeFinish and horizDistNow <= 12 then
-                        -- Если мы уже вплотную к воротам, совершаем сквозной проход вперед-назад на +-7 студов до подтверждения сервером!
                         passOscillationPhase = passOscillationPhase + (dt * 9.0)
                         local sweepOffset = math.sin(passOscillationPhase) * 7.5
                         targetPoint = targetPoint + (forwardFlat * sweepOffset)
@@ -7324,7 +7225,6 @@ do
 
                     smoothedSpeed = smoothedSpeed + (desiredSpeed - smoothedSpeed) * math.min(1, dt * 8)
 
-                    -- Навигация вдоль дороги раз в 0.08с
                     if (tick() - lastNavTick) >= 0.08 or cachedNavDir == nil then
                         lastNavTick = tick()
                         local curGroundY = sampleSmartRoadFloor(refPart.Position.X, math.max(refPart.Position.Y, cpRoadY), refPart.Position.Z, sharedRayParams)
@@ -7345,7 +7245,6 @@ do
                     local step = math.min(dist3D, smoothedSpeed * dt)
                     local nextPos = refPart.Position + (moveDir * step)
 
-                    -- Плавная траектория + жесткий пол над асфальтом (не падает под карту даже без Anchored!)
                     local slopeT = math.clamp(step / math.max(1, dist3D), 0, 1)
                     local interpolatedTargetY = refPart.Position.Y + (targetPoint.Y - refPart.Position.Y) * slopeT
                     local effectiveHover = (horizDistNow <= 32) and 0.6 or hoverOffset
@@ -7369,7 +7268,6 @@ do
                     local smoothSeatCF = refPart.CFrame:Lerp(targetSeatCF, math.min(1, dt * 14))
                     smoothSeatCF = CFrame.new(nextPos) * smoothSeatCF.Rotation
 
-                    -- Компенсируем гравитацию в векторе скорости, чтобы неанкоренная машина летела ровно и стабильно
                     local antiGravVel = Vector3.new(0, Workspace.Gravity * dt * 0.5, 0)
                     local appliedVel = ((dist3D > 0.5) and (moveDir * smoothedSpeed) or Vector3.new(0, 0, 0)) + antiGravVel
 
@@ -7383,7 +7281,6 @@ do
                     physRoot.AssemblyLinearVelocity = appliedVel
                     physRoot.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
 
-                    -- Проверяем пересечение чекпоинта и ЖДЕМ РЕАЛЬНОГО ПОДТВЕРЖДЕНИЯ от игры!
                     local horizDistToCp = Vector2.new(cpPart.Position.X - nextPos.X, cpPart.Position.Z - nextPos.Z).Magnitude
                     local vertDiffToCp = math.abs(targetPoint.Y - nextPos.Y)
                     local maxVertAllowed = math.max(18, hoverOffset + cachedSeatClearance + 8)
@@ -7396,7 +7293,6 @@ do
                         local partDestroyed = (not cpPart.Parent)
                         local partMovedToNext = cpPart.Parent and ((cpPart.Position - currentCP.capturedPos).Magnitude > 12)
                         local partDeactivated = cpPart.Parent and activeTargetWasActive and (not isCheckpointVisuallyActive(cpPart, currentCP.model))
-                        -- Страховочный таймаут 3.5с только если статичный декоративный объект не умеет исчезать после касания
                         local staticTimeout = (horizDistToCp <= 10) and ((tick() - activeTargetStartTick) > 3.5) and (currentBeamTarget == nil)
 
                         local serverConfirmed = partDestroyed or partMovedToNext or partDeactivated or beamMovedAway or staticTimeout
@@ -7440,11 +7336,11 @@ do
                                         Config.DERecordActive = false
                                         setVehicleFlightNoClip(vehicleModel, false)
                                         local toggleRef = tabsContainer:FindFirstChild("DERecordActive", true)
-                                        local switch = toggleRef and toggleRef:FindFirstChild("Switch")
+                                        local switch = toggleRef and toggleRef:FindFirstChild("Switch", true)
                                         local dot = switch and switch:FindFirstChild("Dot")
                                         if switch and dot then
-                                            switch.BackgroundColor3 = Color3.fromRGB(45, 48, 60)
-                                            dot.Position = UDim2.new(0, 2, 0.5, -4)
+                                            switch.BackgroundColor3 = Color3.fromRGB(38, 42, 52)
+                                            dot.Position = UDim2.new(0, 3, 0.5, -4)
                                         end
                                         break
                                     end
@@ -7548,11 +7444,10 @@ do
             showModeHUD("DRIVING EMPIRE • ТАБЛИЦА РЕКОРДОВ", table.concat(lines, "\n"))
         end)
     end
-
 end
 
 -----------------------------------------------------------
--- СИСТЕМА ESP КАМЕР СКОРОСТИ И ЛУТА/КОНТЕЙНЕРОВ/КАСС ДЛЯ EMERGENCY HAMBURG
+-- РЕЖИМ: EMERGENCY HAMBURG
 -----------------------------------------------------------
 local clearAllEHVisuals, disconnectEHListener, scanEmergencyHamburgCamerasAsync, buildEmergencyHamburgMode
 do
@@ -7591,7 +7486,6 @@ do
         end
     end
 
-    -- Извлечение лимита скорости (км/ч) из атрибутов, значений или табличек на столбе камеры
     local function extractSpeedLimitFromCamera(entity)
         local limitNum = nil
         local function checkInst(inst)
@@ -7600,36 +7494,27 @@ do
                 local kl = k:lower()
                 if kl:find("speed") or kl:find("limit") or kl:find("max") or kl:find("kmh") then
                     local n = tonumber(tostring(v):match("%d+"))
-                    if n and n >= 20 and n <= 250 then
-                        limitNum = n
-                    end
+                    if n and n >= 20 and n <= 250 then limitNum = n end
                 end
             end
         end
         checkInst(entity)
-        if entity.Parent and entity.Parent ~= Workspace then
-            checkInst(entity.Parent)
-        end
+        if entity.Parent and entity.Parent ~= Workspace then checkInst(entity.Parent) end
 
         for _, d in ipairs(entity:GetDescendants()) do
             if (d:IsA("IntValue") or d:IsA("NumberValue")) then
                 local nl = d.Name:lower()
                 if nl:find("speed") or nl:find("limit") or nl:find("max") then
-                    if d.Value >= 20 and d.Value <= 250 then
-                        limitNum = math.floor(d.Value)
-                    end
+                    if d.Value >= 20 and d.Value <= 250 then limitNum = math.floor(d.Value) end
                 end
             elseif d:IsA("TextLabel") and d.Text ~= "" then
                 local n = tonumber(d.Text:match("(%d+)"))
-                if n and n >= 20 and n <= 250 and (n % 5 == 0) then
-                    limitNum = n
-                end
+                if n and n >= 20 and n <= 250 and (n % 5 == 0) then limitNum = n end
             end
         end
         return limitNum
     end
 
-    -- Проверка, является ли объект дорожной камерой скорости (Blitzer / SpeedCamera / SpeedTrap / Radar)
     local function tryRegisterEHCameraNode(inst)
         if not inst or not inst.Parent then return end
         if isLocalCharPart(inst) or isLocalVehiclePart(inst) then return end
@@ -7638,9 +7523,7 @@ do
         local pl = inst.Parent and inst.Parent.Name:lower() or ""
         local gpl = (inst.Parent and inst.Parent.Parent) and inst.Parent.Parent.Name:lower() or ""
 
-        if nl:find("hand") or nl:find("gun") or nl:find("pistol") or nl:find("cctv") or nl:find("security") or nl:find("phone") then
-            return
-        end
+        if nl:find("hand") or nl:find("gun") or nl:find("pistol") or nl:find("cctv") or nl:find("security") or nl:find("phone") then return end
 
         local inCameraFolder = pl:find("speedcamera") or pl:find("speed_camera") or pl:find("speedtrap") or pl:find("blitzer") or pl:find("radarcamera")
             or gpl:find("speedcamera") or gpl:find("speed_camera") or gpl:find("speedtrap") or gpl:find("blitzer")
@@ -7659,10 +7542,7 @@ do
             end
         end
 
-        if entity:IsA("Folder") or (entity:IsA("Model") and #entity:GetChildren() > 25) then
-            return
-        end
-
+        if entity:IsA("Folder") or (entity:IsA("Model") and #entity:GetChildren() > 25) then return end
         if DiscoveredEHCameras[entity] then return end
 
         local part = getTargetPart(entity)
@@ -7670,21 +7550,14 @@ do
 
         local cur = entity.Parent
         while cur and cur ~= Workspace do
-            if cur:FindFirstChildOfClass("Humanoid") or cur:IsA("Backpack") then
-                return
-            end
+            if cur:FindFirstChildOfClass("Humanoid") or cur:IsA("Backpack") then return end
             cur = cur.Parent
         end
 
         local speedLim = extractSpeedLimitFromCamera(entity)
-        DiscoveredEHCameras[entity] = {
-            entity = entity,
-            part = part,
-            limit = speedLim
-        }
+        DiscoveredEHCameras[entity] = { entity = entity, part = part, limit = speedLim }
     end
 
-    -- Чтение суммы денег в кассе / сейфе / контейнере и названия предмета в Emergency Hamburg
     local function inspectEHLootAndCash(entity, prompt)
         local cashAmount = nil
         local itemName = (prompt and prompt.ObjectText ~= "" and prompt.ObjectText) or entity.Name
@@ -7695,49 +7568,35 @@ do
                 local kl = k:lower()
                 if kl:find("cash") or kl:find("money") or kl:find("amount") or kl:find("value") or kl:find("reward") or kl:find("worth") then
                     local n = tonumber(tostring(v):gsub(",", ""):match("%d+"))
-                    if n and n > 0 and (not cashAmount or n > cashAmount) then
-                        cashAmount = n
-                    end
+                    if n and n > 0 and (not cashAmount or n > cashAmount) then cashAmount = n end
                 elseif kl:find("item") or kl:find("loot") or kl:find("content") or kl:find("drop") then
                     local s = tostring(v)
-                    if s ~= "" and s ~= "true" and s ~= "false" then
-                        itemName = s
-                    end
+                    if s ~= "" and s ~= "true" and s ~= "false" then itemName = s end
                 end
             end
         end
         readCashFromInst(entity)
-        if entity.Parent and entity.Parent ~= Workspace then
-            readCashFromInst(entity.Parent)
-        end
+        if entity.Parent and entity.Parent ~= Workspace then readCashFromInst(entity.Parent) end
 
         for _, d in ipairs(entity:GetDescendants()) do
             if d:IsA("IntValue") or d:IsA("NumberValue") then
                 local nl = d.Name:lower()
                 if nl:find("cash") or nl:find("money") or nl:find("amount") or nl:find("value") or nl:find("reward") or nl:find("worth") then
-                    if d.Value > 0 and (not cashAmount or d.Value > cashAmount) then
-                        cashAmount = math.floor(d.Value)
-                    end
+                    if d.Value > 0 and (not cashAmount or d.Value > cashAmount) then cashAmount = math.floor(d.Value) end
                 end
             elseif d:IsA("StringValue") and d.Value ~= "" then
                 local nl = d.Name:lower()
-                if nl:find("item") or nl:find("loot") or nl:find("content") or nl:find("title") then
-                    itemName = d.Value
-                end
+                if nl:find("item") or nl:find("loot") or nl:find("content") or nl:find("title") then itemName = d.Value end
             elseif d:IsA("TextLabel") and d.Text ~= "" then
                 local clean = d.Text:gsub(",", ""):gsub("%.", "")
                 local n = tonumber(clean:match("%$%s*(%d+)")) or tonumber(clean:match("(%d+)%s*%$")) or tonumber(clean:match("(%d+)%s*€"))
-                if n and n > 0 and (not cashAmount or n > cashAmount) then
-                    cashAmount = n
-                end
+                if n and n > 0 and (not cashAmount or n > cashAmount) then cashAmount = n end
             end
         end
 
         return itemName, cashAmount
     end
 
-    -- Строгая регистрация ТОЛЬКО интерактивного лута (из взорванных контейнеров/дропов) и касс/сейфов/банкоматов
-    -- Исключает 100% частей кораблей, домов, стен, полов и декораций!
     local function tryRegisterEHItemNode(inst)
         if not inst or not inst.Parent then return end
         if isLocalCharPart(inst) or isLocalVehiclePart(inst) then return end
@@ -7746,7 +7605,6 @@ do
         local clickDet = nil
         local entity = nil
 
-        -- В Emergency Hamburg любой подбираемый лут, касса, сейф или банкомат ОБЯЗАТЕЛЬНО имеет ProximityPrompt, ClickDetector или является Tool
         if inst:IsA("ProximityPrompt") then
             prompt = inst
             entity = inst.Parent
@@ -7762,7 +7620,6 @@ do
 
         if not entity or entity == Workspace then return end
 
-        -- Поднимаемся до компактной модели предмета/кассы (но НЕ до огромного здания или корабля!)
         if entity:IsA("BasePart") and entity.Parent and entity.Parent:IsA("Model") and entity.Parent ~= Workspace then
             local parentModel = entity.Parent
             local _, pSize = parentModel:GetBoundingBox()
@@ -7774,7 +7631,6 @@ do
         if DiscoveredEHItems[entity] or DiscoveredEHCameras[entity] then return end
         if entity:IsA("Folder") or entity:FindFirstChildOfClass("Humanoid") then return end
 
-        -- Проверка габаритов: ни один предмет лута или касса не бывает размером с дом или корабль (> 18 studs)
         local part = getTargetPart(entity)
         if not part or not part.Parent then return end
         if entity:IsA("Model") then
@@ -7784,12 +7640,9 @@ do
             if entity.Size.Magnitude > 16 then return end
         end
 
-        -- Исключаем предметы в инвентаре/руках игроков и внутри транспорта
         local cur = entity.Parent
         while cur and cur ~= Workspace do
-            if cur:FindFirstChildOfClass("Humanoid") or cur:IsA("Backpack") or cur:FindFirstChildOfClass("VehicleSeat") then
-                return
-            end
+            if cur:FindFirstChildOfClass("Humanoid") or cur:IsA("Backpack") or cur:FindFirstChildOfClass("VehicleSeat") then return end
             cur = cur.Parent
         end
 
@@ -7797,7 +7650,6 @@ do
         local act = prompt and (prompt.ActionText .. " " .. prompt.ObjectText):lower() or ""
         local full = nl .. " " .. act
 
-        -- Жёсткий чёрный список не-лутовых объектов (двери, сиденья, заправки, светофоры, банкоматы без ограбления, NPC, гардеробы)
         if full:find("door") or full:find("seat") or full:find("wheel") or full:find("light")
             or full:find("fuel") or full:find("pump") or full:find("gas") or full:find("hose")
             or full:find("locker") or full:find("wardrobe") or full:find("uniform") or full:find("outfit")
@@ -7900,7 +7752,6 @@ do
         local myChar = getCharacter(LocalPlayer)
         local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
 
-        -- Считаем текущую скорость машины/игрока в км/ч (в Emergency Hamburg 1 stud/s ≈ 1.18 km/h)
         local currentKmh = 0
         local _, vehRoot = getVehicleData()
         local speedSource = vehRoot or myRoot
@@ -7994,7 +7845,6 @@ do
             end
         end
 
-        -- Синхронизация ESP Лута из взорванных контейнеров и суммы денег в кассах (в пределах EHItemRadius)
         local itemMaxRadius = Config.EHItemRadius or 350
         for entity, vis in pairs(EHItemVisuals) do
             local info = DiscoveredEHItems[entity]
@@ -8203,7 +8053,7 @@ do
 end
 
 -----------------------------------------------------------
--- РЕЖИМ 1: DOORS + ЖЁСТКИЙ ОБХОД АНТИ-ЧИТА DOORS
+-- РЕЖИМ: DOORS
 -----------------------------------------------------------
 local clearAllDoorsVisuals, disconnectDoorsListener, buildDoorsMode
 do
@@ -8421,7 +8271,7 @@ do
 end
 
 -----------------------------------------------------------
--- РЕЖИМ 2: BLOXSTRIKE + ЖЁСТКИЙ ОБХОД АНТИ-ЧИТА BLOXSTRIKE
+-- РЕЖИМ: BLOXSTRIKE
 -----------------------------------------------------------
 local clearAllBSVisuals, buildBloxStrikeMode
 do
@@ -8590,7 +8440,7 @@ do
 end
 
 -----------------------------------------------------------
--- РЕЖИМ 3: MURDER MYSTERY 2 (MM2) + ЖЁСТКИЙ ОБХОД АНТИ-ЧИТА MM2
+-- РЕЖИМ: MURDER MYSTERY 2 (MM2)
 -----------------------------------------------------------
 local clearAllMM2Visuals, buildMM2Mode
 do
@@ -8799,7 +8649,7 @@ do
 end
 
 -----------------------------------------------------------
--- РЕЖИМ 4: ZACH'S SERVICE STATION (АВТО-РАБОТА, ESP ЗАДАЧ И AFK ФАРМ)
+-- РЕЖИМ: ZACH'S SERVICE STATION
 -----------------------------------------------------------
 local clearAllZSSVisuals, disconnectZSSListener, buildZachsServiceStationMode
 do
@@ -8858,7 +8708,6 @@ do
         local act = prompt and (prompt.ActionText .. " " .. prompt.ObjectText):lower() or ""
         local full = nl .. " " .. pl .. " " .. act
 
-        -- Исключаем сиденья, гардероб и покупку улучшений за свои деньги
         if full:find("sit") or full:find("chair") or full:find("bench") or full:find("wardrobe")
             or full:find("uniform") or full:find("accessory") or full:find("clothes") or full:find("retire") then
             return
@@ -8981,7 +8830,6 @@ do
         return bestPart
     end
 
-    -- Фоновый цикл: ESP задач + Радар HUD + Авто-выполнение задач рядом + Безопасная AFK-ходьба
     table.insert(threads, task.spawn(function()
         local lastWalkGoalTick = 0
         while running do
@@ -9066,7 +8914,6 @@ do
                                 end
                             end
 
-                            -- Авто-выполнение задач в радиусе workRadius
                             if Config.ZSSAutoWork and myRoot and isCategoryAllowedForWork(info.category) then
                                 if dist <= workRadius then
                                     if info.prompt and info.prompt.Enabled then
@@ -9083,7 +8930,6 @@ do
                         end
                     end
 
-                    -- Безопасная AFK-ходьба к ближайшей активной задаче через Humanoid:MoveTo
                     if Config.ZSSAutoWork and Config.ZSSAutoWalkFarm and myRoot and myHum and nearestWorkInfo then
                         if nearestWorkDist > (workRadius * 0.7) and (tick() - lastWalkGoalTick) > 0.65 then
                             lastWalkGoalTick = tick()
@@ -9262,7 +9108,6 @@ local function setGameMode(modeName)
 end
 
 do
-    -- Utilities Секция
     local funTab = createTab("Fun", "TabUtilities")
 
     createToggle(funTab, "InstantInteract", function(state)
@@ -9408,7 +9253,6 @@ do
             end
         end
     end))
-
 end
 
 -- System Секция
@@ -9441,27 +9285,30 @@ createFeatureCard(sysTab, "AntiCheatBypass", {
     }
 })
 
-local acStatusFrame = Instance.new("Frame", sysTab)
-acStatusFrame.Size = UDim2.new(0.98, 0, 0, 26)
-acStatusFrame.BackgroundColor3 = Color3.fromRGB(21, 21, 26)
-Instance.new("UICorner", acStatusFrame).CornerRadius = UDim.new(0, 5)
-Instance.new("UIStroke", acStatusFrame).Color = Color3.fromRGB(46, 46, 56)
+local acStatusFrame = Instance.new("Frame", getNextBentoColumn(sysTab))
+acStatusFrame.Size = UDim2.new(1, 0, 0, 36)
+acStatusFrame.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
+Instance.new("UICorner", acStatusFrame).CornerRadius = UDim.new(0, 8)
+Instance.new("UIStroke", acStatusFrame).Color = Color3.fromRGB(36, 42, 54)
 
 local acStatusLabel = Instance.new("TextLabel", acStatusFrame)
-acStatusLabel.Size = UDim2.new(0.94, 0, 1, 0)
-acStatusLabel.Position = UDim2.new(0.03, 0, 0, 0)
+acStatusLabel.Size = UDim2.new(0.92, 0, 1, 0)
+acStatusLabel.Position = UDim2.new(0.04, 0, 0, 0)
 acStatusLabel.BackgroundTransparency = 1
 acStatusLabel.Font = Enum.Font.Code
-acStatusLabel.TextSize = 9
+acStatusLabel.TextSize = 8.5
 acStatusLabel.TextXAlignment = Enum.TextXAlignment.Left
+acStatusLabel.TextTruncate = Enum.TextTruncate.AtEnd
 
 local function updateACStatusLabel()
     if Config.AntiCheatBypass then
         acStatusLabel.Text = "🛡 " .. langStr("ACShieldStatusLabel") .. tostring(ACBlockedCount)
         acStatusLabel.TextColor3 = Color3.fromRGB(74, 222, 128)
+        if accShieldBadge then accShieldBadge.Text = "AC Shield: v750 OK" end
     else
         acStatusLabel.Text = "⚠ " .. langStr("ACShieldOffLabel")
         acStatusLabel.TextColor3 = Color3.fromRGB(248, 113, 113)
+        if accShieldBadge then accShieldBadge.Text = "AC Shield: OFF" end
     end
 end
 updateACStatusLabel()
@@ -9512,7 +9359,7 @@ do
     arrText.BackgroundTransparency = 1
     arrText.Font = Enum.Font.Code
     arrText.TextSize = 10
-    arrText.TextColor3 = Color3.fromRGB(248, 113, 113)
+    arrText.TextColor3 = Color3.fromRGB(56, 189, 248)
     arrText.TextXAlignment = Enum.TextXAlignment.Right
     arrText.TextYAlignment = Enum.TextYAlignment.Top
     arrText.TextStrokeTransparency = 0.2
@@ -9544,7 +9391,6 @@ do
     end))
 end
 
--- Детектор админов, модераторов и разработчиков игры
 do
     local checkedStaffUsers = {}
     local function checkPlayerIsStaff(player)
@@ -9595,31 +9441,32 @@ do
     table.insert(connections, Players.PlayerAdded:Connect(checkPlayerIsStaff))
 end
 
-local bindFrame = Instance.new("Frame", sysTab)
-bindFrame.Size = UDim2.new(0.98, 0, 0, 33)
-bindFrame.BackgroundColor3 = Color3.fromRGB(21, 21, 26)
-Instance.new("UICorner", bindFrame).CornerRadius = UDim.new(0, 5)
-Instance.new("UIStroke", bindFrame).Color = Color3.fromRGB(46, 46, 56)
+local bindFrame = Instance.new("Frame", getNextBentoColumn(sysTab))
+bindFrame.Size = UDim2.new(1, 0, 0, 36)
+bindFrame.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
+Instance.new("UICorner", bindFrame).CornerRadius = UDim.new(0, 8)
+Instance.new("UIStroke", bindFrame).Color = Color3.fromRGB(36, 42, 54)
 
 local bindLabel = Instance.new("TextLabel", bindFrame)
-bindLabel.Size = UDim2.new(0.5, 0, 1, 0)
-bindLabel.Position = UDim2.new(0.03, 0, 0, 0)
-bindLabel.TextColor3 = Color3.fromRGB(210, 215, 225)
+bindLabel.Size = UDim2.new(0.52, 0, 1, 0)
+bindLabel.Position = UDim2.new(0.04, 0, 0, 0)
+bindLabel.TextColor3 = Color3.fromRGB(215, 222, 232)
 bindLabel.Font = Enum.Font.GothamMedium
-bindLabel.TextSize = 10
+bindLabel.TextSize = 9.5
 bindLabel.TextXAlignment = Enum.TextXAlignment.Left
+bindLabel.TextTruncate = Enum.TextTruncate.AtEnd
 bindLabel.BackgroundTransparency = 1
 registerText(bindLabel, "MenuBind")
 
 local bindBtn = Instance.new("TextButton", bindFrame)
-bindBtn.Size = UDim2.new(0, 125, 0, 18)
-bindBtn.Position = UDim2.new(0.97, -125, 0.5, -9)
+bindBtn.Size = UDim2.new(0, 92, 0, 20)
+bindBtn.Position = UDim2.new(0.96, -92, 0.5, -10)
 bindBtn.BackgroundColor3 = Config.BGColor
 bindBtn.Text = currentBind.Name
 bindBtn.TextColor3 = Config.ThemeAccent
 bindBtn.Font = Enum.Font.GothamBold
-bindBtn.TextSize = 9
-Instance.new("UICorner", bindBtn).CornerRadius = UDim.new(0, 3)
+bindBtn.TextSize = 8.5
+Instance.new("UICorner", bindBtn).CornerRadius = UDim.new(0, 5)
 Instance.new("UIStroke", bindBtn).Color = Config.BorderColor
 
 local isConfiguringMenuBind = false
@@ -9646,18 +9493,17 @@ do
     local CONFIG_FILE = "KrestikHub_Config.json"
     local EXCLUDED_SAVE_KEYS = {
         DERecordActive = true,
-        FreeCamOn = true
+        FreeCamOn = true,
+        ThemeColor = true,
+        ThemeAccent = true,
+        BGColor = true,
+        PanelColor = true,
+        BorderColor = true
     }
 
-    local function serializeColor3(c)
-        return { __color3 = true, r = c.R, g = c.G, b = c.B }
-    end
-
     local function syncAllVisualControlsFromConfig()
-        -- 1. Синхронизируем язык в выпадающем списке
         Config.LangLabel = (Config.Language == "EN") and "English" or "Русский"
 
-        -- 2. Синхронизируем название активного режима игры
         local internalToDisplayMode = {
             ["None"] = "None",
             ["Doors"] = "Doors",
@@ -9671,20 +9517,22 @@ do
         local targetDisplayMode = internalToDisplayMode[Config.ActiveGameMode] or Config.ActiveGameModeLabel or "None"
         Config.ActiveGameModeLabel = targetDisplayMode
 
-        -- 3. Синхронизируем клавишу открытия/закрытия меню
         if bindBtn and bindBtn.Parent then
             bindBtn.Text = currentBind.Name
         end
 
-        -- 4. Синхронизируем все тумблеры на вкладках
         for k, v in pairs(Config) do
             if type(v) == "boolean" then
                 local card = tabsContainer:FindFirstChild(k, true)
                 local sw = card and card:FindFirstChild("Switch", true)
                 local dot = sw and sw:FindFirstChild("Dot")
+                local sDot = card and card:FindFirstChild("StatusDot", true)
                 if sw and dot then
-                    sw.BackgroundColor3 = v and Config.ThemeColor or Color3.fromRGB(38, 38, 46)
+                    sw.BackgroundColor3 = v and Config.ThemeColor or Color3.fromRGB(38, 42, 52)
                     dot.Position = v and UDim2.new(1, -11, 0.5, -4) or UDim2.new(0, 3, 0.5, -4)
+                end
+                if sDot then
+                    sDot.BackgroundColor3 = v and Config.ThemeColor or Color3.fromRGB(63, 68, 82)
                 end
             end
         end
@@ -9705,9 +9553,7 @@ do
         local dumpCfg = {}
         for k, v in pairs(Config) do
             if not EXCLUDED_SAVE_KEYS[k] then
-                if typeof(v) == "Color3" then
-                    dumpCfg[k] = serializeColor3(v)
-                elseif type(v) == "number" or type(v) == "boolean" or type(v) == "string" then
+                if type(v) == "number" or type(v) == "boolean" or type(v) == "string" then
                     dumpCfg[k] = v
                 end
             end
@@ -9757,16 +9603,13 @@ do
                 if k == "ActiveGameMode" or k == "ActiveGameModeLabel" then
                     savedModeToRestore = v
                 elseif Config[k] ~= nil and not EXCLUDED_SAVE_KEYS[k] then
-                    if type(v) == "table" and v.__color3 then
-                        Config[k] = Color3.new(v.r, v.g, v.b)
-                    else
+                    if type(v) == "number" or type(v) == "boolean" or type(v) == "string" then
                         Config[k] = v
                     end
                 end
             end
         end
 
-        -- Восстанавливаем клавишу открытия/закрытия меню
         if type(data.menuBind) == "string" and data.menuBind ~= "" then
             local okMB, mbCode = pcall(function() return Enum.KeyCode[data.menuBind] end)
             if okMB and mbCode and mbCode ~= Enum.KeyCode.Unknown then
@@ -9774,7 +9617,6 @@ do
             end
         end
 
-        -- Восстанавливаем привязки клавиш функций
         if type(data.binds) == "table" then
             table.clear(FeatureBinds)
             table.clear(ConfigKeyToBindName)
@@ -9790,7 +9632,6 @@ do
             end
         end
 
-        -- Восстанавливаем сохранённый игровой режим
         if savedModeToRestore then
             local internalToDisplayMode = {
                 ["None"] = "None",
@@ -9806,11 +9647,10 @@ do
             if displayMode ~= Config.ActiveGameModeLabel then
                 Config.ActiveGameModeLabel = displayMode
                 setGameMode(displayMode)
-                -- Повторно применяем сохранённые настройки этого режима из data.config
                 if type(data.config) == "table" then
                     for k, v in pairs(data.config) do
                         if k ~= "ActiveGameMode" and k ~= "ActiveGameModeLabel" and Config[k] ~= nil and not EXCLUDED_SAVE_KEYS[k] then
-                            if not (type(v) == "table" and v.__color3) then
+                            if type(v) == "number" or type(v) == "boolean" or type(v) == "string" then
                                 Config[k] = v
                             end
                         end
@@ -9836,7 +9676,6 @@ do
         loadHubConfigFromFile(false)
     end)
 
-    -- Авто-загрузка сохранённого конфига при запуске
     task.defer(function()
         loadHubConfigFromFile(true)
     end)
@@ -9872,27 +9711,22 @@ createButton(sysTab, "Discord", function()
     pcall(function() setclipboard("https://discord.gg/krestikhub") end)
 end)
 
-local killBtnFrame = Instance.new("Frame", sysTab)
-killBtnFrame.Size = UDim2.new(0, 420, 0, 32)
-killBtnFrame.BackgroundTransparency = 1
-
-local killBtn = Instance.new("TextButton", killBtnFrame)
-killBtn.Size = UDim2.new(1, 0, 1, 0)
-killBtn.BackgroundColor3 = Color3.fromRGB(45, 25, 30)
-killBtn.TextColor3 = Color3.fromRGB(240, 90, 90)
+local killBtn = Instance.new("TextButton", getNextBentoColumn(sysTab))
+killBtn.Size = UDim2.new(1, 0, 0, 36)
+killBtn.BackgroundColor3 = Color3.fromRGB(45, 22, 26)
+killBtn.TextColor3 = Color3.fromRGB(248, 113, 113)
 killBtn.Font = Enum.Font.GothamBold
 killBtn.TextSize = 10
-Instance.new("UICorner", killBtn).CornerRadius = UDim.new(0, 4)
+Instance.new("UICorner", killBtn).CornerRadius = UDim.new(0, 8)
 local killStroke = Instance.new("UIStroke", killBtn)
-killStroke.Color = Config.BorderColor
-
+killStroke.Color = Color3.fromRGB(110, 32, 38)
 registerText(killBtn, "Unload")
 
 killBtn.MouseEnter:Connect(function()
-    killBtn.BackgroundColor3 = Color3.fromRGB(60, 30, 35)
+    killBtn.BackgroundColor3 = Color3.fromRGB(65, 26, 32)
 end)
 killBtn.MouseLeave:Connect(function()
-    killBtn.BackgroundColor3 = Color3.fromRGB(45, 25, 30)
+    killBtn.BackgroundColor3 = Color3.fromRGB(45, 22, 26)
 end)
 
 local function unloadHubCleanly()
@@ -9957,8 +9791,6 @@ killBtn.MouseButton1Click:Connect(function()
     unloadHubCleanly()
 end)
 
-
-
 activateTabByName("Movement")
 refreshAllTranslations()
 
@@ -9976,7 +9808,7 @@ end))
 pcall(function()
     game:GetService("StarterGui"):SetCore("SendNotification", {
         Title = "KRESTIK HUB",
-        Text = "Krestik Hub V0.9 loaded.\nPress Right Shift to toggle GUI.",
+        Text = "Neverlose Bento Edition loaded.\nPress Right Shift to toggle GUI.",
         Duration = 5
     })
 end)
