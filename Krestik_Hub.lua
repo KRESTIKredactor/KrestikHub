@@ -815,6 +815,23 @@ vim:SendMouseButtonEvent(pos.X, pos.Y, btn, false, game, 1)
 end)
 end)
 end
+local function safeHttpGet(url)
+local req = (typeof(request) == "function" and request)
+or (typeof(http_request) == "function" and http_request)
+or (syn and typeof(syn.request) == "function" and syn.request)
+or (http and typeof(http.request) == "function" and http.request)
+if req then
+local okReq, res = pcall(function()
+return req({ Url = url, Method = "GET" })
+end)
+if okReq and type(res) == "table" and type(res.Body) == "string" and #res.Body > 0 then
+return true, res.Body
+end
+end
+return pcall(function()
+return game:HttpGet(url)
+end)
+end
 local function RejoinCurrentServer()
 Svc.TeleportService:Teleport(game.PlaceId, LocalPlayer)
 end
@@ -827,7 +844,7 @@ Text = langStr("ServerHopNewBtn") .. "...",
 Duration = 3
 })
 task.spawn(function()
-local ok, raw = pcall(function() return game:HttpGet(url) end)
+local ok, raw = safeHttpGet(url)
 if ok and raw then
 local okDec, data = pcall(function() return Svc.HttpService:JSONDecode(raw) end)
 if okDec and type(data) == "table" and type(data.data) == "table" then
@@ -856,7 +873,7 @@ Text = langStr("HopEmptyServerBtn") .. "...",
 Duration = 3
 })
 task.spawn(function()
-local success, result = pcall(function() return game:HttpGet(url) end)
+local success, result = safeHttpGet(url)
 if success and result then
 local data = Svc.HttpService:JSONDecode(result)
 if data and data.data then
@@ -888,9 +905,7 @@ local url = string.format(
 tostring(placeId),
 cursor ~= "" and ("&cursor=" .. HttpService:UrlEncode(cursor)) or ""
 )
-local ok, raw = pcall(function()
-return game:HttpGet(url)
-end)
+local ok, raw = safeHttpGet(url)
 if not ok or not raw then break end
 local okDec, data = pcall(function()
 return Svc.HttpService:JSONDecode(raw)
@@ -1003,10 +1018,15 @@ pcall(env._KrestikHubCleanup)
 end
 end)
 local targetParent = nil
-local successParent = pcall(function()
-targetParent = (gethui and gethui()) or getSafeService("CoreGui")
+pcall(function()
+if typeof(gethui) == "function" then
+targetParent = gethui()
+end
 end)
-if not successParent or not targetParent then
+if not targetParent then
+targetParent = getSafeService("CoreGui")
+end
+if not targetParent then
 targetParent = LocalPlayer:WaitForChild("PlayerGui")
 end
 for _, child in ipairs(targetParent:GetChildren()) do
@@ -1386,6 +1406,7 @@ rebuildVehiclePartCache(vehicleModel)
 end
 return seat, rootPart, vehicleModel
 end
+local UI = {}
 local gui = markStealthInstance(Instance.new("ScreenGui"))
 gui.Name = generateNativeStealthName("RobloxGui_")
 gui.ResetOnSpawn = false
@@ -1444,7 +1465,7 @@ local mainStroke = Instance.new("UIStroke", mainFrame)
 mainStroke.Color = Color3.fromRGB(255, 255, 255)
 mainStroke.Thickness = 1.2
 applyCyanStrokeGradient(mainStroke, 135)
-local function makeDraggable(dragHandle, targetFrame)
+function UI.makeDraggable(dragHandle, targetFrame)
 local dragging = false
 local dragInput, dragStart, startPos
 dragHandle.InputBegan:Connect(function(input)
@@ -1490,7 +1511,7 @@ sidebarDivider.BorderSizePixel = 0
 local brandHeader = Instance.new("Frame", leftSidebar)
 brandHeader.Size = UDim2.new(1, 0, 0, 48)
 brandHeader.BackgroundTransparency = 1
-makeDraggable(brandHeader, mainFrame)
+UI.makeDraggable(brandHeader, mainFrame)
 local logoBox = Instance.new("Frame", brandHeader)
 logoBox.Size = UDim2.new(0, 26, 0, 26)
 logoBox.Position = UDim2.new(0, 12, 0.5, -13)
@@ -1504,15 +1525,15 @@ logoTxt.Text = "K"
 logoTxt.TextColor3 = Color3.fromRGB(255, 255, 255)
 logoTxt.Font = Enum.Font.GothamBlack
 logoTxt.TextSize = 13
-local titleLabel = Instance.new("TextLabel", brandHeader)
-titleLabel.Size = UDim2.new(1, -46, 0, 16)
-titleLabel.Position = UDim2.new(0, 44, 0, 10)
-titleLabel.Text = langStr("Title")
-titleLabel.TextColor3 = Color3.fromRGB(245, 248, 252)
-titleLabel.Font = Enum.Font.GothamBold
-titleLabel.TextSize = 11
-titleLabel.TextXAlignment = Enum.TextXAlignment.Left
-titleLabel.BackgroundTransparency = 1
+UI.titleLabel = Instance.new("TextLabel", brandHeader)
+UI.titleLabel.Size = UDim2.new(1, -46, 0, 16)
+UI.titleLabel.Position = UDim2.new(0, 44, 0, 10)
+UI.titleLabel.Text = langStr("Title")
+UI.titleLabel.TextColor3 = Color3.fromRGB(245, 248, 252)
+UI.titleLabel.Font = Enum.Font.GothamBold
+UI.titleLabel.TextSize = 11
+UI.titleLabel.TextXAlignment = Enum.TextXAlignment.Left
+UI.titleLabel.BackgroundTransparency = 1
 local subBrandLabel = Instance.new("TextLabel", brandHeader)
 subBrandLabel.Size = UDim2.new(1, -46, 0, 12)
 subBrandLabel.Position = UDim2.new(0, 44, 0, 26)
@@ -1522,16 +1543,16 @@ subBrandLabel.Font = Enum.Font.Code
 subBrandLabel.TextSize = 8.5
 subBrandLabel.TextXAlignment = Enum.TextXAlignment.Left
 subBrandLabel.BackgroundTransparency = 1
-local categoryScroll = Instance.new("ScrollingFrame", leftSidebar)
-categoryScroll.Size = UDim2.new(1, -12, 1, -116)
-categoryScroll.Position = UDim2.new(0, 6, 0, 52)
-categoryScroll.BackgroundTransparency = 1
-categoryScroll.BorderSizePixel = 0
-categoryScroll.ScrollBarThickness = 2
-categoryScroll.ScrollBarImageColor3 = Color3.fromRGB(6, 182, 212)
-categoryScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
-categoryScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
-local categoryLayout = Instance.new("UIListLayout", categoryScroll)
+UI.categoryScroll = Instance.new("ScrollingFrame", leftSidebar)
+UI.categoryScroll.Size = UDim2.new(1, -12, 1, -116)
+UI.categoryScroll.Position = UDim2.new(0, 6, 0, 52)
+UI.categoryScroll.BackgroundTransparency = 1
+UI.categoryScroll.BorderSizePixel = 0
+UI.categoryScroll.ScrollBarThickness = 2
+UI.categoryScroll.ScrollBarImageColor3 = Color3.fromRGB(6, 182, 212)
+UI.categoryScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+UI.categoryScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+local categoryLayout = Instance.new("UIListLayout", UI.categoryScroll)
 categoryLayout.FillDirection = Enum.FillDirection.Vertical
 categoryLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 categoryLayout.Padding = UDim.new(0, 4)
@@ -1601,23 +1622,23 @@ accUsername.TextColor3 = Color3.fromRGB(148, 163, 184)
 accUsername.TextXAlignment = Enum.TextXAlignment.Left
 accUsername.TextTruncate = Enum.TextTruncate.AtEnd
 accUsername.Text = "@" .. ((LocalPlayer and LocalPlayer.Name) or "user")
-local accShieldBadge = Instance.new("TextLabel", accountCard)
-accShieldBadge.Size = UDim2.new(1, -50, 0, 12)
-accShieldBadge.Position = UDim2.new(0, 48, 0, 34)
-accShieldBadge.BackgroundTransparency = 1
-accShieldBadge.Font = Enum.Font.Code
-accShieldBadge.TextSize = 8
-accShieldBadge.TextColor3 = Color3.fromRGB(52, 211, 153)
-accShieldBadge.TextXAlignment = Enum.TextXAlignment.Left
-accShieldBadge.Text = "AC Shield: v750"
-local rightWorkspace = Instance.new("Frame", mainFrame)
-rightWorkspace.Size = UDim2.new(1, -158, 1, 0)
-rightWorkspace.Position = UDim2.new(0, 158, 0, 0)
-rightWorkspace.BackgroundTransparency = 1
-local topBar = Instance.new("Frame", rightWorkspace)
+UI.accShieldBadge = Instance.new("TextLabel", accountCard)
+UI.accShieldBadge.Size = UDim2.new(1, -50, 0, 12)
+UI.accShieldBadge.Position = UDim2.new(0, 48, 0, 34)
+UI.accShieldBadge.BackgroundTransparency = 1
+UI.accShieldBadge.Font = Enum.Font.Code
+UI.accShieldBadge.TextSize = 8
+UI.accShieldBadge.TextColor3 = Color3.fromRGB(52, 211, 153)
+UI.accShieldBadge.TextXAlignment = Enum.TextXAlignment.Left
+UI.accShieldBadge.Text = "AC Shield: v750"
+UI.rightWorkspace = Instance.new("Frame", mainFrame)
+UI.rightWorkspace.Size = UDim2.new(1, -158, 1, 0)
+UI.rightWorkspace.Position = UDim2.new(0, 158, 0, 0)
+UI.rightWorkspace.BackgroundTransparency = 1
+local topBar = Instance.new("Frame", UI.rightWorkspace)
 topBar.Size = UDim2.new(1, 0, 0, 44)
 topBar.BackgroundTransparency = 1
-makeDraggable(topBar, mainFrame)
+UI.makeDraggable(topBar, mainFrame)
 local searchBarFrame = Instance.new("Frame", topBar)
 searchBarFrame.Size = UDim2.new(1, -92, 0, 26)
 searchBarFrame.Position = UDim2.new(0, 12, 0.5, -13)
@@ -1634,27 +1655,27 @@ searchIcon.Text = "🔍"
 searchIcon.TextColor3 = Color3.fromRGB(6, 182, 212)
 searchIcon.Font = Enum.Font.GothamBold
 searchIcon.TextSize = 10
-local searchBox = Instance.new("TextBox", searchBarFrame)
-searchBox.Size = UDim2.new(1, -54, 1, 0)
-searchBox.Position = UDim2.new(0, 28, 0, 0)
-searchBox.BackgroundTransparency = 1
-searchBox.Text = ""
-searchBox.TextColor3 = Color3.fromRGB(240, 244, 248)
-searchBox.PlaceholderColor3 = Color3.fromRGB(120, 130, 145)
-searchBox.Font = Enum.Font.GothamMedium
-searchBox.TextSize = 10
-searchBox.TextXAlignment = Enum.TextXAlignment.Left
-searchBox.ClearTextOnFocus = false
-local searchClearBtn = Instance.new("TextButton", searchBarFrame)
-searchClearBtn.Size = UDim2.new(0, 20, 0, 18)
-searchClearBtn.Position = UDim2.new(1, -24, 0.5, -9)
-searchClearBtn.BackgroundColor3 = Color3.fromRGB(28, 36, 46)
-searchClearBtn.Text = "✕"
-searchClearBtn.TextColor3 = Color3.fromRGB(56, 189, 248)
-searchClearBtn.Font = Enum.Font.GothamBold
-searchClearBtn.TextSize = 9
-searchClearBtn.Visible = false
-Instance.new("UICorner", searchClearBtn).CornerRadius = UDim.new(0, 4)
+UI.searchBox = Instance.new("TextBox", searchBarFrame)
+UI.searchBox.Size = UDim2.new(1, -54, 1, 0)
+UI.searchBox.Position = UDim2.new(0, 28, 0, 0)
+UI.searchBox.BackgroundTransparency = 1
+UI.searchBox.Text = ""
+UI.searchBox.TextColor3 = Color3.fromRGB(240, 244, 248)
+UI.searchBox.PlaceholderColor3 = Color3.fromRGB(120, 130, 145)
+UI.searchBox.Font = Enum.Font.GothamMedium
+UI.searchBox.TextSize = 10
+UI.searchBox.TextXAlignment = Enum.TextXAlignment.Left
+UI.searchBox.ClearTextOnFocus = false
+UI.searchClearBtn = Instance.new("TextButton", searchBarFrame)
+UI.searchClearBtn.Size = UDim2.new(0, 20, 0, 18)
+UI.searchClearBtn.Position = UDim2.new(1, -24, 0.5, -9)
+UI.searchClearBtn.BackgroundColor3 = Color3.fromRGB(28, 36, 46)
+UI.searchClearBtn.Text = "✕"
+UI.searchClearBtn.TextColor3 = Color3.fromRGB(56, 189, 248)
+UI.searchClearBtn.Font = Enum.Font.GothamBold
+UI.searchClearBtn.TextSize = 9
+UI.searchClearBtn.Visible = false
+Instance.new("UICorner", UI.searchClearBtn).CornerRadius = UDim.new(0, 4)
 local verBadge = Instance.new("TextLabel", topBar)
 verBadge.Size = UDim2.new(0, 34, 0, 24)
 verBadge.Position = UDim2.new(1, -72, 0.5, -12)
@@ -1665,17 +1686,17 @@ verBadge.Font = Enum.Font.Code
 verBadge.TextSize = 9.5
 Instance.new("UICorner", verBadge).CornerRadius = UDim.new(0, 6)
 Instance.new("UIStroke", verBadge).Color = Color3.fromRGB(36, 44, 58)
-local closeBtn = Instance.new("TextButton", topBar)
-closeBtn.Size = UDim2.new(0, 24, 0, 24)
-closeBtn.Position = UDim2.new(1, -34, 0.5, -12)
-closeBtn.BackgroundColor3 = Color3.fromRGB(20, 22, 29)
-closeBtn.Text = "✕"
-closeBtn.TextColor3 = Color3.fromRGB(185, 195, 210)
-closeBtn.Font = Enum.Font.GothamBold
-closeBtn.TextSize = 10
-Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 6)
-local closeStroke = Instance.new("UIStroke", closeBtn)
-closeStroke.Color = Color3.fromRGB(36, 44, 58)
+UI.closeBtn = Instance.new("TextButton", topBar)
+UI.closeBtn.Size = UDim2.new(0, 24, 0, 24)
+UI.closeBtn.Position = UDim2.new(1, -34, 0.5, -12)
+UI.closeBtn.BackgroundColor3 = Color3.fromRGB(20, 22, 29)
+UI.closeBtn.Text = "✕"
+UI.closeBtn.TextColor3 = Color3.fromRGB(185, 195, 210)
+UI.closeBtn.Font = Enum.Font.GothamBold
+UI.closeBtn.TextSize = 10
+Instance.new("UICorner", UI.closeBtn).CornerRadius = UDim.new(0, 6)
+UI.closeStroke = Instance.new("UIStroke", UI.closeBtn)
+UI.closeStroke.Color = Color3.fromRGB(36, 44, 58)
 end
 local OpenDropdowns = {}
 local function closeAllDropdowns(exceptContainer)
@@ -1700,21 +1721,21 @@ if not menuOpen then
 closeAllDropdowns(nil)
 end
 end
-closeBtn.MouseEnter:Connect(function()
-closeBtn.BackgroundColor3 = Color3.fromRGB(6, 182, 212)
-closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-closeStroke.Color = Color3.fromRGB(103, 232, 249)
+UI.closeBtn.MouseEnter:Connect(function()
+UI.closeBtn.BackgroundColor3 = Color3.fromRGB(6, 182, 212)
+UI.closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+UI.closeStroke.Color = Color3.fromRGB(103, 232, 249)
 end)
-closeBtn.MouseLeave:Connect(function()
-closeBtn.BackgroundColor3 = Color3.fromRGB(20, 22, 29)
-closeBtn.TextColor3 = Color3.fromRGB(185, 195, 210)
-closeStroke.Color = Color3.fromRGB(36, 44, 58)
+UI.closeBtn.MouseLeave:Connect(function()
+UI.closeBtn.BackgroundColor3 = Color3.fromRGB(20, 22, 29)
+UI.closeBtn.TextColor3 = Color3.fromRGB(185, 195, 210)
+UI.closeStroke.Color = Color3.fromRGB(36, 44, 58)
 end)
-closeBtn.MouseButton1Click:Connect(function()
+UI.closeBtn.MouseButton1Click:Connect(function()
 playClickSound()
 toggleMenu()
 end)
-local tabsContainer = Instance.new("Frame", rightWorkspace)
+local tabsContainer = Instance.new("Frame", UI.rightWorkspace)
 tabsContainer.Size = UDim2.new(1, -20, 1, -52)
 tabsContainer.Position = UDim2.new(0, 12, 0, 44)
 tabsContainer.BackgroundTransparency = 1
@@ -1773,7 +1794,7 @@ local activeTab = nil
 local OriginalCardParents = {}
 local function applyMenuSearchFilter(queryText)
 local q = tostring(queryText or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
-searchClearBtn.Visible = (q ~= "")
+UI.searchClearBtn.Visible = (q ~= "")
 if q == "" then
 for card, origParent in pairs(OriginalCardParents) do
 if card and card.Parent and origParent and origParent.Parent then
@@ -1837,12 +1858,12 @@ end
 end
 end
 end
-searchBox:GetPropertyChangedSignal("Text"):Connect(function()
-applyMenuSearchFilter(searchBox.Text)
+UI.searchBox:GetPropertyChangedSignal("Text"):Connect(function()
+applyMenuSearchFilter(UI.searchBox.Text)
 end)
-searchClearBtn.MouseButton1Click:Connect(function()
+UI.searchClearBtn.MouseButton1Click:Connect(function()
 playClickSound()
-searchBox.Text = ""
+UI.searchBox.Text = ""
 applyMenuSearchFilter("")
 end)
 local activeBindingKey = nil
@@ -1856,9 +1877,9 @@ table.insert(UI_Elements, {instance = obj, key = translationKey, suffix = suffix
 obj.Text = langStr(translationKey) .. (suffix or "")
 end
 local function refreshAllTranslations()
-titleLabel.Text = langStr("Title")
-if searchBox then
-searchBox.PlaceholderText = langStr("SearchPlaceholder")
+UI.titleLabel.Text = langStr("Title")
+if UI.searchBox then
+UI.searchBox.PlaceholderText = langStr("SearchPlaceholder")
 end
 for _, item in ipairs(UI_Elements) do
 if item.instance and item.instance.Parent then
@@ -1941,8 +1962,8 @@ Fun = "🛠",
 System = "🛡"
 }
 local function activateTabByName(name)
-if searchBox and searchBox.Text ~= "" then
-searchBox.Text = ""
+if UI.searchBox and UI.searchBox.Text ~= "" then
+UI.searchBox.Text = ""
 applyMenuSearchFilter("")
 end
 closeAllDropdowns(nil)
@@ -1958,7 +1979,7 @@ end
 for _, otherTab in pairs(tabs) do
 otherTab.Visible = false
 end
-local targetBtn = categoryScroll:FindFirstChild("TabBtn_" .. name)
+local targetBtn = UI.categoryScroll:FindFirstChild("TabBtn_" .. name)
 local targetTab = tabs[name]
 if targetBtn and targetTab then
 targetBtn.BackgroundColor3 = Color3.fromRGB(6, 182, 212)
@@ -1974,7 +1995,7 @@ end
 local function createTab(name, displayNameKey)
 local tabFrame = createBentoTwoColScroll(tabsContainer, "Tab_" .. name)
 tabs[name] = tabFrame
-local btn = Instance.new("TextButton", categoryScroll)
+local btn = Instance.new("TextButton", UI.categoryScroll)
 btn.Name = "TabBtn_" .. name
 btn.Size = UDim2.new(1, -4, 0, 28)
 btn.BackgroundColor3 = Color3.fromRGB(16, 18, 24)
@@ -3107,7 +3128,7 @@ Instance.new("UICorner", targetHUDFrame).CornerRadius = UDim.new(0, 8)
 local tHudStroke = Instance.new("UIStroke", targetHUDFrame)
 tHudStroke.Color = Color3.fromRGB(6, 182, 212)
 tHudStroke.Thickness = 1.2
-makeDraggable(targetHUDFrame, targetHUDFrame)
+UI.makeDraggable(targetHUDFrame, targetHUDFrame)
 local tHudName = Instance.new("TextLabel", targetHUDFrame)
 tHudName.Size = UDim2.new(0.92, 0, 0, 20)
 tHudName.Position = UDim2.new(0.04, 0, 0, 4)
@@ -3971,17 +3992,17 @@ applyCyanDarkGradient(espHUDTop, 0, true)
 espHUDTop.BorderSizePixel = 0
 espHUDTop.ZIndex = 49
 Instance.new("UICorner", espHUDTop).CornerRadius = UDim.new(0, 10)
-makeDraggable(espHUDTop, espPlayersHUD)
-local espHUDTitle = Instance.new("TextLabel", espHUDTop)
-espHUDTitle.Size = UDim2.new(0.84, 0, 1, 0)
-espHUDTitle.Position = UDim2.new(0.04, 0, 0, 0)
-espHUDTitle.BackgroundTransparency = 1
-espHUDTitle.Text = "ESP РАДАР ИГРОКОВ (0/50)"
-espHUDTitle.TextColor3 = Config.ThemeAccent
-espHUDTitle.Font = Enum.Font.GothamBold
-espHUDTitle.TextSize = 10
-espHUDTitle.TextXAlignment = Enum.TextXAlignment.Left
-espHUDTitle.ZIndex = 50
+UI.makeDraggable(espHUDTop, espPlayersHUD)
+UI.espHUDTitle = Instance.new("TextLabel", espHUDTop)
+UI.espHUDTitle.Size = UDim2.new(0.84, 0, 1, 0)
+UI.espHUDTitle.Position = UDim2.new(0.04, 0, 0, 0)
+UI.espHUDTitle.BackgroundTransparency = 1
+UI.espHUDTitle.Text = "ESP РАДАР ИГРОКОВ (0/50)"
+UI.espHUDTitle.TextColor3 = Config.ThemeAccent
+UI.espHUDTitle.Font = Enum.Font.GothamBold
+UI.espHUDTitle.TextSize = 10
+UI.espHUDTitle.TextXAlignment = Enum.TextXAlignment.Left
+UI.espHUDTitle.ZIndex = 50
 local espHUDClose = Instance.new("TextButton", espHUDTop)
 espHUDClose.Size = UDim2.new(0, 18, 0, 18)
 espHUDClose.Position = UDim2.new(1, -22, 0.5, -9)
@@ -4004,24 +4025,24 @@ switch.BackgroundColor3 = Color3.fromRGB(38, 42, 52)
 dot.Position = UDim2.new(0, 3, 0.5, -4)
 end
 end)
-local espHUDScroll = Instance.new("ScrollingFrame", espPlayersHUD)
-espHUDScroll.Size = UDim2.new(1, -10, 1, -32)
-espHUDScroll.Position = UDim2.new(0, 5, 0, 29)
-espHUDScroll.BackgroundTransparency = 1
-espHUDScroll.ScrollBarThickness = 3
-espHUDScroll.ScrollBarImageColor3 = Config.ThemeColor
-espHUDScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
-espHUDScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
-espHUDScroll.ZIndex = 49
-local espHUDListLayout = Instance.new("UIListLayout", espHUDScroll)
+UI.espHUDScroll = Instance.new("ScrollingFrame", espPlayersHUD)
+UI.espHUDScroll.Size = UDim2.new(1, -10, 1, -32)
+UI.espHUDScroll.Position = UDim2.new(0, 5, 0, 29)
+UI.espHUDScroll.BackgroundTransparency = 1
+UI.espHUDScroll.ScrollBarThickness = 3
+UI.espHUDScroll.ScrollBarImageColor3 = Config.ThemeColor
+UI.espHUDScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+UI.espHUDScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+UI.espHUDScroll.ZIndex = 49
+local espHUDListLayout = Instance.new("UIListLayout", UI.espHUDScroll)
 espHUDListLayout.Padding = UDim.new(0, 2)
 espHUDListLayout.SortOrder = Enum.SortOrder.LayoutOrder
-local espHUDPad = Instance.new("UIPadding", espHUDScroll)
+local espHUDPad = Instance.new("UIPadding", UI.espHUDScroll)
 espHUDPad.PaddingRight = UDim.new(0, 4)
 end
 local ESPHudRows = {}
 for idx = 1, 50 do
-local row = Instance.new("Frame", espHUDScroll)
+local row = Instance.new("Frame", UI.espHUDScroll)
 row.Name = "ESPRow_" .. idx
 row.Size = UDim2.new(1, 0, 0, 20)
 row.BackgroundColor3 = (idx % 2 == 1) and Color3.fromRGB(20, 23, 30) or Color3.fromRGB(16, 18, 24)
@@ -4639,7 +4660,7 @@ local shownCount = math.min(#rowsData, 50)
 local newHudTitle = string.format("ESP РАДАР ИГРОКОВ (%d/50) • Клик=Слежка", shownCount)
 if lastESPHudTitle ~= newHudTitle then
 lastESPHudTitle = newHudTitle
-espHUDTitle.Text = newHudTitle
+UI.espHUDTitle.Text = newHudTitle
 end
 for i = 1, 50 do
 local slot = ESPHudRows[i]
@@ -5195,17 +5216,17 @@ applyCyanDarkGradient(modeHUDTop, 0, true)
 modeHUDTop.BorderSizePixel = 0
 modeHUDTop.ZIndex = 51
 Instance.new("UICorner", modeHUDTop).CornerRadius = UDim.new(0, 10)
-makeDraggable(modeHUDTop, modeHUD)
-local modeHUDTitle = Instance.new("TextLabel", modeHUDTop)
-modeHUDTitle.Size = UDim2.new(0.85, 0, 1, 0)
-modeHUDTitle.Position = UDim2.new(0.04, 0, 0, 0)
-modeHUDTitle.BackgroundTransparency = 1
-modeHUDTitle.Text = "GAME HELPER HUD"
-modeHUDTitle.TextColor3 = Config.ThemeAccent
-modeHUDTitle.Font = Enum.Font.GothamBold
-modeHUDTitle.TextSize = 10
-modeHUDTitle.TextXAlignment = Enum.TextXAlignment.Left
-modeHUDTitle.ZIndex = 52
+UI.makeDraggable(modeHUDTop, modeHUD)
+UI.modeHUDTitle = Instance.new("TextLabel", modeHUDTop)
+UI.modeHUDTitle.Size = UDim2.new(0.85, 0, 1, 0)
+UI.modeHUDTitle.Position = UDim2.new(0.04, 0, 0, 0)
+UI.modeHUDTitle.BackgroundTransparency = 1
+UI.modeHUDTitle.Text = "GAME HELPER HUD"
+UI.modeHUDTitle.TextColor3 = Config.ThemeAccent
+UI.modeHUDTitle.Font = Enum.Font.GothamBold
+UI.modeHUDTitle.TextSize = 10
+UI.modeHUDTitle.TextXAlignment = Enum.TextXAlignment.Left
+UI.modeHUDTitle.ZIndex = 52
 local modeHUDClose = Instance.new("TextButton", modeHUDTop)
 modeHUDClose.Size = UDim2.new(0, 18, 0, 18)
 modeHUDClose.Position = UDim2.new(1, -22, 0.5, -9)
@@ -5229,29 +5250,29 @@ modeHUDScroll.ScrollBarImageColor3 = Config.ThemeColor
 modeHUDScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
 modeHUDScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
 modeHUDScroll.ZIndex = 51
-local modeHUDBody = Instance.new("TextLabel", modeHUDScroll)
-modeHUDBody.Size = UDim2.new(1, -6, 0, 0)
-modeHUDBody.AutomaticSize = Enum.AutomaticSize.Y
-modeHUDBody.BackgroundTransparency = 1
-modeHUDBody.Text = ""
-modeHUDBody.TextColor3 = Color3.fromRGB(225, 235, 245)
-modeHUDBody.Font = Enum.Font.Code
-modeHUDBody.TextSize = 10
-modeHUDBody.TextXAlignment = Enum.TextXAlignment.Left
-modeHUDBody.TextYAlignment = Enum.TextYAlignment.Top
-modeHUDBody.TextWrapped = true
-modeHUDBody.RichText = true
-modeHUDBody.ZIndex = 52
+UI.modeHUDBody = Instance.new("TextLabel", modeHUDScroll)
+UI.modeHUDBody.Size = UDim2.new(1, -6, 0, 0)
+UI.modeHUDBody.AutomaticSize = Enum.AutomaticSize.Y
+UI.modeHUDBody.BackgroundTransparency = 1
+UI.modeHUDBody.Text = ""
+UI.modeHUDBody.TextColor3 = Color3.fromRGB(225, 235, 245)
+UI.modeHUDBody.Font = Enum.Font.Code
+UI.modeHUDBody.TextSize = 10
+UI.modeHUDBody.TextXAlignment = Enum.TextXAlignment.Left
+UI.modeHUDBody.TextYAlignment = Enum.TextYAlignment.Top
+UI.modeHUDBody.TextWrapped = true
+UI.modeHUDBody.RichText = true
+UI.modeHUDBody.ZIndex = 52
 end
 local lastHUDTitle, lastHUDBody = "", ""
 local function showModeHUD(titleText, bodyText)
 if lastHUDTitle ~= titleText then
 lastHUDTitle = titleText
-modeHUDTitle.Text = titleText
+UI.modeHUDTitle.Text = titleText
 end
 if lastHUDBody ~= bodyText then
 lastHUDBody = bodyText
-modeHUDBody.Text = bodyText
+UI.modeHUDBody.Text = bodyText
 end
 if not modeHUD.Visible then
 modeHUD.Visible = true
@@ -8273,7 +8294,7 @@ if currentDynamicTabFrame then
 currentDynamicTabFrame:Destroy()
 currentDynamicTabFrame = nil
 end
-local dynamicBtn = categoryScroll:FindFirstChild("TabBtn_Dynamic")
+local dynamicBtn = UI.categoryScroll:FindFirstChild("TabBtn_Dynamic")
 if dynamicBtn then
 for i, btn in ipairs(tabButtons) do
 if btn == dynamicBtn then
@@ -8520,28 +8541,28 @@ acStatusFrame.Size = UDim2.new(1, 0, 0, 36)
 acStatusFrame.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
 Instance.new("UICorner", acStatusFrame).CornerRadius = UDim.new(0, 8)
 Instance.new("UIStroke", acStatusFrame).Color = Color3.fromRGB(36, 42, 54)
-local acStatusLabel = Instance.new("TextLabel", acStatusFrame)
-acStatusLabel.Size = UDim2.new(0.92, 0, 1, 0)
-acStatusLabel.Position = UDim2.new(0.04, 0, 0, 0)
-acStatusLabel.BackgroundTransparency = 1
-acStatusLabel.Font = Enum.Font.Code
-acStatusLabel.TextSize = 8.5
-acStatusLabel.TextXAlignment = Enum.TextXAlignment.Left
-acStatusLabel.TextTruncate = Enum.TextTruncate.AtEnd
+UI.acStatusLabel = Instance.new("TextLabel", acStatusFrame)
+UI.acStatusLabel.Size = UDim2.new(0.92, 0, 1, 0)
+UI.acStatusLabel.Position = UDim2.new(0.04, 0, 0, 0)
+UI.acStatusLabel.BackgroundTransparency = 1
+UI.acStatusLabel.Font = Enum.Font.Code
+UI.acStatusLabel.TextSize = 8.5
+UI.acStatusLabel.TextXAlignment = Enum.TextXAlignment.Left
+UI.acStatusLabel.TextTruncate = Enum.TextTruncate.AtEnd
 end
 local function updateACStatusLabel()
 if Config.AntiCheatBypass then
-acStatusLabel.Text = "🛡 " .. langStr("ACShieldStatusLabel") .. tostring(ACBlockedCount)
-acStatusLabel.TextColor3 = Color3.fromRGB(74, 222, 128)
-if accShieldBadge then accShieldBadge.Text = "AC Shield: v750 OK" end
+UI.acStatusLabel.Text = "🛡 " .. langStr("ACShieldStatusLabel") .. tostring(ACBlockedCount)
+UI.acStatusLabel.TextColor3 = Color3.fromRGB(74, 222, 128)
+if UI.accShieldBadge then UI.accShieldBadge.Text = "AC Shield: v750 OK" end
 else
-acStatusLabel.Text = "⚠ " .. langStr("ACShieldOffLabel")
-acStatusLabel.TextColor3 = Color3.fromRGB(248, 113, 113)
-if accShieldBadge then accShieldBadge.Text = "AC Shield: OFF" end
+UI.acStatusLabel.Text = "⚠ " .. langStr("ACShieldOffLabel")
+UI.acStatusLabel.TextColor3 = Color3.fromRGB(248, 113, 113)
+if UI.accShieldBadge then UI.accShieldBadge.Text = "AC Shield: OFF" end
 end
 end
 updateACStatusLabel()
-table.insert(UI_Elements, {instance = acStatusLabel, key = "ACShieldStatusLabel", updateFunc = updateACStatusLabel})
+table.insert(UI_Elements, {instance = UI.acStatusLabel, key = "ACShieldStatusLabel", updateFunc = updateACStatusLabel})
 table.insert(threads, task.spawn(function()
 local lastShownCount = -1
 while running do
@@ -8672,28 +8693,28 @@ bindLabel.TextXAlignment = Enum.TextXAlignment.Left
 bindLabel.TextTruncate = Enum.TextTruncate.AtEnd
 bindLabel.BackgroundTransparency = 1
 registerText(bindLabel, "MenuBind")
-local bindBtn = Instance.new("TextButton", bindFrame)
-bindBtn.Size = UDim2.new(0, 92, 0, 20)
-bindBtn.Position = UDim2.new(0.96, -92, 0.5, -10)
-bindBtn.BackgroundColor3 = Config.BGColor
-bindBtn.Text = currentBind.Name
-bindBtn.TextColor3 = Config.ThemeAccent
-bindBtn.Font = Enum.Font.GothamBold
-bindBtn.TextSize = 8.5
-Instance.new("UICorner", bindBtn).CornerRadius = UDim.new(0, 5)
-Instance.new("UIStroke", bindBtn).Color = Config.BorderColor
+UI.bindBtn = Instance.new("TextButton", bindFrame)
+UI.bindBtn.Size = UDim2.new(0, 92, 0, 20)
+UI.bindBtn.Position = UDim2.new(0.96, -92, 0.5, -10)
+UI.bindBtn.BackgroundColor3 = Config.BGColor
+UI.bindBtn.Text = currentBind.Name
+UI.bindBtn.TextColor3 = Config.ThemeAccent
+UI.bindBtn.Font = Enum.Font.GothamBold
+UI.bindBtn.TextSize = 8.5
+Instance.new("UICorner", UI.bindBtn).CornerRadius = UDim.new(0, 5)
+Instance.new("UIStroke", UI.bindBtn).Color = Config.BorderColor
 isConfiguringMenuBind = false
-bindBtn.MouseButton1Click:Connect(function()
+UI.bindBtn.MouseButton1Click:Connect(function()
 playClickSound()
 isConfiguringMenuBind = true
-bindBtn.Text = "..."
+UI.bindBtn.Text = "..."
 end)
 table.insert(connections, Svc.UserInputService.InputBegan:Connect(function(input, gpe)
 if isConfiguringMenuBind and not gpe then
 if input.UserInputType == Enum.UserInputType.Keyboard then
 if input.KeyCode ~= Enum.KeyCode.Unknown then
 currentBind = input.KeyCode
-bindBtn.Text = currentBind.Name
+UI.bindBtn.Text = currentBind.Name
 isConfiguringMenuBind = false
 end
 end
@@ -8725,8 +8746,8 @@ local internalToDisplayMode = {
 }
 local targetDisplayMode = internalToDisplayMode[Config.ActiveGameMode] or Config.ActiveGameModeLabel or "None"
 Config.ActiveGameModeLabel = targetDisplayMode
-if bindBtn and bindBtn.Parent then
-bindBtn.Text = currentBind.Name
+if UI.bindBtn and UI.bindBtn.Parent then
+UI.bindBtn.Text = currentBind.Name
 end
 for k, v in pairs(Config) do
 if type(v) == "boolean" then
