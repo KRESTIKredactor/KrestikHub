@@ -226,6 +226,20 @@ ZSSAutoJanitor = true,
 ZSSAutoCashierStock = true,
 ZSSAutoRepair = true,
 ZSSAutoWalkFarm = false,
+TBCustomerESP = true,
+TBESPMinStars = 1,
+TBESPMaxStars = 10,
+TBESPIncludeOver10 = true,
+TBESPShowDestination = true,
+TBStatusHUD = true,
+TBAutoOrders = false,
+TBAutoMinStars = 1,
+TBAutoMaxStars = 10,
+TBAutoIncludeOver10 = true,
+TBAutoPriority = "Max Stars (Лучшие ★)",
+TBAutoPickupWait = 0.65,
+TBAutoDropoffWait = 0.65,
+TBAutoLoop = true,
 SpinBot = false,
 SpinSpeed = 20,
 LowGravity = false,
@@ -506,7 +520,24 @@ ZSSAutoRepair = "Auto-Repair Pumps & Transformer",
 ZSSAutoWalkFarm = "Auto-Walk to Tasks (AFK Farm)",
 ZSSTpPumpBtn = "Teleport to Gas Pumps",
 ZSSTpRegisterBtn = "Teleport to Cash Register",
-ZSSTpGarageBtn = "Teleport to Car Repair / Wash"
+ZSSTpGarageBtn = "Teleport to Car Repair / Wash",
+TBScanBtn = "Refresh Customers Scan",
+TBCustomerESP = "Customer ESP (Stars & Payout)",
+TBESPMinStars = "Min Stars for ESP (1-99)",
+TBESPMaxStars = "Max Stars for ESP (1-99)",
+TBESPIncludeOver10 = "Include VIP / Event >10★",
+TBESPShowDestination = "Highlight Active Dropoff (Finish)",
+TBStatusHUD = "Taxi Radar & Stars HUD",
+TBAutoOrders = "Auto-Orders (TP Pickup -> TP Finish)",
+TBAutoMinStars = "Min Stars for Orders",
+TBAutoMaxStars = "Max Stars for Orders",
+TBAutoIncludeOver10 = "Take VIP / Event >10★ Orders",
+TBAutoPriority = "Customer Priority",
+TBAutoPickupWait = "Pickup Hold Delay (sec)",
+TBAutoDropoffWait = "Dropoff Hold Delay (sec)",
+TBAutoLoop = "Auto-Repeat Orders (AFK Farm)",
+TBTpBestCustomerBtn = "Teleport to Best Matching Customer",
+TBTpDestinationBtn = "Teleport to Route Finish (Dropoff)"
 },
 RU = {
 Title = "KRESTIK HUB V0.9",
@@ -758,7 +789,24 @@ ZSSAutoRepair = "Авто-ремонт колонок и трансформат�
 ZSSAutoWalkFarm = "Авто-ходьба по задачам (AFK Фарм)",
 ZSSTpPumpBtn = "Телепорт к бензоколонкам",
 ZSSTpRegisterBtn = "Телепорт к кассе магазина",
-ZSSTpGarageBtn = "Телепорт к автомойке / ремонту"
+ZSSTpGarageBtn = "Телепорт к автомойке / ремонту",
+TBScanBtn = "Обновить скан клиентов на карте",
+TBCustomerESP = "ESP Клиентов (Звёзды и оплата)",
+TBESPMinStars = "Мин. звёзд для ESP (1-99)",
+TBESPMaxStars = "Макс. звёзд для ESP (1-99)",
+TBESPIncludeOver10 = "Показывать VIP / Ивент >10★",
+TBESPShowDestination = "Подсветка конца маршрута (Финиш)",
+TBStatusHUD = "Радар клиентов и звёзд (HUD)",
+TBAutoOrders = "Авто-заказы (ТП к клиенту -> Финиш)",
+TBAutoMinStars = "Мин. звёзд для заказов",
+TBAutoMaxStars = "Макс. звёзд для заказов",
+TBAutoIncludeOver10 = "Брать VIP / Ивент >10★ заказы",
+TBAutoPriority = "Приоритет выбора клиента",
+TBAutoPickupWait = "Задержка посадки клиента (сек)",
+TBAutoDropoffWait = "Задержка высадки на финише (сек)",
+TBAutoLoop = "Авто-повтор заказов (AFK Фарм)",
+TBTpBestCustomerBtn = "Телепорт к лучшему клиенту (по ★)",
+TBTpDestinationBtn = "Телепорт на конец маршрута (Финиш)"
 }
 }
 local function langStr(key)
@@ -1146,7 +1194,7 @@ end
 end
 local function hasAggressivePhysicsFeatureEnabled()
 return Config.SpeedOn or Config.FlyOn or Config.NoClipOn or Config.JumpOn or Config.InfJumpOn
-or Config.VehicleSpeedOn or Config.VehicleFlyOn or Config.DERecordActive
+or Config.VehicleSpeedOn or Config.VehicleFlyOn or Config.DERecordActive or Config.TBAutoOrders
 or Config.SilentAimOn or Config.HitboxOn or Config.LowGravity or Config.SpinBot or Config.JesusWalk
 or (Config.ActiveGameMode == "BloxStrike" and Config.BSSilentAim)
 end
@@ -8289,6 +8337,867 @@ end
 end)
 end
 end
+local TaxiBossMod = {}
+do
+local TBCustomerVisuals = {}
+local TBDestVisual = nil
+local DiscoveredTBCustomers = {}
+local TBDescendantConn = nil
+local isTBScanning = false
+local lastFullTBScanTick = 0
+local TBActiveRunToken = 0
+local TBCompletedOrders = 0
+local TBAutoStatusText = "Ожидание запуска..."
+local TBMapMinStars = 1
+local TBMapMaxStars = 10
+function TaxiBossMod.clearAllVisuals()
+for _, v in pairs(TBCustomerVisuals) do
+pcall(function()
+if v.HL then v.HL:Destroy() end
+if v.BB then v.BB:Destroy() end
+end)
+end
+table.clear(TBCustomerVisuals)
+if TBDestVisual then
+pcall(function()
+if TBDestVisual.HL then TBDestVisual.HL:Destroy() end
+if TBDestVisual.Box then TBDestVisual.Box:Destroy() end
+if TBDestVisual.BB then TBDestVisual.BB:Destroy() end
+end)
+TBDestVisual = nil
+end
+end
+function TaxiBossMod.disconnectListener()
+if TBDescendantConn then
+pcall(function() TBDescendantConn:Disconnect() end)
+TBDescendantConn = nil
+end
+end
+function TaxiBossMod.stopAutoOrders()
+Config.TBAutoOrders = false
+TBActiveRunToken = TBActiveRunToken + 1
+local _, _, curVeh = getVehicleData()
+setVehicleFlightNoClip(curVeh, false)
+end
+function TaxiBossMod.getStarTierStyle(stars)
+if stars >= 11 then
+return Color3.fromRGB(255, 0, 230), "#FF00E6", "VIP EVENT"
+elseif stars >= 9 then
+return Color3.fromRGB(245, 158, 11), "#F59E0B", "LEGEND"
+elseif stars >= 7 then
+return Color3.fromRGB(168, 85, 247), "#A855F7", "EPIC"
+elseif stars >= 5 then
+return Color3.fromRGB(56, 189, 248), "#38BDF8", "HIGH"
+elseif stars >= 3 then
+return Color3.fromRGB(34, 197, 94), "#22C55E", "GOOD"
+else
+return Color3.fromRGB(203, 213, 225), "#CBD5E1", "BASIC"
+end
+end
+function TaxiBossMod.TaxiBossMod.passesStarFilter(stars, minS, maxS, includeOver10)
+local lo = math.min(minS, maxS)
+local hi = math.max(minS, maxS)
+if includeOver10 and hi >= 10 and stars > 10 then
+return stars >= lo
+end
+return stars >= lo and stars <= hi
+end
+function TaxiBossMod.extractCustomerMeta(model)
+local stars = nil
+local cash = 0
+local displayName = model.Name
+local function readAttrs(inst)
+if not inst then return end
+for k, v in pairs(inst:GetAttributes()) do
+local kl = k:lower()
+local vs = tostring(v)
+if kl:find("star") or kl:find("rat") or kl:find("tier") or kl:find("vip") or kl:find("quality") or kl:find("level") then
+local n = tonumber(vs:match("(%d+%.?%d*)"))
+if n and n >= 1 and n <= 99 then
+stars = math.max(stars or 0, math.floor(n + 0.5))
+end
+elseif kl:find("cash") or kl:find("money") or kl:find("fare") or kl:find("reward") or kl:find("price") or kl:find("pay") then
+local n = tonumber(vs:gsub(",", ""):match("(%d+)"))
+if n and n > cash then
+cash = n
+end
+end
+end
+end
+readAttrs(model)
+if model.Parent and model.Parent ~= Svc.Workspace then
+readAttrs(model.Parent)
+end
+for _, d in ipairs(model:GetDescendants()) do
+if d:IsA("IntValue") or d:IsA("NumberValue") then
+local nl = d.Name:lower()
+if nl:find("star") or nl:find("rat") or nl:find("tier") or nl:find("vip") or nl:find("quality") then
+if d.Value >= 1 and d.Value <= 99 then
+stars = math.max(stars or 0, math.floor(d.Value + 0.5))
+end
+elseif nl:find("cash") or nl:find("money") or nl:find("fare") or nl:find("reward") or nl:find("price") or nl:find("pay") then
+if d.Value > cash then
+cash = math.floor(d.Value)
+end
+end
+elseif d:IsA("StringValue") and d.Value ~= "" then
+local nl = d.Name:lower()
+if nl:find("name") or nl:find("client") or nl:find("customer") then
+displayName = d.Value
+elseif nl:find("star") or nl:find("rat") or nl:find("tier") then
+local n = tonumber(d.Value:match("(%d+)"))
+if n and n >= 1 and n <= 99 then
+stars = math.max(stars or 0, n)
+end
+end
+elseif d:IsA("TextLabel") and d.Text ~= "" then
+local txt = d.Text
+local low = txt:lower()
+local starCountEmoji = 0
+for _ in txt:gmatch("★") do starCountEmoji = starCountEmoji + 1 end
+for _ in txt:gmatch("⭐") do starCountEmoji = starCountEmoji + 1 end
+if starCountEmoji >= 1 and starCountEmoji <= 30 then
+stars = math.max(stars or 0, starCountEmoji)
+end
+local numStar = tonumber(low:match("(%d+)%s*★"))
+or tonumber(low:match("★%s*(%d+)"))
+or tonumber(low:match("(%d+)%s*⭐"))
+or tonumber(low:match("⭐%s*(%d+)"))
+or tonumber(low:match("(%d+)%s*star"))
+or tonumber(low:match("rating[:%s]+(%d+)"))
+if numStar and numStar >= 1 and numStar <= 99 then
+stars = math.max(stars or 0, numStar)
+end
+local dollarVal = tonumber(txt:gsub(",", ""):match("%$%s*(%d+)")) or tonumber(txt:gsub(",", ""):match("(%d+)%s*%$"))
+if dollarVal and dollarVal > cash then
+cash = dollarVal
+end
+end
+end
+return stars or 1, cash, displayName
+end
+function TaxiBossMod.findPickupPart(model)
+local bestTouch = nil
+local bestZone = nil
+for _, d in ipairs(model:GetDescendants()) do
+if d:IsA("BasePart") then
+local nl = d.Name:lower()
+if d:FindFirstChildOfClass("TouchTransmitter") or d:FindFirstChildOfClass("ProximityPrompt") then
+bestTouch = d
+elseif nl:find("pickup") or nl:find("zone") or nl:find("ring") or nl:find("circle") or nl:find("pad") or nl:find("trig") then
+bestZone = d
+end
+end
+end
+if not bestTouch and not bestZone and model.Parent and model.Parent:IsA("Model") and model.Parent ~= Svc.Workspace then
+for _, sib in ipairs(model.Parent:GetChildren()) do
+if sib:IsA("BasePart") then
+local sl = sib.Name:lower()
+if sib:FindFirstChildOfClass("TouchTransmitter") or sl:find("pickup") or sl:find("zone") or sl:find("ring") then
+bestZone = sib
+break
+end
+end
+end
+end
+return bestTouch or bestZone or model:FindFirstChild("HumanoidRootPart") or model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart")
+end
+function TaxiBossMod.isCustomerModel(model)
+if not model or not model:IsA("Model") or not model.Parent then return false end
+if Svc.Players:GetPlayerFromCharacter(model) ~= nil then return false end
+if isLocalCharPart(model) or isLocalVehiclePart(model) then return false end
+local hum = model:FindFirstChildOfClass("Humanoid")
+local root = model:FindFirstChild("HumanoidRootPart") or model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart")
+if not root then return false end
+local nl = model.Name:lower()
+local pl = model.Parent and model.Parent.Name:lower() or ""
+local gpl = (model.Parent and model.Parent.Parent) and model.Parent.Parent.Name:lower() or ""
+local path = nl .. " " .. pl .. " " .. gpl
+if path:find("dealer") or path:find("shop") or path:find("garage") or path:find("mechanic")
+or path:find("vendor") or path:find("leaderboard") or path:find("statue") or path:find("dummy") then
+return false
+end
+local inCustFolder = pl:find("customer") or pl:find("passenger") or pl:find("client") or pl:find("pedestrian")
+or gpl:find("customer") or gpl:find("passenger") or gpl:find("client")
+local hasCustTag = false
+pcall(function()
+for _, tag in ipairs(Svc.CollectionService:GetTags(model)) do
+local tl = tag:lower()
+if tl:find("customer") or tl:find("passenger") or tl:find("client") then
+hasCustTag = true
+break
+end
+end
+end)
+if inCustFolder or hasCustTag then
+return true
+end
+if hum then
+local hasStarOrGui = (model:FindFirstChildWhichIsA("BillboardGui", true) ~= nil)
+or (model:GetAttribute("Rating") ~= nil)
+or (model:GetAttribute("Stars") ~= nil)
+or (model:FindFirstChild("Rating", true) ~= nil)
+or (model:FindFirstChild("Stars", true) ~= nil)
+if hasStarOrGui then
+return true
+end
+end
+return false
+end
+function TaxiBossMod.isCustomerWaiting(model, info)
+if not model or not model.Parent or not info or not info.part or not info.part.Parent then
+return false
+end
+local hum = model:FindFirstChildOfClass("Humanoid")
+if hum and (hum.Health <= 0 or hum.SeatPart ~= nil) then
+return false
+end
+if info.part.Transparency >= 0.99 and not info.part:FindFirstChildOfClass("TouchTransmitter") and not info.part:FindFirstChildOfClass("ProximityPrompt") then
+local root = model:FindFirstChild("HumanoidRootPart")
+if root and root.Transparency >= 0.99 then
+return false
+end
+end
+return true
+end
+function TaxiBossMod.registerNode(inst)
+if not inst or not inst.Parent then return end
+local model = inst:IsA("Model") and inst or inst:FindFirstAncestorOfClass("Model")
+if not model or model == Svc.Workspace or DiscoveredTBCustomers[model] then return end
+if TaxiBossMod.isCustomerModel(model) then
+local part = TaxiBossMod.findPickupPart(model)
+if part then
+local stars, cash, dName = TaxiBossMod.extractCustomerMeta(model)
+DiscoveredTBCustomers[model] = {
+model = model,
+part = part,
+stars = stars,
+cash = cash,
+name = dName
+}
+end
+end
+end
+function TaxiBossMod.findDestinationPart()
+local char = getCharacter(LocalPlayer)
+local _, _, vehModel = getVehicleData()
+local function checkBeam(beam)
+if beam and beam:IsA("Beam") and beam.Enabled and beam.Attachment0 and beam.Attachment1 then
+local p0 = beam.Attachment0.Parent
+local p1 = beam.Attachment1.Parent
+if p0 and p1 and p1:IsA("BasePart") then
+if isLocalCharPart(p0) or isLocalVehiclePart(p0) or p0 == Svc.Workspace.Terrain then
+if not isLocalCharPart(p1) and not isLocalVehiclePart(p1) then
+return p1
+end
+end
+end
+if p0 and p1 and p0:IsA("BasePart") then
+if isLocalCharPart(p1) or isLocalVehiclePart(p1) then
+if not isLocalCharPart(p0) and not isLocalVehiclePart(p0) then
+return p0
+end
+end
+end
+end
+return nil
+end
+for _, container in ipairs({char, vehModel, Svc.Workspace.Terrain}) do
+if container then
+for _, d in ipairs(container:GetDescendants()) do
+local bTarget = checkBeam(d)
+if bTarget then return bTarget end
+end
+end
+end
+for _, objHolder in ipairs({LocalPlayer, char, vehModel}) do
+if objHolder then
+for _, d in ipairs(objHolder:GetDescendants()) do
+if d:IsA("ObjectValue") and d.Value then
+local nl = d.Name:lower()
+if nl:find("dest") or nl:find("dropoff") or nl:find("drop_off") or nl:find("target") or nl:find("goal") or nl:find("waypoint") then
+local tp = getTargetPart(d.Value)
+if tp and tp.Parent and not isLocalCharPart(tp) and not isLocalVehiclePart(tp) then
+return tp
+end
+end
+end
+end
+end
+end
+for _, tagName in ipairs({"Dropoff", "DropOff", "Destination", "TaxiDestination", "Waypoint"}) do
+local foundTagged = nil
+pcall(function()
+for _, tagged in ipairs(Svc.CollectionService:GetTagged(tagName)) do
+local tp = getTargetPart(tagged)
+if tp and tp.Parent and tp.Transparency < 0.96 then
+foundTagged = tp
+break
+end
+end
+end)
+if foundTagged then return foundTagged end
+end
+for _, folderName in ipairs({"Dropoffs", "DropOffs", "Destinations", "Waypoints", "Markers", "Delivery", "ActiveOrder", "TaxiMarkers"}) do
+local folder = Svc.Workspace:FindFirstChild(folderName)
+if folder then
+for _, child in ipairs(folder:GetDescendants()) do
+if child:IsA("BasePart") and (child.Transparency < 0.94 or child:FindFirstChildWhichIsA("BillboardGui") or child:FindFirstChildWhichIsA("ParticleEmitter")) then
+if not isLocalCharPart(child) and not isLocalVehiclePart(child) then
+return child
+end
+end
+end
+end
+end
+for _, child in ipairs(Svc.Workspace:GetChildren()) do
+if not isStealthInstance(child) and not isLocalCharPart(child) and not isLocalVehiclePart(child) and not DiscoveredTBCustomers[child] then
+local nl = child.Name:lower()
+if nl:find("dropoff") or nl:find("drop_off") or nl:find("destination") or nl:find("taxidest") or nl:find("deliveryzone") or nl:find("goalzone") then
+local tp = getTargetPart(child)
+if tp and tp.Parent and (tp.Transparency < 0.95 or tp:FindFirstChildWhichIsA("BillboardGui", true) or tp:FindFirstChildWhichIsA("ParticleEmitter", true)) then
+return tp
+end
+end
+end
+end
+return nil
+end
+function TaxiBossMod.scanMapAsync(notifyUser)
+if isTBScanning then return end
+isTBScanning = true
+lastFullTBScanTick = tick()
+task.spawn(function()
+table.clear(DiscoveredTBCustomers)
+for _, folderName in ipairs({"Customers", "Passengers", "Clients", "WaitingCustomers", "NPCs"}) do
+local folder = Svc.Workspace:FindFirstChild(folderName)
+if folder then
+for _, child in ipairs(folder:GetChildren()) do
+TaxiBossMod.registerNode(child)
+end
+end
+end
+local descendants = Svc.Workspace:GetDescendants()
+for i = 1, #descendants do
+if not running or Config.ActiveGameMode ~= "TaxiBoss" then
+isTBScanning = false
+return
+end
+local d = descendants[i]
+if d:IsA("Model") then
+TaxiBossMod.registerNode(d)
+end
+if i % 900 == 0 then
+task.wait()
+end
+end
+isTBScanning = false
+if notifyUser then
+local cnt = 0
+local minS, maxS = 999, 0
+for model, info in pairs(DiscoveredTBCustomers) do
+if TaxiBossMod.isCustomerWaiting(model, info) then
+cnt = cnt + 1
+if info.stars < minS then minS = info.stars end
+if info.stars > maxS then maxS = info.stars end
+end
+end
+if cnt == 0 then minS = 0 end
+game:GetService("StarterGui"):SetCore("SendNotification", {
+Title = "Taxi Boss • Скан",
+Text = string.format("Клиентов: %d (Звёзды: %d★ – %d★)", cnt, minS, maxS),
+Duration = 3.5
+})
+end
+end)
+end
+function TaxiBossMod.selectBestCustomer(minS, maxS, includeOver10, priorityMode)
+local myChar = getCharacter(LocalPlayer)
+local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+local _, vehRoot = getVehicleData()
+local refPos = (vehRoot and vehRoot.Position) or (myRoot and myRoot.Position)
+local candidates = {}
+for model, info in pairs(DiscoveredTBCustomers) do
+if TaxiBossMod.isCustomerWaiting(model, info) then
+local st, csh, dName = TaxiBossMod.extractCustomerMeta(model)
+info.stars = st
+info.cash = csh
+info.name = dName
+if TaxiBossMod.passesStarFilter(st, minS, maxS, includeOver10) then
+local dist = refPos and (info.part.Position - refPos).Magnitude or 0
+table.insert(candidates, { model = model, info = info, dist = dist })
+end
+end
+end
+if #candidates == 0 then return nil end
+table.sort(candidates, function(a, b)
+if priorityMode == "Closest (Ближайшие)" then
+return a.dist < b.dist
+elseif priorityMode == "Max Cash (Макс. оплата)" then
+if a.info.cash ~= b.info.cash then
+return a.info.cash > b.info.cash
+end
+return a.info.stars > b.info.stars
+else
+if a.info.stars ~= b.info.stars then
+return a.info.stars > b.info.stars
+end
+return a.dist < b.dist
+end
+end)
+return candidates[1].info
+end
+function TaxiBossMod.teleportToPosition(targetPos, holdZeroVel)
+local seat, rootPart, vehicleModel = getVehicleData()
+local char = getCharacter(LocalPlayer)
+local charRoot = char and char:FindFirstChild("HumanoidRootPart")
+if seat and rootPart and vehicleModel then
+local bboxCF, bboxSize = vehicleModel:GetBoundingBox()
+local carBottomY = bboxCF.Position.Y - (bboxSize.Y * 0.5)
+local clearance = math.clamp(seat.Position.Y - carBottomY, 1.8, 5.2)
+local seatToPivot = seat.CFrame:ToObjectSpace(vehicleModel:GetPivot())
+local _, yaw, _ = seat.CFrame:ToOrientation()
+local destSeatCF = CFrame.new(targetPos + Vector3.new(0, clearance + 0.4, 0)) * CFrame.Angles(0, yaw, 0)
+vehicleModel:PivotTo(destSeatCF * seatToPivot)
+if holdZeroVel then
+rootPart.AssemblyLinearVelocity = Vector3.zero
+rootPart.AssemblyAngularVelocity = Vector3.zero
+seat.AssemblyLinearVelocity = Vector3.zero
+seat.AssemblyAngularVelocity = Vector3.zero
+end
+return true
+elseif charRoot then
+charRoot.CFrame = CFrame.new(targetPos + Vector3.new(0, 3.2, 0))
+if holdZeroVel then
+charRoot.AssemblyLinearVelocity = Vector3.zero
+end
+return true
+end
+return false
+end
+function TaxiBossMod.interactWithZone(zonePart, containerModel)
+if not zonePart or not zonePart.Parent then return end
+local seat, rootPart = getVehicleData()
+local char = getCharacter(LocalPlayer)
+local charRoot = char and char:FindFirstChild("HumanoidRootPart")
+local touchers = {}
+if seat then table.insert(touchers, seat) end
+if rootPart and rootPart ~= seat then table.insert(touchers, rootPart) end
+if charRoot then table.insert(touchers, charRoot) end
+for i = 1, math.min(6, #CachedVehiclePartsList) do
+local vp = CachedVehiclePartsList[i]
+if vp and vp.Parent then table.insert(touchers, vp) end
+end
+if firetouchinterest and #touchers > 0 then
+local targets = {zonePart}
+if containerModel and containerModel.Parent then
+for _, d in ipairs(containerModel:GetDescendants()) do
+if d:IsA("BasePart") and d ~= zonePart and d:FindFirstChildOfClass("TouchTransmitter") then
+table.insert(targets, d)
+end
+end
+end
+pcall(function()
+for _, tPart in ipairs(targets) do
+for _, cPart in ipairs(touchers) do
+firetouchinterest(cPart, tPart, 0)
+end
+end
+for _, tPart in ipairs(targets) do
+for _, cPart in ipairs(touchers) do
+firetouchinterest(cPart, tPart, 1)
+end
+end
+end)
+end
+local prompt = zonePart:FindFirstChildOfClass("ProximityPrompt")
+or (containerModel and containerModel:FindFirstChildWhichIsA("ProximityPrompt", true))
+if prompt and prompt.Enabled then
+triggerPrompt(prompt)
+end
+end
+function TaxiBossMod.startAutoOrdersRunner()
+TBActiveRunToken = TBActiveRunToken + 1
+local myToken = TBActiveRunToken
+task.spawn(function()
+while running and Config.ActiveGameMode == "TaxiBoss" and Config.TBAutoOrders and TBActiveRunToken == myToken do
+local seat, rootPart, vehicleModel = getVehicleData()
+if not seat or not rootPart or not vehicleModel then
+TBAutoStatusText = "<font color='#FBBF24'>Сядьте в машину такси!</font>"
+task.wait(0.35)
+else
+setVehicleFlightNoClip(vehicleModel, true)
+local activeDest = TaxiBossMod.findDestinationPart()
+if not activeDest then
+local chosen = TaxiBossMod.selectBestCustomer(
+Config.TBAutoMinStars or 1,
+Config.TBAutoMaxStars or 10,
+Config.TBAutoIncludeOver10,
+Config.TBAutoPriority
+)
+if not chosen then
+TBAutoStatusText = string.format(
+"<font color='#9CA3AF'>Поиск клиента (%d★–%d★)...</font>",
+Config.TBAutoMinStars or 1,
+Config.TBAutoMaxStars or 10
+)
+if (tick() - lastFullTBScanTick) > 3.5 and not isTBScanning then
+TaxiBossMod.scanMapAsync(false)
+end
+task.wait(0.35)
+else
+TBAutoStatusText = string.format(
+"<font color='#38BDF8'>Едем к клиенту: <b>%d★</b> (%s)</font>",
+chosen.stars, chosen.name
+)
+local pickupHold = math.clamp(tonumber(Config.TBAutoPickupWait) or 0.65, 0.15, 5.0)
+local startWait = tick()
+while running and Config.ActiveGameMode == "TaxiBoss" and Config.TBAutoOrders and TBActiveRunToken == myToken do
+if not chosen.part or not chosen.part.Parent then break end
+TaxiBossMod.teleportToPosition(chosen.part.Position, true)
+TaxiBossMod.interactWithZone(chosen.part, chosen.model)
+activeDest = TaxiBossMod.findDestinationPart()
+if activeDest or not TaxiBossMod.isCustomerWaiting(chosen.model, chosen) then
+break
+end
+if (tick() - startWait) >= pickupHold then
+break
+end
+task.wait(0.08)
+end
+end
+end
+activeDest = activeDest or TaxiBossMod.findDestinationPart()
+if activeDest and activeDest.Parent and running and Config.ActiveGameMode == "TaxiBoss" and Config.TBAutoOrders and TBActiveRunToken == myToken then
+TBAutoStatusText = "<font color='#4ADE80'><b>Доставка на конец маршрута (Финиш)!</b></font>"
+local dropHold = math.clamp(tonumber(Config.TBAutoDropoffWait) or 0.65, 0.15, 5.0)
+local dropStart = tick()
+while running and Config.ActiveGameMode == "TaxiBoss" and Config.TBAutoOrders and TBActiveRunToken == myToken do
+if not activeDest or not activeDest.Parent then break end
+TaxiBossMod.teleportToPosition(activeDest.Position, true)
+TaxiBossMod.interactWithZone(activeDest, activeDest.Parent)
+local stillDest = TaxiBossMod.findDestinationPart()
+if not stillDest or not activeDest.Parent then
+break
+end
+if (tick() - dropStart) >= dropHold then
+break
+end
+task.wait(0.08)
+end
+TBCompletedOrders = TBCompletedOrders + 1
+TBAutoStatusText = string.format("<font color='#4ADE80'>✔ Заказ #%d выполнен!</font>", TBCompletedOrders)
+if not Config.TBAutoLoop then
+Config.TBAutoOrders = false
+local toggleRef = tabsContainer:FindFirstChild("TBAutoOrders", true)
+local switch = toggleRef and toggleRef:FindFirstChild("Switch", true)
+local dot = switch and switch:FindFirstChild("Dot")
+if switch and dot then
+switch.BackgroundColor3 = Color3.fromRGB(38, 42, 52)
+dot.Position = UDim2.new(0, 3, 0.5, -4)
+end
+break
+end
+task.wait(0.25)
+else
+task.wait(0.15)
+end
+end
+end
+local _, _, curVeh = getVehicleData()
+setVehicleFlightNoClip(curVeh, false)
+if not Config.TBAutoOrders then
+TBAutoStatusText = "Выключено"
+end
+end)
+end
+function TaxiBossMod.syncVisuals()
+if not running or Config.ActiveGameMode ~= "TaxiBoss" then
+TaxiBossMod.clearAllVisuals()
+return
+end
+local minS = tonumber(Config.TBESPMinStars) or 1
+local maxS = tonumber(Config.TBESPMaxStars) or 10
+local incOver10 = Config.TBESPIncludeOver10
+local myChar = getCharacter(LocalPlayer)
+local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+local _, vehRoot = getVehicleData()
+local refPos = (vehRoot and vehRoot.Position) or (myRoot and myRoot.Position)
+local activeCount = 0
+local matchingList = {}
+local detectedMin, detectedMax = 999, 0
+for model, vis in pairs(TBCustomerVisuals) do
+local info = DiscoveredTBCustomers[model]
+local valid = Config.TBCustomerESP and info and TaxiBossMod.isCustomerWaiting(model, info)
+and TaxiBossMod.passesStarFilter(info.stars, minS, maxS, incOver10)
+if not valid then
+pcall(function()
+if vis.HL then vis.HL:Destroy() end
+if vis.BB then vis.BB:Destroy() end
+end)
+TBCustomerVisuals[model] = nil
+end
+end
+local activeHLCount = 0
+for _, vis in pairs(TBCustomerVisuals) do
+if vis.HL then activeHLCount = activeHLCount + 1 end
+end
+for model, info in pairs(DiscoveredTBCustomers) do
+if TaxiBossMod.isCustomerWaiting(model, info) then
+local st, csh, dName = TaxiBossMod.extractCustomerMeta(model)
+info.stars = st
+info.cash = csh
+info.name = dName
+activeCount = activeCount + 1
+if st < detectedMin then detectedMin = st end
+if st > detectedMax then detectedMax = st end
+local matches = TaxiBossMod.passesStarFilter(st, minS, maxS, incOver10)
+local dist = refPos and math.floor((info.part.Position - refPos).Magnitude) or 0
+if matches then
+table.insert(matchingList, { info = info, dist = dist })
+end
+if Config.TBCustomerESP and matches then
+local col, hex, tierTag = TaxiBossMod.getStarTierStyle(st)
+local vis = TBCustomerVisuals[model]
+if not vis then
+local hl = nil
+if activeHLCount < 24 then
+hl = Instance.new("Highlight")
+hl.Name = "TB_Cust_HL"
+hl.Adornee = model
+hl.FillColor = col
+hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+hl.FillTransparency = (st >= 7) and 0.25 or 0.45
+hl.OutlineTransparency = 0
+hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+hl.Parent = EspContainer
+activeHLCount = activeHLCount + 1
+end
+local bb = Instance.new("BillboardGui")
+bb.Name = "TB_Cust_Tag"
+bb.Adornee = info.part
+bb.Size = UDim2.new(0, 195, 0, 38)
+bb.StudsOffset = Vector3.new(0, 3.2, 0)
+bb.AlwaysOnTop = true
+bb.MaxDistance = 8000
+bb.Parent = EspContainer
+local lbl = Instance.new("TextLabel", bb)
+lbl.Size = UDim2.new(1, 0, 1, 0)
+lbl.BackgroundTransparency = 1
+lbl.TextColor3 = col
+lbl.Font = Enum.Font.GothamBold
+lbl.TextSize = (st >= 7) and 11 or 10
+lbl.TextStrokeTransparency = 0.12
+lbl.TextStrokeColor3 = Color3.fromRGB(10, 10, 14)
+lbl.RichText = true
+vis = { HL = hl, BB = bb, Label = lbl, lastText = "", lastStars = -1 }
+TBCustomerVisuals[model] = vis
+end
+if vis.lastStars ~= st then
+vis.lastStars = st
+vis.Label.TextColor3 = col
+if vis.HL then vis.HL.FillColor = col end
+end
+local cashBadge = (csh > 0) and string.format(" | <font color='#4ADE80'>$%d</font>", csh) or ""
+local newTxt = string.format("🚕 <font color='%s'><b>[%d★ %s]</b></font>%s
+[%dm]", hex, st, tierTag, cashBadge, dist)
+if vis.lastText ~= newTxt then
+vis.lastText = newTxt
+vis.Label.Text = newTxt
+end
+end
+end
+end
+if activeCount == 0 then
+TBMapMinStars, TBMapMaxStars = 0, 0
+else
+TBMapMinStars, TBMapMaxStars = detectedMin, detectedMax
+end
+local destPart = Config.TBESPShowDestination and TaxiBossMod.findDestinationPart() or nil
+if destPart and destPart.Parent then
+if not TBDestVisual or TBDestVisual.Part ~= destPart then
+if TBDestVisual then
+pcall(function()
+if TBDestVisual.HL then TBDestVisual.HL:Destroy() end
+if TBDestVisual.Box then TBDestVisual.Box:Destroy() end
+if TBDestVisual.BB then TBDestVisual.BB:Destroy() end
+end)
+end
+local box = Instance.new("SelectionBox")
+box.Name = "TB_Dest_Box"
+box.Adornee = destPart
+box.Color3 = Color3.fromRGB(34, 197, 94)
+box.LineThickness = 0.06
+box.AlwaysOnTop = true
+box.Parent = EspContainer
+local bb = Instance.new("BillboardGui")
+bb.Name = "TB_Dest_Tag"
+bb.Adornee = destPart
+bb.Size = UDim2.new(0, 180, 0, 34)
+bb.StudsOffset = Vector3.new(0, 4.0, 0)
+bb.AlwaysOnTop = true
+bb.MaxDistance = 10000
+bb.Parent = EspContainer
+local lbl = Instance.new("TextLabel", bb)
+lbl.Size = UDim2.new(1, 0, 1, 0)
+lbl.BackgroundTransparency = 1
+lbl.TextColor3 = Color3.fromRGB(74, 222, 128)
+lbl.Font = Enum.Font.GothamBold
+lbl.TextSize = 11
+lbl.TextStrokeTransparency = 0.1
+lbl.TextStrokeColor3 = Color3.fromRGB(10, 10, 14)
+TBDestVisual = { Part = destPart, Box = box, BB = bb, Label = lbl, lastDist = -1 }
+end
+if TBDestVisual and refPos then
+local dDist = math.floor((destPart.Position - refPos).Magnitude)
+if TBDestVisual.lastDist ~= dDist then
+TBDestVisual.lastDist = dDist
+TBDestVisual.Label.Text = string.format("🏁 ФИНИШ МАРШРУТА [%dm]", dDist)
+end
+end
+elseif TBDestVisual then
+pcall(function()
+if TBDestVisual.HL then TBDestVisual.HL:Destroy() end
+if TBDestVisual.Box then TBDestVisual.Box:Destroy() end
+if TBDestVisual.BB then TBDestVisual.BB:Destroy() end
+end)
+TBDestVisual = nil
+end
+if Config.TBStatusHUD then
+table.sort(matchingList, function(a, b)
+if a.info.stars ~= b.info.stars then
+return a.info.stars > b.info.stars
+end
+return a.dist < b.dist
+end)
+local over10Badge = (incOver10 and maxS >= 10) and "+ (VIP >10★)" or ""
+local lines = {
+string.format(
+"На карте: <b>%d</b> кл. (Звёзды: <font color='#FBBF24'><b>%d★ – %d★</b></font>)
+Фильтр ESP: <font color='#38BDF8'><b>%d★–%d★%s</b></font> (Подходит: <b>%d</b>)
+Авто-заказы: %s | Выполнено: <b>%d</b>
+",
+activeCount, TBMapMinStars, TBMapMaxStars, minS, maxS, over10Badge, #matchingList,
+Config.TBAutoOrders and TBAutoStatusText or "<font color='#9CA3AF'>Выкл</font>",
+TBCompletedOrders
+)
+}
+if #matchingList == 0 then
+lines[#lines + 1] = "<font color='#9CA3AF'>Нет клиентов в выбранном диапазоне звёзд...</font>"
+else
+local maxRows = math.min(#matchingList, 8)
+for i = 1, maxRows do
+local row = matchingList[i]
+local _, hex = TaxiBossMod.getStarTierStyle(row.info.stars)
+local cashTxt = (row.info.cash > 0) and string.format(" ($%d)", row.info.cash) or ""
+lines[#lines + 1] = string.format(
+"%d. <font color='%s'><b>[%d★]</b></font> %s%s — <b>%dm</b>",
+i, hex, row.info.stars, row.info.name, cashTxt, row.dist
+)
+end
+end
+showModeHUD("TAXI BOSS • РАДАР КЛИЕНТОВ", table.concat(lines, "
+"))
+end
+end
+table.insert(threads, task.spawn(function()
+while running do
+task.wait(0.25)
+if Config.ActiveGameMode == "TaxiBoss" then
+pcall(function()
+if (tick() - lastFullTBScanTick) > 8 and not isTBScanning then
+TaxiBossMod.scanMapAsync(false)
+end
+TaxiBossMod.syncVisuals()
+end)
+end
+end
+end))
+function TaxiBossMod.buildMode(parent)
+createButton(parent, "TBScanBtn", function()
+TaxiBossMod.scanMapAsync(true)
+end)
+createFeatureCard(parent, "TBCustomerESP", {
+callback = function(state)
+if not state then
+TaxiBossMod.clearAllVisuals()
+else
+TaxiBossMod.syncVisuals()
+end
+end,
+sub = {
+{ type = "number", key = "TBESPMinStars", min = 1, max = 99, callback = function() TaxiBossMod.syncVisuals() end },
+{ type = "number", key = "TBESPMaxStars", min = 1, max = 99, callback = function() TaxiBossMod.syncVisuals() end },
+{ type = "toggle", key = "TBESPIncludeOver10", callback = function() TaxiBossMod.syncVisuals() end },
+{ type = "toggle", key = "TBESPShowDestination", callback = function() TaxiBossMod.syncVisuals() end }
+}
+})
+createFeatureCard(parent, "TBAutoOrders", {
+callback = function(state)
+if state then
+TaxiBossMod.startAutoOrdersRunner()
+else
+TaxiBossMod.stopAutoOrders()
+end
+end,
+sub = {
+{ type = "number", key = "TBAutoMinStars", min = 1, max = 99 },
+{ type = "number", key = "TBAutoMaxStars", min = 1, max = 99 },
+{ type = "toggle", key = "TBAutoIncludeOver10" },
+{ type = "dropdown", key = "TBAutoPriority", options = {"Max Stars (Лучшие ★)", "Closest (Ближайшие)", "Max Cash (Макс. оплата)"} },
+{ type = "number", key = "TBAutoPickupWait", min = 0.15, max = 5 },
+{ type = "number", key = "TBAutoDropoffWait", min = 0.15, max = 5 },
+{ type = "toggle", key = "TBAutoLoop" }
+}
+})
+createToggle(parent, "TBStatusHUD", function(state)
+if not state then
+modeHUD.Visible = false
+end
+end)
+createButton(parent, "TBTpBestCustomerBtn", function()
+local chosen = TaxiBossMod.selectBestCustomer(
+Config.TBAutoMinStars or Config.TBESPMinStars or 1,
+Config.TBAutoMaxStars or Config.TBESPMaxStars or 10,
+Config.TBAutoIncludeOver10,
+Config.TBAutoPriority
+)
+if chosen and chosen.part and chosen.part.Parent then
+TaxiBossMod.teleportToPosition(chosen.part.Position, true)
+TaxiBossMod.interactWithZone(chosen.part, chosen.model)
+else
+game:GetService("StarterGui"):SetCore("SendNotification", {
+Title = "Taxi Boss",
+Text = "Подходящий клиент не найден!",
+Duration = 3
+})
+end
+end)
+createButton(parent, "TBTpDestinationBtn", function()
+local destPart = TaxiBossMod.findDestinationPart()
+if destPart and destPart.Parent then
+TaxiBossMod.teleportToPosition(destPart.Position, true)
+TaxiBossMod.interactWithZone(destPart, destPart.Parent)
+else
+game:GetService("StarterGui"):SetCore("SendNotification", {
+Title = "Taxi Boss",
+Text = "Активный конец маршрута не найден (сначала возьмите клиента)!",
+Duration = 3
+})
+end
+end)
+TaxiBossMod.scanMapAsync(true)
+TBDescendantConn = Svc.Workspace.DescendantAdded:Connect(function(desc)
+if running and Config.ActiveGameMode == "TaxiBoss" then
+if desc:IsA("Model") or desc:IsA("BillboardGui") then
+task.defer(function()
+TaxiBossMod.registerNode(desc)
+end)
+end
+end
+end)
+end
+end
 local function clearDynamicTab()
 if currentDynamicTabFrame then
 currentDynamicTabFrame:Destroy()
@@ -8331,6 +9240,9 @@ clearAllZSSVisuals()
 disconnectDEListener()
 clearAllDEVisuals()
 table.clear(DECachedCheckpoints)
+TaxiBossMod.disconnectListener()
+TaxiBossMod.clearAllVisuals()
+TaxiBossMod.stopAutoOrders()
 Config.DERecordActive = false
 DEActiveRunToken = DEActiveRunToken + 1
 setVehicleFlightNoClip(nil, false)
@@ -8371,6 +9283,9 @@ buildMM2Mode(currentDynamicTabFrame)
 elseif modeName == "Zach's Service Station" then
 Config.ActiveGameMode = "ZachsServiceStation"
 buildZachsServiceStationMode(currentDynamicTabFrame)
+elseif modeName == "Taxi Boss" then
+Config.ActiveGameMode = "TaxiBoss"
+TaxiBossMod.buildMode(currentDynamicTabFrame)
 end
 refreshAllTranslations()
 activateTabByName("Dynamic")
@@ -8520,7 +9435,7 @@ Config.Language = "EN"
 end
 refreshAllTranslations()
 end)
-createDropdown(sysTab, "ActiveGameModeLabel", {"None", "Doors", "BloxStrike", "Murder Mystery 2", "Driving Empire", "Steal or Die", "Emergency Hamburg", "Zach's Service Station"}, function(selected)
+createDropdown(sysTab, "ActiveGameModeLabel", {"None", "Doors", "BloxStrike", "Murder Mystery 2", "Driving Empire", "Steal or Die", "Emergency Hamburg", "Zach's Service Station", "Taxi Boss"}, function(selected)
 Config.ActiveGameModeLabel = selected
 setGameMode(selected)
 end)
@@ -8725,6 +9640,7 @@ do
 local CONFIG_FILE = "KrestikHub_Config.json"
 local EXCLUDED_SAVE_KEYS = {
 DERecordActive = true,
+TBAutoOrders = true,
 FreeCamOn = true,
 ThemeColor = true,
 ThemeAccent = true,
@@ -8742,7 +9658,8 @@ local internalToDisplayMode = {
 ["DrivingEmpire"] = "Driving Empire",
 ["StealOrDie"] = "Steal or Die",
 ["EmergencyHamburg"] = "Emergency Hamburg",
-["ZachsServiceStation"] = "Zach's Service Station"
+["ZachsServiceStation"] = "Zach's Service Station",
+["TaxiBoss"] = "Taxi Boss"
 }
 local targetDisplayMode = internalToDisplayMode[Config.ActiveGameMode] or Config.ActiveGameModeLabel or "None"
 Config.ActiveGameModeLabel = targetDisplayMode
@@ -8862,7 +9779,8 @@ local internalToDisplayMode = {
 ["DrivingEmpire"] = "Driving Empire",
 ["StealOrDie"] = "Steal or Die",
 ["EmergencyHamburg"] = "Emergency Hamburg",
-["ZachsServiceStation"] = "Zach's Service Station"
+["ZachsServiceStation"] = "Zach's Service Station",
+["TaxiBoss"] = "Taxi Boss"
 }
 local displayMode = internalToDisplayMode[savedModeToRestore] or savedModeToRestore
 if displayMode ~= Config.ActiveGameModeLabel then
@@ -8964,6 +9882,9 @@ disconnectZSSListener()
 clearAllZSSVisuals()
 disconnectDEListener()
 clearAllDEVisuals()
+TaxiBossMod.disconnectListener()
+TaxiBossMod.clearAllVisuals()
+TaxiBossMod.stopAutoOrders()
 DEActiveRunToken = DEActiveRunToken + 1
 setVehicleFlightNoClip(nil, false)
 for p, _ in pairs(PlayerESPRegistry) do
