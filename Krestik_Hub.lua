@@ -227,15 +227,13 @@ ZSSAutoCashierStock = true,
 ZSSAutoRepair = true,
 ZSSAutoWalkFarm = false,
 TBCustomerESP = true,
-TBESPMinStars = 1,
-TBESPMaxStars = 10,
-TBESPIncludeOver10 = true,
+TBESPMinStars = 1.0,
+TBESPMaxStars = 10.0,
 TBESPShowDestination = true,
 TBStatusHUD = true,
 TBAutoOrders = false,
-TBAutoMinStars = 1,
-TBAutoMaxStars = 10,
-TBAutoIncludeOver10 = true,
+TBAutoMinStars = 1.0,
+TBAutoMaxStars = 10.0,
 TBAutoPriority = "Max Stars (\u{41B}\u{443}\u{447}\u{448}\u{438}\u{435} \u{2605})",
 TBAutoPickupWait = 0.65,
 TBAutoDropoffWait = 0.65,
@@ -522,16 +520,14 @@ ZSSTpPumpBtn = "Teleport to Gas Pumps",
 ZSSTpRegisterBtn = "Teleport to Cash Register",
 ZSSTpGarageBtn = "Teleport to Car Repair / Wash",
 TBScanBtn = "Refresh Customers Scan",
-TBCustomerESP = "Customer ESP (Stars & Payout)",
-TBESPMinStars = "Min Stars for ESP (1-99)",
-TBESPMaxStars = "Max Stars for ESP (1-99)",
-TBESPIncludeOver10 = "Include VIP / Event >10\u{2605}",
+TBCustomerESP = "Customer ESP (Stars 1.0-10.0 & Payout)",
+TBESPMinStars = "Min Star Rating (1.0 - 10.0)",
+TBESPMaxStars = "Max Star Rating (1.0 - 10.0)",
 TBESPShowDestination = "Highlight Active Dropoff (Finish)",
 TBStatusHUD = "Taxi Radar & Stars HUD",
 TBAutoOrders = "Auto-Orders (TP Pickup -> TP Finish)",
-TBAutoMinStars = "Min Stars for Orders",
-TBAutoMaxStars = "Max Stars for Orders",
-TBAutoIncludeOver10 = "Take VIP / Event >10\u{2605} Orders",
+TBAutoMinStars = "Min Order Rating (1.0 - 10.0)",
+TBAutoMaxStars = "Max Order Rating (1.0 - 10.0)",
 TBAutoPriority = "Customer Priority",
 TBAutoPickupWait = "Pickup Hold Delay (sec)",
 TBAutoDropoffWait = "Dropoff Hold Delay (sec)",
@@ -791,16 +787,14 @@ ZSSTpPumpBtn = "\u{422}\u{435}\u{43B}\u{435}\u{43F}\u{43E}\u{440}\u{442} \u{43A}
 ZSSTpRegisterBtn = "\u{422}\u{435}\u{43B}\u{435}\u{43F}\u{43E}\u{440}\u{442} \u{43A} \u{43A}\u{430}\u{441}\u{441}\u{435} \u{43C}\u{430}\u{433}\u{430}\u{437}\u{438}\u{43D}\u{430}",
 ZSSTpGarageBtn = "\u{422}\u{435}\u{43B}\u{435}\u{43F}\u{43E}\u{440}\u{442} \u{43A} \u{430}\u{432}\u{442}\u{43E}\u{43C}\u{43E}\u{439}\u{43A}\u{435} / \u{440}\u{435}\u{43C}\u{43E}\u{43D}\u{442}\u{443}",
 TBScanBtn = "\u{41E}\u{431}\u{43D}\u{43E}\u{432}\u{438}\u{442}\u{44C} \u{441}\u{43A}\u{430}\u{43D} \u{43A}\u{43B}\u{438}\u{435}\u{43D}\u{442}\u{43E}\u{432} \u{43D}\u{430} \u{43A}\u{430}\u{440}\u{442}\u{435}",
-TBCustomerESP = "ESP \u{41A}\u{43B}\u{438}\u{435}\u{43D}\u{442}\u{43E}\u{432} (\u{417}\u{432}\u{451}\u{437}\u{434}\u{44B} \u{438} \u{43E}\u{43F}\u{43B}\u{430}\u{442}\u{430})",
-TBESPMinStars = "\u{41C}\u{438}\u{43D}. \u{437}\u{432}\u{451}\u{437}\u{434} \u{434}\u{43B}\u{44F} ESP (1-99)",
-TBESPMaxStars = "\u{41C}\u{430}\u{43A}\u{441}. \u{437}\u{432}\u{451}\u{437}\u{434} \u{434}\u{43B}\u{44F} ESP (1-99)",
-TBESPIncludeOver10 = "\u{41F}\u{43E}\u{43A}\u{430}\u{437}\u{44B}\u{432}\u{430}\u{442}\u{44C} VIP / \u{418}\u{432}\u{435}\u{43D}\u{442} >10\u{2605}",
+TBCustomerESP = "ESP \u{41A}\u{43B}\u{438}\u{435}\u{43D}\u{442}\u{43E}\u{432} (\u{417}\u{432}\u{451}\u{437}\u{434}\u{44B} 1.0-10.0 \u{438} \u{43E}\u{43F}\u{43B}\u{430}\u{442}\u{430})",
+TBESPMinStars = "\u{41C}\u{438}\u{43D}. \u{440}\u{435}\u{439}\u{442}\u{438}\u{43D}\u{433} \u{437}\u{432}\u{451}\u{437}\u{434} (1.0 - 10.0)",
+TBESPMaxStars = "\u{41C}\u{430}\u{43A}\u{441}. \u{440}\u{435}\u{439}\u{442}\u{438}\u{43D}\u{433} \u{437}\u{432}\u{451}\u{437}\u{434} (1.0 - 10.0)",
 TBESPShowDestination = "\u{41F}\u{43E}\u{434}\u{441}\u{432}\u{435}\u{442}\u{43A}\u{430} \u{43A}\u{43E}\u{43D}\u{446}\u{430} \u{43C}\u{430}\u{440}\u{448}\u{440}\u{443}\u{442}\u{430} (\u{424}\u{438}\u{43D}\u{438}\u{448})",
 TBStatusHUD = "\u{420}\u{430}\u{434}\u{430}\u{440} \u{43A}\u{43B}\u{438}\u{435}\u{43D}\u{442}\u{43E}\u{432} \u{438} \u{437}\u{432}\u{451}\u{437}\u{434} (HUD)",
 TBAutoOrders = "\u{410}\u{432}\u{442}\u{43E}-\u{437}\u{430}\u{43A}\u{430}\u{437}\u{44B} (\u{422}\u{41F} \u{43A} \u{43A}\u{43B}\u{438}\u{435}\u{43D}\u{442}\u{443} -> \u{424}\u{438}\u{43D}\u{438}\u{448})",
-TBAutoMinStars = "\u{41C}\u{438}\u{43D}. \u{437}\u{432}\u{451}\u{437}\u{434} \u{434}\u{43B}\u{44F} \u{437}\u{430}\u{43A}\u{430}\u{437}\u{43E}\u{432}",
-TBAutoMaxStars = "\u{41C}\u{430}\u{43A}\u{441}. \u{437}\u{432}\u{451}\u{437}\u{434} \u{434}\u{43B}\u{44F} \u{437}\u{430}\u{43A}\u{430}\u{437}\u{43E}\u{432}",
-TBAutoIncludeOver10 = "\u{411}\u{440}\u{430}\u{442}\u{44C} VIP / \u{418}\u{432}\u{435}\u{43D}\u{442} >10\u{2605} \u{437}\u{430}\u{43A}\u{430}\u{437}\u{44B}",
+TBAutoMinStars = "\u{41C}\u{438}\u{43D}. \u{440}\u{435}\u{439}\u{442}\u{438}\u{43D}\u{433} \u{434}\u{43B}\u{44F} \u{437}\u{430}\u{43A}\u{430}\u{437}\u{43E}\u{432} (1.0 - 10.0)",
+TBAutoMaxStars = "\u{41C}\u{430}\u{43A}\u{441}. \u{440}\u{435}\u{439}\u{442}\u{438}\u{43D}\u{433} \u{434}\u{43B}\u{44F} \u{437}\u{430}\u{43A}\u{430}\u{437}\u{43E}\u{432} (1.0 - 10.0)",
 TBAutoPriority = "\u{41F}\u{440}\u{438}\u{43E}\u{440}\u{438}\u{442}\u{435}\u{442} \u{432}\u{44B}\u{431}\u{43E}\u{440}\u{430} \u{43A}\u{43B}\u{438}\u{435}\u{43D}\u{442}\u{430}",
 TBAutoPickupWait = "\u{417}\u{430}\u{434}\u{435}\u{440}\u{436}\u{43A}\u{430} \u{43F}\u{43E}\u{441}\u{430}\u{434}\u{43A}\u{438} \u{43A}\u{43B}\u{438}\u{435}\u{43D}\u{442}\u{430} (\u{441}\u{435}\u{43A})",
 TBAutoDropoffWait = "\u{417}\u{430}\u{434}\u{435}\u{440}\u{436}\u{43A}\u{430} \u{432}\u{44B}\u{441}\u{430}\u{434}\u{43A}\u{438} \u{43D}\u{430} \u{444}\u{438}\u{43D}\u{438}\u{448}\u{435} (\u{441}\u{435}\u{43A})",
@@ -2267,6 +2261,13 @@ end
 local function addSubNumberInput(container, featureKey, minVal, maxVal, callback)
 minVal = minVal or 0
 maxVal = maxVal or 100000
+local isRatingScale = (minVal == 1.0 and maxVal == 10.0)
+local function fmtVal(v)
+if isRatingScale then
+return string.format("%.1f", tonumber(v) or 1.0)
+end
+return tostring(v)
+end
 local row = Instance.new("Frame", container)
 row.Size = UDim2.new(1, 0, 0, 26)
 row.BackgroundColor3 = Color3.fromRGB(15, 16, 21)
@@ -2285,7 +2286,7 @@ local box
 local function upd()
 lbl.Text = langStr(featureKey)
 if box and not box:IsFocused() then
-box.Text = tostring(Config[featureKey])
+box.Text = fmtVal(Config[featureKey])
 end
 end
 lbl.Text = langStr(featureKey)
@@ -2294,21 +2295,25 @@ box = Instance.new("TextBox", row)
 box.Size = UDim2.new(0, 64, 0, 18)
 box.Position = UDim2.new(0.97, -64, 0.5, -9)
 box.BackgroundColor3 = Color3.fromRGB(11, 12, 16)
-box.Text = tostring(Config[featureKey])
+box.Text = fmtVal(Config[featureKey])
 box.TextColor3 = Config.ThemeAccent
 box.Font = Enum.Font.Code
 box.TextSize = 9
 Instance.new("UICorner", box).CornerRadius = UDim.new(0, 4)
 Instance.new("UIStroke", box).Color = Color3.fromRGB(45, 55, 72)
 box.FocusLost:Connect(function()
-local num = tonumber(box.Text)
+local cleaned = tostring(box.Text or ""):gsub(",", ".")
+local num = tonumber(cleaned)
 if num then
 num = math.clamp(num, minVal, maxVal)
+if isRatingScale then
+num = math.floor(num * 10 + 0.5) / 10
+end
 Config[featureKey] = num
-box.Text = tostring(num)
+box.Text = fmtVal(num)
 if callback then callback(num) end
 else
-box.Text = tostring(Config[featureKey])
+box.Text = fmtVal(Config[featureKey])
 end
 end)
 end
@@ -8581,8 +8586,51 @@ local lastFullTBScanTick = 0
 local TBActiveRunToken = 0
 local TBCompletedOrders = 0
 local TBAutoStatusText = "\u{41E}\u{436}\u{438}\u{434}\u{430}\u{43D}\u{438}\u{435} \u{437}\u{430}\u{43F}\u{443}\u{441}\u{43A}\u{430}..."
-local TBMapMinStars = 1
-local TBMapMaxStars = 10
+local TBMapMinStars = 1.0
+local TBMapMaxStars = 10.0
+local CachedCustomerBillboards = {}
+local LastPlayerGuiBBScan = 0
+local function roundStarOneDecimal(val)
+local n = tonumber(val)
+if not n then return nil end
+if n < 1.0 or n > 10.0 then return nil end
+return math.clamp(math.floor(n * 10 + 0.5) / 10, 1.0, 10.0)
+end
+local function formatStarRating(val)
+return string.format("%.1f", tonumber(val) or 1.0)
+end
+local function formatCashAmount(amount)
+local n = math.floor(tonumber(amount) or 0)
+if n <= 0 then return "" end
+local s = tostring(n)
+local formatted = s:reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", "")
+return "$" .. formatted
+end
+local function refreshPlayerGuiBillboardCache(force)
+local now = tick()
+if not force and (now - LastPlayerGuiBBScan) < 0.75 then
+return
+end
+LastPlayerGuiBBScan = now
+table.clear(CachedCustomerBillboards)
+local pg = LocalPlayer and LocalPlayer:FindFirstChild("PlayerGui")
+if not pg then return end
+for _, d in ipairs(pg:GetDescendants()) do
+if d:IsA("BillboardGui") and d.Enabled and d.Adornee then
+local ad = d.Adornee
+if ad:IsA("Attachment") and ad.Parent then
+ad = ad.Parent
+end
+local model = ad:IsA("Model") and ad or ad:FindFirstAncestorOfClass("Model")
+if model and model ~= Svc.Workspace then
+CachedCustomerBillboards[model] = CachedCustomerBillboards[model] or {}
+table.insert(CachedCustomerBillboards[model], d)
+end
+CachedCustomerBillboards[ad] = CachedCustomerBillboards[ad] or {}
+table.insert(CachedCustomerBillboards[ad], d)
+end
+end
+end
 function TaxiBossMod.clearAllVisuals()
 for _, v in pairs(TBCustomerVisuals) do
 pcall(function()
@@ -8617,44 +8665,135 @@ local _, _, curVeh = getVehicleData()
 setVehicleFlightNoClip(curVeh, false)
 end
 function TaxiBossMod.getStarTierStyle(stars)
-if stars >= 11 then
-return Color3.fromRGB(255, 0, 230), "#FF00E6", "VIP EVENT"
-elseif stars >= 9 then
-return Color3.fromRGB(245, 158, 11), "#F59E0B", "LEGEND"
-elseif stars >= 7 then
-return Color3.fromRGB(168, 85, 247), "#A855F7", "EPIC"
-elseif stars >= 5 then
-return Color3.fromRGB(56, 189, 248), "#38BDF8", "HIGH"
-elseif stars >= 3 then
-return Color3.fromRGB(34, 197, 94), "#22C55E", "GOOD"
+local s = tonumber(stars) or 1.0
+if s >= 9.0 then
+return Color3.fromRGB(250, 204, 21), "#FACC15", "TOP"
+elseif s >= 7.0 then
+return Color3.fromRGB(168, 85, 247), "#C084FC", "HIGH"
+elseif s >= 4.5 then
+return Color3.fromRGB(56, 189, 248), "#38BDF8", "MID"
 else
-return Color3.fromRGB(203, 213, 225), "#CBD5E1", "BASIC"
+return Color3.fromRGB(74, 222, 128), "#4ADE80", "LOW"
 end
 end
-function TaxiBossMod.passesStarFilter(stars, minS, maxS, includeOver10)
-local lo = math.min(minS, maxS)
-local hi = math.max(minS, maxS)
-if includeOver10 and hi >= 10 and stars > 10 then
-return stars >= lo
+function TaxiBossMod.passesStarFilter(stars, minS, maxS)
+local s = tonumber(stars) or 1.0
+local a = math.clamp(tonumber(minS) or 1.0, 1.0, 10.0)
+local b = math.clamp(tonumber(maxS) or 10.0, 1.0, 10.0)
+local lo = math.min(a, b) - 0.001
+local hi = math.max(a, b) + 0.001
+return s >= lo and s <= hi
 end
-return stars >= lo and stars <= hi
+local function inspectGuiContainerForMeta(guiObj)
+local bestStar = nil
+local bestCash = 0
+if not guiObj or not guiObj.Parent then
+return nil, 0
 end
-function TaxiBossMod.extractCustomerMeta(model)
+for _, d in ipairs(guiObj:GetDescendants()) do
+if d:IsA("TextLabel") and d.Visible and d.Text ~= "" then
+local rawTxt = d.Text
+local trimmed = rawTxt:gsub("^%s+", ""):gsub("%s+$", "")
+local low = trimmed:lower()
+local cleanMoney = trimmed:gsub(",", "")
+local dollarVal = tonumber(cleanMoney:match("%$%s*(%d+)")) or tonumber(cleanMoney:match("(%d+)%s*%$"))
+if dollarVal and dollarVal > bestCash then
+bestCash = dollarVal
+end
+local isMoneyOnly = (trimmed:find("%$") ~= nil) and (trimmed:find("\u{2605}") == nil) and (trimmed:find("\u{2B50}") == nil)
+local isDistOnly = low:match("^%d+%.?%d*%s*m$") or low:match("^%d+%.?%d*%s*studs?$") or low:match("^%d+%.?%d*%s*km")
+if not isMoneyOnly and not isDistOnly then
+local explicitNum = tonumber(low:match("(%d+%.?%d*)%s*\u{2605}"))
+or tonumber(low:match("\u{2605}%s*(%d+%.?%d*)"))
+or tonumber(low:match("(%d+%.?%d*)%s*\u{2B50}"))
+or tonumber(low:match("\u{2B50}%s*(%d+%.?%d*)"))
+or tonumber(low:match("(%d+%.?%d*)%s*/%s*10"))
+or tonumber(low:match("(%d+%.?%d*)%s*star"))
+or tonumber(low:match("rating[:%s]+(%d+%.?%d*)"))
+local parsedExp = roundStarOneDecimal(explicitNum)
+if parsedExp and (not bestStar or parsedExp > bestStar) then
+bestStar = parsedExp
+end
+if not parsedExp then
+local standalone = trimmed:match("^(%d+%.?%d*)$")
+if standalone then
+local parsedNum = roundStarOneDecimal(tonumber(standalone))
+if parsedNum then
+local nameLow = d.Name:lower()
+local pNameLow = d.Parent and d.Parent.Name:lower() or ""
+local hasStarIconSibling = false
+if d.Parent then
+for _, sib in ipairs(d.Parent:GetChildren()) do
+if sib:IsA("ImageLabel") or sib:IsA("ImageButton") then
+hasStarIconSibling = true
+break
+end
+end
+end
+if hasStarIconSibling or nameLow:find("star") or nameLow:find("rat") or nameLow:find("score")
+or pNameLow:find("star") or pNameLow:find("rat") or trimmed:find("%.") then
+if not bestStar or parsedNum > bestStar then
+bestStar = parsedNum
+end
+elseif not bestStar then
+bestStar = parsedNum
+end
+end
+end
+end
+local emojiCnt = 0
+for _ in rawTxt:gmatch("\u{2605}") do emojiCnt = emojiCnt + 1 end
+for _ in rawTxt:gmatch("\u{2B50}") do emojiCnt = emojiCnt + 1 end
+if emojiCnt >= 1 and emojiCnt <= 10 then
+local eVal = roundStarOneDecimal(emojiCnt)
+if eVal and (not bestStar or eVal > bestStar) then
+bestStar = eVal
+end
+end
+end
+end
+end
+if not bestStar then
+for _, frame in ipairs(guiObj:GetDescendants()) do
+if frame:IsA("Frame") or frame:IsA("GuiObject") then
+local fn = frame.Name:lower()
+if fn:find("star") or fn:find("rat") then
+local iconCount = 0
+for _, child in ipairs(frame:GetChildren()) do
+if (child:IsA("ImageLabel") or child:IsA("ImageButton")) and child.Visible and child.ImageTransparency < 0.45 then
+iconCount = iconCount + 1
+end
+end
+if iconCount >= 1 and iconCount <= 10 then
+bestStar = roundStarOneDecimal(iconCount)
+break
+end
+end
+end
+end
+end
+return bestStar, bestCash
+end
+function TaxiBossMod.extractCustomerMeta(model, pickupPart)
 local stars = nil
 local cash = 0
 local displayName = model.Name
+local function considerStar(rawVal)
+local r = roundStarOneDecimal(rawVal)
+if r and (not stars or r > stars) then
+stars = r
+end
+end
 local function readAttrs(inst)
-if not inst then return end
+if not inst or inst == Svc.Workspace then return end
 for k, v in pairs(inst:GetAttributes()) do
 local kl = k:lower()
-local vs = tostring(v)
-if kl:find("star") or kl:find("rat") or kl:find("tier") or kl:find("vip") or kl:find("quality") or kl:find("level") then
+local vs = tostring(v):gsub(",", ".")
+if kl:find("star") or kl:find("rat") or kl:find("tier") or kl:find("vip") or kl:find("quality") or kl:find("score") or kl:find("multi") then
 local n = tonumber(vs:match("(%d+%.?%d*)"))
-if n and n >= 1 and n <= 99 then
-stars = math.max(stars or 0, math.floor(n + 0.5))
-end
+considerStar(n)
 elseif kl:find("cash") or kl:find("money") or kl:find("fare") or kl:find("reward") or kl:find("price") or kl:find("pay") then
-local n = tonumber(vs:gsub(",", ""):match("(%d+)"))
+local n = tonumber(tostring(v):gsub(",", ""):match("(%d+)"))
 if n and n > cash then
 cash = n
 end
@@ -8662,16 +8801,31 @@ end
 end
 end
 readAttrs(model)
+if pickupPart and pickupPart ~= model then
+readAttrs(pickupPart)
+end
 if model.Parent and model.Parent ~= Svc.Workspace then
+local pLow = model.Parent.Name:lower()
+if not (pLow == "customers" or pLow == "passengers" or pLow == "clients" or pLow == "npcs") then
 readAttrs(model.Parent)
 end
-for _, d in ipairs(model:GetDescendants()) do
+end
+local searchContainers = { model }
+if pickupPart and pickupPart.Parent and not pickupPart:IsDescendantOf(model) then
+table.insert(searchContainers, pickupPart)
+end
+if model.Parent and model.Parent ~= Svc.Workspace then
+local pLow = model.Parent.Name:lower()
+if not (pLow == "customers" or pLow == "passengers" or pLow == "clients" or pLow == "npcs") and #model.Parent:GetChildren() <= 12 then
+table.insert(searchContainers, model.Parent)
+end
+end
+for _, rootObj in ipairs(searchContainers) do
+for _, d in ipairs(rootObj:GetDescendants()) do
 if d:IsA("IntValue") or d:IsA("NumberValue") then
 local nl = d.Name:lower()
-if nl:find("star") or nl:find("rat") or nl:find("tier") or nl:find("vip") or nl:find("quality") then
-if d.Value >= 1 and d.Value <= 99 then
-stars = math.max(stars or 0, math.floor(d.Value + 0.5))
-end
+if nl:find("star") or nl:find("rat") or nl:find("tier") or nl:find("vip") or nl:find("quality") or nl:find("score") or nl:find("multi") then
+considerStar(d.Value)
 elseif nl:find("cash") or nl:find("money") or nl:find("fare") or nl:find("reward") or nl:find("price") or nl:find("pay") then
 if d.Value > cash then
 cash = math.floor(d.Value)
@@ -8682,36 +8836,26 @@ local nl = d.Name:lower()
 if nl:find("name") or nl:find("client") or nl:find("customer") then
 displayName = d.Value
 elseif nl:find("star") or nl:find("rat") or nl:find("tier") then
-local n = tonumber(d.Value:match("(%d+)"))
-if n and n >= 1 and n <= 99 then
-stars = math.max(stars or 0, n)
+local n = tonumber(d.Value:gsub(",", "."):match("(%d+%.?%d*)"))
+considerStar(n)
 end
-end
-elseif d:IsA("TextLabel") and d.Text ~= "" then
-local txt = d.Text
-local low = txt:lower()
-local starCountEmoji = 0
-for _ in txt:gmatch("\u{2605}") do starCountEmoji = starCountEmoji + 1 end
-for _ in txt:gmatch("\u{2B50}") do starCountEmoji = starCountEmoji + 1 end
-if starCountEmoji >= 1 and starCountEmoji <= 30 then
-stars = math.max(stars or 0, starCountEmoji)
-end
-local numStar = tonumber(low:match("(%d+)%s*\u{2605}"))
-or tonumber(low:match("\u{2605}%s*(%d+)"))
-or tonumber(low:match("(%d+)%s*\u{2B50}"))
-or tonumber(low:match("\u{2B50}%s*(%d+)"))
-or tonumber(low:match("(%d+)%s*star"))
-or tonumber(low:match("rating[:%s]+(%d+)"))
-if numStar and numStar >= 1 and numStar <= 99 then
-stars = math.max(stars or 0, numStar)
-end
-local dollarVal = tonumber(txt:gsub(",", ""):match("%$%s*(%d+)")) or tonumber(txt:gsub(",", ""):match("(%d+)%s*%$"))
-if dollarVal and dollarVal > cash then
-cash = dollarVal
+elseif d:IsA("BillboardGui") or d:IsA("SurfaceGui") then
+local gStar, gCash = inspectGuiContainerForMeta(d)
+if gStar then considerStar(gStar) end
+if gCash and gCash > cash then cash = gCash end
 end
 end
 end
-return stars or 1, cash, displayName
+refreshPlayerGuiBillboardCache(false)
+local pgGuis = CachedCustomerBillboards[model] or (pickupPart and CachedCustomerBillboards[pickupPart])
+if pgGuis then
+for _, bb in ipairs(pgGuis) do
+local gStar, gCash = inspectGuiContainerForMeta(bb)
+if gStar then considerStar(gStar) end
+if gCash and gCash > cash then cash = gCash end
+end
+end
+return stars or 1.0, cash, displayName
 end
 function TaxiBossMod.findPickupPart(model)
 local bestTouch = nil
@@ -8807,6 +8951,7 @@ or (model:GetAttribute("Fare") ~= nil)
 or (model:FindFirstChild("Rating", true) ~= nil)
 or (model:FindFirstChild("Stars", true) ~= nil)
 or (model:FindFirstChild("Cash", true) ~= nil)
+or (CachedCustomerBillboards[model] ~= nil)
 if hasStarOrGui then
 return true
 end
@@ -8842,7 +8987,7 @@ if not model or model == Svc.Workspace or DiscoveredTBCustomers[model] then retu
 if TaxiBossMod.isCustomerModel(model) then
 local part = TaxiBossMod.findPickupPart(model)
 if part and part ~= Svc.Workspace.Terrain and part.Position.Magnitude >= 3 then
-local stars, cash, dName = TaxiBossMod.extractCustomerMeta(model)
+local stars, cash, dName = TaxiBossMod.extractCustomerMeta(model, part)
 DiscoveredTBCustomers[model] = {
 model = model,
 part = part,
@@ -8970,6 +9115,7 @@ if isTBScanning then return end
 isTBScanning = true
 lastFullTBScanTick = tick()
 task.spawn(function()
+refreshPlayerGuiBillboardCache(true)
 table.clear(DiscoveredTBCustomers)
 for _, folderName in ipairs({"Customers", "Passengers", "Clients", "WaitingCustomers", "NPCs"}) do
 local folder = Svc.Workspace:FindFirstChild(folderName)
@@ -8996,7 +9142,7 @@ end
 isTBScanning = false
 if notifyUser then
 local cnt = 0
-local minS, maxS = 999, 0
+local minS, maxS = 99.9, 0.0
 for model, info in pairs(DiscoveredTBCustomers) do
 if TaxiBossMod.isCustomerWaiting(model, info) then
 cnt = cnt + 1
@@ -9004,12 +9150,12 @@ if info.stars < minS then minS = info.stars end
 if info.stars > maxS then maxS = info.stars end
 end
 end
-if cnt == 0 then minS = 0 end
-safeNotify("Taxi Boss \u{2022} \u{421}\u{43A}\u{430}\u{43D}", string.format("\u{41A}\u{43B}\u{438}\u{435}\u{43D}\u{442}\u{43E}\u{432}: %d (\u{417}\u{432}\u{451}\u{437}\u{434}\u{44B}: %d\u{2605} \u{2013} %d\u{2605})", cnt, minS, maxS), 3.5)
+if cnt == 0 then minS = 0.0 end
+safeNotify("Taxi Boss \u{2022} \u{421}\u{43A}\u{430}\u{43D}", string.format("\u{41A}\u{43B}\u{438}\u{435}\u{43D}\u{442}\u{43E}\u{432}: %d (\u{420}\u{435}\u{439}\u{442}\u{438}\u{43D}\u{433}: %.1f\u{2605} \u{2013} %.1f\u{2605})", cnt, minS, maxS), 3.5)
 end
 end)
 end
-function TaxiBossMod.selectBestCustomer(minS, maxS, includeOver10, priorityMode)
+function TaxiBossMod.selectBestCustomer(minS, maxS, priorityMode)
 local myChar = getCharacter(LocalPlayer)
 local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
 local _, vehRoot = getVehicleData()
@@ -9017,11 +9163,11 @@ local refPos = (vehRoot and vehRoot.Position) or (myRoot and myRoot.Position)
 local candidates = {}
 for model, info in pairs(DiscoveredTBCustomers) do
 if TaxiBossMod.isCustomerWaiting(model, info) then
-local st, csh, dName = TaxiBossMod.extractCustomerMeta(model)
+local st, csh, dName = TaxiBossMod.extractCustomerMeta(model, info.part)
 info.stars = st
 info.cash = csh
 info.name = dName
-if TaxiBossMod.passesStarFilter(st, minS, maxS, includeOver10) then
+if TaxiBossMod.passesStarFilter(st, minS, maxS) then
 local dist = refPos and (info.part.Position - refPos).Magnitude or 0
 table.insert(candidates, { model = model, info = info, dist = dist })
 end
@@ -9037,7 +9183,7 @@ return a.info.cash > b.info.cash
 end
 return a.info.stars > b.info.stars
 else
-if a.info.stars ~= b.info.stars then
+if math.abs(a.info.stars - b.info.stars) > 0.01 then
 return a.info.stars > b.info.stars
 end
 return a.dist < b.dist
@@ -9141,17 +9287,14 @@ else
 setVehicleFlightNoClip(vehicleModel, true)
 local activeDest = TaxiBossMod.findDestinationPart()
 if not activeDest then
-local chosen = TaxiBossMod.selectBestCustomer(
-Config.TBAutoMinStars or 1,
-Config.TBAutoMaxStars or 10,
-Config.TBAutoIncludeOver10,
-Config.TBAutoPriority
-)
+local minOrd = math.clamp(tonumber(Config.TBAutoMinStars) or 1.0, 1.0, 10.0)
+local maxOrd = math.clamp(tonumber(Config.TBAutoMaxStars) or 10.0, 1.0, 10.0)
+local chosen = TaxiBossMod.selectBestCustomer(minOrd, maxOrd, Config.TBAutoPriority)
 if not chosen then
 TBAutoStatusText = string.format(
-"<font color='#9CA3AF'>\u{41F}\u{43E}\u{438}\u{441}\u{43A} \u{43A}\u{43B}\u{438}\u{435}\u{43D}\u{442}\u{430} (%d\u{2605}\u{2013}%d\u{2605})...</font>",
-Config.TBAutoMinStars or 1,
-Config.TBAutoMaxStars or 10
+"<font color='#9CA3AF'>\u{41F}\u{43E}\u{438}\u{441}\u{43A} \u{43A}\u{43B}\u{438}\u{435}\u{43D}\u{442}\u{430} (%.1f\u{2605}\u{2013}%.1f\u{2605})...</font>",
+math.min(minOrd, maxOrd),
+math.max(minOrd, maxOrd)
 )
 if (tick() - lastFullTBScanTick) > 3.5 and not isTBScanning then
 TaxiBossMod.scanMapAsync(false)
@@ -9159,8 +9302,8 @@ end
 task.wait(0.35)
 else
 TBAutoStatusText = string.format(
-"<font color='#38BDF8'>\u{415}\u{434}\u{435}\u{43C} \u{43A} \u{43A}\u{43B}\u{438}\u{435}\u{43D}\u{442}\u{443}: <b>%d\u{2605}</b> (%s)</font>",
-chosen.stars, chosen.name
+"<font color='#38BDF8'>\u{415}\u{434}\u{435}\u{43C} \u{43A} \u{43A}\u{43B}\u{438}\u{435}\u{43D}\u{442}\u{443}: <b>\u{2605} %.1f</b></font>",
+chosen.stars
 )
 local pickupHold = math.clamp(tonumber(Config.TBAutoPickupWait) or 0.65, 0.15, 5.0)
 local startWait = tick()
@@ -9228,20 +9371,21 @@ if not running or Config.ActiveGameMode ~= "TaxiBoss" then
 TaxiBossMod.clearAllVisuals()
 return
 end
-local minS = tonumber(Config.TBESPMinStars) or 1
-local maxS = tonumber(Config.TBESPMaxStars) or 10
-local incOver10 = Config.TBESPIncludeOver10
+local rawMin = math.clamp(tonumber(Config.TBESPMinStars) or 1.0, 1.0, 10.0)
+local rawMax = math.clamp(tonumber(Config.TBESPMaxStars) or 10.0, 1.0, 10.0)
+local minS = math.min(rawMin, rawMax)
+local maxS = math.max(rawMin, rawMax)
 local myChar = getCharacter(LocalPlayer)
 local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
 local _, vehRoot = getVehicleData()
 local refPos = (vehRoot and vehRoot.Position) or (myRoot and myRoot.Position)
 local activeCount = 0
 local matchingList = {}
-local detectedMin, detectedMax = 999, 0
+local detectedMin, detectedMax = 99.9, 0.0
 for model, vis in pairs(TBCustomerVisuals) do
 local info = DiscoveredTBCustomers[model]
 local valid = Config.TBCustomerESP and info and TaxiBossMod.isCustomerWaiting(model, info)
-and TaxiBossMod.passesStarFilter(info.stars, minS, maxS, incOver10)
+and TaxiBossMod.passesStarFilter(info.stars, minS, maxS)
 if not valid then
 pcall(function()
 if vis.HL then vis.HL:Destroy() end
@@ -9250,25 +9394,40 @@ end)
 TBCustomerVisuals[model] = nil
 end
 end
-local activeHLCount = 0
-for _, vis in pairs(TBCustomerVisuals) do
-if vis.HL then activeHLCount = activeHLCount + 1 end
-end
 for model, info in pairs(DiscoveredTBCustomers) do
 if TaxiBossMod.isCustomerWaiting(model, info) then
-local st, csh, dName = TaxiBossMod.extractCustomerMeta(model)
+local st, csh, dName = TaxiBossMod.extractCustomerMeta(model, info.part)
 info.stars = st
 info.cash = csh
 info.name = dName
 activeCount = activeCount + 1
 if st < detectedMin then detectedMin = st end
 if st > detectedMax then detectedMax = st end
-local matches = TaxiBossMod.passesStarFilter(st, minS, maxS, incOver10)
+if TaxiBossMod.passesStarFilter(st, minS, maxS) then
 local dist = refPos and math.floor((info.part.Position - refPos).Magnitude) or 0
-if matches then
-table.insert(matchingList, { info = info, dist = dist })
+table.insert(matchingList, { model = model, info = info, dist = dist })
 end
-if Config.TBCustomerESP and matches then
+end
+end
+table.sort(matchingList, function(a, b)
+if math.abs(a.info.stars - b.info.stars) > 0.01 then
+return a.info.stars > b.info.stars
+end
+return a.dist < b.dist
+end)
+local bestModel = matchingList[1] and matchingList[1].model or nil
+if Config.TBCustomerESP then
+local activeHLCount = 0
+for _, vis in pairs(TBCustomerVisuals) do
+if vis.HL then activeHLCount = activeHLCount + 1 end
+end
+for idx, item in ipairs(matchingList) do
+local model = item.model
+local info = item.info
+local dist = item.dist
+local st = info.stars
+local csh = info.cash
+local isBest = (model == bestModel)
 local col, hex, tierTag = TaxiBossMod.getStarTierStyle(st)
 local vis = TBCustomerVisuals[model]
 if not vis then
@@ -9278,8 +9437,8 @@ hl = Instance.new("Highlight")
 hl.Name = "TB_Cust_HL"
 hl.Adornee = model
 hl.FillColor = col
-hl.OutlineColor = Color3.fromRGB(255, 255, 255)
-hl.FillTransparency = (st >= 7) and 0.25 or 0.45
+hl.OutlineColor = isBest and Color3.fromRGB(255, 255, 255) or col
+hl.FillTransparency = isBest and 0.18 or ((st >= 7.0) and 0.30 or 0.48)
 hl.OutlineTransparency = 0
 hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
 hl.Parent = EspContainer
@@ -9288,39 +9447,49 @@ end
 local bb = Instance.new("BillboardGui")
 bb.Name = "TB_Cust_Tag"
 bb.Adornee = info.part
-bb.Size = UDim2.new(0, 195, 0, 38)
-bb.StudsOffset = Vector3.new(0, 3.2, 0)
+bb.Size = UDim2.new(0, 220, 0, 44)
+bb.StudsOffset = Vector3.new(0, 3.6, 0)
 bb.AlwaysOnTop = true
-bb.MaxDistance = 8000
+bb.MaxDistance = 12000
 bb.Parent = EspContainer
 local lbl = Instance.new("TextLabel", bb)
 lbl.Size = UDim2.new(1, 0, 1, 0)
 lbl.BackgroundTransparency = 1
 lbl.TextColor3 = col
 lbl.Font = Enum.Font.GothamBold
-lbl.TextSize = (st >= 7) and 11 or 10
-lbl.TextStrokeTransparency = 0.12
+lbl.TextSize = isBest and 12 or ((st >= 7.0) and 11 or 10)
+lbl.TextStrokeTransparency = 0.08
 lbl.TextStrokeColor3 = Color3.fromRGB(10, 10, 14)
 lbl.RichText = true
-vis = { HL = hl, BB = bb, Label = lbl, lastText = "", lastStars = -1 }
+vis = { HL = hl, BB = bb, Label = lbl, lastText = "", lastStars = -1, lastBest = nil }
 TBCustomerVisuals[model] = vis
 end
-if vis.lastStars ~= st then
+if vis.lastStars ~= st or vis.lastBest ~= isBest then
 vis.lastStars = st
+vis.lastBest = isBest
 vis.Label.TextColor3 = col
-if vis.HL then vis.HL.FillColor = col end
+vis.Label.TextSize = isBest and 12 or ((st >= 7.0) and 11 or 10)
+if vis.HL then
+vis.HL.FillColor = col
+vis.HL.OutlineColor = isBest and Color3.fromRGB(255, 255, 255) or col
+vis.HL.FillTransparency = isBest and 0.18 or ((st >= 7.0) and 0.30 or 0.48)
 end
-local cashBadge = (csh > 0) and string.format(" | <font color='#4ADE80'>$%d</font>", csh) or ""
-local newTxt = string.format("\u{1F695} <font color='%s'><b>[%d\u{2605} %s]</b></font>%s\n[%dm]", hex, st, tierTag, cashBadge, dist)
+end
+local bestBadge = isBest and "<font color='#FDE047'>\u{1F451} BEST \u{2022} </font>" or ""
+local starMain = string.format("%s<font color='%s'><b>\u{2605} %s / 10.0 [%s]</b></font>", bestBadge, hex, formatStarRating(st), tierTag)
+local cashStr = formatCashAmount(csh)
+local subLine = (cashStr ~= "")
+and string.format("<font color='#4ADE80'><b>%s</b></font>  <font color='#94A3B8'>\u{2022}</font>  <font color='#E2E8F0'>%dm</font>", cashStr, dist)
+or string.format("<font color='#E2E8F0'>\u{1F4CD} %dm</font>", dist)
+local newTxt = starMain .. "\n" .. subLine
 if vis.lastText ~= newTxt then
 vis.lastText = newTxt
 vis.Label.Text = newTxt
 end
 end
 end
-end
 if activeCount == 0 then
-TBMapMinStars, TBMapMaxStars = 0, 0
+TBMapMinStars, TBMapMaxStars = 0.0, 0.0
 else
 TBMapMinStars, TBMapMaxStars = detectedMin, detectedMax
 end
@@ -9344,10 +9513,10 @@ box.Parent = EspContainer
 local bb = Instance.new("BillboardGui")
 bb.Name = "TB_Dest_Tag"
 bb.Adornee = destPart
-bb.Size = UDim2.new(0, 180, 0, 34)
-bb.StudsOffset = Vector3.new(0, 4.0, 0)
+bb.Size = UDim2.new(0, 190, 0, 36)
+bb.StudsOffset = Vector3.new(0, 4.2, 0)
 bb.AlwaysOnTop = true
-bb.MaxDistance = 10000
+bb.MaxDistance = 12000
 bb.Parent = EspContainer
 local lbl = Instance.new("TextLabel", bb)
 lbl.Size = UDim2.new(1, 0, 1, 0)
@@ -9375,17 +9544,10 @@ end)
 TBDestVisual = nil
 end
 if Config.TBStatusHUD then
-table.sort(matchingList, function(a, b)
-if a.info.stars ~= b.info.stars then
-return a.info.stars > b.info.stars
-end
-return a.dist < b.dist
-end)
-local over10Badge = (incOver10 and maxS >= 10) and "+ (VIP >10\u{2605})" or ""
 local lines = {
 string.format(
-"\u{41D}\u{430} \u{43A}\u{430}\u{440}\u{442}\u{435}: <b>%d</b> \u{43A}\u{43B}. (\u{417}\u{432}\u{451}\u{437}\u{434}\u{44B}: <font color='#FBBF24'><b>%d\u{2605} \u{2013} %d\u{2605}</b></font>)\n\u{424}\u{438}\u{43B}\u{44C}\u{442}\u{440} ESP: <font color='#38BDF8'><b>%d\u{2605}\u{2013}%d\u{2605}%s</b></font> (\u{41F}\u{43E}\u{434}\u{445}\u{43E}\u{434}\u{438}\u{442}: <b>%d</b>)\n\u{410}\u{432}\u{442}\u{43E}-\u{437}\u{430}\u{43A}\u{430}\u{437}\u{44B}: %s | \u{412}\u{44B}\u{43F}\u{43E}\u{43B}\u{43D}\u{435}\u{43D}\u{43E}: <b>%d</b>\n",
-activeCount, TBMapMinStars, TBMapMaxStars, minS, maxS, over10Badge, #matchingList,
+"\u{41D}\u{430} \u{43A}\u{430}\u{440}\u{442}\u{435}: <b>%d</b> \u{43A}\u{43B}. (\u{417}\u{432}\u{451}\u{437}\u{434}\u{44B}: <font color='#FACC15'><b>%.1f\u{2605} \u{2013} %.1f\u{2605}</b></font>)\n\u{424}\u{438}\u{43B}\u{44C}\u{442}\u{440} ESP: <font color='#38BDF8'><b>%.1f\u{2605} \u{2013} %.1f\u{2605}</b></font> (\u{41F}\u{43E}\u{434}\u{445}\u{43E}\u{434}\u{438}\u{442}: <b>%d</b>)\n\u{410}\u{432}\u{442}\u{43E}-\u{437}\u{430}\u{43A}\u{430}\u{437}\u{44B}: %s | \u{412}\u{44B}\u{43F}\u{43E}\u{43B}\u{43D}\u{435}\u{43D}\u{43E}: <b>%d</b>\n",
+activeCount, TBMapMinStars, TBMapMaxStars, minS, maxS, #matchingList,
 Config.TBAutoOrders and TBAutoStatusText or "<font color='#9CA3AF'>\u{412}\u{44B}\u{43A}\u{43B}</font>",
 TBCompletedOrders
 )
@@ -9397,10 +9559,10 @@ local maxRows = math.min(#matchingList, 8)
 for i = 1, maxRows do
 local row = matchingList[i]
 local _, hex = TaxiBossMod.getStarTierStyle(row.info.stars)
-local cashTxt = (row.info.cash > 0) and string.format(" ($%d)", row.info.cash) or ""
+local cashTxt = (row.info.cash > 0) and string.format(" (<font color='#4ADE80'>%s</font>)", formatCashAmount(row.info.cash)) or ""
 lines[#lines + 1] = string.format(
-"%d. <font color='%s'><b>[%d\u{2605}]</b></font> %s%s \u{2014} <b>%dm</b>",
-i, hex, row.info.stars, row.info.name, cashTxt, row.dist
+"%d. <font color='%s'><b>[\u{2605} %s]</b></font>%s \u{2014} <b>%dm</b>",
+i, hex, formatStarRating(row.info.stars), cashTxt, row.dist
 )
 end
 end
@@ -9433,9 +9595,8 @@ TaxiBossMod.syncVisuals()
 end
 end,
 sub = {
-{ type = "number", key = "TBESPMinStars", min = 1, max = 99, callback = function() TaxiBossMod.syncVisuals() end },
-{ type = "number", key = "TBESPMaxStars", min = 1, max = 99, callback = function() TaxiBossMod.syncVisuals() end },
-{ type = "toggle", key = "TBESPIncludeOver10", callback = function() TaxiBossMod.syncVisuals() end },
+{ type = "number", key = "TBESPMinStars", min = 1.0, max = 10.0, callback = function() TaxiBossMod.syncVisuals() end },
+{ type = "number", key = "TBESPMaxStars", min = 1.0, max = 10.0, callback = function() TaxiBossMod.syncVisuals() end },
 { type = "toggle", key = "TBESPShowDestination", callback = function() TaxiBossMod.syncVisuals() end }
 }
 })
@@ -9448,9 +9609,8 @@ TaxiBossMod.stopAutoOrders()
 end
 end,
 sub = {
-{ type = "number", key = "TBAutoMinStars", min = 1, max = 99 },
-{ type = "number", key = "TBAutoMaxStars", min = 1, max = 99 },
-{ type = "toggle", key = "TBAutoIncludeOver10" },
+{ type = "number", key = "TBAutoMinStars", min = 1.0, max = 10.0 },
+{ type = "number", key = "TBAutoMaxStars", min = 1.0, max = 10.0 },
 { type = "dropdown", key = "TBAutoPriority", options = {"Max Stars (\u{41B}\u{443}\u{447}\u{448}\u{438}\u{435} \u{2605})", "Closest (\u{411}\u{43B}\u{438}\u{436}\u{430}\u{439}\u{448}\u{438}\u{435})", "Max Cash (\u{41C}\u{430}\u{43A}\u{441}. \u{43E}\u{43F}\u{43B}\u{430}\u{442}\u{430})"} },
 { type = "number", key = "TBAutoPickupWait", min = 0.15, max = 5 },
 { type = "number", key = "TBAutoDropoffWait", min = 0.15, max = 5 },
@@ -9464,9 +9624,8 @@ end
 end)
 createButton(parent, "TBTpBestCustomerBtn", function()
 local chosen = TaxiBossMod.selectBestCustomer(
-Config.TBAutoMinStars or Config.TBESPMinStars or 1,
-Config.TBAutoMaxStars or Config.TBESPMaxStars or 10,
-Config.TBAutoIncludeOver10,
+Config.TBAutoMinStars or Config.TBESPMinStars or 1.0,
+Config.TBAutoMaxStars or Config.TBESPMaxStars or 10.0,
 Config.TBAutoPriority
 )
 if chosen and chosen.part and chosen.part.Parent then
