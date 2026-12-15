@@ -178,7 +178,7 @@ VehicleGodMode = false,
 VehicleDriftTune = false,
 VehicleDriftGrip = 0.35,
 VehicleWaterDrive = false,
-ESPStreamBypass = true,
+ESPStreamBypass = false,
 ESPWeaponOn = true,
 ESPSkeletonOn = false,
 CrosshairOn = false,
@@ -1104,7 +1104,7 @@ return cached
 end
 end
 local now = tick()
-if (now - (CharacterScanTickMap[player] or 0)) >= 0.35 then
+if (now - (CharacterScanTickMap[player] or 0)) >= 1.8 then
 CharacterScanTickMap[player] = now
 local pName = player.Name
 local pDisp = player.DisplayName
@@ -4372,7 +4372,13 @@ end
 return nil
 end
 local RoleAttrCandidates = {"Role", "role", "Team", "team", "Faction", "faction", "Class", "class", "Job", "job", "Side", "side", "Alignment", "Group"}
+local PlayerRoleCache = setmetatable({}, {__mode = "k"})
 local function detectPlayerRoleAndTeam(player, char)
+local now = tick()
+local cachedRole = PlayerRoleCache[player]
+if cachedRole and cachedRole.char == char and cachedRole.team == player.Team and cachedRole.mode == Config.ESPColorMode and (now - cachedRole.t) < 1.25 then
+return cachedRole.label, cachedRole.color, cachedRole.hex, cachedRole.isAlly
+end
 local teamName = (player.Team and player.Team.Name ~= "") and player.Team.Name or nil
 local roleName = nil
 for _, attrKey in ipairs(RoleAttrCandidates) do
@@ -4477,7 +4483,18 @@ else
 finalColor = hashStringToPaletteColor(displayGroup)
 end
 end
-return displayGroup, finalColor, color3ToHex(finalColor), isAlly
+local hexCol = color3ToHex(finalColor)
+PlayerRoleCache[player] = {
+char = char,
+team = player.Team,
+mode = Config.ESPColorMode,
+t = now,
+label = displayGroup,
+color = finalColor,
+hex = hexCol,
+isAlly = isAlly
+}
+return displayGroup, finalColor, hexCol, isAlly
 end
 local PlayerESPRegistry = {}
 local LastKnownPlayerPositions = {}
@@ -4687,18 +4704,30 @@ stopSpectatingPlayer()
 end
 destroyPlayerESP(p)
 end))
+local function hidePlayerESPEntry(entry)
+entry.isVisibleNow = false
+if entry.hl.Enabled then entry.hl.Enabled = false end
+if entry.bb.Enabled then entry.bb.Enabled = false end
+if entry.box.Visible then entry.box.Visible = false end
+if entry.box2D and entry.box2D.Visible then entry.box2D.Visible = false end
+if entry.line.Visible then entry.line.Visible = false end
+if entry.skelLine1.Visible then entry.skelLine1.Visible = false end
+if entry.skelLine2.Visible then entry.skelLine2.Visible = false end
+end
 table.insert(threads, task.spawn(function()
 local streamIdx = 1
 while running do
-task.wait(1.2)
+task.wait(3.5)
 if Config.ESPStreamBypass and (Config.ESPOn or Config.ESPTagsOn or Config.ESPTracers) and LocalPlayer.RequestStreamAroundAsync then
+local myChar = getCharacter(LocalPlayer)
+local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
 local allPlrs = Svc.Players:GetPlayers()
-if #allPlrs > 1 then
+if myRoot and #allPlrs > 1 then
 streamIdx = (streamIdx % #allPlrs) + 1
 local targetP = allPlrs[streamIdx]
-if targetP and targetP ~= LocalPlayer then
+if targetP and targetP ~= LocalPlayer and not targetP.Character then
 local knownPos = LastKnownPlayerPositions[targetP]
-if knownPos then
+if knownPos and (knownPos - myRoot.Position).Magnitude > 1800 then
 pcall(function()
 LocalPlayer:RequestStreamAroundAsync(knownPos)
 end)
@@ -4709,8 +4738,21 @@ end
 end
 end))
 table.insert(threads, task.spawn(function()
+local visibleCandidates = {}
+local wasAnyESPEnabled = false
 while running do
-task.wait(0.16)
+local anyESPEnabled = Config.ESPOn or Config.ESPTagsOn or Config.ESPBoxesOn or Config.ESPTracers or Config.ESPSkeletonOn
+if not anyESPEnabled and not Config.ESPPlayersHUD and not Config.Fullbright and not Config.WorldVisualsOn then
+if wasAnyESPEnabled then
+wasAnyESPEnabled = false
+for _, entry in pairs(PlayerESPRegistry) do
+hidePlayerESPEntry(entry)
+end
+end
+task.wait(0.45)
+continue
+end
+task.wait(0.22)
 if Config.Fullbright or Config.WorldVisualsOn then
 pcall(function()
 if Config.Fullbright then
@@ -4746,35 +4788,31 @@ end
 end
 end)
 end
-local anyESPEnabled = Config.ESPOn or Config.ESPTagsOn or Config.ESPBoxesOn or Config.ESPTracers or Config.ESPSkeletonOn
+if not anyESPEnabled then
+if wasAnyESPEnabled then
+wasAnyESPEnabled = false
+for _, entry in pairs(PlayerESPRegistry) do
+hidePlayerESPEntry(entry)
+end
+end
+else
+wasAnyESPEnabled = true
 local myChar = getCharacter(LocalPlayer)
 local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
-local visibleCandidates = {}
+table.clear(visibleCandidates)
 for _, player in ipairs(Svc.Players:GetPlayers()) do
 if player ~= LocalPlayer then
 local entry = PlayerESPRegistry[player] or ensurePlayerESP(player)
 if entry then
 local worldPos, char, root, isStreamedOut = resolvePlayerWorldPosition(player)
-if not anyESPEnabled or not myRoot or not worldPos then
-entry.isVisibleNow = false
-entry.hl.Enabled = false
-entry.bb.Enabled = false
-entry.box.Visible = false
-entry.line.Visible = false
-entry.skelLine1.Visible = false
-entry.skelLine2.Visible = false
+if not myRoot or not worldPos then
+hidePlayerESPEntry(entry)
 else
 local dist = (worldPos - myRoot.Position).Magnitude
 local groupLabel, espColor, espHex, isTeam = detectPlayerRoleAndTeam(player, char)
 local skip = (Config.ESPTeamCheck and isTeam) or (dist > Config.ESPDistanceLimit)
 if skip then
-entry.isVisibleNow = false
-entry.hl.Enabled = false
-entry.bb.Enabled = false
-entry.box.Visible = false
-entry.line.Visible = false
-entry.skelLine1.Visible = false
-entry.skelLine2.Visible = false
+hidePlayerESPEntry(entry)
 else
 entry.isVisibleNow = true
 entry.char = char
@@ -4782,6 +4820,26 @@ entry.root = root
 entry.activeDist = dist
 entry.activePos = worldPos
 entry.activeColor = espColor
+if char and char.Parent then
+if entry.cachedRig ~= char then
+entry.cachedRig = char
+entry.head = char:FindFirstChild("Head")
+entry.hum = char:FindFirstChildOfClass("Humanoid")
+entry.torso = char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso")
+entry.lArm = char:FindFirstChild("LeftUpperArm") or char:FindFirstChild("Left Arm")
+entry.rArm = char:FindFirstChild("RightUpperArm") or char:FindFirstChild("Right Arm")
+else
+if not entry.head or not entry.head.Parent then entry.head = char:FindFirstChild("Head") end
+if not entry.hum or not entry.hum.Parent then entry.hum = char:FindFirstChildOfClass("Humanoid") end
+end
+else
+entry.cachedRig = nil
+entry.head = nil
+entry.hum = nil
+entry.torso = nil
+entry.lArm = nil
+entry.rArm = nil
+end
 table.insert(visibleCandidates, {
 entry = entry,
 dist = dist,
@@ -4809,7 +4867,7 @@ local char = item.char
 local root = item.root
 local espColor = item.espColor
 if char and root and root.Parent then
-local head = char:FindFirstChild("Head") or root
+local head = entry.head or root
 if entry.bb.Adornee ~= head then
 entry.bb.Adornee = head
 end
@@ -4824,7 +4882,7 @@ highlightBudgetUsed = highlightBudgetUsed + 1
 if entry.hl.Adornee ~= char then
 entry.hl.Adornee = char
 end
-entry.hl.Enabled = true
+if not entry.hl.Enabled then entry.hl.Enabled = true end
 if entry.hl.FillColor ~= espColor then
 entry.hl.FillColor = espColor
 end
@@ -4833,25 +4891,27 @@ if entry.hl.FillTransparency ~= targetFillTransp then
 entry.hl.FillTransparency = targetFillTransp
 entry.hl.OutlineTransparency = Config.ESPChams and 0.35 or 0.1
 end
-else
+elseif entry.hl.Enabled then
 entry.hl.Enabled = false
 end
 if Config.ESPBoxesOn and char and char.Parent and highlightBudgetUsed <= MAX_GPU_HIGHLIGHTS then
 if entry.box.Adornee ~= char then
 entry.box.Adornee = char
 end
-entry.box.Visible = true
+if not entry.box.Visible then entry.box.Visible = true end
 if entry.box.Color3 ~= espColor then
 entry.box.Color3 = espColor
 entry.box.SurfaceColor3 = espColor
 end
-else
+elseif entry.box.Visible then
 entry.box.Visible = false
 end
+if entry.bb.Enabled ~= Config.ESPTagsOn then
 entry.bb.Enabled = Config.ESPTagsOn
+end
 if Config.ESPTagsOn then
 local hpText = ""
-local hum = char and char:FindFirstChildOfClass("Humanoid")
+local hum = entry.hum
 if Config.ESPShowHP and hum and hum.MaxHealth > 0 then
 local hp = math.max(0, math.floor(hum.Health))
 local hpRatio = math.clamp(hp / hum.MaxHealth, 0, 1)
@@ -4875,6 +4935,7 @@ local newText = string.format("%s<font color='%s'>%s</font> [%dm]%s%s%s", teamHe
 if entry.lastText ~= newText then
 entry.lastText = newText
 entry.label.Text = newText
+end
 end
 end
 end
@@ -5025,97 +5086,105 @@ chRight.Position = UDim2.new(0.5, gap, 0.5, 0)
 end
 local show2DBoxes = Config.ESPOn or Config.ESPBoxesOn
 if not show2DBoxes and not Config.ESPTracers and not Config.ESPSkeletonOn then
+if esp2DLayer.Visible then
+esp2DLayer.Visible = false
 for _, entry in pairs(PlayerESPRegistry) do
 if entry.box2D and entry.box2D.Visible then entry.box2D.Visible = false end
-if entry.line and entry.line.Visible then entry.line.Visible = false end
-if entry.skelLine1 and entry.skelLine1.Visible then entry.skelLine1.Visible = false end
-if entry.skelLine2 and entry.skelLine2.Visible then entry.skelLine2.Visible = false end
+if entry.line.Visible then entry.line.Visible = false end
+if entry.skelLine1.Visible then entry.skelLine1.Visible = false end
+if entry.skelLine2.Visible then entry.skelLine2.Visible = false end
+end
 end
 return
 end
+if not esp2DLayer.Visible then
+esp2DLayer.Visible = true
+end
 local cam = Svc.Workspace.CurrentCamera
-local myChar = getCharacter(LocalPlayer)
-local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+local camCF = cam and cam.CFrame
+local camPos = camCF and camCF.Position
+local camLook = camCF and camCF.LookVector
+local myChar = LocalPlayer.Character
+local myRoot = myChar and myChar.PrimaryPart
 for _, entry in pairs(PlayerESPRegistry) do
 if entry.isVisibleNow and entry.activePos then
 local activeCol = entry.activeColor or Config.ThemeColor
 local tPos = (entry.root and entry.root.Parent) and entry.root.Position or entry.activePos
-if show2DBoxes and cam then
-local topWorld = tPos + Vector3.new(0, 2.7, 0)
+if show2DBoxes and cam and camPos and camLook and camLook:Dot(tPos - camPos) > 0 then
+local headP = entry.head
+local topWorld = (headP and headP.Parent) and (headP.Position + Vector3.new(0, 0.85, 0)) or (tPos + Vector3.new(0, 2.7, 0))
 local botWorld = tPos - Vector3.new(0, 3.0, 0)
-if entry.char and entry.char.Parent then
-local headP = entry.char:FindFirstChild("Head")
-if headP then
-topWorld = headP.Position + Vector3.new(0, 0.85, 0)
-end
-end
 local topSP, topOn = cam:WorldToViewportPoint(topWorld)
 local botSP, botOn = cam:WorldToViewportPoint(botWorld)
 if (topOn or botOn) and topSP.Z > 0 and botSP.Z > 0 then
-local h = math.max(14, math.abs(botSP.Y - topSP.Y))
-local w = math.max(9, h * 0.56)
-local cx = (topSP.X + botSP.X) * 0.5
-local topY = math.min(topSP.Y, botSP.Y)
-entry.box2D.Position = UDim2.fromOffset(cx - w * 0.5, topY)
+local h = math.max(14, math.floor(math.abs(botSP.Y - topSP.Y) + 0.5))
+local w = math.max(9, math.floor(h * 0.56 + 0.5))
+local bx = math.floor((topSP.X + botSP.X) * 0.5 - w * 0.5 + 0.5)
+local by = math.floor(math.min(topSP.Y, botSP.Y) + 0.5)
+if entry.lastBX ~= bx or entry.lastBY ~= by then
+entry.lastBX, entry.lastBY = bx, by
+entry.box2D.Position = UDim2.fromOffset(bx, by)
+end
+if entry.lastBW ~= w or entry.lastBH ~= h then
+entry.lastBW, entry.lastBH = w, h
 entry.box2D.Size = UDim2.fromOffset(w, h)
+end
 if entry.box2DStroke.Color ~= activeCol then
 entry.box2DStroke.Color = activeCol
 end
-local hum = entry.char and entry.char:FindFirstChildOfClass("Humanoid")
-if hum and hum.MaxHealth > 0 then
+local hum = entry.hum
+if hum and hum.Parent and hum.MaxHealth > 0 then
 local ratio = math.clamp(hum.Health / hum.MaxHealth, 0, 1)
+local pct = math.floor(ratio * 100 + 0.5)
+if entry.lastHpPct ~= pct then
+entry.lastHpPct = pct
 entry.hpBarFill.Size = UDim2.new(1, 0, ratio, 0)
 entry.hpBarFill.BackgroundColor3 = ratio > 0.6 and Color3.fromRGB(74, 222, 128) or (ratio > 0.3 and Color3.fromRGB(251, 191, 36) or Color3.fromRGB(248, 113, 113))
-else
+end
+elseif entry.lastHpPct ~= 100 then
+entry.lastHpPct = 100
 entry.hpBarFill.Size = UDim2.new(1, 0, 1, 0)
 end
-entry.box2D.Visible = true
-else
+if not entry.box2D.Visible then entry.box2D.Visible = true end
+elseif entry.box2D.Visible then
 entry.box2D.Visible = false
 end
-elseif entry.box2D then
+elseif entry.box2D and entry.box2D.Visible then
 entry.box2D.Visible = false
 end
 if Config.ESPTracers and myRoot then
-entry.line.Visible = true
+if not entry.line.Visible then entry.line.Visible = true end
 if entry.line.Color3 ~= activeCol then
 entry.line.Color3 = activeCol
 end
-entry.line.Length = (tPos - myRoot.Position).Magnitude
-entry.line.CFrame = CFrame.new(myRoot.Position - Vector3.new(0, 2.5, 0), tPos)
-else
+local originP = myRoot.Position - Vector3.new(0, 2.5, 0)
+entry.line.Length = (tPos - originP).Magnitude
+entry.line.CFrame = CFrame.new(originP, tPos)
+elseif entry.line.Visible then
 entry.line.Visible = false
 end
-if Config.ESPSkeletonOn and entry.char and entry.char.Parent then
-local head = entry.char:FindFirstChild("Head")
-local torso = entry.char:FindFirstChild("UpperTorso") or entry.char:FindFirstChild("Torso")
-local lArm = entry.char:FindFirstChild("LeftUpperArm") or entry.char:FindFirstChild("Left Arm")
-local rArm = entry.char:FindFirstChild("RightUpperArm") or entry.char:FindFirstChild("Right Arm")
-if head and torso then
-entry.skelLine1.Visible = true
-entry.skelLine1.Color3 = activeCol
-entry.skelLine1.Length = (head.Position - torso.Position).Magnitude
-entry.skelLine1.CFrame = CFrame.new(head.Position, torso.Position)
-else
-entry.skelLine1.Visible = false
-end
-if lArm and rArm then
-entry.skelLine2.Visible = true
-entry.skelLine2.Color3 = activeCol
-entry.skelLine2.Length = (lArm.Position - rArm.Position).Magnitude
-entry.skelLine2.CFrame = CFrame.new(lArm.Position, rArm.Position)
-else
+if Config.ESPSkeletonOn and entry.head and entry.head.Parent and entry.torso and entry.torso.Parent then
+if not entry.skelLine1.Visible then entry.skelLine1.Visible = true end
+if entry.skelLine1.Color3 ~= activeCol then entry.skelLine1.Color3 = activeCol end
+entry.skelLine1.Length = (entry.head.Position - entry.torso.Position).Magnitude
+entry.skelLine1.CFrame = CFrame.new(entry.head.Position, entry.torso.Position)
+if entry.lArm and entry.lArm.Parent and entry.rArm and entry.rArm.Parent then
+if not entry.skelLine2.Visible then entry.skelLine2.Visible = true end
+if entry.skelLine2.Color3 ~= activeCol then entry.skelLine2.Color3 = activeCol end
+entry.skelLine2.Length = (entry.lArm.Position - entry.rArm.Position).Magnitude
+entry.skelLine2.CFrame = CFrame.new(entry.lArm.Position, entry.rArm.Position)
+elseif entry.skelLine2.Visible then
 entry.skelLine2.Visible = false
 end
 else
-entry.skelLine1.Visible = false
-entry.skelLine2.Visible = false
+if entry.skelLine1.Visible then entry.skelLine1.Visible = false end
+if entry.skelLine2.Visible then entry.skelLine2.Visible = false end
 end
 else
-if entry.box2D then entry.box2D.Visible = false end
-entry.line.Visible = false
-entry.skelLine1.Visible = false
-entry.skelLine2.Visible = false
+if entry.box2D and entry.box2D.Visible then entry.box2D.Visible = false end
+if entry.line.Visible then entry.line.Visible = false end
+if entry.skelLine1.Visible then entry.skelLine1.Visible = false end
+if entry.skelLine2.Visible then entry.skelLine2.Visible = false end
 end
 end
 end))
@@ -5857,7 +5926,7 @@ isStealScanning = false
 return
 end
 classifySingleStealNode(descendants[i])
-if i % 450 == 0 then
+if i % 250 == 0 then
 task.wait()
 end
 end
@@ -6036,7 +6105,7 @@ while running do
 task.wait(0.2)
 if Config.ActiveGameMode == "StealOrDie" then
 pcall(function()
-if (tick() - lastFullStealScanTick) > 8 and not isStealScanning then
+if ((tick() - lastFullStealScanTick) > 45 or next(DiscoveredStealItems) == nil) and not isStealScanning then
 lastFullStealScanTick = tick()
 scanStealOrDieMapAsync(false, syncStealVisuals)
 end
@@ -7409,7 +7478,7 @@ tryRegisterEHItemNode(d)
 else
 tryRegisterEHCameraNode(d)
 end
-if i % 1000 == 0 then
+if i % 250 == 0 then
 task.wait()
 end
 end
@@ -7626,7 +7695,7 @@ while running do
 task.wait(0.25)
 if Config.ActiveGameMode == "EmergencyHamburg" then
 pcall(function()
-if (tick() - lastFullEHScanTick) > 15 and not isEHScanning then
+if ((tick() - lastFullEHScanTick) > 45 or next(DiscoveredEHCameras) == nil) and not isEHScanning then
 scanEmergencyHamburgCamerasAsync(false)
 end
 syncEHCameraVisuals()
@@ -8366,7 +8435,7 @@ local d = descendants[i]
 if d:IsA("ProximityPrompt") or d:IsA("ClickDetector") then
 classifyZSSTaskNode(d)
 end
-if i % 900 == 0 then
+if i % 250 == 0 then
 task.wait()
 end
 end
@@ -8965,20 +9034,15 @@ end
 if info.part.Position.Magnitude < 3 then
 return false
 end
-local hum = model:FindFirstChildOfClass("Humanoid")
+local hum = info.hum
+if not hum or not hum.Parent then
+hum = model:FindFirstChildOfClass("Humanoid")
+info.hum = hum
+end
 if hum and (hum.Health <= 0 or hum.SeatPart ~= nil) then
 return false
 end
-for _, d in ipairs(model:GetDescendants()) do
-if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" and d.Transparency < 0.98 then
 return true
-elseif (d:IsA("BillboardGui") or d:IsA("ParticleEmitter") or d:IsA("ProximityPrompt")) and d.Enabled then
-return true
-elseif d:IsA("TouchTransmitter") then
-return true
-end
-end
-return false
 end
 function TaxiBossMod.registerNode(inst)
 if not inst or not inst.Parent then return end
@@ -9135,7 +9199,7 @@ local d = descendants[i]
 if d:IsA("Model") then
 TaxiBossMod.registerNode(d)
 end
-if i % 900 == 0 then
+if i % 250 == 0 then
 task.wait()
 end
 end
@@ -9394,12 +9458,17 @@ end)
 TBCustomerVisuals[model] = nil
 end
 end
+local now = tick()
 for model, info in pairs(DiscoveredTBCustomers) do
 if TaxiBossMod.isCustomerWaiting(model, info) then
-local st, csh, dName = TaxiBossMod.extractCustomerMeta(model, info.part)
+local st, csh, dName = info.stars, info.cash, info.name
+if not info.nextMetaTick or now >= info.nextMetaTick then
+st, csh, dName = TaxiBossMod.extractCustomerMeta(model, info.part)
 info.stars = st
 info.cash = csh
 info.name = dName
+info.nextMetaTick = now + (st > 1.0 and 3.0 or 1.2)
+end
 activeCount = activeCount + 1
 if st < detectedMin then detectedMin = st end
 if st > detectedMax then detectedMax = st end
@@ -9493,7 +9562,16 @@ TBMapMinStars, TBMapMaxStars = 0.0, 0.0
 else
 TBMapMinStars, TBMapMaxStars = detectedMin, detectedMax
 end
-local destPart = Config.TBESPShowDestination and TaxiBossMod.findDestinationPart() or nil
+local destPart = nil
+if Config.TBESPShowDestination then
+if TaxiBossMod._cachedDest and TaxiBossMod._cachedDest.Parent and (now - (TaxiBossMod._lastDestTick or 0)) < 0.35 then
+destPart = TaxiBossMod._cachedDest
+elseif (now - (TaxiBossMod._lastDestTick or 0)) >= 0.55 then
+TaxiBossMod._lastDestTick = now
+destPart = TaxiBossMod.findDestinationPart()
+TaxiBossMod._cachedDest = destPart
+end
+end
 if destPart and destPart.Parent then
 if not TBDestVisual or TBDestVisual.Part ~= destPart then
 if TBDestVisual then
@@ -9574,7 +9652,7 @@ while running do
 task.wait(0.25)
 if Config.ActiveGameMode == "TaxiBoss" then
 pcall(function()
-if (tick() - lastFullTBScanTick) > 8 and not isTBScanning then
+if ((tick() - lastFullTBScanTick) > 45 or next(DiscoveredTBCustomers) == nil) and not isTBScanning then
 TaxiBossMod.scanMapAsync(false)
 end
 TaxiBossMod.syncVisuals()
