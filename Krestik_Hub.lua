@@ -1082,16 +1082,71 @@ targetParent = LocalPlayer:WaitForChild("PlayerGui")
 EspContainer.Parent = targetParent
 end
 local CharacterCacheMap = setmetatable({}, {__mode = "k"})
+local CharacterScanTickMap = setmetatable({}, {__mode = "k"})
+local function isValidRigModel(m)
+if not m or not m:IsA("Model") or not m.Parent or m == Svc.Workspace then return false end
+if isStealthInstance(m) then return false end
+return (m:FindFirstChild("HumanoidRootPart") ~= nil)
+or (m:FindFirstChild("Head") ~= nil)
+or (m:FindFirstChild("UpperTorso") ~= nil)
+or (m:FindFirstChild("Torso") ~= nil)
+or (m:FindFirstChildOfClass("Humanoid") ~= nil)
+end
 local function getCharacter(player)
 if not player then return nil end
 local direct = player.Character
-if direct and direct.Parent then
+if isValidRigModel(direct) then
+local hum = direct:FindFirstChildOfClass("Humanoid")
+if not hum or hum.Health > 0 then
 CharacterCacheMap[player] = direct
 return direct
 end
+end
 local cached = CharacterCacheMap[player]
-if cached and cached.Parent then
+if isValidRigModel(cached) then
+local hum = cached:FindFirstChildOfClass("Humanoid")
+if not hum or hum.Health > 0 then
 return cached
+end
+end
+local now = tick()
+if (now - (CharacterScanTickMap[player] or 0)) >= 0.35 then
+CharacterScanTickMap[player] = now
+local pName = player.Name
+local pDisp = player.DisplayName
+local pUid = player.UserId
+local folderNames = {"Players", "Characters", "Entities", "Agents", "Rigs", "Living", "Combatants", "Fighters"}
+for _, fName in ipairs(folderNames) do
+local folder = Svc.Workspace:FindFirstChild(fName)
+if folder then
+local found = folder:FindFirstChild(pName) or folder:FindFirstChild(pDisp)
+if isValidRigModel(found) then
+CharacterCacheMap[player] = found
+return found
+end
+for _, sub in ipairs(folder:GetChildren()) do
+if sub:IsA("Folder") or sub:IsA("Model") then
+local nested = sub:FindFirstChild(pName) or sub:FindFirstChild(pDisp)
+if isValidRigModel(nested) then
+CharacterCacheMap[player] = nested
+return nested
+end
+end
+end
+end
+end
+for _, child in ipairs(Svc.Workspace:GetChildren()) do
+if child:IsA("Model") and (child.Name == pName or child.Name == pDisp or child:GetAttribute("UserId") == pUid or child:GetAttribute("Player") == pName) then
+if isValidRigModel(child) then
+CharacterCacheMap[player] = child
+return child
+end
+end
+end
+end
+if isValidRigModel(direct) then
+CharacterCacheMap[player] = direct
+return direct
 end
 return nil
 end
@@ -1115,13 +1170,87 @@ end
 end
 end
 local function isLocalCharPart(inst)
-local char = LocalPlayer and LocalPlayer.Character
-return char and (inst == char or inst:IsDescendantOf(char))
+if not inst or not LocalPlayer then return false end
+local char = getCharacter(LocalPlayer) or LocalPlayer.Character
+return char ~= nil and (inst == char or inst:IsDescendantOf(char))
 end
 local function isLocalVehiclePart(inst)
 if CachedVehiclePartSet[inst] then return true end
 local veh = CachedLocalVehicleModel
 return veh and veh.Parent and (inst == veh or inst:IsDescendantOf(veh))
+end
+local function getEntityTeamTag(player, char)
+if player and player.Team and player.Team.Name ~= "" and player.Team.Name:lower() ~= "neutral" then
+return player.Team.Name:lower()
+end
+for _, key in ipairs({"Team", "team", "Faction", "faction", "Side", "side", "TeamName"}) do
+local pv = player and player:GetAttribute(key)
+if type(pv) == "string" and pv ~= "" and pv:lower() ~= "none" and pv:lower() ~= "neutral" then
+return pv:lower()
+end
+if char then
+local cv = char:GetAttribute(key)
+if type(cv) == "string" and cv ~= "" and cv:lower() ~= "none" and cv:lower() ~= "neutral" then
+return cv:lower()
+end
+end
+end
+for _, cont in ipairs({player, player and player:FindFirstChild("leaderstats"), char}) do
+if cont then
+for _, key in ipairs({"Team", "Faction", "Side"}) do
+local obj = cont:FindFirstChild(key)
+if obj and obj:IsA("StringValue") and obj.Value ~= "" and obj.Value:lower() ~= "none" and obj.Value:lower() ~= "neutral" then
+return obj.Value:lower()
+end
+end
+end
+end
+if char and char.Parent and char.Parent ~= Svc.Workspace then
+local pn = char.Parent.Name:lower()
+if pn == "terrorists" or pn == "counter-terrorists" or pn == "counterterrorists" or pn == "t" or pn == "ct" or pn == "red" or pn == "blue" then
+return pn
+end
+end
+return nil
+end
+local function isPlayerTeammate(player, char)
+if not player or player == LocalPlayer then return false end
+if LocalPlayer.Team ~= nil and player.Team ~= nil then
+return player.Team == LocalPlayer.Team
+end
+local myChar = getCharacter(LocalPlayer)
+local myTag = getEntityTeamTag(LocalPlayer, myChar)
+local theirTag = getEntityTeamTag(player, char)
+if myTag and theirTag then
+return myTag == theirTag
+end
+return false
+end
+local function isCharacterAlive(char)
+if not char or not char.Parent then return false end
+local hum = char:FindFirstChildOfClass("Humanoid")
+if hum then
+return hum.Health > 0
+end
+local attrHp = char:GetAttribute("Health") or char:GetAttribute("HP")
+if type(attrHp) == "number" then
+return attrHp > 0
+end
+local valHp = char:FindFirstChild("Health") or char:FindFirstChild("HP")
+if valHp and (valHp:IsA("NumberValue") or valHp:IsA("IntValue")) then
+return valHp.Value > 0
+end
+return true
+end
+local function resolveTargetBodyPart(char, prefName)
+if not char or not char.Parent then return nil end
+if prefName == "Torso" then
+return char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso") or char:FindFirstChild("Chest") or char:FindFirstChild("HumanoidRootPart") or char.PrimaryPart
+elseif prefName == "Head" then
+return char:FindFirstChild("Head") or char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso") or char:FindFirstChild("HumanoidRootPart") or char.PrimaryPart
+else
+return char:FindFirstChild(prefName) or char:FindFirstChild("HumanoidRootPart") or char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso") or char.PrimaryPart or char:FindFirstChildWhichIsA("BasePart")
+end
 end
 local function isSuspiciousACName(rawName)
 local name = tostring(rawName):lower()
@@ -1362,11 +1491,21 @@ return Enum.HumanoidStateType.Running
 end
 return st
 end
-if (method == "Raycast" and self == Svc.Workspace) or method == "FindPartOnRay" or method == "FindPartOnRayWithIgnoreList" or method == "FindPartOnRayWithWhitelist" then
+if (method == "Raycast" and self == Svc.Workspace)
+or method == "FindPartOnRay" or method == "FindPartOnRayWithIgnoreList" or method == "FindPartOnRayWithWhitelist"
+or ((method == "ScreenPointToRay" or method == "ViewportPointToRay") and self:IsA("Camera")) then
 if (Config.SilentAimOn or (Config.ActiveGameMode == "BloxStrike" and Config.BSSilentAim)) and _G._KrestikGetSilentTarget then
 local stPart = _G._KrestikGetSilentTarget()
 if stPart and stPart.Parent then
-if method == "Raycast" then
+if method == "ScreenPointToRay" or method == "ViewportPointToRay" then
+local baseRay = old_namecall(self, ...)
+if typeof(baseRay) == "Ray" then
+local dir = (stPart.Position - baseRay.Origin)
+if dir.Magnitude > 0.01 then
+return Ray.new(baseRay.Origin, dir.Unit)
+end
+end
+elseif method == "Raycast" then
 local origin, dir, rParams = ...
 if typeof(origin) == "Vector3" and typeof(dir) == "Vector3" then
 local newDir = (stPart.Position - origin).Unit * dir.Magnitude
@@ -3208,19 +3347,20 @@ local partPref = isBS and "Head" or (Config.SilentAimPart or "Head")
 local cam = Svc.Workspace.CurrentCamera
 if not cam then return nil, nil end
 local mousePos = Svc.UserInputService:GetMouseLocation()
+local screenCenter = Vector2.new(cam.ViewportSize.X * 0.5, cam.ViewportSize.Y * 0.5)
 local bestPart, bestPlayer, bestDist = nil, nil, fovLimit
 for _, p in ipairs(Svc.Players:GetPlayers()) do
 if p ~= LocalPlayer then
-local isTeam = (Config.AimbotTeamCheck and LocalPlayer.Team ~= nil and p.Team == LocalPlayer.Team)
-if not isTeam then
 local char = getCharacter(p)
-local hum = char and char:FindFirstChildOfClass("Humanoid")
-if hum and hum.Health > 0 then
-local part = char:FindFirstChild(partPref) or char:FindFirstChild("HumanoidRootPart")
+if char and isCharacterAlive(char) then
+local isTeam = (Config.AimbotTeamCheck or isBS) and isPlayerTeammate(p, char)
+if not isTeam then
+local part = resolveTargetBodyPart(char, partPref)
 if part then
 local sp, onScreen = cam:WorldToViewportPoint(part.Position)
-if onScreen then
-local d = (Vector2.new(sp.X, sp.Y) - mousePos).Magnitude
+if onScreen and sp.Z > 0 then
+local spVec = Vector2.new(sp.X, sp.Y)
+local d = math.min((spVec - mousePos).Magnitude, (spVec - screenCenter).Magnitude)
 if d < bestDist then
 bestDist = d
 bestPart = part
@@ -3673,33 +3813,50 @@ fovStroke.Thickness = 1.0
 fovStroke.Transparency = 0.5
 local function isPartVisible(part, char)
 local camera = Svc.Workspace.CurrentCamera
+if not camera then return true end
 local origin = camera.CFrame.Position
 local destination = part.Position
 local direction = destination - origin
+if direction.Magnitude < 1 then return true end
+local ignoreList = {char, camera}
+local myChar = getCharacter(LocalPlayer)
+if myChar then table.insert(ignoreList, myChar) end
 local raycastParams = RaycastParams.new()
 raycastParams.FilterType = Enum.RaycastFilterType.Exclude
-raycastParams.FilterDescendantsInstances = {getCharacter(LocalPlayer), char}
+raycastParams.FilterDescendantsInstances = ignoreList
 raycastParams.IgnoreWater = true
-local result = workspace:Raycast(origin, direction, raycastParams)
+for _ = 1, 5 do
+local result = Svc.Workspace:Raycast(origin, direction, raycastParams)
 if not result then return true end
-if result.Instance and (not result.Instance.CanCollide or result.Instance.Transparency > 0.6) then
-return true
+local hitInst = result.Instance
+if not hitInst then return true end
+if hitInst:IsDescendantOf(char) then return true end
+if not hitInst.CanCollide or not hitInst.CanQuery or hitInst.Transparency >= 0.25 then
+table.insert(ignoreList, hitInst)
+raycastParams.FilterDescendantsInstances = ignoreList
+else
+return false
+end
 end
 return false
 end
 local targetLockedPlayer = nil
 local function getClosestPlayerToMouse()
-if targetLockedPlayer and targetLockedPlayer.Parent and targetLockedPlayer.Parent:FindFirstChild("Humanoid") then
-local hum = targetLockedPlayer.Parent.Humanoid
-if hum.Health > 0 then
 local camera = Svc.Workspace.CurrentCamera
-local targetPart = targetLockedPlayer.Parent:FindFirstChild(Config.AimbotPart) or targetLockedPlayer
-local screenPos, onScreen = camera:WorldToViewportPoint(targetPart.Position)
-if onScreen then
+if not camera then return nil end
 local mousePos = Svc.UserInputService:GetMouseLocation()
-local dist = (Vector2.new(screenPos.X, screenPos.Y) - mousePos).Magnitude
+local screenCenter = Vector2.new(camera.ViewportSize.X * 0.5, camera.ViewportSize.Y * 0.5)
+if targetLockedPlayer and targetLockedPlayer.Parent then
+local lockChar = targetLockedPlayer.Parent
+local lockPlr = Svc.Players:GetPlayerFromCharacter(lockChar)
+if isCharacterAlive(lockChar) and not (Config.AimbotTeamCheck and lockPlr and isPlayerTeammate(lockPlr, lockChar)) then
+local targetPart = resolveTargetBodyPart(lockChar, Config.AimbotPart) or targetLockedPlayer
+local screenPos, onScreen = camera:WorldToViewportPoint(targetPart.Position)
+if onScreen and screenPos.Z > 0 then
+local spVec = Vector2.new(screenPos.X, screenPos.Y)
+local dist = math.min((spVec - mousePos).Magnitude, (spVec - screenCenter).Magnitude)
 if dist <= Config.AimbotFOV then
-if not Config.AimbotWallCheck or isPartVisible(targetPart, targetLockedPlayer.Parent) then
+if not Config.AimbotWallCheck or isPartVisible(targetPart, lockChar) then
 return targetPart
 end
 end
@@ -3709,21 +3866,18 @@ end
 targetLockedPlayer = nil
 local closest = nil
 local maxDistance = Config.AimbotFOV
-local camera = Svc.Workspace.CurrentCamera
-local mousePos = Svc.UserInputService:GetMouseLocation()
 for _, p in ipairs(Svc.Players:GetPlayers()) do
 if p ~= LocalPlayer then
 local char = getCharacter(p)
-if char and char:FindFirstChild("Humanoid") then
-local hum = char.Humanoid
-if hum.Health <= 0 then continue end
-if Config.AimbotTeamCheck and LocalPlayer.Team ~= nil and p.Team == LocalPlayer.Team then continue end
-local targetPart = char:FindFirstChild(Config.AimbotPart)
+if char and isCharacterAlive(char) then
+if Config.AimbotTeamCheck and isPlayerTeammate(p, char) then continue end
+local targetPart = resolveTargetBodyPart(char, Config.AimbotPart)
 if targetPart then
 if Config.AimbotWallCheck and not isPartVisible(targetPart, char) then continue end
 local screenPos, onScreen = camera:WorldToViewportPoint(targetPart.Position)
-if onScreen then
-local dist = (Vector2.new(screenPos.X, screenPos.Y) - mousePos).Magnitude
+if onScreen and screenPos.Z > 0 then
+local spVec = Vector2.new(screenPos.X, screenPos.Y)
+local dist = math.min((spVec - mousePos).Magnitude, (spVec - screenCenter).Magnitude)
 if dist < maxDistance then
 closest = targetPart
 maxDistance = dist
@@ -3738,27 +3892,9 @@ targetLockedPlayer = closest
 end
 return closest
 end
-table.insert(connections, Svc.RunService.RenderStepped:Connect(function()
-if not running then return end
-if Config.AntiRagdoll then
-local char = getCharacter(LocalPlayer)
-local hum = char and char:FindFirstChildOfClass("Humanoid")
-if hum then
-hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
-hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
-if hum:GetState() == Enum.HumanoidStateType.FallingDown or hum:GetState() == Enum.HumanoidStateType.Ragdoll then
-hum:ChangeState(Enum.HumanoidStateType.GettingUp)
-end
-end
-end
-fovCircle.Visible = Config.ShowFOV
-if Config.ShowFOV then
-local mousePos = Svc.UserInputService:GetMouseLocation()
-local targetSize = Config.AimbotFOV * 2
-fovCircle.Size = UDim2.new(0, targetSize, 0, targetSize)
-fovCircle.Position = UDim2.new(0, mousePos.X, 0, mousePos.Y)
-end
-if not Config.AimbotOn then
+local aimStepName = generateNativeStealthName("CameraAim_")
+local function stepAimbotCamera()
+if not running or not Config.AimbotOn then
 targetLockedPlayer = nil
 return
 end
@@ -3775,8 +3911,8 @@ end
 end
 if isPressed then
 local target = getClosestPlayerToMouse()
-if target then
 local camera = Svc.Workspace.CurrentCamera
+if target and camera then
 local targetPos = target.Position
 if Config.AimbotPrediction then
 local velocity = target.AssemblyLinearVelocity
@@ -3803,9 +3939,21 @@ else
 local smoothness = math.clamp(Config.AimbotSmoothness, 1, 100000)
 camera.CFrame = camera.CFrame:Lerp(targetCFrame, 1 / smoothness)
 end
+if mousemoverel then
+local screenPos, onScreen = camera:WorldToViewportPoint(targetPos)
+if onScreen and screenPos.Z > 0 then
+local mPos = Svc.UserInputService:GetMouseLocation()
+local dx = screenPos.X - mPos.X
+local dy = screenPos.Y - mPos.Y
+if math.abs(dx) > 4 or math.abs(dy) > 4 then
+local div = (Config.AimbotSmoothness <= 0) and 2.5 or math.clamp(Config.AimbotSmoothness * 1.5, 2.5, 100)
+mousemoverel(dx / div, dy / div)
+end
+end
+end
 elseif Config.AimbotMethod == "Mouse Emulation" and mousemoverel then
 local screenPos, onScreen = camera:WorldToViewportPoint(targetPos)
-if onScreen then
+if onScreen and screenPos.Z > 0 then
 local mousePos = Svc.UserInputService:GetMouseLocation()
 if Config.AimbotSmoothness <= 0 then
 mousemoverel(screenPos.X - mousePos.X, screenPos.Y - mousePos.Y)
@@ -3820,15 +3968,55 @@ end
 else
 targetLockedPlayer = nil
 end
+end
+pcall(function()
+Svc.RunService:BindToRenderStep(aimStepName, Enum.RenderPriority.Last.Value + 1, stepAimbotCamera)
+end)
+_G._KrestikUnbindAimbot = function()
+pcall(function()
+Svc.RunService:UnbindFromRenderStep(aimStepName)
+end)
+end
+table.insert(connections, Svc.RunService.RenderStepped:Connect(function()
+if not running then return end
+if Config.AntiRagdoll then
+local char = getCharacter(LocalPlayer)
+local hum = char and char:FindFirstChildOfClass("Humanoid")
+if hum then
+hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+if hum:GetState() == Enum.HumanoidStateType.FallingDown or hum:GetState() == Enum.HumanoidStateType.Ragdoll then
+hum:ChangeState(Enum.HumanoidStateType.GettingUp)
+end
+end
+end
+fovCircle.Visible = Config.ShowFOV
+if Config.ShowFOV then
+local mousePos = Svc.UserInputService:GetMouseLocation()
+local targetSize = Config.AimbotFOV * 2
+fovCircle.Size = UDim2.new(0, targetSize, 0, targetSize)
+fovCircle.Position = UDim2.new(0, mousePos.X, 0, mousePos.Y)
+end
 if Config.Triggerbot and (tick() - (Config._lastTriggerTick or 0)) >= 0.065 then
 local mouse = LocalPlayer:GetMouse()
 local target = mouse.Target
-if target and target.Parent and target.Parent:FindFirstChildOfClass("Humanoid") then
-local targetPlayer = Svc.Players:GetPlayerFromCharacter(target.Parent)
+if target and target.Parent then
+local targetModel = target:FindFirstAncestorOfClass("Model")
+if targetModel and isCharacterAlive(targetModel) then
+local targetPlayer = Svc.Players:GetPlayerFromCharacter(targetModel)
+if not targetPlayer then
+for _, pl in ipairs(Svc.Players:GetPlayers()) do
+if getCharacter(pl) == targetModel then
+targetPlayer = pl
+break
+end
+end
+end
 if targetPlayer and targetPlayer ~= LocalPlayer then
-if not (Config.AimbotTeamCheck and LocalPlayer.Team ~= nil and targetPlayer.Team == LocalPlayer.Team) then
+if not (Config.AimbotTeamCheck and isPlayerTeammate(targetPlayer, targetModel)) then
 Config._lastTriggerTick = tick()
 performMouseClick(false)
+end
 end
 end
 end
@@ -4261,7 +4449,7 @@ displayGroup = inferredToolRole
 else
 displayGroup = (Config.Language == "EN") and "Neutral" or "\u{411}\u{435}\u{437} \u{43A}\u{43E}\u{43C}\u{430}\u{43D}\u{434}\u{44B}"
 end
-local isAlly = (LocalPlayer.Team ~= nil and player.Team == LocalPlayer.Team)
+local isAlly = isPlayerTeammate(player, char)
 local mode = Config.ESPColorMode or "Smart Role & Team"
 local finalColor
 if mode == "Ally / Enemy" then
@@ -4289,6 +4477,9 @@ end
 local PlayerESPRegistry = {}
 local LastKnownPlayerPositions = {}
 local SpectatingPlayer = nil
+local esp2DLayer = markStealthInstance(Instance.new("Folder"))
+esp2DLayer.Name = generateNativeStealthName("HudOverlay_")
+esp2DLayer.Parent = gui
 local function stopSpectatingPlayer()
 SpectatingPlayer = nil
 local cam = Svc.Workspace.CurrentCamera
@@ -4338,6 +4529,7 @@ pcall(function()
 if entry.hl then entry.hl:Destroy() end
 if entry.bb then entry.bb:Destroy() end
 if entry.box then entry.box:Destroy() end
+if entry.box2D then entry.box2D:Destroy() end
 if entry.line then entry.line:Destroy() end
 if entry.skelLine1 then entry.skelLine1:Destroy() end
 if entry.skelLine2 then entry.skelLine2:Destroy() end
@@ -4422,6 +4614,32 @@ skelLine2.Thickness = 1.6
 skelLine2.AlwaysOnTop = true
 skelLine2.Visible = false
 skelLine2.Parent = EspContainer
+local box2D = Instance.new("Frame")
+box2D.Name = "PlayerESP_2DBox"
+box2D.BackgroundTransparency = 1
+box2D.BorderSizePixel = 0
+box2D.Visible = false
+box2D.ZIndex = 12
+box2D.Parent = esp2DLayer
+local box2DStroke = Instance.new("UIStroke", box2D)
+box2DStroke.Color = Config.ThemeColor
+box2DStroke.Thickness = 1.3
+box2DStroke.Transparency = 0.15
+local hpBarBg = Instance.new("Frame", box2D)
+hpBarBg.Name = "HPBg"
+hpBarBg.Size = UDim2.new(0, 3, 1, 0)
+hpBarBg.Position = UDim2.new(0, -6, 0, 0)
+hpBarBg.BackgroundColor3 = Color3.fromRGB(15, 18, 24)
+hpBarBg.BorderSizePixel = 0
+hpBarBg.ZIndex = 13
+local hpBarFill = Instance.new("Frame", hpBarBg)
+hpBarFill.Name = "HPFill"
+hpBarFill.AnchorPoint = Vector2.new(0, 1)
+hpBarFill.Position = UDim2.new(0, 0, 1, 0)
+hpBarFill.Size = UDim2.new(1, 0, 1, 0)
+hpBarFill.BackgroundColor3 = Color3.fromRGB(74, 222, 128)
+hpBarFill.BorderSizePixel = 0
+hpBarFill.ZIndex = 14
 local entry = {
 player = player,
 char = nil,
@@ -4433,6 +4651,9 @@ hl = hl,
 bb = bb,
 label = label,
 box = box,
+box2D = box2D,
+box2DStroke = box2DStroke,
+hpBarFill = hpBarFill,
 line = line,
 skelLine1 = skelLine1,
 skelLine2 = skelLine2,
@@ -4797,15 +5018,60 @@ chLeft.Position = UDim2.new(0.5, -gap, 0.5, 0)
 chRight.Size = UDim2.new(0, sz, 0, 2)
 chRight.Position = UDim2.new(0.5, gap, 0.5, 0)
 end
-if not Config.ESPTracers and not Config.ESPSkeletonOn then return end
+local show2DBoxes = Config.ESPOn or Config.ESPBoxesOn
+if not show2DBoxes and not Config.ESPTracers and not Config.ESPSkeletonOn then
+for _, entry in pairs(PlayerESPRegistry) do
+if entry.box2D and entry.box2D.Visible then entry.box2D.Visible = false end
+if entry.line and entry.line.Visible then entry.line.Visible = false end
+if entry.skelLine1 and entry.skelLine1.Visible then entry.skelLine1.Visible = false end
+if entry.skelLine2 and entry.skelLine2.Visible then entry.skelLine2.Visible = false end
+end
+return
+end
+local cam = Svc.Workspace.CurrentCamera
 local myChar = getCharacter(LocalPlayer)
 local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
-if not myRoot then return end
 for _, entry in pairs(PlayerESPRegistry) do
 if entry.isVisibleNow and entry.activePos then
 local activeCol = entry.activeColor or Config.ThemeColor
-if Config.ESPTracers then
 local tPos = (entry.root and entry.root.Parent) and entry.root.Position or entry.activePos
+if show2DBoxes and cam then
+local topWorld = tPos + Vector3.new(0, 2.7, 0)
+local botWorld = tPos - Vector3.new(0, 3.0, 0)
+if entry.char and entry.char.Parent then
+local headP = entry.char:FindFirstChild("Head")
+if headP then
+topWorld = headP.Position + Vector3.new(0, 0.85, 0)
+end
+end
+local topSP, topOn = cam:WorldToViewportPoint(topWorld)
+local botSP, botOn = cam:WorldToViewportPoint(botWorld)
+if (topOn or botOn) and topSP.Z > 0 and botSP.Z > 0 then
+local h = math.max(14, math.abs(botSP.Y - topSP.Y))
+local w = math.max(9, h * 0.56)
+local cx = (topSP.X + botSP.X) * 0.5
+local topY = math.min(topSP.Y, botSP.Y)
+entry.box2D.Position = UDim2.fromOffset(cx - w * 0.5, topY)
+entry.box2D.Size = UDim2.fromOffset(w, h)
+if entry.box2DStroke.Color ~= activeCol then
+entry.box2DStroke.Color = activeCol
+end
+local hum = entry.char and entry.char:FindFirstChildOfClass("Humanoid")
+if hum and hum.MaxHealth > 0 then
+local ratio = math.clamp(hum.Health / hum.MaxHealth, 0, 1)
+entry.hpBarFill.Size = UDim2.new(1, 0, ratio, 0)
+entry.hpBarFill.BackgroundColor3 = ratio > 0.6 and Color3.fromRGB(74, 222, 128) or (ratio > 0.3 and Color3.fromRGB(251, 191, 36) or Color3.fromRGB(248, 113, 113))
+else
+entry.hpBarFill.Size = UDim2.new(1, 0, 1, 0)
+end
+entry.box2D.Visible = true
+else
+entry.box2D.Visible = false
+end
+elseif entry.box2D then
+entry.box2D.Visible = false
+end
+if Config.ESPTracers and myRoot then
 entry.line.Visible = true
 if entry.line.Color3 ~= activeCol then
 entry.line.Color3 = activeCol
@@ -4841,6 +5107,7 @@ entry.skelLine1.Visible = false
 entry.skelLine2.Visible = false
 end
 else
+if entry.box2D then entry.box2D.Visible = false end
 entry.line.Visible = false
 entry.skelLine1.Visible = false
 entry.skelLine2.Visible = false
@@ -7762,15 +8029,27 @@ end
 end
 end))
 buildBloxStrikeMode = function(parent)
+if Config.BSEnemyESP then
+Config.ESPOn = true
+Config.ESPTagsOn = true
+Config.ESPBoxesOn = true
+Config.ESPTeamCheck = true
+end
 createFeatureCard(parent, "BloxStrikeACShield")
 createFeatureCard(parent, "BSEnemyESP", {
 callback = function(state)
 Config.ESPOn = state
 Config.ESPTagsOn = state
+Config.ESPBoxesOn = state
 Config.ESPTeamCheck = true
 end
 })
 createFeatureCard(parent, "BSSilentAim", {
+callback = function(state)
+if state then
+Config.AimbotTeamCheck = true
+end
+end,
 sub = {
 { type = "number", key = "BSFOV", min = 15, max = 600 },
 { type = "number", key = "BSHeadChance", min = 1, max = 100 }
@@ -8320,6 +8599,10 @@ if TBDestVisual.BB then TBDestVisual.BB:Destroy() end
 end)
 TBDestVisual = nil
 end
+if TBDestBeacon then
+pcall(function() TBDestBeacon:Destroy() end)
+TBDestBeacon = nil
+end
 end
 function TaxiBossMod.disconnectListener()
 if TBDescendantConn then
@@ -8456,28 +8739,55 @@ end
 end
 return bestTouch or bestZone or model:FindFirstChild("HumanoidRootPart") or model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart")
 end
+local TBDestBeacon = nil
+local function getOrMoveDestBeacon(worldPos)
+if not worldPos or worldPos.Magnitude < 3 then return nil end
+if not TBDestBeacon or not TBDestBeacon.Parent then
+TBDestBeacon = markStealthInstance(Instance.new("Part"))
+TBDestBeacon.Name = generateNativeStealthName("NavTarget_")
+TBDestBeacon.Size = Vector3.new(2, 2, 2)
+TBDestBeacon.Anchored = true
+TBDestBeacon.CanCollide = false
+TBDestBeacon.CanQuery = false
+TBDestBeacon.CanTouch = false
+TBDestBeacon.Transparency = 1
+TBDestBeacon.Parent = EspContainer
+end
+TBDestBeacon.Position = worldPos
+return TBDestBeacon
+end
+local function isValidWorldTargetPart(tp)
+if not tp or not tp.Parent or tp == Svc.Workspace.Terrain then return false end
+if not tp:IsA("BasePart") then return false end
+if isStealthInstance(tp) and tp ~= TBDestBeacon then return false end
+if isLocalCharPart(tp) or isLocalVehiclePart(tp) then return false end
+if tp.Position.Magnitude < 3 then return false end
+return true
+end
 function TaxiBossMod.isCustomerModel(model)
-if not model or not model:IsA("Model") or not model.Parent then return false end
+if not model or not model:IsA("Model") or not model.Parent or model == Svc.Workspace then return false end
+if isStealthInstance(model) then return false end
 if Svc.Players:GetPlayerFromCharacter(model) ~= nil then return false end
 if isLocalCharPart(model) or isLocalVehiclePart(model) then return false end
 local hum = model:FindFirstChildOfClass("Humanoid")
 local root = model:FindFirstChild("HumanoidRootPart") or model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart")
-if not root then return false end
+if not root or root == Svc.Workspace.Terrain or root.Position.Magnitude < 3 then return false end
 local nl = model.Name:lower()
 local pl = model.Parent and model.Parent.Name:lower() or ""
 local gpl = (model.Parent and model.Parent.Parent) and model.Parent.Parent.Name:lower() or ""
 local path = nl .. " " .. pl .. " " .. gpl
 if path:find("dealer") or path:find("shop") or path:find("garage") or path:find("mechanic")
-or path:find("vendor") or path:find("leaderboard") or path:find("statue") or path:find("dummy") then
+or path:find("vendor") or path:find("leaderboard") or path:find("statue") or path:find("dummy")
+or path:find("traffic") or path:find("ai_car") or path:find("police") then
 return false
 end
-local inCustFolder = pl:find("customer") or pl:find("passenger") or pl:find("client") or pl:find("pedestrian")
-or gpl:find("customer") or gpl:find("passenger") or gpl:find("client")
+local inCustFolder = pl:find("customer") or pl:find("passenger") or pl:find("client") or pl:find("pedestrian") or pl:find("npc") or pl:find("waiting")
+or gpl:find("customer") or gpl:find("passenger") or gpl:find("client") or gpl:find("npc") or gpl:find("waiting")
 local hasCustTag = false
 pcall(function()
 for _, tag in ipairs(Svc.CollectionService:GetTags(model)) do
 local tl = tag:lower()
-if tl:find("customer") or tl:find("passenger") or tl:find("client") then
+if tl:find("customer") or tl:find("passenger") or tl:find("client") or tl:find("npc") then
 hasCustTag = true
 break
 end
@@ -8488,10 +8798,15 @@ return true
 end
 if hum then
 local hasStarOrGui = (model:FindFirstChildWhichIsA("BillboardGui", true) ~= nil)
+or (model:FindFirstChildWhichIsA("SurfaceGui", true) ~= nil)
+or (model:FindFirstChildWhichIsA("ProximityPrompt", true) ~= nil)
 or (model:GetAttribute("Rating") ~= nil)
 or (model:GetAttribute("Stars") ~= nil)
+or (model:GetAttribute("Cash") ~= nil)
+or (model:GetAttribute("Fare") ~= nil)
 or (model:FindFirstChild("Rating", true) ~= nil)
 or (model:FindFirstChild("Stars", true) ~= nil)
+or (model:FindFirstChild("Cash", true) ~= nil)
 if hasStarOrGui then
 return true
 end
@@ -8502,17 +8817,23 @@ function TaxiBossMod.isCustomerWaiting(model, info)
 if not model or not model.Parent or not info or not info.part or not info.part.Parent then
 return false
 end
+if info.part.Position.Magnitude < 3 then
+return false
+end
 local hum = model:FindFirstChildOfClass("Humanoid")
 if hum and (hum.Health <= 0 or hum.SeatPart ~= nil) then
 return false
 end
-if info.part.Transparency >= 0.99 and not info.part:FindFirstChildOfClass("TouchTransmitter") and not info.part:FindFirstChildOfClass("ProximityPrompt") then
-local root = model:FindFirstChild("HumanoidRootPart")
-if root and root.Transparency >= 0.99 then
-return false
-end
-end
+for _, d in ipairs(model:GetDescendants()) do
+if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" and d.Transparency < 0.98 then
 return true
+elseif (d:IsA("BillboardGui") or d:IsA("ParticleEmitter") or d:IsA("ProximityPrompt")) and d.Enabled then
+return true
+elseif d:IsA("TouchTransmitter") then
+return true
+end
+end
+return false
 end
 function TaxiBossMod.registerNode(inst)
 if not inst or not inst.Parent then return end
@@ -8520,7 +8841,7 @@ local model = inst:IsA("Model") and inst or inst:FindFirstAncestorOfClass("Model
 if not model or model == Svc.Workspace or DiscoveredTBCustomers[model] then return end
 if TaxiBossMod.isCustomerModel(model) then
 local part = TaxiBossMod.findPickupPart(model)
-if part then
+if part and part ~= Svc.Workspace.Terrain and part.Position.Magnitude >= 3 then
 local stars, cash, dName = TaxiBossMod.extractCustomerMeta(model)
 DiscoveredTBCustomers[model] = {
 model = model,
@@ -8535,32 +8856,48 @@ end
 function TaxiBossMod.findDestinationPart()
 local char = getCharacter(LocalPlayer)
 local _, _, vehModel = getVehicleData()
+local function resolveAttachmentTarget(att)
+if not att or not att:IsA("Attachment") then return nil end
+local p = att.Parent
+if not p then return nil end
+if p == Svc.Workspace.Terrain then
+return getOrMoveDestBeacon(att.WorldPosition)
+elseif isValidWorldTargetPart(p) then
+return p
+end
+return nil
+end
 local function checkBeam(beam)
 if beam and beam:IsA("Beam") and beam.Enabled and beam.Attachment0 and beam.Attachment1 then
 local p0 = beam.Attachment0.Parent
 local p1 = beam.Attachment1.Parent
-if p0 and p1 and p1:IsA("BasePart") then
-if isLocalCharPart(p0) or isLocalVehiclePart(p0) or p0 == Svc.Workspace.Terrain then
-if not isLocalCharPart(p1) and not isLocalVehiclePart(p1) then
-return p1
-end
-end
-end
-if p0 and p1 and p0:IsA("BasePart") then
-if isLocalCharPart(p1) or isLocalVehiclePart(p1) then
-if not isLocalCharPart(p0) and not isLocalVehiclePart(p0) then
-return p0
+local p0IsMe = (p0 ~= nil) and (isLocalCharPart(p0) or isLocalVehiclePart(p0))
+local p1IsMe = (p1 ~= nil) and (isLocalCharPart(p1) or isLocalVehiclePart(p1))
+if p0IsMe and not p1IsMe then
+return resolveAttachmentTarget(beam.Attachment1)
+elseif p1IsMe and not p0IsMe then
+return resolveAttachmentTarget(beam.Attachment0)
+elseif p0 == Svc.Workspace.Terrain and p1 == Svc.Workspace.Terrain then
+local myPos = (vehModel and vehModel:GetPivot().Position) or (char and char:GetPivot().Position)
+if myPos then
+local d0 = (beam.Attachment0.WorldPosition - myPos).Magnitude
+local d1 = (beam.Attachment1.WorldPosition - myPos).Magnitude
+local farAtt = (d0 > d1) and beam.Attachment0 or beam.Attachment1
+if (farAtt.WorldPosition - myPos).Magnitude > 15 then
+return getOrMoveDestBeacon(farAtt.WorldPosition)
 end
 end
 end
 end
 return nil
 end
-for _, container in ipairs({char, vehModel, Svc.Workspace.Terrain}) do
+for _, container in ipairs({char, vehModel, Svc.Workspace.Terrain, Svc.Workspace}) do
 if container then
 for _, d in ipairs(container:GetDescendants()) do
+if d:IsA("Beam") and d.Enabled then
 local bTarget = checkBeam(d)
 if bTarget then return bTarget end
+end
 end
 end
 end
@@ -8570,9 +8907,22 @@ for _, d in ipairs(objHolder:GetDescendants()) do
 if d:IsA("ObjectValue") and d.Value then
 local nl = d.Name:lower()
 if nl:find("dest") or nl:find("dropoff") or nl:find("drop_off") or nl:find("target") or nl:find("goal") or nl:find("waypoint") then
+if d.Value:IsA("Attachment") then
+local bt = resolveAttachmentTarget(d.Value)
+if bt then return bt end
+else
 local tp = getTargetPart(d.Value)
-if tp and tp.Parent and not isLocalCharPart(tp) and not isLocalVehiclePart(tp) then
+if isValidWorldTargetPart(tp) then
 return tp
+end
+end
+end
+elseif (d:IsA("Vector3Value") or d:IsA("CFrameValue")) then
+local nl = d.Name:lower()
+if nl:find("dest") or nl:find("dropoff") or nl:find("drop_off") or nl:find("waypoint") then
+local vPos = d:IsA("CFrameValue") and d.Value.Position or d.Value
+if typeof(vPos) == "Vector3" and vPos.Magnitude >= 3 then
+return getOrMoveDestBeacon(vPos)
 end
 end
 end
@@ -8584,7 +8934,7 @@ local foundTagged = nil
 pcall(function()
 for _, tagged in ipairs(Svc.CollectionService:GetTagged(tagName)) do
 local tp = getTargetPart(tagged)
-if tp and tp.Parent and tp.Transparency < 0.96 then
+if isValidWorldTargetPart(tp) and (tp.Transparency < 0.96 or tp:FindFirstChildWhichIsA("BillboardGui", true) or tp:FindFirstChildWhichIsA("ParticleEmitter", true)) then
 foundTagged = tp
 break
 end
@@ -8596,10 +8946,8 @@ for _, folderName in ipairs({"Dropoffs", "DropOffs", "Destinations", "Waypoints"
 local folder = Svc.Workspace:FindFirstChild(folderName)
 if folder then
 for _, child in ipairs(folder:GetDescendants()) do
-if child:IsA("BasePart") and (child.Transparency < 0.94 or child:FindFirstChildWhichIsA("BillboardGui") or child:FindFirstChildWhichIsA("ParticleEmitter")) then
-if not isLocalCharPart(child) and not isLocalVehiclePart(child) then
+if isValidWorldTargetPart(child) and (child.Transparency < 0.94 or child:FindFirstChildWhichIsA("BillboardGui") or child:FindFirstChildWhichIsA("ParticleEmitter")) then
 return child
-end
 end
 end
 end
@@ -8607,9 +8955,9 @@ end
 for _, child in ipairs(Svc.Workspace:GetChildren()) do
 if not isStealthInstance(child) and not isLocalCharPart(child) and not isLocalVehiclePart(child) and not DiscoveredTBCustomers[child] then
 local nl = child.Name:lower()
-if nl:find("dropoff") or nl:find("drop_off") or nl:find("destination") or nl:find("taxidest") or nl:find("deliveryzone") or nl:find("goalzone") then
+if nl:find("dropoff") or nl:find("drop_off") or nl:find("destination") or nl:find("taxidest") or nl:find("deliveryzone") or nl:find("goalzone") or nl:find("arrow") or nl:find("marker") then
 local tp = getTargetPart(child)
-if tp and tp.Parent and (tp.Transparency < 0.95 or tp:FindFirstChildWhichIsA("BillboardGui", true) or tp:FindFirstChildWhichIsA("ParticleEmitter", true)) then
+if isValidWorldTargetPart(tp) and (tp.Transparency < 0.95 or tp:FindFirstChildWhichIsA("BillboardGui", true) or tp:FindFirstChildWhichIsA("ParticleEmitter", true)) then
 return tp
 end
 end
@@ -8698,16 +9046,30 @@ end)
 return candidates[1].info
 end
 function TaxiBossMod.teleportToPosition(targetPos, holdZeroVel)
+if not targetPos or targetPos.Magnitude < 3 then return false end
 local seat, rootPart, vehicleModel = getVehicleData()
 local char = getCharacter(LocalPlayer)
 local charRoot = char and char:FindFirstChild("HumanoidRootPart")
+local rayP = RaycastParams.new()
+rayP.FilterType = Enum.RaycastFilterType.Exclude
+local excl = {}
+if char then table.insert(excl, char) end
+if vehicleModel then table.insert(excl, vehicleModel) end
+if TBDestBeacon then table.insert(excl, TBDestBeacon) end
+rayP.FilterDescendantsInstances = excl
+rayP.IgnoreWater = true
+local groundPos = targetPos
+local hit = Svc.Workspace:Raycast(targetPos + Vector3.new(0, 14, 0), Vector3.new(0, -45, 0), rayP)
+if hit and hit.Instance and (hit.Instance.CanCollide or hit.Instance:IsA("Terrain")) then
+groundPos = Vector3.new(targetPos.X, hit.Position.Y, targetPos.Z)
+end
 if seat and rootPart and vehicleModel then
 local bboxCF, bboxSize = vehicleModel:GetBoundingBox()
 local carBottomY = bboxCF.Position.Y - (bboxSize.Y * 0.5)
 local clearance = math.clamp(seat.Position.Y - carBottomY, 1.8, 5.2)
 local seatToPivot = seat.CFrame:ToObjectSpace(vehicleModel:GetPivot())
 local _, yaw, _ = seat.CFrame:ToOrientation()
-local destSeatCF = CFrame.new(targetPos + Vector3.new(0, clearance + 0.4, 0)) * CFrame.Angles(0, yaw, 0)
+local destSeatCF = CFrame.new(groundPos + Vector3.new(0, clearance + 0.65, 0)) * CFrame.Angles(0, yaw, 0)
 vehicleModel:PivotTo(destSeatCF * seatToPivot)
 if holdZeroVel then
 rootPart.AssemblyLinearVelocity = Vector3.zero
@@ -8717,7 +9079,7 @@ seat.AssemblyAngularVelocity = Vector3.zero
 end
 return true
 elseif charRoot then
-charRoot.CFrame = CFrame.new(targetPos + Vector3.new(0, 3.2, 0))
+charRoot.CFrame = CFrame.new(groundPos + Vector3.new(0, 3.2, 0))
 if holdZeroVel then
 charRoot.AssemblyLinearVelocity = Vector3.zero
 end
@@ -9770,6 +10132,9 @@ killBtn.BackgroundColor3 = Color3.fromRGB(45, 22, 26)
 end)
 local function unloadHubCleanly()
 running = false
+if _G._KrestikUnbindAimbot then
+_G._KrestikUnbindAimbot()
+end
 disconnectStealListener()
 for _, conn in ipairs(connections) do
 pcall(function() conn:Disconnect() end)
