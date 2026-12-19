@@ -238,6 +238,12 @@ TBAutoPriority = "Max Stars (\u{41B}\u{443}\u{447}\u{448}\u{438}\u{435} \u{2605}
 TBAutoPickupWait = 0.65,
 TBAutoDropoffWait = 0.65,
 TBAutoLoop = true,
+CRCartFlyOn = false,
+CRFlySpeed = 55,
+CRSnapOnDisable = true,
+CRAlignToRail = true,
+CRShowRailGhost = true,
+CRRailDropOffset = 0.0,
 SpinBot = false,
 SpinSpeed = 20,
 LowGravity = false,
@@ -533,7 +539,14 @@ TBAutoPickupWait = "Pickup Hold Delay (sec)",
 TBAutoDropoffWait = "Dropoff Hold Delay (sec)",
 TBAutoLoop = "Auto-Repeat Orders (AFK Farm)",
 TBTpBestCustomerBtn = "Teleport to Best Matching Customer",
-TBTpDestinationBtn = "Teleport to Route Finish (Dropoff)"
+TBTpDestinationBtn = "Teleport to Route Finish (Dropoff)",
+CRCartFlyOn = "Level Cart Flight (R = Land on Rails)",
+CRCartFlyInfo = "Keeps your cart perfectly level in mid-air without flipping (WASD = fly horizontally, Space/Shift = up/down). Press R or toggle off to calmly center, align, and place the cart onto the nearest rails.",
+CRFlySpeed = "Cart Flight Speed",
+CRSnapOnDisable = "Auto-Land on Rails When Off",
+CRAlignToRail = "Auto-Center & Align to Rails",
+CRShowRailGhost = "Highlight Landing Rail Below",
+CRRailDropOffset = "Rail Height Offset (Studs)"
 },
 RU = {
 Title = "KRESTIK HUB V0.9",
@@ -800,7 +813,14 @@ TBAutoPickupWait = "\u{417}\u{430}\u{434}\u{435}\u{440}\u{436}\u{43A}\u{430} \u{
 TBAutoDropoffWait = "\u{417}\u{430}\u{434}\u{435}\u{440}\u{436}\u{43A}\u{430} \u{432}\u{44B}\u{441}\u{430}\u{434}\u{43A}\u{438} \u{43D}\u{430} \u{444}\u{438}\u{43D}\u{438}\u{448}\u{435} (\u{441}\u{435}\u{43A})",
 TBAutoLoop = "\u{410}\u{432}\u{442}\u{43E}-\u{43F}\u{43E}\u{432}\u{442}\u{43E}\u{440} \u{437}\u{430}\u{43A}\u{430}\u{437}\u{43E}\u{432} (AFK \u{424}\u{430}\u{440}\u{43C})",
 TBTpBestCustomerBtn = "\u{422}\u{435}\u{43B}\u{435}\u{43F}\u{43E}\u{440}\u{442} \u{43A} \u{43B}\u{443}\u{447}\u{448}\u{435}\u{43C}\u{443} \u{43A}\u{43B}\u{438}\u{435}\u{43D}\u{442}\u{443} (\u{43F}\u{43E} \u{2605})",
-TBTpDestinationBtn = "\u{422}\u{435}\u{43B}\u{435}\u{43F}\u{43E}\u{440}\u{442} \u{43D}\u{430} \u{43A}\u{43E}\u{43D}\u{435}\u{446} \u{43C}\u{430}\u{440}\u{448}\u{440}\u{443}\u{442}\u{430} (\u{424}\u{438}\u{43D}\u{438}\u{448})"
+TBTpDestinationBtn = "\u{422}\u{435}\u{43B}\u{435}\u{43F}\u{43E}\u{440}\u{442} \u{43D}\u{430} \u{43A}\u{43E}\u{43D}\u{435}\u{446} \u{43C}\u{430}\u{440}\u{448}\u{440}\u{443}\u{442}\u{430} (\u{424}\u{438}\u{43D}\u{438}\u{448})",
+CRCartFlyOn = "\u{420}\u{43E}\u{432}\u{43D}\u{44B}\u{439} \u{43F}\u{43E}\u{43B}\u{451}\u{442} \u{43D}\u{430} \u{442}\u{435}\u{43B}\u{435}\u{436}\u{43A}\u{435} (R = \u{43D}\u{430} \u{440}\u{435}\u{43B}\u{44C}\u{441}\u{44B})",
+CRCartFlyInfo = "\u{414}\u{435}\u{440}\u{436}\u{438}\u{442} \u{442}\u{435}\u{43B}\u{435}\u{436}\u{43A}\u{443} \u{438}\u{434}\u{435}\u{430}\u{43B}\u{44C}\u{43D}\u{43E} \u{440}\u{43E}\u{432}\u{43D}\u{43E} \u{432} \u{432}\u{43E}\u{437}\u{434}\u{443}\u{445}\u{435} \u{431}\u{435}\u{437} \u{43A}\u{440}\u{435}\u{43D}\u{430} \u{438} \u{43F}\u{435}\u{440}\u{435}\u{432}\u{43E}\u{440}\u{430}\u{447}\u{438}\u{432}\u{430}\u{43D}\u{438}\u{44F} (WASD \u{2014} \u{43F}\u{43E}\u{43B}\u{451}\u{442} \u{43F}\u{43E} \u{433}\u{43E}\u{440}\u{438}\u{437}\u{43E}\u{43D}\u{442}\u{443}, Space/Shift \u{2014} \u{432}\u{432}\u{435}\u{440}\u{445}/\u{432}\u{43D}\u{438}\u{437}). \u{41D}\u{430}\u{436}\u{43C}\u{438} R \u{438}\u{43B}\u{438} \u{432}\u{44B}\u{43A}\u{43B}\u{44E}\u{447}\u{438} \u{444}\u{443}\u{43D}\u{43A}\u{446}\u{438}\u{44E}, \u{447}\u{442}\u{43E}\u{431}\u{44B} \u{441}\u{43F}\u{43E}\u{43A}\u{43E}\u{439}\u{43D}\u{43E} \u{43E}\u{442}\u{446}\u{435}\u{43D}\u{442}\u{440}\u{438}\u{440}\u{43E}\u{432}\u{430}\u{442}\u{44C}, \u{432}\u{44B}\u{440}\u{43E}\u{432}\u{43D}\u{44F}\u{442}\u{44C} \u{438} \u{43F}\u{43E}\u{441}\u{442}\u{430}\u{432}\u{438}\u{442}\u{44C} \u{442}\u{435}\u{43B}\u{435}\u{436}\u{43A}\u{443} \u{43D}\u{430} \u{440}\u{435}\u{43B}\u{44C}\u{441}\u{44B}.",
+CRFlySpeed = "\u{421}\u{43A}\u{43E}\u{440}\u{43E}\u{441}\u{442}\u{44C} \u{43F}\u{43E}\u{43B}\u{451}\u{442}\u{430} \u{442}\u{435}\u{43B}\u{435}\u{436}\u{43A}\u{438}",
+CRSnapOnDisable = "\u{421}\u{442}\u{430}\u{432}\u{438}\u{442}\u{44C} \u{43D}\u{430} \u{440}\u{435}\u{43B}\u{44C}\u{441}\u{44B} \u{43F}\u{440}\u{438} \u{432}\u{44B}\u{43A}\u{43B}\u{44E}\u{447}\u{435}\u{43D}\u{438}\u{438}",
+CRAlignToRail = "\u{426}\u{435}\u{43D}\u{442}\u{440}\u{438}\u{440}\u{43E}\u{432}\u{430}\u{442}\u{44C} \u{438} \u{432}\u{44B}\u{440}\u{430}\u{432}\u{43D}\u{438}\u{432}\u{430}\u{442}\u{44C} \u{43F}\u{43E} \u{440}\u{435}\u{43B}\u{44C}\u{441}\u{430}\u{43C}",
+CRShowRailGhost = "\u{41F}\u{43E}\u{434}\u{441}\u{432}\u{435}\u{442}\u{43A}\u{430} \u{440}\u{435}\u{43B}\u{44C}\u{441}\u{44B} \u{441}\u{43D}\u{438}\u{437}\u{443} \u{434}\u{43B}\u{44F} \u{43F}\u{43E}\u{441}\u{430}\u{434}\u{43A}\u{438}",
+CRRailDropOffset = "\u{41F}\u{43E}\u{43F}\u{440}\u{430}\u{432}\u{43A}\u{430} \u{432}\u{44B}\u{441}\u{43E}\u{442}\u{44B} \u{43D}\u{430}\u{434} \u{440}\u{435}\u{43B}\u{44C}\u{441}\u{430}\u{43C}\u{438} (Studs)"
 }
 }
 local function langStr(key)
@@ -1307,7 +1327,7 @@ end
 end
 local function hasAggressivePhysicsFeatureEnabled()
 return Config.SpeedOn or Config.FlyOn or Config.NoClipOn or Config.JumpOn or Config.InfJumpOn
-or Config.VehicleSpeedOn or Config.VehicleFlyOn or Config.DERecordActive or Config.TBAutoOrders
+or Config.VehicleSpeedOn or Config.VehicleFlyOn or Config.DERecordActive or Config.TBAutoOrders or Config.CRCartFlyOn
 or Config.SilentAimOn or Config.HitboxOn or Config.LowGravity or Config.SpinBot or Config.JesusWalk
 or (Config.ActiveGameMode == "BloxStrike" and Config.BSSilentAim)
 end
@@ -1365,7 +1385,7 @@ if key == "AutoRotate" and Config.SpinBot then return true end
 end
 elseif key == "CanCollide" or key == "AssemblyLinearVelocity" or key == "Velocity" or key == "AssemblyAngularVelocity" or key == "RotVelocity" then
 if typeof(self) == "Instance" then
-if (Config.DERecordActive or Config.VehicleFlyOn or Config.VehicleSpeedOn or Config.VehicleNoFlip) and CachedVehiclePartSet[self] then
+if (Config.DERecordActive or Config.VehicleFlyOn or Config.VehicleSpeedOn or Config.VehicleNoFlip or Config.CRCartFlyOn) and CachedVehiclePartSet[self] then
 if key == "CanCollide" then
 return true
 elseif key == "AssemblyAngularVelocity" or key == "RotVelocity" then
@@ -1428,7 +1448,7 @@ local old_newindex
 old_newindex = hookmetamethod(game, "__newindex", newcclosure(function(self, key, value)
 if running and (Config.AntiCheatBypass or (Config.ActiveGameMode == "EmergencyHamburg" and Config.EHACShield)) and (not Config.ACStealthLegitMode or hasAggressivePhysicsFeatureEnabled()) and not checkcaller() then
 if key == "CanCollide" and value == true then
-if (Config.DERecordActive or Config.VehicleFlyOn) and CachedVehiclePartSet[self] then
+if (Config.DERecordActive or Config.VehicleFlyOn or Config.CRCartFlyOn) and CachedVehiclePartSet[self] then
 return
 elseif typeof(self) == "Instance" and self:IsA("BasePart") and isLocalCharPart(self) and Config.NoClipOn then
 return
@@ -2727,7 +2747,7 @@ end
 table.insert(UI_Elements, {instance = button, key = featureKey, updateFunc = syncDropdownDisplay})
 local listActive = false
 local container = Instance.new("Frame", gui)
-container.Size = UDim2.new(0, 128, 0, #options * 19)
+container.Size = UDim2.new(0, 156, 0, #options * 19)
 container.BackgroundColor3 = Color3.fromRGB(14, 15, 20)
 container.BorderSizePixel = 0
 container.Visible = false
@@ -9734,6 +9754,642 @@ end
 end)
 end
 end
+local CartRideMod = {}
+do
+local CartOrigCollide = {}
+local CartNoClipKey = nil
+local CartActiveKey = nil
+local CartSeatToPivot = CFrame.identity
+local CartBottomOffset = 1.6
+local CartHoldPos = Vector3.zero
+local CartCurrentYaw = 0
+local CartWasFlying = false
+local CartSettleUntil = 0
+local CartSettleCollidedRestored = false
+local CartSettleCF = nil
+local CartSettleSeat = nil
+local CartSettleModel = nil
+local CartSettleSeatToPivot = CFrame.identity
+local CartSettleRoot = nil
+local CartGhostPart = nil
+local CartGhostBox = nil
+local CartGhostBB = nil
+local CartGhostLabel = nil
+local CartLastGhostTick = 0
+local CartKeyConn = nil
+local function syncCRSwitchUI(state)
+local card = tabsContainer:FindFirstChild("CRCartFlyOn", true)
+if not card then return end
+local sw = card:FindFirstChild("Switch", true)
+local dot = sw and sw:FindFirstChild("Dot")
+local sDot = card:FindFirstChild("StatusDot", true)
+if sw and dot then
+sw.BackgroundColor3 = state and Config.ThemeColor or Color3.fromRGB(38, 42, 52)
+dot.Position = state and UDim2.new(1, -11, 0.5, -4) or UDim2.new(0, 3, 0.5, -4)
+end
+if sDot then
+sDot.BackgroundColor3 = state and Config.ThemeColor or Color3.fromRGB(63, 68, 82)
+end
+end
+local function getCartData()
+local seat, rootPart, vehicleModel = getVehicleData()
+if not seat then return nil, nil, nil end
+if vehicleModel == Svc.Workspace then
+vehicleModel = nil
+end
+if vehicleModel and vehicleModel.Parent and vehicleModel.Parent:IsA("Model") and vehicleModel.Parent ~= Svc.Workspace then
+local pModel = vehicleModel.Parent
+local mLow = vehicleModel.Name:lower()
+local pLow = pModel.Name:lower()
+if (mLow:find("seat") or mLow:find("body") or mLow:find("chassis") or mLow:find("chair")
+or pLow:find("cart") or pLow:find("minecart") or pLow:find("wagon")) then
+local partCount = 0
+local hasForeignHum = false
+for _, d in ipairs(pModel:GetDescendants()) do
+if d:IsA("BasePart") then
+partCount = partCount + 1
+if partCount > 85 then break end
+elseif d:IsA("Humanoid") and not isLocalCharPart(d) then
+hasForeignHum = true
+break
+end
+end
+if not hasForeignHum and partCount > 0 and partCount <= 85 then
+vehicleModel = pModel
+rebuildVehiclePartCache(vehicleModel)
+end
+end
+end
+return seat, rootPart, vehicleModel
+end
+local function collectCartParts(seat, vehicleModel)
+local out = {}
+local seen = {}
+local function addPart(p)
+if p and p:IsA("BasePart") and not seen[p] and not isLocalCharPart(p) then
+seen[p] = true
+table.insert(out, p)
+end
+end
+if vehicleModel and vehicleModel.Parent then
+for _, d in ipairs(vehicleModel:GetDescendants()) do
+addPart(d)
+end
+end
+if seat and seat.Parent and seat.GetConnectedParts then
+pcall(function()
+for _, cp in ipairs(seat:GetConnectedParts(true)) do
+addPart(cp)
+end
+end)
+end
+addPart(seat)
+return out
+end
+local function setCartNoClip(seat, vehicleModel, enable)
+if enable then
+if not seat then return end
+local key = vehicleModel or seat
+if CartNoClipKey == key then return end
+setCartNoClip(nil, nil, false)
+CartNoClipKey = key
+for _, p in ipairs(collectCartParts(seat, vehicleModel)) do
+if CartOrigCollide[p] == nil then
+CartOrigCollide[p] = p.CanCollide
+end
+if p.CanCollide then
+p.CanCollide = false
+end
+end
+else
+CartNoClipKey = nil
+for p, orig in pairs(CartOrigCollide) do
+if p and p.Parent then
+pcall(function()
+p.CanCollide = orig
+end)
+end
+end
+table.clear(CartOrigCollide)
+end
+end
+local function zeroCartVelocity(seat, rootPart)
+if rootPart and rootPart.Parent then
+rootPart.AssemblyLinearVelocity = Vector3.zero
+rootPart.AssemblyAngularVelocity = Vector3.zero
+end
+if seat and seat.Parent and seat ~= rootPart then
+seat.AssemblyLinearVelocity = Vector3.zero
+seat.AssemblyAngularVelocity = Vector3.zero
+end
+for p, _ in pairs(CartOrigCollide) do
+if p and p.Parent then
+p.AssemblyLinearVelocity = Vector3.zero
+p.AssemblyAngularVelocity = Vector3.zero
+end
+end
+end
+local function computeCartBottomOffset(seat, vehicleModel)
+local minY = -1.2
+local foundAny = false
+local invSeat = seat.CFrame:Inverse()
+for _, p in ipairs(collectCartParts(seat, vehicleModel)) do
+local origCol = CartOrigCollide[p]
+local isSolid = (origCol == true) or (origCol == nil and p.CanCollide)
+if p == seat or isSolid or p.Transparency < 0.95 then
+local rel = invSeat * p.CFrame
+local halfH = (
+math.abs(rel.RightVector.Y) * p.Size.X
++ math.abs(rel.UpVector.Y) * p.Size.Y
++ math.abs(rel.LookVector.Y) * p.Size.Z
+) * 0.5
+local bottomY = rel.Position.Y - halfH
+if not foundAny or bottomY < minY then
+foundAny = true
+minY = bottomY
+end
+end
+end
+return math.clamp(-minY, 0.25, 8.0)
+end
+local function ensureGhostVisuals()
+if CartGhostPart and CartGhostPart.Parent then return end
+CartGhostPart = markStealthInstance(Instance.new("Part"))
+CartGhostPart.Name = generateNativeStealthName("RailGhost_")
+CartGhostPart.Size = Vector3.new(3.8, 0.22, 6.2)
+CartGhostPart.Anchored = true
+CartGhostPart.CanCollide = false
+CartGhostPart.CanQuery = false
+CartGhostPart.CanTouch = false
+CartGhostPart.Material = Enum.Material.Neon
+CartGhostPart.Transparency = 0.62
+CartGhostPart.Color = Color3.fromRGB(34, 197, 94)
+CartGhostPart.Parent = EspContainer
+CartGhostBox = Instance.new("SelectionBox")
+CartGhostBox.Name = "RailGhost_Box"
+CartGhostBox.Adornee = CartGhostPart
+CartGhostBox.Color3 = Color3.fromRGB(74, 222, 128)
+CartGhostBox.LineThickness = 0.05
+CartGhostBox.SurfaceTransparency = 0.85
+CartGhostBox.AlwaysOnTop = true
+CartGhostBox.Parent = EspContainer
+CartGhostBB = Instance.new("BillboardGui")
+CartGhostBB.Name = "RailGhost_Tag"
+CartGhostBB.Adornee = CartGhostPart
+CartGhostBB.Size = UDim2.new(0, 175, 0, 28)
+CartGhostBB.StudsOffset = Vector3.new(0, 1.5, 0)
+CartGhostBB.AlwaysOnTop = true
+CartGhostBB.MaxDistance = 800
+CartGhostBB.Parent = EspContainer
+CartGhostLabel = Instance.new("TextLabel", CartGhostBB)
+CartGhostLabel.Size = UDim2.new(1, 0, 1, 0)
+CartGhostLabel.BackgroundTransparency = 1
+CartGhostLabel.Font = Enum.Font.GothamBold
+CartGhostLabel.TextSize = 10
+CartGhostLabel.TextColor3 = Color3.fromRGB(74, 222, 128)
+CartGhostLabel.TextStrokeTransparency = 0.1
+CartGhostLabel.TextStrokeColor3 = Color3.fromRGB(10, 12, 16)
+end
+function CartRideMod.hideGhost()
+if CartGhostPart then
+pcall(function() CartGhostPart:Destroy() end)
+CartGhostPart = nil
+end
+if CartGhostBox then
+pcall(function() CartGhostBox:Destroy() end)
+CartGhostBox = nil
+end
+if CartGhostBB then
+pcall(function() CartGhostBB:Destroy() end)
+CartGhostBB = nil
+CartGhostLabel = nil
+end
+end
+local function getSortedAxes(part)
+local cf = part.CFrame
+local sz = part.Size
+local axes = {
+{ vec = cf.RightVector, len = sz.X },
+{ vec = cf.UpVector,    len = sz.Y },
+{ vec = cf.LookVector,  len = sz.Z }
+}
+table.sort(axes, function(a, b)
+return a.len > b.len
+end)
+return axes[1], axes[2], axes[3]
+end
+local function findRailLandingPose(seat, vehicleModel, bottomOffset)
+local char = getCharacter(LocalPlayer)
+local excl = { EspContainer }
+if char then table.insert(excl, char) end
+if vehicleModel then table.insert(excl, vehicleModel) end
+if seat and not vehicleModel then table.insert(excl, seat) end
+if CartGhostPart then table.insert(excl, CartGhostPart) end
+local ovParams = OverlapParams.new()
+ovParams.FilterType = Enum.RaycastFilterType.Exclude
+ovParams.FilterDescendantsInstances = excl
+local rayParams = RaycastParams.new()
+rayParams.FilterType = Enum.RaycastFilterType.Exclude
+rayParams.FilterDescendantsInstances = excl
+rayParams.IgnoreWater = true
+local seatPos = seat.Position
+local flatLook = Vector3.new(seat.CFrame.LookVector.X, 0, seat.CFrame.LookVector.Z)
+if flatLook.Magnitude < 0.05 then
+flatLook = Vector3.new(0, 0, -1)
+else
+flatLook = flatLook.Unit
+end
+local rawParts = {}
+local seenPart = {}
+local function addCandidates(list)
+for _, p in ipairs(list) do
+if p and p:IsA("BasePart") and p ~= Svc.Workspace.Terrain and not seenPart[p] and not isStealthInstance(p) and not isLocalCharPart(p) then
+seenPart[p] = true
+table.insert(rawParts, p)
+end
+end
+end
+local okOv1, box1 = pcall(function()
+return Svc.Workspace:GetPartBoundsInBox(
+CFrame.new(seatPos.X, seatPos.Y - 12, seatPos.Z),
+Vector3.new(26, 34, 26),
+ovParams
+)
+end)
+if okOv1 and box1 then
+addCandidates(box1)
+end
+local downHit = Svc.Workspace:Raycast(seatPos + Vector3.new(0, 1.5, 0), Vector3.new(0, -240, 0), rayParams)
+if downHit and downHit.Position then
+local okOv2, box2 = pcall(function()
+return Svc.Workspace:GetPartBoundsInBox(
+CFrame.new(downHit.Position),
+Vector3.new(24, 12, 24),
+ovParams
+)
+end)
+if okOv2 and box2 then
+addCandidates(box2)
+end
+end
+local railCandidates = {}
+for _, p in ipairs(rawParts) do
+if p.Anchored then
+local pName = p.Name:lower()
+local parName = (p.Parent and p.Parent.Name or ""):lower()
+local gpName = (p.Parent and p.Parent.Parent and p.Parent.Parent.Name or ""):lower()
+local pathLow = pName .. " " .. parName .. " " .. gpName
+local nameMatch = pathLow:find("rail") or pathLow:find("track") or pathLow:find("ramp")
+or pathLow:find("curve") or pathLow:find("turn") or pathLow:find("minecart")
+or pathLow:find("sleeper") or pathLow:find("tie")
+local isSleeper = pathLow:find("sleeper") or pathLow:find("tie") or pName:find("plank")
+if p.CanCollide or nameMatch then
+local longAx, midAx, shortAx = getSortedAxes(p)
+if math.abs(longAx.vec.Y) <= 0.80 then
+local delta = seatPos - p.Position
+local halfLen = longAx.len * 0.5
+local proj = math.clamp(delta:Dot(longAx.vec), -halfLen, halfLen)
+local closestPt = p.Position + (longAx.vec * proj)
+local perpHalfY = (math.abs(midAx.vec.Y) * midAx.len + math.abs(shortAx.vec.Y) * shortAx.len) * 0.5
+local surfaceY = closestPt.Y + perpHalfY
+if surfaceY <= (seatPos.Y + 4.5) then
+local horizDist = Vector2.new(closestPt.X - seatPos.X, closestPt.Z - seatPos.Z).Magnitude
+local vertDist = math.max(0, seatPos.Y - surfaceY)
+local isRailShape = (longAx.len >= 3.0) and (shortAx.len <= 2.4)
+and (longAx.len / math.max(0.2, math.min(midAx.len, shortAx.len)) >= 2.1)
+and (midAx.len <= 10.5)
+local isMetalMat = (p.Material == Enum.Material.Metal)
+or (p.Material == Enum.Material.DiamondPlate)
+or (p.Material == Enum.Material.CorrodedMetal)
+local score = -(horizDist * 3.0) - (vertDist * 1.15)
+if nameMatch then score = score + 30 end
+if isRailShape then score = score + 24 end
+if isRailShape and longAx.len >= 8.0 then
+score = score + 14
+elseif isRailShape and longAx.len >= 5.5 then
+score = score + 6
+end
+if isMetalMat then score = score + 8 end
+if isSleeper then score = score - 14 end
+if horizDist < 4.5 then score = score + 18 end
+if midAx.len > 14 then score = score - 18 end
+if downHit and downHit.Instance == p then score = score + 20 end
+table.insert(railCandidates, {
+part = p,
+longVec = longAx.vec,
+longLen = longAx.len,
+midLen = midAx.len,
+shortLen = shortAx.len,
+closestPt = closestPt,
+surfaceY = surfaceY,
+horizDist = horizDist,
+vertDist = vertDist,
+isRailShape = isRailShape,
+nameMatch = nameMatch and true or false,
+isSleeper = isSleeper and true or false,
+score = score
+})
+end
+end
+end
+end
+end
+table.sort(railCandidates, function(a, b)
+return a.score > b.score
+end)
+local dropOffset = tonumber(Config.CRRailDropOffset) or 0.0
+local best = nil
+for _, c in ipairs(railCandidates) do
+if c.isRailShape or c.nameMatch then
+best = c
+break
+end
+end
+if best then
+local dir = best.longVec
+if best.isSleeper and best.longLen <= 8.0 then
+dir = flatLook
+else
+if (dir.X * flatLook.X + dir.Z * flatLook.Z) < 0 then
+dir = -dir
+end
+if math.abs(dir.Y) > 0.65 then
+dir = Vector3.new(dir.X, 0, dir.Z)
+end
+if dir.Magnitude < 0.05 then
+dir = flatLook
+else
+dir = dir.Unit
+end
+end
+local right = Vector3.new(-dir.Z, 0, dir.X)
+if right.Magnitude > 0.01 then
+right = right.Unit
+else
+right = Vector3.xAxis
+end
+local centerPt = best.closestPt
+local topY = best.surfaceY
+local isPair = false
+if not best.isSleeper then
+local bestTwin = nil
+local bestTwinLat = 0
+local bestTwinScore = math.huge
+for _, other in ipairs(railCandidates) do
+if other ~= best and (other.isRailShape or other.nameMatch) and not other.isSleeper then
+local dotAbs = math.abs(other.longVec:Dot(dir))
+if dotAbs > 0.88 then
+local lat = (other.closestPt - best.closestPt):Dot(right)
+local absLat = math.abs(lat)
+local dy = math.abs(other.surfaceY - best.surfaceY)
+if absLat >= 1.2 and absLat <= 8.5 and dy <= 2.2 then
+local tScore = math.abs(absLat - 3.6) + (dy * 3.0)
+if tScore < bestTwinScore then
+bestTwinScore = tScore
+bestTwin = other
+bestTwinLat = lat
+end
+end
+end
+end
+end
+if bestTwin then
+centerPt = best.closestPt + (right * (bestTwinLat * 0.5))
+topY = math.max(best.surfaceY, bestTwin.surfaceY)
+isPair = true
+end
+end
+local landingPos = Vector3.new(centerPt.X, topY + bottomOffset + 0.08 + dropOffset, centerPt.Z)
+local alignDir = Config.CRAlignToRail and dir or flatLook
+local landingCF = CFrame.lookAt(landingPos, landingPos + alignDir, Vector3.yAxis)
+local ghostPos = Vector3.new(centerPt.X, topY + 0.14, centerPt.Z)
+local ghostCF = CFrame.lookAt(ghostPos, ghostPos + alignDir, Vector3.yAxis)
+return landingCF, ghostCF, true, isPair, (seatPos.Y - landingPos.Y)
+end
+if downHit and downHit.Instance and downHit.Position then
+local topY = downHit.Position.Y
+local landingPos = Vector3.new(downHit.Position.X, topY + bottomOffset + 0.08 + dropOffset, downHit.Position.Z)
+local landingCF = CFrame.lookAt(landingPos, landingPos + flatLook, Vector3.yAxis)
+local ghostPos = Vector3.new(downHit.Position.X, topY + 0.14, downHit.Position.Z)
+local ghostCF = CFrame.lookAt(ghostPos, ghostPos + flatLook, Vector3.yAxis)
+return landingCF, ghostCF, false, false, (seatPos.Y - landingPos.Y)
+end
+return nil, nil, false, false, 0
+end
+function CartRideMod.stopFlight(shouldSnap, silent)
+CartWasFlying = false
+Config.CRCartFlyOn = false
+syncCRSwitchUI(false)
+CartRideMod.hideGhost()
+local seat, rootPart, vehicleModel = getCartData()
+if not seat then
+setCartNoClip(nil, nil, false)
+CartActiveKey = nil
+CartSettleUntil = 0
+return
+end
+local sToP = vehicleModel and seat.CFrame:ToObjectSpace(vehicleModel:GetPivot()) or CartSeatToPivot
+local bottomOff = computeCartBottomOffset(seat, vehicleModel)
+if shouldSnap then
+local landingCF, _, isRail, isPair = findRailLandingPose(seat, vehicleModel, bottomOff)
+if landingCF then
+CartSettleSeat = seat
+CartSettleRoot = rootPart
+CartSettleModel = vehicleModel
+CartSettleSeatToPivot = sToP
+CartSettleCF = landingCF
+CartSettleCollidedRestored = false
+CartSettleUntil = tick() + 0.28
+if vehicleModel and vehicleModel.Parent then
+vehicleModel:PivotTo(landingCF * sToP)
+else
+seat.CFrame = landingCF
+end
+zeroCartVelocity(seat, rootPart)
+if not silent then
+if isRail then
+safeNotify(
+"Cart Ride",
+isPair and "\u{422}\u{435}\u{43B}\u{435}\u{436}\u{43A}\u{430} \u{43E}\u{442}\u{446}\u{435}\u{43D}\u{442}\u{440}\u{438}\u{440}\u{43E}\u{432}\u{430}\u{43D}\u{430} \u{438} \u{43F}\u{43E}\u{441}\u{442}\u{430}\u{432}\u{43B}\u{435}\u{43D}\u{430} \u{440}\u{43E}\u{432}\u{43D}\u{43E} \u{43D}\u{430} \u{440}\u{435}\u{43B}\u{44C}\u{441}\u{44B}!" or "\u{422}\u{435}\u{43B}\u{435}\u{436}\u{43A}\u{430} \u{43F}\u{43E}\u{441}\u{442}\u{430}\u{432}\u{43B}\u{435}\u{43D}\u{430} \u{440}\u{43E}\u{432}\u{43D}\u{43E} \u{43D}\u{430} \u{440}\u{435}\u{43B}\u{44C}\u{441}\u{443}!",
+2.5
+)
+else
+safeNotify("Cart Ride", "\u{420}\u{435}\u{43B}\u{44C}\u{441}\u{44B} \u{43D}\u{435} \u{43D}\u{430}\u{439}\u{434}\u{435}\u{43D}\u{44B} \u{2014} \u{442}\u{435}\u{43B}\u{435}\u{436}\u{43A}\u{430} \u{43F}\u{43E}\u{441}\u{442}\u{430}\u{432}\u{43B}\u{435}\u{43D}\u{430} \u{440}\u{43E}\u{432}\u{43D}\u{43E} \u{43D}\u{430} \u{43F}\u{43E}\u{432}\u{435}\u{440}\u{445}\u{43D}\u{43E}\u{441}\u{442}\u{44C}!", 2.5)
+end
+end
+CartActiveKey = nil
+return
+elseif not silent then
+safeNotify("Cart Ride", "\u{41F}\u{43E}\u{434} \u{442}\u{435}\u{43B}\u{435}\u{436}\u{43A}\u{43E}\u{439} \u{43D}\u{435}\u{442} \u{440}\u{435}\u{43B}\u{44C}\u{441} \u{438}\u{43B}\u{438} \u{43F}\u{43E}\u{43B}\u{430} \u{2014} \u{43E}\u{441}\u{442}\u{430}\u{432}\u{43B}\u{435}\u{43D}\u{430} \u{440}\u{43E}\u{432}\u{43D}\u{43E} \u{432} \u{432}\u{43E}\u{437}\u{434}\u{443}\u{445}\u{435}!", 2.5)
+end
+end
+setCartNoClip(nil, nil, false)
+zeroCartVelocity(seat, rootPart)
+CartActiveKey = nil
+CartSettleUntil = 0
+end
+function CartRideMod.cleanup()
+CartRideMod.hideGhost()
+CartWasFlying = false
+CartActiveKey = nil
+CartSettleUntil = 0
+setCartNoClip(nil, nil, false)
+if CartKeyConn then
+pcall(function() CartKeyConn:Disconnect() end)
+CartKeyConn = nil
+end
+end
+table.insert(connections, Svc.RunService.Heartbeat:Connect(function(dt)
+if not running or Config.ActiveGameMode ~= "CartRideAroundNothing" then
+if CartWasFlying or CartNoClipKey or CartGhostPart then
+CartRideMod.hideGhost()
+CartWasFlying = false
+CartActiveKey = nil
+CartSettleUntil = 0
+setCartNoClip(nil, nil, false)
+end
+return
+end
+local now = tick()
+if CartSettleUntil > 0 then
+if now < CartSettleUntil and CartSettleSeat and CartSettleSeat.Parent and CartSettleCF then
+if CartSettleModel and CartSettleModel.Parent then
+CartSettleModel:PivotTo(CartSettleCF * CartSettleSeatToPivot)
+else
+CartSettleSeat.CFrame = CartSettleCF
+end
+if not CartSettleCollidedRestored and (CartSettleUntil - now) < 0.22 then
+CartSettleCollidedRestored = true
+setCartNoClip(nil, nil, false)
+end
+zeroCartVelocity(CartSettleSeat, CartSettleRoot)
+return
+else
+CartSettleUntil = 0
+setCartNoClip(nil, nil, false)
+if CartSettleSeat and CartSettleSeat.Parent then
+zeroCartVelocity(CartSettleSeat, CartSettleRoot)
+end
+CartSettleSeat = nil
+CartSettleModel = nil
+CartSettleRoot = nil
+end
+end
+if not Config.CRCartFlyOn then
+if CartWasFlying then
+CartRideMod.stopFlight(Config.CRSnapOnDisable, false)
+end
+return
+end
+local seat, rootPart, vehicleModel = getCartData()
+if not seat then
+CartRideMod.hideGhost()
+CartActiveKey = nil
+setCartNoClip(nil, nil, false)
+return
+end
+local key = vehicleModel or seat
+if CartActiveKey ~= key then
+CartActiveKey = key
+CartSettleUntil = 0
+CartSeatToPivot = (vehicleModel and vehicleModel.Parent) and seat.CFrame:ToObjectSpace(vehicleModel:GetPivot()) or CFrame.identity
+CartBottomOffset = computeCartBottomOffset(seat, vehicleModel)
+local fl = Vector3.new(seat.CFrame.LookVector.X, 0, seat.CFrame.LookVector.Z)
+CartCurrentYaw = (fl.Magnitude > 0.05) and math.atan2(-fl.X, -fl.Z) or 0
+CartHoldPos = seat.Position
+setCartNoClip(seat, vehicleModel, true)
+end
+CartWasFlying = true
+dt = math.clamp(dt, 0.001, 0.06)
+local cam = Svc.Workspace.CurrentCamera
+local camFwd = Vector3.new(0, 0, -1)
+local camRight = Vector3.new(1, 0, 0)
+if cam then
+local fl = Vector3.new(cam.CFrame.LookVector.X, 0, cam.CFrame.LookVector.Z)
+if fl.Magnitude > 0.01 then camFwd = fl.Unit end
+local fr = Vector3.new(cam.CFrame.RightVector.X, 0, cam.CFrame.RightVector.Z)
+if fr.Magnitude > 0.01 then camRight = fr.Unit end
+end
+local move = Vector3.zero
+if Svc.UserInputService:IsKeyDown(Enum.KeyCode.W) then move = move + camFwd end
+if Svc.UserInputService:IsKeyDown(Enum.KeyCode.S) then move = move - camFwd end
+if Svc.UserInputService:IsKeyDown(Enum.KeyCode.D) then move = move + camRight end
+if Svc.UserInputService:IsKeyDown(Enum.KeyCode.A) then move = move - camRight end
+if move.Magnitude > 0.01 then
+move = move.Unit
+end
+local vert = 0
+if Svc.UserInputService:IsKeyDown(Enum.KeyCode.Space) then vert = vert + 1 end
+if Svc.UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) or Svc.UserInputService:IsKeyDown(Enum.KeyCode.Q) or Svc.UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
+vert = vert - 1
+end
+local spd = math.clamp(tonumber(Config.CRFlySpeed) or 55, 5, 400)
+local vertSpd = math.max(18, spd * 0.72)
+CartHoldPos = CartHoldPos + (move * spd * dt) + Vector3.new(0, vert * vertSpd * dt, 0)
+local targetYaw = math.atan2(-camFwd.X, -camFwd.Z)
+local yawDiff = (targetYaw - CartCurrentYaw + math.pi) % (2 * math.pi) - math.pi
+CartCurrentYaw = CartCurrentYaw + yawDiff * math.min(1, dt * 10)
+local levelSeatCF = CFrame.new(CartHoldPos) * CFrame.Angles(0, CartCurrentYaw, 0)
+if vehicleModel and vehicleModel.Parent then
+vehicleModel:PivotTo(levelSeatCF * CartSeatToPivot)
+else
+seat.CFrame = levelSeatCF
+end
+zeroCartVelocity(seat, rootPart)
+if Config.CRShowRailGhost and (now - CartLastGhostTick) >= 0.10 then
+CartLastGhostTick = now
+local _, ghostCF, isRail, isPair, dropDist = findRailLandingPose(seat, vehicleModel, CartBottomOffset)
+if ghostCF then
+ensureGhostVisuals()
+local col = isRail and Color3.fromRGB(34, 197, 94) or Color3.fromRGB(251, 191, 36)
+CartGhostPart.CFrame = ghostCF
+CartGhostPart.Color = col
+CartGhostBox.Color3 = col
+CartGhostLabel.TextColor3 = col
+local tagName = isRail and (isPair and "\u{420}\u{415}\u{41B}\u{42C}\u{421}\u{42B}" or "\u{420}\u{415}\u{41B}\u{42C}\u{421}\u{410}") or "\u{41F}\u{41E}\u{41B}"
+CartGhostLabel.Text = string.format("%s [%.1fm] \u{2022} R = \u{43F}\u{43E}\u{441}\u{430}\u{434}\u{43A}\u{430}", tagName, math.max(0, dropDist))
+else
+CartRideMod.hideGhost()
+end
+elseif not Config.CRShowRailGhost and CartGhostPart then
+CartRideMod.hideGhost()
+end
+end))
+function CartRideMod.buildMode(parent)
+createFeatureCard(parent, "CRCartFlyOn", {
+infoKey = "CRCartFlyInfo",
+callback = function(state)
+if state then
+local seat = getCartData()
+if not seat then
+safeNotify("Cart Ride", "\u{421}\u{44F}\u{434}\u{44C} \u{432} \u{442}\u{435}\u{43B}\u{435}\u{436}\u{43A}\u{443}, \u{447}\u{442}\u{43E}\u{431}\u{44B} \u{432}\u{43A}\u{43B}\u{44E}\u{447}\u{438}\u{442}\u{44C} \u{440}\u{43E}\u{432}\u{43D}\u{44B}\u{439} \u{43F}\u{43E}\u{43B}\u{451}\u{442}!", 3)
+else
+safeNotify("Cart Ride", "\u{41F}\u{43E}\u{43B}\u{451}\u{442} \u{430}\u{43A}\u{442}\u{438}\u{432}\u{435}\u{43D}: WASD / Space / Shift \u{2022} R \u{2014} \u{43F}\u{43E}\u{441}\u{442}\u{430}\u{432}\u{438}\u{442}\u{44C} \u{43D}\u{430} \u{440}\u{435}\u{43B}\u{44C}\u{441}\u{44B}", 3)
+end
+else
+CartRideMod.stopFlight(Config.CRSnapOnDisable, false)
+end
+end,
+sub = {
+{ type = "number", key = "CRFlySpeed", min = 5, max = 400 },
+{ type = "toggle", key = "CRSnapOnDisable" },
+{ type = "toggle", key = "CRAlignToRail" },
+{ type = "toggle", key = "CRShowRailGhost" },
+{ type = "number", key = "CRRailDropOffset", min = -2.0, max = 3.0 }
+}
+})
+if CartKeyConn then
+pcall(function() CartKeyConn:Disconnect() end)
+end
+CartKeyConn = Svc.UserInputService.InputBegan:Connect(function(input, gpe)
+if gpe or not running or Config.ActiveGameMode ~= "CartRideAroundNothing" then return end
+if input.KeyCode == Enum.KeyCode.R and Config.CRCartFlyOn and ConfigKeyToBindName["CRCartFlyOn"] ~= "R" then
+playClickSound()
+CartRideMod.stopFlight(true, false)
+end
+end)
+end
+end
 local function clearDynamicTab()
 if currentDynamicTabFrame then
 currentDynamicTabFrame:Destroy()
@@ -9779,6 +10435,8 @@ table.clear(DECachedCheckpoints)
 TaxiBossMod.disconnectListener()
 TaxiBossMod.clearAllVisuals()
 TaxiBossMod.stopAutoOrders()
+CartRideMod.cleanup()
+Config.CRCartFlyOn = false
 Config.DERecordActive = false
 DEActiveRunToken = DEActiveRunToken + 1
 setVehicleFlightNoClip(nil, false)
@@ -9822,6 +10480,9 @@ buildZachsServiceStationMode(currentDynamicTabFrame)
 elseif modeName == "Taxi Boss" then
 Config.ActiveGameMode = "TaxiBoss"
 TaxiBossMod.buildMode(currentDynamicTabFrame)
+elseif modeName == "Cart Ride Around Nothing" then
+Config.ActiveGameMode = "CartRideAroundNothing"
+CartRideMod.buildMode(currentDynamicTabFrame)
 end
 refreshAllTranslations()
 activateTabByName("Dynamic")
@@ -9971,7 +10632,7 @@ Config.Language = "EN"
 end
 refreshAllTranslations()
 end)
-createDropdown(sysTab, "ActiveGameModeLabel", {"None", "Doors", "BloxStrike", "Murder Mystery 2", "Driving Empire", "Steal or Die", "Emergency Hamburg", "Zach's Service Station", "Taxi Boss"}, function(selected)
+createDropdown(sysTab, "ActiveGameModeLabel", {"None", "Doors", "BloxStrike", "Murder Mystery 2", "Driving Empire", "Steal or Die", "Emergency Hamburg", "Zach's Service Station", "Taxi Boss", "Cart Ride Around Nothing"}, function(selected)
 Config.ActiveGameModeLabel = selected
 setGameMode(selected)
 end)
@@ -10061,7 +10722,7 @@ local trackedKeys = {
 "SilentAimOn", "Triggerbot", "HitboxOn", "AutoParryOn", "RapidFireOn",
 "NoRecoilOn", "ReachOn", "VehicleSpeedOn", "VehicleFlyOn", "ESPOn",
 "FreeCamOn", "WorldVisualsOn", "Fullbright", "TweenTP", "ClickTP",
-"OrbitPlayerOn", "AutoCollectOrbs", "AntiFlingOn"
+"OrbitPlayerOn", "AutoCollectOrbs", "AntiFlingOn", "CRCartFlyOn"
 }
 table.insert(threads, task.spawn(function()
 while running do
@@ -10169,6 +10830,7 @@ local CONFIG_FILE = "KrestikHub_Config.json"
 local EXCLUDED_SAVE_KEYS = {
 DERecordActive = true,
 TBAutoOrders = true,
+CRCartFlyOn = true,
 FreeCamOn = true,
 ThemeColor = true,
 ThemeAccent = true,
@@ -10187,7 +10849,8 @@ local internalToDisplayMode = {
 ["StealOrDie"] = "Steal or Die",
 ["EmergencyHamburg"] = "Emergency Hamburg",
 ["ZachsServiceStation"] = "Zach's Service Station",
-["TaxiBoss"] = "Taxi Boss"
+["TaxiBoss"] = "Taxi Boss",
+["CartRideAroundNothing"] = "Cart Ride Around Nothing"
 }
 local targetDisplayMode = internalToDisplayMode[Config.ActiveGameMode] or Config.ActiveGameModeLabel or "None"
 Config.ActiveGameModeLabel = targetDisplayMode
@@ -10296,7 +10959,8 @@ local internalToDisplayMode = {
 ["StealOrDie"] = "Steal or Die",
 ["EmergencyHamburg"] = "Emergency Hamburg",
 ["ZachsServiceStation"] = "Zach's Service Station",
-["TaxiBoss"] = "Taxi Boss"
+["TaxiBoss"] = "Taxi Boss",
+["CartRideAroundNothing"] = "Cart Ride Around Nothing"
 }
 local displayMode = internalToDisplayMode[savedModeToRestore] or savedModeToRestore
 if displayMode ~= Config.ActiveGameModeLabel then
@@ -10396,6 +11060,7 @@ clearAllDEVisuals()
 TaxiBossMod.disconnectListener()
 TaxiBossMod.clearAllVisuals()
 TaxiBossMod.stopAutoOrders()
+CartRideMod.cleanup()
 DEActiveRunToken = DEActiveRunToken + 1
 setVehicleFlightNoClip(nil, false)
 for p, _ in pairs(PlayerESPRegistry) do
