@@ -1098,7 +1098,7 @@ end
 local CharacterCacheMap = setmetatable({}, {__mode = "k"})
 local CharacterScanTickMap = setmetatable({}, {__mode = "k"})
 local function isValidRigModel(m)
-if not m or not m:IsA("Model") or not m.Parent or m == Svc.Workspace then return false end
+if not m or not m:IsA("Model") or not m.Parent or m == Svc.Workspace or not m:IsDescendantOf(Svc.Workspace) then return false end
 if isStealthInstance(m) then return false end
 return (m:FindFirstChild("HumanoidRootPart") ~= nil)
 or (m:FindFirstChild("Head") ~= nil)
@@ -1106,25 +1106,46 @@ or (m:FindFirstChild("UpperTorso") ~= nil)
 or (m:FindFirstChild("Torso") ~= nil)
 or (m:FindFirstChildOfClass("Humanoid") ~= nil)
 end
+local function isRigAliveAndValid(m)
+if not isValidRigModel(m) then return false end
+if m:FindFirstChildOfClass("VehicleSeat") then return false end
+local hum = m:FindFirstChildOfClass("Humanoid")
+if hum and (hum.Health <= 0 or hum:GetState() == Enum.HumanoidStateType.Dead) then
+return false
+end
+return true
+end
 local function getCharacter(player)
 if not player then return nil end
+if player ~= LocalPlayer and player.Parent ~= Svc.Players then
+CharacterCacheMap[player] = nil
+return nil
+end
 local direct = player.Character
+if direct then
 if isValidRigModel(direct) then
-local hum = direct:FindFirstChildOfClass("Humanoid")
-if not hum or hum.Health > 0 then
+local dHum = direct:FindFirstChildOfClass("Humanoid")
+if dHum and (dHum.Health <= 0 or dHum:GetState() == Enum.HumanoidStateType.Dead) then
+CharacterCacheMap[player] = nil
+return nil
+end
 CharacterCacheMap[player] = direct
 return direct
 end
+if CharacterCacheMap[player] == direct or not direct.Parent or not direct:IsDescendantOf(Svc.Workspace) then
+CharacterCacheMap[player] = nil
+end
 end
 local cached = CharacterCacheMap[player]
-if isValidRigModel(cached) then
-local hum = cached:FindFirstChildOfClass("Humanoid")
-if not hum or hum.Health > 0 then
+if cached then
+if (direct and direct ~= cached) or not isRigAliveAndValid(cached) then
+CharacterCacheMap[player] = nil
+else
 return cached
 end
 end
 local now = tick()
-if (now - (CharacterScanTickMap[player] or 0)) >= 1.8 then
+if (now - (CharacterScanTickMap[player] or 0)) >= 0.65 then
 CharacterScanTickMap[player] = now
 local pName = player.Name
 local pDisp = player.DisplayName
@@ -1134,14 +1155,19 @@ for _, fName in ipairs(folderNames) do
 local folder = Svc.Workspace:FindFirstChild(fName)
 if folder then
 local found = folder:FindFirstChild(pName) or folder:FindFirstChild(pDisp)
-if isValidRigModel(found) then
+if found and isRigAliveAndValid(found) then
+local owner = Svc.Players:GetPlayerFromCharacter(found)
+if owner == nil or owner == player then
 CharacterCacheMap[player] = found
 return found
+end
 end
 for _, sub in ipairs(folder:GetChildren()) do
 if sub:IsA("Folder") or sub:IsA("Model") then
 local nested = sub:FindFirstChild(pName) or sub:FindFirstChild(pDisp)
-if isValidRigModel(nested) then
+if nested and isRigAliveAndValid(nested) then
+local owner = Svc.Players:GetPlayerFromCharacter(nested)
+if owner == nil or owner == player then
 CharacterCacheMap[player] = nested
 return nested
 end
@@ -1149,18 +1175,18 @@ end
 end
 end
 end
+end
 for _, child in ipairs(Svc.Workspace:GetChildren()) do
 if child:IsA("Model") and (child.Name == pName or child.Name == pDisp or child:GetAttribute("UserId") == pUid or child:GetAttribute("Player") == pName) then
-if isValidRigModel(child) then
+if child:FindFirstChildOfClass("Humanoid") and isRigAliveAndValid(child) then
+local owner = Svc.Players:GetPlayerFromCharacter(child)
+if owner == nil or owner == player then
 CharacterCacheMap[player] = child
 return child
 end
 end
 end
 end
-if isValidRigModel(direct) then
-CharacterCacheMap[player] = direct
-return direct
 end
 return nil
 end
@@ -1241,10 +1267,10 @@ end
 return false
 end
 local function isCharacterAlive(char)
-if not char or not char.Parent then return false end
+if not char or not char.Parent or not char:IsDescendantOf(Svc.Workspace) then return false end
 local hum = char:FindFirstChildOfClass("Humanoid")
 if hum then
-return hum.Health > 0
+return hum.Health > 0 and hum:GetState() ~= Enum.HumanoidStateType.Dead
 end
 local attrHp = char:GetAttribute("Health") or char:GetAttribute("HP")
 if type(attrHp) == "number" then
@@ -4396,7 +4422,7 @@ local PlayerRoleCache = setmetatable({}, {__mode = "k"})
 local function detectPlayerRoleAndTeam(player, char)
 local now = tick()
 local cachedRole = PlayerRoleCache[player]
-if cachedRole and cachedRole.char == char and cachedRole.team == player.Team and cachedRole.mode == Config.ESPColorMode and (now - cachedRole.t) < 1.25 then
+if cachedRole and cachedRole.char == char and cachedRole.team == player.Team and cachedRole.mode == Config.ESPColorMode and (now - cachedRole.t) < 0.65 then
 return cachedRole.label, cachedRole.color, cachedRole.hex, cachedRole.isAlly
 end
 local teamName = (player.Team and player.Team.Name ~= "") and player.Team.Name or nil
@@ -4545,28 +4571,123 @@ cam.CameraSubject = hum
 safeNotify("KRESTIK SPECTATE", "\u{41D}\u{430}\u{431}\u{43B}\u{44E}\u{434}\u{435}\u{43D}\u{438}\u{435} \u{437}\u{430} " .. targetPlr.DisplayName .. " (\u{43D}\u{430}\u{436}\u{43C}\u{438} \u{435}\u{449}\u{451} \u{440}\u{430}\u{437} \u{434}\u{43B}\u{44F} \u{432}\u{43E}\u{437}\u{432}\u{440}\u{430}\u{442}\u{430})", 3)
 end
 end
-local function resolvePlayerWorldPosition(player)
+local function isFiniteWorldVec(v)
+return typeof(v) == "Vector3"
+and v.X == v.X and v.Y == v.Y and v.Z == v.Z
+and math.abs(v.X) < 1e6 and math.abs(v.Y) < 1e6 and math.abs(v.Z) < 1e6
+end
+local function resolvePlayerWorldPosition(player, myRoot)
+if not player or player.Parent ~= Svc.Players then
+LastKnownPlayerPositions[player] = nil
+return nil, nil, nil, false, 0
+end
+local now = tick()
 local char = getCharacter(player)
 if char then
-local root = char:FindFirstChild("HumanoidRootPart") or char.PrimaryPart or char:FindFirstChildWhichIsA("BasePart")
-if root then
-LastKnownPlayerPositions[player] = root.Position
-return root.Position, char, root, false
+if not isCharacterAlive(char) then
+LastKnownPlayerPositions[player] = nil
+return nil, nil, nil, false, 0
+end
+local root = char:FindFirstChild("HumanoidRootPart")
+or char.PrimaryPart
+or char:FindFirstChild("Head")
+or char:FindFirstChild("UpperTorso")
+or char:FindFirstChild("Torso")
+or char:FindFirstChildWhichIsA("BasePart")
+if root and root.Parent and root:IsDescendantOf(Svc.Workspace) and isFiniteWorldVec(root.Position) then
+local rec = LastKnownPlayerPositions[player]
+if not rec then
+LastKnownPlayerPositions[player] = { pos = root.Position, t = now, attrPos = nil, attrT = 0 }
+else
+rec.pos = root.Position
+rec.t = now
+end
+return root.Position, char, root, false, 0
 end
 end
+local direct = player.Character
+if direct and direct.Parent then
+local dHum = direct:FindFirstChildOfClass("Humanoid")
+if dHum and (dHum.Health <= 0 or dHum:GetState() == Enum.HumanoidStateType.Dead) then
+LastKnownPlayerPositions[player] = nil
+return nil, nil, nil, false, 0
+end
+end
+if Config.ESPStreamBypass then
 local attrPos = player:GetAttribute("Position") or player:GetAttribute("LastPosition") or player:GetAttribute("Pos")
-if typeof(attrPos) == "Vector3" then
-LastKnownPlayerPositions[player] = attrPos
-return attrPos, nil, nil, true
+if isFiniteWorldVec(attrPos) and attrPos.Magnitude > 3 then
+local rec = LastKnownPlayerPositions[player]
+if not rec then
+rec = { pos = attrPos, t = now, attrPos = attrPos, attrT = now }
+LastKnownPlayerPositions[player] = rec
+elseif not rec.attrPos or (attrPos - rec.attrPos).Magnitude > 0.25 then
+rec.attrPos = attrPos
+rec.attrT = now
+rec.pos = attrPos
+rec.t = now
 end
-if Config.ESPStreamBypass and LastKnownPlayerPositions[player] then
-return LastKnownPlayerPositions[player], nil, nil, true
+local attrAge = now - (rec.attrT or now)
+local nearEmpty = (myRoot ~= nil and (attrPos - myRoot.Position).Magnitude < 220)
+if attrAge <= 6.0 and not nearEmpty then
+return attrPos, nil, nil, true, attrAge
 end
-return nil, nil, nil, false
+end
+local rec = LastKnownPlayerPositions[player]
+if rec and isFiniteWorldVec(rec.pos) then
+local age = now - (rec.t or 0)
+local nearEmpty = (myRoot ~= nil and (rec.pos - myRoot.Position).Magnitude < 220)
+if age <= 6.0 and not nearEmpty then
+return rec.pos, nil, nil, true, age
+else
+LastKnownPlayerPositions[player] = nil
+end
+end
+else
+LastKnownPlayerPositions[player] = nil
+end
+return nil, nil, nil, false, 0
+end
+local function hidePlayerESPEntry(entry)
+if not entry then return end
+entry.isVisibleNow = false
+entry.isStreamedOut = false
+entry.lastSeenTick = 0
+if entry.hl then
+if entry.hl.Enabled then entry.hl.Enabled = false end
+if entry.hl.Adornee ~= nil then entry.hl.Adornee = nil end
+end
+if entry.bb then
+if entry.bb.Enabled then entry.bb.Enabled = false end
+if entry.streamAnchor and entry.bb.Adornee ~= entry.streamAnchor then
+entry.bb.Adornee = entry.streamAnchor
+end
+end
+if entry.box then
+if entry.box.Visible then entry.box.Visible = false end
+if entry.box.Adornee ~= nil then entry.box.Adornee = nil end
+end
+if entry.box2D and entry.box2D.Visible then entry.box2D.Visible = false end
+if entry.line and entry.line.Visible then entry.line.Visible = false end
+if entry.skelLine1 and entry.skelLine1.Visible then entry.skelLine1.Visible = false end
+if entry.skelLine2 and entry.skelLine2.Visible then entry.skelLine2.Visible = false end
 end
 local function destroyPlayerESP(player)
+CharacterCacheMap[player] = nil
+CharacterScanTickMap[player] = nil
+PlayerRoleCache[player] = nil
+LastKnownPlayerPositions[player] = nil
 local entry = PlayerESPRegistry[player]
 if entry then
+if entry.diedConn then
+pcall(function() entry.diedConn:Disconnect() end)
+entry.diedConn = nil
+end
+if entry.conns then
+for _, c in ipairs(entry.conns) do
+pcall(function() c:Disconnect() end)
+end
+table.clear(entry.conns)
+end
 pcall(function()
 if entry.hl then entry.hl:Destroy() end
 if entry.bb then entry.bb:Destroy() end
@@ -4581,7 +4702,7 @@ PlayerESPRegistry[player] = nil
 end
 end
 local function ensurePlayerESP(player)
-if player == LocalPlayer then return nil end
+if player == LocalPlayer or player.Parent ~= Svc.Players then return nil end
 local existing = PlayerESPRegistry[player]
 if existing and existing.bb and existing.bb.Parent then
 return existing
@@ -4688,6 +4809,9 @@ char = nil,
 root = nil,
 head = nil,
 hum = nil,
+cachedRig = nil,
+diedConn = nil,
+conns = {},
 streamAnchor = streamAnchor,
 hl = hl,
 bb = bb,
@@ -4702,8 +4826,45 @@ skelLine2 = skelLine2,
 lastText = "",
 activeDist = math.huge,
 activePos = nil,
+lastSeenTick = 0,
+isStreamedOut = false,
 isVisibleNow = false
 }
+table.insert(entry.conns, player.CharacterRemoving:Connect(function()
+CharacterCacheMap[player] = nil
+CharacterScanTickMap[player] = nil
+PlayerRoleCache[player] = nil
+LastKnownPlayerPositions[player] = nil
+if entry.diedConn then
+pcall(function() entry.diedConn:Disconnect() end)
+entry.diedConn = nil
+end
+entry.char = nil
+entry.root = nil
+entry.head = nil
+entry.hum = nil
+entry.torso = nil
+entry.lArm = nil
+entry.rArm = nil
+entry.cachedRig = nil
+entry.activePos = nil
+hidePlayerESPEntry(entry)
+end))
+table.insert(entry.conns, player.CharacterAdded:Connect(function()
+CharacterCacheMap[player] = nil
+CharacterScanTickMap[player] = nil
+PlayerRoleCache[player] = nil
+LastKnownPlayerPositions[player] = nil
+if entry.diedConn then
+pcall(function() entry.diedConn:Disconnect() end)
+entry.diedConn = nil
+end
+entry.cachedRig = nil
+entry.char = nil
+entry.root = nil
+entry.activePos = nil
+hidePlayerESPEntry(entry)
+end))
 PlayerESPRegistry[player] = entry
 return entry
 end
@@ -4718,36 +4879,26 @@ ensurePlayerESP(p)
 end
 end))
 table.insert(connections, Svc.Players.PlayerRemoving:Connect(function(p)
-LastKnownPlayerPositions[p] = nil
 if SpectatingPlayer == p then
 stopSpectatingPlayer()
 end
 destroyPlayerESP(p)
 end))
-local function hidePlayerESPEntry(entry)
-entry.isVisibleNow = false
-if entry.hl.Enabled then entry.hl.Enabled = false end
-if entry.bb.Enabled then entry.bb.Enabled = false end
-if entry.box.Visible then entry.box.Visible = false end
-if entry.box2D and entry.box2D.Visible then entry.box2D.Visible = false end
-if entry.line.Visible then entry.line.Visible = false end
-if entry.skelLine1.Visible then entry.skelLine1.Visible = false end
-if entry.skelLine2.Visible then entry.skelLine2.Visible = false end
-end
 table.insert(threads, task.spawn(function()
 local streamIdx = 1
 while running do
 task.wait(3.5)
 if Config.ESPStreamBypass and (Config.ESPOn or Config.ESPTagsOn or Config.ESPTracers) and LocalPlayer.RequestStreamAroundAsync then
 local myChar = getCharacter(LocalPlayer)
-local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+local myRoot = myChar and (myChar:FindFirstChild("HumanoidRootPart") or myChar.PrimaryPart)
 local allPlrs = Svc.Players:GetPlayers()
 if myRoot and #allPlrs > 1 then
 streamIdx = (streamIdx % #allPlrs) + 1
 local targetP = allPlrs[streamIdx]
-if targetP and targetP ~= LocalPlayer and not targetP.Character then
-local knownPos = LastKnownPlayerPositions[targetP]
-if knownPos and (knownPos - myRoot.Position).Magnitude > 1800 then
+if targetP and targetP ~= LocalPlayer and targetP.Parent == Svc.Players and not targetP.Character then
+local rec = LastKnownPlayerPositions[targetP]
+local knownPos = rec and rec.pos
+if knownPos and (tick() - (rec.t or 0)) <= 12 and (knownPos - myRoot.Position).Magnitude > 1800 then
 pcall(function()
 LocalPlayer:RequestStreamAroundAsync(knownPos)
 end)
@@ -4760,6 +4911,7 @@ end))
 table.insert(threads, task.spawn(function()
 local visibleCandidates = {}
 local wasAnyESPEnabled = false
+local lastLightTick = 0
 while running do
 local anyESPEnabled = Config.ESPOn or Config.ESPTagsOn or Config.ESPBoxesOn or Config.ESPTracers or Config.ESPSkeletonOn
 if not anyESPEnabled and not Config.ESPPlayersHUD and not Config.Fullbright and not Config.WorldVisualsOn then
@@ -4769,11 +4921,12 @@ for _, entry in pairs(PlayerESPRegistry) do
 hidePlayerESPEntry(entry)
 end
 end
-task.wait(0.45)
+task.wait(0.35)
 continue
 end
-task.wait(0.22)
-if Config.Fullbright or Config.WorldVisualsOn then
+task.wait(0.08)
+if (Config.Fullbright or Config.WorldVisualsOn) and (tick() - lastLightTick) >= 0.40 then
+lastLightTick = tick()
 pcall(function()
 if Config.Fullbright then
 Svc.Lighting.Brightness = 2
@@ -4818,13 +4971,16 @@ end
 else
 wasAnyESPEnabled = true
 local myChar = getCharacter(LocalPlayer)
-local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+local myRoot = myChar and (myChar:FindFirstChild("HumanoidRootPart") or myChar.PrimaryPart)
+local activePlayersSet = {}
+local nowTick = tick()
 table.clear(visibleCandidates)
 for _, player in ipairs(Svc.Players:GetPlayers()) do
-if player ~= LocalPlayer then
+if player ~= LocalPlayer and player.Parent == Svc.Players then
+activePlayersSet[player] = true
 local entry = PlayerESPRegistry[player] or ensurePlayerESP(player)
 if entry then
-local worldPos, char, root, isStreamedOut = resolvePlayerWorldPosition(player)
+local worldPos, char, root, isStreamedOut, ghostAge = resolvePlayerWorldPosition(player, myRoot)
 if not myRoot or not worldPos then
 hidePlayerESPEntry(entry)
 else
@@ -4835,6 +4991,8 @@ if skip then
 hidePlayerESPEntry(entry)
 else
 entry.isVisibleNow = true
+entry.isStreamedOut = isStreamedOut
+entry.lastSeenTick = isStreamedOut and (nowTick - (ghostAge or 0)) or nowTick
 entry.char = char
 entry.root = root
 entry.activeDist = dist
@@ -4842,17 +5000,33 @@ entry.activePos = worldPos
 entry.activeColor = espColor
 if char and char.Parent then
 if entry.cachedRig ~= char then
+if entry.diedConn then
+pcall(function() entry.diedConn:Disconnect() end)
+entry.diedConn = nil
+end
 entry.cachedRig = char
 entry.head = char:FindFirstChild("Head")
 entry.hum = char:FindFirstChildOfClass("Humanoid")
 entry.torso = char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso")
 entry.lArm = char:FindFirstChild("LeftUpperArm") or char:FindFirstChild("Left Arm")
 entry.rArm = char:FindFirstChild("RightUpperArm") or char:FindFirstChild("Right Arm")
+if entry.hum then
+entry.diedConn = entry.hum.Died:Connect(function()
+CharacterCacheMap[player] = nil
+PlayerRoleCache[player] = nil
+LastKnownPlayerPositions[player] = nil
+hidePlayerESPEntry(entry)
+end)
+end
 else
 if not entry.head or not entry.head.Parent then entry.head = char:FindFirstChild("Head") end
 if not entry.hum or not entry.hum.Parent then entry.hum = char:FindFirstChildOfClass("Humanoid") end
 end
 else
+if entry.diedConn then
+pcall(function() entry.diedConn:Disconnect() end)
+entry.diedConn = nil
+end
 entry.cachedRig = nil
 entry.head = nil
 entry.hum = nil
@@ -4866,6 +5040,7 @@ dist = dist,
 char = char,
 root = root,
 isStreamedOut = isStreamedOut,
+ghostAge = ghostAge or 0,
 espColor = espColor,
 espHex = espHex,
 groupLabel = groupLabel,
@@ -4874,6 +5049,11 @@ isTeam = isTeam
 end
 end
 end
+end
+end
+for plr, _ in pairs(PlayerESPRegistry) do
+if not activePlayersSet[plr] then
+destroyPlayerESP(plr)
 end
 end
 table.sort(visibleCandidates, function(a, b)
@@ -4886,8 +5066,8 @@ local entry = item.entry
 local char = item.char
 local root = item.root
 local espColor = item.espColor
-if char and root and root.Parent then
-local head = entry.head or root
+if not item.isStreamedOut and char and root and root.Parent and char:IsDescendantOf(Svc.Workspace) then
+local head = (entry.head and entry.head.Parent) and entry.head or root
 if entry.bb.Adornee ~= head then
 entry.bb.Adornee = head
 end
@@ -4897,7 +5077,7 @@ if entry.bb.Adornee ~= entry.streamAnchor then
 entry.bb.Adornee = entry.streamAnchor
 end
 end
-if Config.ESPOn and char and char.Parent and highlightBudgetUsed < MAX_GPU_HIGHLIGHTS then
+if Config.ESPOn and not item.isStreamedOut and char and char.Parent and highlightBudgetUsed < MAX_GPU_HIGHLIGHTS then
 highlightBudgetUsed = highlightBudgetUsed + 1
 if entry.hl.Adornee ~= char then
 entry.hl.Adornee = char
@@ -4913,8 +5093,9 @@ entry.hl.OutlineTransparency = Config.ESPChams and 0.35 or 0.1
 end
 elseif entry.hl.Enabled then
 entry.hl.Enabled = false
+if entry.hl.Adornee ~= nil then entry.hl.Adornee = nil end
 end
-if Config.ESPBoxesOn and char and char.Parent and highlightBudgetUsed <= MAX_GPU_HIGHLIGHTS then
+if Config.ESPBoxesOn and not item.isStreamedOut and char and char.Parent and highlightBudgetUsed <= MAX_GPU_HIGHLIGHTS then
 if entry.box.Adornee ~= char then
 entry.box.Adornee = char
 end
@@ -4925,6 +5106,7 @@ entry.box.SurfaceColor3 = espColor
 end
 elseif entry.box.Visible then
 entry.box.Visible = false
+if entry.box.Adornee ~= nil then entry.box.Adornee = nil end
 end
 if entry.bb.Enabled ~= Config.ESPTagsOn then
 entry.bb.Enabled = Config.ESPTagsOn
@@ -4932,20 +5114,20 @@ end
 if Config.ESPTagsOn then
 local hpText = ""
 local hum = entry.hum
-if Config.ESPShowHP and hum and hum.MaxHealth > 0 then
+if Config.ESPShowHP and not item.isStreamedOut and hum and hum.MaxHealth > 0 then
 local hp = math.max(0, math.floor(hum.Health))
 local hpRatio = math.clamp(hp / hum.MaxHealth, 0, 1)
 local hpHex = hpRatio > 0.6 and "#4ADE80" or (hpRatio > 0.3 and "#FBBF24" or "#F87171")
 hpText = string.format(" <font color='%s'>[%d HP]</font>", hpHex, hp)
 end
 local weaponText = ""
-if Config.ESPWeaponOn and char then
+if Config.ESPWeaponOn and not item.isStreamedOut and char then
 local tool = char:FindFirstChildOfClass("Tool")
 if tool then
 weaponText = string.format("\n<font color='#38BDF8'>\u{1F52B} %s</font>", tool.Name)
 end
 end
-local streamTag = item.isStreamedOut and " <font color='#FBBF24'>[FAR]</font>" or ""
+local streamTag = item.isStreamedOut and string.format(" <font color='#FBBF24'>[LAST %.0fs]</font>", item.ghostAge) or ""
 local nameHex = item.espHex or (item.isTeam and "#86EFAC" or "#67E8F9")
 local teamHeader = ""
 if Config.ESPShowTeamRole and item.groupLabel and item.groupLabel ~= "" then
@@ -4959,19 +5141,21 @@ end
 end
 end
 end
-if Config.ESPPlayersHUD and (tick() - lastESPHudTick) >= 0.25 then
+if Config.ESPPlayersHUD and (tick() - lastESPHudTick) >= 0.22 then
 lastESPHudTick = tick()
 if not espPlayersHUD.Visible then
 espPlayersHUD.Visible = true
 end
+local hudChar = getCharacter(LocalPlayer)
+local hudRoot = hudChar and (hudChar:FindFirstChild("HumanoidRootPart") or hudChar.PrimaryPart)
 local rowsData = {}
 for _, player in ipairs(Svc.Players:GetPlayers()) do
-if player ~= LocalPlayer then
+if player ~= LocalPlayer and player.Parent == Svc.Players then
 local isTeam = (LocalPlayer.Team ~= nil and player.Team == LocalPlayer.Team)
 if not (Config.ESPTeamCheck and isTeam) then
-local wPos, char = resolvePlayerWorldPosition(player)
+local wPos, char = resolvePlayerWorldPosition(player, hudRoot)
 local hum = char and char:FindFirstChildOfClass("Humanoid")
-local dist = (myRoot and wPos) and math.floor((wPos - myRoot.Position).Magnitude) or 999999
+local dist = (hudRoot and wPos) and math.floor((wPos - hudRoot.Position).Magnitude) or 999999
 if dist <= Config.ESPDistanceLimit or not wPos then
 local grpLabel, _, grpHex = detectPlayerRoleAndTeam(player, char)
 local hp = (hum and hum.Health) and math.max(0, math.floor(hum.Health)) or 0
@@ -4980,7 +5164,7 @@ table.insert(rowsData, {
 player = player,
 name = player.DisplayName,
 dist = dist,
-hasPos = (myRoot ~= nil and wPos ~= nil),
+hasPos = (hudRoot ~= nil and wPos ~= nil),
 hp = hp,
 maxHp = maxHp,
 isTeam = isTeam,
@@ -5125,12 +5309,50 @@ local camCF = cam and cam.CFrame
 local camPos = camCF and camCF.Position
 local camLook = camCF and camCF.LookVector
 local myChar = LocalPlayer.Character
-local myRoot = myChar and myChar.PrimaryPart
-for _, entry in pairs(PlayerESPRegistry) do
-if entry.isVisibleNow and entry.activePos then
+local myRoot = myChar and (myChar:FindFirstChild("HumanoidRootPart") or myChar.PrimaryPart)
+if myRoot and not myRoot:IsDescendantOf(Svc.Workspace) then myRoot = nil end
+local nowFrame = tick()
+for plr, entry in pairs(PlayerESPRegistry) do
+if plr.Parent ~= Svc.Players then
+hidePlayerESPEntry(entry)
+continue
+end
+if entry.isVisibleNow then
+local tPos = nil
+local liveCharValid = false
+if not entry.isStreamedOut then
+local ch = entry.char
+local rt = entry.root
+local hm = entry.hum
+if ch and ch.Parent and ch:IsDescendantOf(Svc.Workspace)
+and rt and rt.Parent and rt:IsDescendantOf(Svc.Workspace)
+and not (hm and hm.Parent and (hm.Health <= 0 or hm:GetState() == Enum.HumanoidStateType.Dead)) then
+local pos = rt.Position
+if myRoot and (pos - myRoot.Position).Magnitude > Config.ESPDistanceLimit then
+hidePlayerESPEntry(entry)
+continue
+end
+tPos = pos
+liveCharValid = true
+else
+hidePlayerESPEntry(entry)
+continue
+end
+elseif Config.ESPStreamBypass and entry.activePos and (nowFrame - (entry.lastSeenTick or 0)) <= 6.0 then
+local gDist = myRoot and (entry.activePos - myRoot.Position).Magnitude or 9999
+if gDist >= 220 and gDist <= Config.ESPDistanceLimit then
+tPos = entry.activePos
+else
+LastKnownPlayerPositions[plr] = nil
+hidePlayerESPEntry(entry)
+continue
+end
+else
+hidePlayerESPEntry(entry)
+continue
+end
 local activeCol = entry.activeColor or Config.ThemeColor
-local tPos = (entry.root and entry.root.Parent) and entry.root.Position or entry.activePos
-if show2DBoxes and cam and camPos and camLook and camLook:Dot(tPos - camPos) > 0 then
+if show2DBoxes and liveCharValid and cam and camPos and camLook and camLook:Dot(tPos - camPos) > 0 then
 local headP = entry.head
 local topWorld = (headP and headP.Parent) and (headP.Position + Vector3.new(0, 0.85, 0)) or (tPos + Vector3.new(0, 2.7, 0))
 local botWorld = tPos - Vector3.new(0, 3.0, 0)
@@ -5183,7 +5405,7 @@ entry.line.CFrame = CFrame.new(originP, tPos)
 elseif entry.line.Visible then
 entry.line.Visible = false
 end
-if Config.ESPSkeletonOn and entry.head and entry.head.Parent and entry.torso and entry.torso.Parent then
+if Config.ESPSkeletonOn and liveCharValid and entry.head and entry.head.Parent and entry.torso and entry.torso.Parent then
 if not entry.skelLine1.Visible then entry.skelLine1.Visible = true end
 if entry.skelLine1.Color3 ~= activeCol then entry.skelLine1.Color3 = activeCol end
 entry.skelLine1.Length = (entry.head.Position - entry.torso.Position).Magnitude
@@ -8203,13 +8425,19 @@ if Config.ActiveGameMode == "MurderMystery2" then
 pcall(function()
 local murdererName = "\u{41D}\u{435}\u{438}\u{437}\u{432}\u{435}\u{441}\u{442}\u{435}\u{43D}"
 local sheriffName = "\u{41D}\u{435}\u{438}\u{437}\u{432}\u{435}\u{441}\u{442}\u{435}\u{43D}"
+for mp, mhl in pairs(MM2RoleHighlights) do
+if mp.Parent ~= Svc.Players then
+pcall(function() mhl:Destroy() end)
+MM2RoleHighlights[mp] = nil
+end
+end
 for _, p in ipairs(Svc.Players:GetPlayers()) do
 if p ~= LocalPlayer then
 local role = detectMM2PlayerRole(p)
 if role == "Murderer" then murdererName = p.DisplayName end
 if role == "Sheriff" then sheriffName = p.DisplayName end
 local char = getCharacter(p)
-if Config.MM2RoleESP and char and char.Parent then
+if Config.MM2RoleESP and char and char.Parent and isCharacterAlive(char) then
 local hl = MM2RoleHighlights[p]
 if not hl or hl.Adornee ~= char or not hl.Parent then
 if hl then pcall(function() hl:Destroy() end) end
