@@ -1088,17 +1088,92 @@ end
 end
 local EspContainer = markStealthInstance(Instance.new("Folder"))
 EspContainer.Name = generateNativeStealthName("CoreRender_")
-local okEspP = pcall(function()
-EspContainer.Parent = targetParent
+do
+local placed = false
+local rawCoreGui = getSafeService("CoreGui")
+if rawCoreGui then
+local okCg = pcall(function()
+EspContainer.Parent = rawCoreGui
 end)
-if not okEspP or not EspContainer.Parent then
-targetParent = LocalPlayer:WaitForChild("PlayerGui")
-EspContainer.Parent = targetParent
+if okCg and EspContainer.Parent ~= nil then
+placed = true
 end
+end
+if not placed then
+local pg = LocalPlayer and (LocalPlayer:FindFirstChildOfClass("PlayerGui") or LocalPlayer:WaitForChild("PlayerGui", 5))
+if pg then
+local fallbackSG = markStealthInstance(Instance.new("ScreenGui"))
+fallbackSG.Name = generateNativeStealthName("WorldOverlay_")
+fallbackSG.ResetOnSpawn = false
+fallbackSG.IgnoreGuiInset = true
+fallbackSG.DisplayOrder = 999999
+local okPg = pcall(function()
+fallbackSG.Parent = pg
+EspContainer.Parent = fallbackSG
+end)
+if okPg and EspContainer.Parent ~= nil then
+placed = true
+else
+pcall(function() fallbackSG:Destroy() end)
+end
+end
+end
+if not placed then
+pcall(function() EspContainer.Parent = targetParent end)
+end
+end
+local SafeRef = {
+isPlayerInGame = function(plr)
+if not plr then return false end
+local ok, valid = pcall(function()
+local par = plr.Parent
+return par ~= nil and par.ClassName == "Players"
+end)
+return ok and valid
+end,
+isLocalPlayer = function(plr)
+if not plr or not LocalPlayer then return false end
+if plr == LocalPlayer then return true end
+local ok, same = pcall(function()
+return plr.UserId ~= 0 and plr.UserId == LocalPlayer.UserId
+end)
+return ok and same
+end,
+isWorkspace = function(inst)
+if not inst then return false end
+local ok, res = pcall(function()
+return inst.ClassName == "Workspace"
+end)
+return ok and res
+end,
+isTerrain = function(inst)
+if not inst then return false end
+local ok, res = pcall(function()
+return inst.ClassName == "Terrain"
+end)
+return ok and res
+end,
+isInWorkspace = function(inst)
+if not inst then return false end
+local ok, res = pcall(function()
+if inst.Parent == nil then return false end
+return inst:FindFirstAncestorOfClass("Workspace") ~= nil
+end)
+return ok and res
+end,
+isDead = function(hum)
+if not hum then return false end
+local ok, dead = pcall(function()
+if hum.Health <= 0 then return true end
+return hum:GetState() == Enum.HumanoidStateType.Dead
+end)
+return ok and dead
+end
+}
 local CharacterCacheMap = setmetatable({}, {__mode = "k"})
 local CharacterScanTickMap = setmetatable({}, {__mode = "k"})
 local function isValidRigModel(m)
-if not m or not m:IsA("Model") or not m.Parent or m == Svc.Workspace or not m:IsDescendantOf(Svc.Workspace) then return false end
+if not m or not m:IsA("Model") or SafeRef.isWorkspace(m) or not SafeRef.isInWorkspace(m) then return false end
 if isStealthInstance(m) then return false end
 return (m:FindFirstChild("HumanoidRootPart") ~= nil)
 or (m:FindFirstChild("Head") ~= nil)
@@ -1110,14 +1185,14 @@ local function isRigAliveAndValid(m)
 if not isValidRigModel(m) then return false end
 if m:FindFirstChildOfClass("VehicleSeat") then return false end
 local hum = m:FindFirstChildOfClass("Humanoid")
-if hum and (hum.Health <= 0 or hum:GetState() == Enum.HumanoidStateType.Dead) then
+if hum and SafeRef.isDead(hum) then
 return false
 end
 return true
 end
 local function getCharacter(player)
 if not player then return nil end
-if player ~= LocalPlayer and player.Parent ~= Svc.Players then
+if not SafeRef.isLocalPlayer(player) and not SafeRef.isPlayerInGame(player) then
 CharacterCacheMap[player] = nil
 return nil
 end
@@ -1125,14 +1200,14 @@ local direct = player.Character
 if direct then
 if isValidRigModel(direct) then
 local dHum = direct:FindFirstChildOfClass("Humanoid")
-if dHum and (dHum.Health <= 0 or dHum:GetState() == Enum.HumanoidStateType.Dead) then
+if dHum and SafeRef.isDead(dHum) then
 CharacterCacheMap[player] = nil
 return nil
 end
 CharacterCacheMap[player] = direct
 return direct
 end
-if CharacterCacheMap[player] == direct or not direct.Parent or not direct:IsDescendantOf(Svc.Workspace) then
+if CharacterCacheMap[player] == direct or not SafeRef.isInWorkspace(direct) then
 CharacterCacheMap[player] = nil
 end
 end
@@ -1245,7 +1320,7 @@ end
 end
 end
 end
-if char and char.Parent and char.Parent ~= Svc.Workspace then
+if char and char.Parent and not SafeRef.isWorkspace(char.Parent) then
 local pn = char.Parent.Name:lower()
 if pn == "terrorists" or pn == "counter-terrorists" or pn == "counterterrorists" or pn == "t" or pn == "ct" or pn == "red" or pn == "blue" then
 return pn
@@ -1267,10 +1342,10 @@ end
 return false
 end
 local function isCharacterAlive(char)
-if not char or not char.Parent or not char:IsDescendantOf(Svc.Workspace) then return false end
+if not char or not SafeRef.isInWorkspace(char) then return false end
 local hum = char:FindFirstChildOfClass("Humanoid")
 if hum then
-return hum.Health > 0 and hum:GetState() ~= Enum.HumanoidStateType.Dead
+return not SafeRef.isDead(hum)
 end
 local attrHp = char:GetAttribute("Health") or char:GetAttribute("HP")
 if type(attrHp) == "number" then
@@ -1464,7 +1539,7 @@ if key == "Hit" then return stPart.CFrame end
 if key == "Target" then return stPart end
 end
 end
-elseif key == "Gravity" and self == Svc.Workspace then
+elseif key == "Gravity" and typeof(self) == "Instance" and old_index(self, "ClassName") == "Workspace" then
 return 196.2
 end
 end
@@ -1486,7 +1561,7 @@ if key == "JumpPower" and Config.JumpOn then return end
 if key == "JumpHeight" and Config.JumpOn then return end
 if key == "PlatformStand" and value == true and (Config.FlyOn or Config.AntiRagdoll) then return end
 end
-elseif key == "Gravity" and self == Svc.Workspace and Config.LowGravity then
+elseif key == "Gravity" and Config.LowGravity and typeof(self) == "Instance" and old_index(self, "ClassName") == "Workspace" then
 return
 end
 end
@@ -1531,7 +1606,7 @@ return Enum.HumanoidStateType.Running
 end
 return st
 end
-if (method == "Raycast" and self == Svc.Workspace)
+if (method == "Raycast" and old_index(self, "ClassName") == "Workspace")
 or method == "FindPartOnRay" or method == "FindPartOnRayWithIgnoreList" or method == "FindPartOnRayWithWhitelist"
 or ((method == "ScreenPointToRay" or method == "ViewportPointToRay") and self:IsA("Camera")) then
 if (Config.SilentAimOn or (Config.ActiveGameMode == "BloxStrike" and Config.BSSilentAim)) and _G._KrestikGetSilentTarget then
@@ -4545,8 +4620,14 @@ end
 local PlayerESPRegistry = {}
 local LastKnownPlayerPositions = {}
 local SpectatingPlayer = nil
-local esp2DLayer = markStealthInstance(Instance.new("Folder"))
+local esp2DLayer = markStealthInstance(Instance.new("Frame"))
 esp2DLayer.Name = generateNativeStealthName("HudOverlay_")
+esp2DLayer.Size = UDim2.new(1, 0, 1, 0)
+esp2DLayer.Position = UDim2.new(0, 0, 0, 0)
+esp2DLayer.BackgroundTransparency = 1
+esp2DLayer.BorderSizePixel = 0
+esp2DLayer.Active = false
+esp2DLayer.Visible = true
 esp2DLayer.Parent = gui
 local function stopSpectatingPlayer()
 SpectatingPlayer = nil
@@ -4576,8 +4657,8 @@ return typeof(v) == "Vector3"
 and v.X == v.X and v.Y == v.Y and v.Z == v.Z
 and math.abs(v.X) < 1e6 and math.abs(v.Y) < 1e6 and math.abs(v.Z) < 1e6
 end
-local function resolvePlayerWorldPosition(player, myRoot)
-if not player or player.Parent ~= Svc.Players then
+local function resolvePlayerWorldPosition(player, myOriginPos)
+if not player or not SafeRef.isPlayerInGame(player) then
 LastKnownPlayerPositions[player] = nil
 return nil, nil, nil, false, 0
 end
@@ -4594,7 +4675,7 @@ or char:FindFirstChild("Head")
 or char:FindFirstChild("UpperTorso")
 or char:FindFirstChild("Torso")
 or char:FindFirstChildWhichIsA("BasePart")
-if root and root.Parent and root:IsDescendantOf(Svc.Workspace) and isFiniteWorldVec(root.Position) then
+if root and SafeRef.isInWorkspace(root) and isFiniteWorldVec(root.Position) then
 local rec = LastKnownPlayerPositions[player]
 if not rec then
 LastKnownPlayerPositions[player] = { pos = root.Position, t = now, attrPos = nil, attrT = 0 }
@@ -4608,7 +4689,7 @@ end
 local direct = player.Character
 if direct and direct.Parent then
 local dHum = direct:FindFirstChildOfClass("Humanoid")
-if dHum and (dHum.Health <= 0 or dHum:GetState() == Enum.HumanoidStateType.Dead) then
+if dHum and SafeRef.isDead(dHum) then
 LastKnownPlayerPositions[player] = nil
 return nil, nil, nil, false, 0
 end
@@ -4627,7 +4708,7 @@ rec.pos = attrPos
 rec.t = now
 end
 local attrAge = now - (rec.attrT or now)
-local nearEmpty = (myRoot ~= nil and (attrPos - myRoot.Position).Magnitude < 220)
+local nearEmpty = (myOriginPos ~= nil and (attrPos - myOriginPos).Magnitude < 220)
 if attrAge <= 6.0 and not nearEmpty then
 return attrPos, nil, nil, true, attrAge
 end
@@ -4635,7 +4716,7 @@ end
 local rec = LastKnownPlayerPositions[player]
 if rec and isFiniteWorldVec(rec.pos) then
 local age = now - (rec.t or 0)
-local nearEmpty = (myRoot ~= nil and (rec.pos - myRoot.Position).Magnitude < 220)
+local nearEmpty = (myOriginPos ~= nil and (rec.pos - myOriginPos).Magnitude < 220)
 if age <= 6.0 and not nearEmpty then
 return rec.pos, nil, nil, true, age
 else
@@ -4702,7 +4783,7 @@ PlayerESPRegistry[player] = nil
 end
 end
 local function ensurePlayerESP(player)
-if player == LocalPlayer or player.Parent ~= Svc.Players then return nil end
+if not player or SafeRef.isLocalPlayer(player) or not SafeRef.isPlayerInGame(player) then return nil end
 local existing = PlayerESPRegistry[player]
 if existing and existing.bb and existing.bb.Parent then
 return existing
@@ -4753,9 +4834,10 @@ box.SurfaceTransparency = 0.88
 box.SurfaceColor3 = Config.ThemeColor
 box.Visible = false
 box.Parent = EspContainer
+local terrainObj = Svc.Workspace and (Svc.Workspace.Terrain or Svc.Workspace:FindFirstChildOfClass("Terrain"))
 local line = Instance.new("LineHandleAdornment")
 line.Name = "PlayerESP_Line"
-line.Adornee = Svc.Workspace.Terrain
+line.Adornee = terrainObj
 line.Color3 = Config.ThemeColor
 line.Thickness = 1.2
 line.AlwaysOnTop = true
@@ -4763,7 +4845,7 @@ line.Visible = false
 line.Parent = EspContainer
 local skelLine1 = Instance.new("LineHandleAdornment")
 skelLine1.Name = "PlayerESP_Skel1"
-skelLine1.Adornee = Svc.Workspace.Terrain
+skelLine1.Adornee = terrainObj
 skelLine1.Color3 = Color3.fromRGB(255, 255, 255)
 skelLine1.Thickness = 1.6
 skelLine1.AlwaysOnTop = true
@@ -4771,7 +4853,7 @@ skelLine1.Visible = false
 skelLine1.Parent = EspContainer
 local skelLine2 = Instance.new("LineHandleAdornment")
 skelLine2.Name = "PlayerESP_Skel2"
-skelLine2.Adornee = Svc.Workspace.Terrain
+skelLine2.Adornee = terrainObj
 skelLine2.Color3 = Color3.fromRGB(255, 255, 255)
 skelLine2.Thickness = 1.6
 skelLine2.AlwaysOnTop = true
@@ -4869,12 +4951,12 @@ PlayerESPRegistry[player] = entry
 return entry
 end
 for _, p in ipairs(Svc.Players:GetPlayers()) do
-if p ~= LocalPlayer then
+if not SafeRef.isLocalPlayer(p) then
 ensurePlayerESP(p)
 end
 end
 table.insert(connections, Svc.Players.PlayerAdded:Connect(function(p)
-if p ~= LocalPlayer then
+if not SafeRef.isLocalPlayer(p) then
 ensurePlayerESP(p)
 end
 end))
@@ -4895,7 +4977,7 @@ local allPlrs = Svc.Players:GetPlayers()
 if myRoot and #allPlrs > 1 then
 streamIdx = (streamIdx % #allPlrs) + 1
 local targetP = allPlrs[streamIdx]
-if targetP and targetP ~= LocalPlayer and targetP.Parent == Svc.Players and not targetP.Character then
+if targetP and not SafeRef.isLocalPlayer(targetP) and SafeRef.isPlayerInGame(targetP) and not targetP.Character then
 local rec = LastKnownPlayerPositions[targetP]
 local knownPos = rec and rec.pos
 if knownPos and (tick() - (rec.t or 0)) <= 12 and (knownPos - myRoot.Position).Magnitude > 1800 then
@@ -4925,6 +5007,7 @@ task.wait(0.35)
 continue
 end
 task.wait(0.08)
+pcall(function()
 if (Config.Fullbright or Config.WorldVisualsOn) and (tick() - lastLightTick) >= 0.40 then
 lastLightTick = tick()
 pcall(function()
@@ -4970,21 +5053,23 @@ end
 end
 else
 wasAnyESPEnabled = true
-local myChar = getCharacter(LocalPlayer)
-local myRoot = myChar and (myChar:FindFirstChild("HumanoidRootPart") or myChar.PrimaryPart)
+local myChar = getCharacter(LocalPlayer) or LocalPlayer.Character
+local myRoot = myChar and (myChar:FindFirstChild("HumanoidRootPart") or myChar.PrimaryPart or myChar:FindFirstChild("Head"))
+local activeCam = Svc.Workspace.CurrentCamera
+local myOriginPos = (myRoot and SafeRef.isInWorkspace(myRoot) and myRoot.Position) or (activeCam and activeCam.CFrame.Position)
 local activePlayersSet = {}
 local nowTick = tick()
 table.clear(visibleCandidates)
 for _, player in ipairs(Svc.Players:GetPlayers()) do
-if player ~= LocalPlayer and player.Parent == Svc.Players then
+if not SafeRef.isLocalPlayer(player) and SafeRef.isPlayerInGame(player) then
 activePlayersSet[player] = true
 local entry = PlayerESPRegistry[player] or ensurePlayerESP(player)
 if entry then
-local worldPos, char, root, isStreamedOut, ghostAge = resolvePlayerWorldPosition(player, myRoot)
-if not myRoot or not worldPos then
+local worldPos, char, root, isStreamedOut, ghostAge = resolvePlayerWorldPosition(player, myOriginPos)
+if not myOriginPos or not worldPos then
 hidePlayerESPEntry(entry)
 else
-local dist = (worldPos - myRoot.Position).Magnitude
+local dist = (worldPos - myOriginPos).Magnitude
 local groupLabel, espColor, espHex, isTeam = detectPlayerRoleAndTeam(player, char)
 local skip = (Config.ESPTeamCheck and isTeam) or (dist > Config.ESPDistanceLimit)
 if skip then
@@ -5052,7 +5137,7 @@ end
 end
 end
 for plr, _ in pairs(PlayerESPRegistry) do
-if not activePlayersSet[plr] then
+if not activePlayersSet[plr] and not SafeRef.isPlayerInGame(plr) then
 destroyPlayerESP(plr)
 end
 end
@@ -5066,7 +5151,7 @@ local entry = item.entry
 local char = item.char
 local root = item.root
 local espColor = item.espColor
-if not item.isStreamedOut and char and root and root.Parent and char:IsDescendantOf(Svc.Workspace) then
+if not item.isStreamedOut and char and root and root.Parent and SafeRef.isInWorkspace(char) then
 local head = (entry.head and entry.head.Parent) and entry.head or root
 if entry.bb.Adornee ~= head then
 entry.bb.Adornee = head
@@ -5146,16 +5231,18 @@ lastESPHudTick = tick()
 if not espPlayersHUD.Visible then
 espPlayersHUD.Visible = true
 end
-local hudChar = getCharacter(LocalPlayer)
-local hudRoot = hudChar and (hudChar:FindFirstChild("HumanoidRootPart") or hudChar.PrimaryPart)
+local hudChar = getCharacter(LocalPlayer) or LocalPlayer.Character
+local hudRoot = hudChar and (hudChar:FindFirstChild("HumanoidRootPart") or hudChar.PrimaryPart or hudChar:FindFirstChild("Head"))
+local hudCam = Svc.Workspace.CurrentCamera
+local hudOriginPos = (hudRoot and SafeRef.isInWorkspace(hudRoot) and hudRoot.Position) or (hudCam and hudCam.CFrame.Position)
 local rowsData = {}
 for _, player in ipairs(Svc.Players:GetPlayers()) do
-if player ~= LocalPlayer and player.Parent == Svc.Players then
+if not SafeRef.isLocalPlayer(player) and SafeRef.isPlayerInGame(player) then
 local isTeam = (LocalPlayer.Team ~= nil and player.Team == LocalPlayer.Team)
 if not (Config.ESPTeamCheck and isTeam) then
-local wPos, char = resolvePlayerWorldPosition(player, hudRoot)
+local wPos, char = resolvePlayerWorldPosition(player, hudOriginPos)
 local hum = char and char:FindFirstChildOfClass("Humanoid")
-local dist = (hudRoot and wPos) and math.floor((wPos - hudRoot.Position).Magnitude) or 999999
+local dist = (hudOriginPos and wPos) and math.floor((wPos - hudOriginPos).Magnitude) or 999999
 if dist <= Config.ESPDistanceLimit or not wPos then
 local grpLabel, _, grpHex = detectPlayerRoleAndTeam(player, char)
 local hp = (hum and hum.Health) and math.max(0, math.floor(hum.Health)) or 0
@@ -5164,7 +5251,7 @@ table.insert(rowsData, {
 player = player,
 name = player.DisplayName,
 dist = dist,
-hasPos = (hudRoot ~= nil and wPos ~= nil),
+hasPos = (hudOriginPos ~= nil and wPos ~= nil),
 hp = hp,
 maxHp = maxHp,
 isTeam = isTeam,
@@ -5230,6 +5317,7 @@ end
 elseif not Config.ESPPlayersHUD and espPlayersHUD.Visible then
 espPlayersHUD.Visible = false
 end
+end)
 end
 end))
 do
@@ -5304,16 +5392,18 @@ end
 if not esp2DLayer.Visible then
 esp2DLayer.Visible = true
 end
+pcall(function()
 local cam = Svc.Workspace.CurrentCamera
 local camCF = cam and cam.CFrame
 local camPos = camCF and camCF.Position
 local camLook = camCF and camCF.LookVector
-local myChar = LocalPlayer.Character
-local myRoot = myChar and (myChar:FindFirstChild("HumanoidRootPart") or myChar.PrimaryPart)
-if myRoot and not myRoot:IsDescendantOf(Svc.Workspace) then myRoot = nil end
+local myChar = getCharacter(LocalPlayer) or LocalPlayer.Character
+local myRoot = myChar and (myChar:FindFirstChild("HumanoidRootPart") or myChar.PrimaryPart or myChar:FindFirstChild("Head"))
+if myRoot and not SafeRef.isInWorkspace(myRoot) then myRoot = nil end
+local refPos = (myRoot and myRoot.Position) or camPos
 local nowFrame = tick()
 for plr, entry in pairs(PlayerESPRegistry) do
-if plr.Parent ~= Svc.Players then
+if not SafeRef.isPlayerInGame(plr) then
 hidePlayerESPEntry(entry)
 continue
 end
@@ -5324,11 +5414,11 @@ if not entry.isStreamedOut then
 local ch = entry.char
 local rt = entry.root
 local hm = entry.hum
-if ch and ch.Parent and ch:IsDescendantOf(Svc.Workspace)
-and rt and rt.Parent and rt:IsDescendantOf(Svc.Workspace)
-and not (hm and hm.Parent and (hm.Health <= 0 or hm:GetState() == Enum.HumanoidStateType.Dead)) then
+if ch and SafeRef.isInWorkspace(ch)
+and rt and SafeRef.isInWorkspace(rt)
+and not (hm and hm.Parent and SafeRef.isDead(hm)) then
 local pos = rt.Position
-if myRoot and (pos - myRoot.Position).Magnitude > Config.ESPDistanceLimit then
+if refPos and (pos - refPos).Magnitude > Config.ESPDistanceLimit then
 hidePlayerESPEntry(entry)
 continue
 end
@@ -5339,7 +5429,7 @@ hidePlayerESPEntry(entry)
 continue
 end
 elseif Config.ESPStreamBypass and entry.activePos and (nowFrame - (entry.lastSeenTick or 0)) <= 6.0 then
-local gDist = myRoot and (entry.activePos - myRoot.Position).Magnitude or 9999
+local gDist = refPos and (entry.activePos - refPos).Magnitude or 9999
 if gDist >= 220 and gDist <= Config.ESPDistanceLimit then
 tPos = entry.activePos
 else
@@ -5394,12 +5484,12 @@ end
 elseif entry.box2D and entry.box2D.Visible then
 entry.box2D.Visible = false
 end
-if Config.ESPTracers and myRoot then
+if Config.ESPTracers and refPos and entry.line.Adornee then
 if not entry.line.Visible then entry.line.Visible = true end
 if entry.line.Color3 ~= activeCol then
 entry.line.Color3 = activeCol
 end
-local originP = myRoot.Position - Vector3.new(0, 2.5, 0)
+local originP = refPos - Vector3.new(0, 2.5, 0)
 entry.line.Length = (tPos - originP).Magnitude
 entry.line.CFrame = CFrame.new(originP, tPos)
 elseif entry.line.Visible then
@@ -5429,6 +5519,7 @@ if entry.skelLine1.Visible then entry.skelLine1.Visible = false end
 if entry.skelLine2.Visible then entry.skelLine2.Visible = false end
 end
 end
+end)
 end))
 end
 createFeatureCard(teleportTab, "TweenTP", {
@@ -6092,7 +6183,7 @@ if desc:IsA("ProximityPrompt") then
 prompt = desc
 end
 entity = desc.Parent
-if entity and entity.Parent and entity.Parent:IsA("Model") and entity.Parent ~= Svc.Workspace then
+if entity and entity.Parent and entity.Parent:IsA("Model") and not SafeRef.isWorkspace(entity.Parent) then
 entity = entity.Parent
 end
 elseif desc:IsA("Tool") then
@@ -6102,7 +6193,7 @@ elseif (desc:IsA("StringValue") or desc:IsA("IntValue") or desc:IsA("NumberValue
 local vl = desc.Name:lower()
 if vl == "rarity" or vl == "worth" or vl == "sellvalue" or vl == "itemvalue" then
 entity = desc.Parent
-if entity.Parent and entity.Parent:IsA("Model") and entity.Parent ~= Svc.Workspace then
+if entity.Parent and entity.Parent:IsA("Model") and not SafeRef.isWorkspace(entity.Parent) then
 entity = entity.Parent
 end
 prompt = entity:FindFirstChildWhichIsA("ProximityPrompt", true)
@@ -6125,10 +6216,10 @@ entity = desc
 prompt = desc:FindFirstChildWhichIsA("ProximityPrompt", true)
 end
 end
-if not entity or entity == Svc.Workspace or DiscoveredStealItems[entity] then return end
+if not entity or SafeRef.isWorkspace(entity) or DiscoveredStealItems[entity] then return end
 if entity:FindFirstChildOfClass("Humanoid") then return end
 local cur = entity.Parent
-while cur and cur ~= Svc.Workspace do
+while cur and not SafeRef.isWorkspace(cur) do
 if cur:FindFirstChildOfClass("Humanoid") or cur:IsA("Backpack") then
 return
 end
@@ -6264,7 +6355,7 @@ for entity, info in pairs(DiscoveredStealItems) do
 local passRarity = (info.meta.rank >= minRank) or info.meta.isTool
 if entity.Parent and info.part and info.part.Parent and passRarity and not StealItemVisuals[entity] then
 local hl = nil
-if (info.meta.rank >= 5 or info.meta.isTool) and activeGlowCount < 20 then
+if (info.meta.rank >= 5 or info.meta.isTool) and activeGlowCount < 14 then
 hl = Instance.new("Highlight")
 hl.Name = "StealItem_HL"
 hl.Adornee = entity
@@ -6354,16 +6445,18 @@ end
 if Config.StealItemsESP or Config.StealMonsterESP or Config.StealExitESP then
 syncStealVisuals()
 end
-local myChar = getCharacter(LocalPlayer)
-local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
-if myRoot then
+local myChar = getCharacter(LocalPlayer) or LocalPlayer.Character
+local myRoot = myChar and (myChar:FindFirstChild("HumanoidRootPart") or myChar.PrimaryPart or myChar:FindFirstChild("Head"))
+local sCam = Svc.Workspace.CurrentCamera
+local myOriginPos = (myRoot and myRoot.Position) or (sCam and sCam.CFrame.Position)
 if Config.StealMonsterESP then
 for _, vis in pairs(StealMonsterVisuals) do
 if vis.Part and vis.Part.Parent and vis.Label then
-local dist = math.floor((vis.Part.Position - myRoot.Position).Magnitude)
+local dist = myOriginPos and math.floor((vis.Part.Position - myOriginPos).Magnitude) or 0
 if vis.lastDist ~= dist then
 vis.lastDist = dist
-vis.Label.Text = string.format("\u{1F479} \u{41C}\u{41E}\u{41D}\u{421}\u{422}\u{420} (%s)\n[%dm]", vis.Name, dist)
+local dStr = myOriginPos and string.format("[%dm]", dist) or ""
+vis.Label.Text = string.format("\u{1F479} \u{41C}\u{41E}\u{41D}\u{421}\u{422}\u{420} (%s)\n%s", vis.Name, dStr)
 end
 end
 end
@@ -6371,12 +6464,13 @@ end
 if Config.StealItemsESP then
 for _, vis in pairs(StealItemVisuals) do
 if vis.Part and vis.Part.Parent and vis.Label then
-local dist = math.floor((vis.Part.Position - myRoot.Position).Magnitude)
+local dist = myOriginPos and math.floor((vis.Part.Position - myOriginPos).Magnitude) or 0
 if vis.lastDist ~= dist then
 vis.lastDist = dist
 local tagPrefix = vis.Meta.isTool and "\u{1F527} [TOOL]" or ("[" .. vis.Meta.label .. "]")
 local priceStr = (vis.Meta.price > 0) and (" $" .. vis.Meta.price) or ""
-vis.Label.Text = string.format("%s %s%s\n[%dm]", tagPrefix, vis.Meta.name, priceStr, dist)
+local dStr = myOriginPos and string.format("[%dm]", dist) or ""
+vis.Label.Text = string.format("%s %s%s\n%s", tagPrefix, vis.Meta.name, priceStr, dStr)
 end
 end
 end
@@ -6384,12 +6478,12 @@ end
 if Config.StealExitESP then
 for _, vis in pairs(StealExitVisuals) do
 if vis.Part and vis.Part.Parent and vis.Label then
-local dist = math.floor((vis.Part.Position - myRoot.Position).Magnitude)
+local dist = myOriginPos and math.floor((vis.Part.Position - myOriginPos).Magnitude) or 0
 if vis.lastDist ~= dist then
 vis.lastDist = dist
 local title = (vis.Kind == "EXIT") and "\u{1F6AA} \u{412}\u{42B}\u{425}\u{41E}\u{414} (EXIT)" or "\u{1F300} \u{412}\u{415}\u{41D}\u{422}\u{418}\u{41B}\u{42F}\u{426}\u{418}\u{42F}"
-vis.Label.Text = string.format("%s [%dm]", title, dist)
-end
+local dStr = myOriginPos and string.format(" [%dm]", dist) or ""
+vis.Label.Text = string.format("%s%s", title, dStr)
 end
 end
 end
@@ -6692,7 +6786,7 @@ end
 local function resolveBestCheckpointHitbox(inst)
 if not inst or not inst.Parent then return nil, nil, nil, nil end
 local model = inst:IsA("Model") and inst or nil
-if not model and inst.Parent and inst.Parent:IsA("Model") and inst.Parent ~= Svc.Workspace then
+if not model and inst.Parent and inst.Parent:IsA("Model") and not SafeRef.isWorkspace(inst.Parent) then
 local pn = inst.Parent.Name:lower()
 if pn:find("check") or pn:find("gate") or pn:find("ring") or pn:find("finish") or pn:match("^%d+$") then
 model = inst.Parent
@@ -7535,7 +7629,7 @@ end
 end
 end
 checkInst(entity)
-if entity.Parent and entity.Parent ~= Svc.Workspace then checkInst(entity.Parent) end
+if entity.Parent and not SafeRef.isWorkspace(entity.Parent) then checkInst(entity.Parent) end
 for _, d in ipairs(entity:GetDescendants()) do
 if (d:IsA("IntValue") or d:IsA("NumberValue")) then
 local nl = d.Name:lower()
@@ -7563,7 +7657,7 @@ or nl:find("blitzer") or nl:find("radarcamera") or nl:find("radar_camera") or nl
 or (inCameraFolder and (inst:IsA("Model") or inst:IsA("BasePart")))
 if not isCameraName then return end
 local entity = inst
-if not entity:IsA("Model") and entity.Parent and entity.Parent:IsA("Model") and entity.Parent ~= Svc.Workspace then
+if not entity:IsA("Model") and entity.Parent and entity.Parent:IsA("Model") and not SafeRef.isWorkspace(entity.Parent) then
 local parentLow = entity.Parent.Name:lower()
 if parentLow:find("camera") or parentLow:find("blitzer") or parentLow:find("radar") or parentLow:find("trap") or parentLow:find("pole") then
 entity = entity.Parent
@@ -7574,7 +7668,7 @@ if DiscoveredEHCameras[entity] then return end
 local part = getTargetPart(entity)
 if not part or not part.Parent then return end
 local cur = entity.Parent
-while cur and cur ~= Svc.Workspace do
+while cur and not SafeRef.isWorkspace(cur) do
 if cur:FindFirstChildOfClass("Humanoid") or cur:IsA("Backpack") then return end
 cur = cur.Parent
 end
@@ -7598,7 +7692,7 @@ end
 end
 end
 readCashFromInst(entity)
-if entity.Parent and entity.Parent ~= Svc.Workspace then readCashFromInst(entity.Parent) end
+if entity.Parent and not SafeRef.isWorkspace(entity.Parent) then readCashFromInst(entity.Parent) end
 for _, d in ipairs(entity:GetDescendants()) do
 if d:IsA("IntValue") or d:IsA("NumberValue") then
 local nl = d.Name:lower()
@@ -7634,8 +7728,8 @@ prompt = inst:FindFirstChildWhichIsA("ProximityPrompt", true)
 else
 return
 end
-if not entity or entity == Svc.Workspace then return end
-if entity:IsA("BasePart") and entity.Parent and entity.Parent:IsA("Model") and entity.Parent ~= Svc.Workspace then
+if not entity or SafeRef.isWorkspace(entity) then return end
+if entity:IsA("BasePart") and entity.Parent and entity.Parent:IsA("Model") and not SafeRef.isWorkspace(entity.Parent) then
 local parentModel = entity.Parent
 local _, pSize = parentModel:GetBoundingBox()
 if pSize.Magnitude <= 16 and #parentModel:GetDescendants() <= 45 then
@@ -7653,7 +7747,7 @@ elseif entity:IsA("BasePart") then
 if entity.Size.Magnitude > 16 then return end
 end
 local cur = entity.Parent
-while cur and cur ~= Svc.Workspace do
+while cur and not SafeRef.isWorkspace(cur) do
 if cur:FindFirstChildOfClass("Humanoid") or cur:IsA("Backpack") or cur:FindFirstChildOfClass("VehicleSeat") then return end
 cur = cur.Parent
 end
@@ -7743,8 +7837,10 @@ clearAllEHVisuals()
 return
 end
 local maxDist = Config.EHCameraDist or 1800
-local myChar = getCharacter(LocalPlayer)
-local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+local myChar = getCharacter(LocalPlayer) or LocalPlayer.Character
+local myRoot = myChar and (myChar:FindFirstChild("HumanoidRootPart") or myChar.PrimaryPart or myChar:FindFirstChild("Head"))
+local ehCam = Svc.Workspace.CurrentCamera
+local ehOriginPos = (myRoot and myRoot.Position) or (ehCam and ehCam.CFrame.Position)
 local currentKmh = 0
 local _, vehRoot = getVehicleData()
 local speedSource = vehRoot or myRoot
@@ -7755,7 +7851,7 @@ currentKmh = math.floor(flatSpeed * 1.18)
 end
 for entity, vis in pairs(EHCameraVisuals) do
 local info = DiscoveredEHCameras[entity]
-local dist = (myRoot and info and info.part and info.part.Parent) and (info.part.Position - myRoot.Position).Magnitude or math.huge
+local dist = (ehOriginPos and info and info.part and info.part.Parent) and (info.part.Position - ehOriginPos).Magnitude or math.huge
 if not Config.EHCameraESP or not entity.Parent or not info or not info.part or not info.part.Parent or dist > maxDist then
 pcall(function()
 if vis.HL then vis.HL:Destroy() end
@@ -7769,7 +7865,7 @@ local nearestCam = nil
 local nearestDist = math.huge
 for entity, info in pairs(DiscoveredEHCameras) do
 if entity.Parent and info.part and info.part.Parent then
-local dist = myRoot and (info.part.Position - myRoot.Position).Magnitude or 0
+local dist = ehOriginPos and (info.part.Position - ehOriginPos).Magnitude or 0
 if dist < nearestDist then
 nearestDist = dist
 nearestCam = info
@@ -7831,7 +7927,7 @@ local itemMaxRadius = Config.EHItemRadius or 350
 for entity, vis in pairs(EHItemVisuals) do
 local info = DiscoveredEHItems[entity]
 local promptDisabled = (info and info.prompt and info.prompt.Parent and not info.prompt.Enabled)
-local dist = (myRoot and info and info.part and info.part.Parent) and (info.part.Position - myRoot.Position).Magnitude or math.huge
+local dist = (ehOriginPos and info and info.part and info.part.Parent) and (info.part.Position - ehOriginPos).Magnitude or math.huge
 if not Config.EHItemESP or not entity.Parent or not info or not info.part or not info.part.Parent or promptDisabled or dist > itemMaxRadius then
 pcall(function()
 if vis.HL then vis.HL:Destroy() end
@@ -7841,7 +7937,7 @@ end)
 EHItemVisuals[entity] = nil
 end
 end
-if Config.EHItemESP and myRoot then
+if Config.EHItemESP and ehOriginPos then
 local activeItemHLCount = 0
 for _, v in pairs(EHItemVisuals) do
 if v.HL then activeItemHLCount = activeItemHLCount + 1 end
@@ -7849,7 +7945,7 @@ end
 for entity, info in pairs(DiscoveredEHItems) do
 local promptReady = (not info.prompt) or (info.prompt.Parent and info.prompt.Enabled)
 if entity.Parent and info.part and info.part.Parent and promptReady then
-local dist = (info.part.Position - myRoot.Position).Magnitude
+local dist = (info.part.Position - ehOriginPos).Magnitude
 if dist <= itemMaxRadius then
 local liveName, liveCash = inspectEHLootAndCash(entity, info.prompt)
 info.name = liveName
@@ -8426,13 +8522,13 @@ pcall(function()
 local murdererName = "\u{41D}\u{435}\u{438}\u{437}\u{432}\u{435}\u{441}\u{442}\u{435}\u{43D}"
 local sheriffName = "\u{41D}\u{435}\u{438}\u{437}\u{432}\u{435}\u{441}\u{442}\u{435}\u{43D}"
 for mp, mhl in pairs(MM2RoleHighlights) do
-if mp.Parent ~= Svc.Players then
+if not SafeRef.isPlayerInGame(mp) then
 pcall(function() mhl:Destroy() end)
 MM2RoleHighlights[mp] = nil
 end
 end
 for _, p in ipairs(Svc.Players:GetPlayers()) do
-if p ~= LocalPlayer then
+if not SafeRef.isLocalPlayer(p) then
 local role = detectMM2PlayerRole(p)
 if role == "Murderer" then murdererName = p.DisplayName end
 if role == "Sheriff" then sheriffName = p.DisplayName end
@@ -8609,8 +8705,8 @@ local prompt = inst:IsA("ProximityPrompt") and inst or nil
 local clickDet = inst:IsA("ClickDetector") and inst or nil
 if not prompt and not clickDet then return end
 local entity = inst.Parent
-if not entity or entity == Svc.Workspace then return end
-if entity:IsA("BasePart") and entity.Parent and entity.Parent:IsA("Model") and entity.Parent ~= Svc.Workspace then
+if not entity or SafeRef.isWorkspace(entity) then return end
+if entity:IsA("BasePart") and entity.Parent and entity.Parent:IsA("Model") and not SafeRef.isWorkspace(entity.Parent) then
 local _, sz = entity.Parent:GetBoundingBox()
 if sz.Magnitude <= 26 then
 entity = entity.Parent
@@ -8618,7 +8714,7 @@ end
 end
 if DiscoveredZSSTasks[entity] then return end
 local cur = entity.Parent
-while cur and cur ~= Svc.Workspace do
+while cur and not SafeRef.isWorkspace(cur) do
 if cur:FindFirstChildOfClass("Humanoid") or cur:IsA("Backpack") then
 return
 end
@@ -8743,8 +8839,10 @@ pcall(function()
 if (tick() - lastFullZSSScanTick) > 12 and not isZSSScanning then
 scanZSSStationAsync(false)
 end
-local myChar = getCharacter(LocalPlayer)
-local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+local myChar = getCharacter(LocalPlayer) or LocalPlayer.Character
+local myRoot = myChar and (myChar:FindFirstChild("HumanoidRootPart") or myChar.PrimaryPart or myChar:FindFirstChild("Head"))
+local zssCam = Svc.Workspace.CurrentCamera
+local zssOriginPos = (myRoot and myRoot.Position) or (zssCam and zssCam.CFrame.Position)
 local myHum = myChar and myChar:FindFirstChildOfClass("Humanoid")
 for entity, vis in pairs(ZSSVisuals) do
 local info = DiscoveredZSSTasks[entity]
@@ -8767,7 +8865,7 @@ end
 for entity, info in pairs(DiscoveredZSSTasks) do
 if isZSSTaskActive(info) then
 counts[info.category] = (counts[info.category] or 0) + 1
-local dist = myRoot and (info.part.Position - myRoot.Position).Magnitude or math.huge
+local dist = zssOriginPos and (info.part.Position - zssOriginPos).Magnitude or 0
 if Config.ZSSTaskESP then
 local vis = ZSSVisuals[entity]
 if not vis then
@@ -8939,7 +9037,7 @@ if ad:IsA("Attachment") and ad.Parent then
 ad = ad.Parent
 end
 local model = ad:IsA("Model") and ad or ad:FindFirstAncestorOfClass("Model")
-if model and model ~= Svc.Workspace then
+if model and not SafeRef.isWorkspace(model) then
 CachedCustomerBillboards[model] = CachedCustomerBillboards[model] or {}
 table.insert(CachedCustomerBillboards[model], d)
 end
@@ -9102,7 +9200,7 @@ stars = r
 end
 end
 local function readAttrs(inst)
-if not inst or inst == Svc.Workspace then return end
+if not inst or SafeRef.isWorkspace(inst) then return end
 for k, v in pairs(inst:GetAttributes()) do
 local kl = k:lower()
 local vs = tostring(v):gsub(",", ".")
@@ -9121,7 +9219,7 @@ readAttrs(model)
 if pickupPart and pickupPart ~= model then
 readAttrs(pickupPart)
 end
-if model.Parent and model.Parent ~= Svc.Workspace then
+if model.Parent and not SafeRef.isWorkspace(model.Parent) then
 local pLow = model.Parent.Name:lower()
 if not (pLow == "customers" or pLow == "passengers" or pLow == "clients" or pLow == "npcs") then
 readAttrs(model.Parent)
@@ -9131,7 +9229,7 @@ local searchContainers = { model }
 if pickupPart and pickupPart.Parent and not pickupPart:IsDescendantOf(model) then
 table.insert(searchContainers, pickupPart)
 end
-if model.Parent and model.Parent ~= Svc.Workspace then
+if model.Parent and not SafeRef.isWorkspace(model.Parent) then
 local pLow = model.Parent.Name:lower()
 if not (pLow == "customers" or pLow == "passengers" or pLow == "clients" or pLow == "npcs") and #model.Parent:GetChildren() <= 12 then
 table.insert(searchContainers, model.Parent)
@@ -9187,7 +9285,7 @@ bestZone = d
 end
 end
 end
-if not bestTouch and not bestZone and model.Parent and model.Parent:IsA("Model") and model.Parent ~= Svc.Workspace then
+if not bestTouch and not bestZone and model.Parent and model.Parent:IsA("Model") and not SafeRef.isWorkspace(model.Parent) then
 for _, sib in ipairs(model.Parent:GetChildren()) do
 if sib:IsA("BasePart") then
 local sl = sib.Name:lower()
@@ -9218,7 +9316,7 @@ TBDestBeacon.Position = worldPos
 return TBDestBeacon
 end
 local function isValidWorldTargetPart(tp)
-if not tp or not tp.Parent or tp == Svc.Workspace.Terrain then return false end
+if not tp or not tp.Parent or SafeRef.isTerrain(tp) then return false end
 if not tp:IsA("BasePart") then return false end
 if isStealthInstance(tp) and tp ~= TBDestBeacon then return false end
 if isLocalCharPart(tp) or isLocalVehiclePart(tp) then return false end
@@ -9226,13 +9324,13 @@ if tp.Position.Magnitude < 3 then return false end
 return true
 end
 function TaxiBossMod.isCustomerModel(model)
-if not model or not model:IsA("Model") or not model.Parent or model == Svc.Workspace then return false end
+if not model or not model:IsA("Model") or not model.Parent or SafeRef.isWorkspace(model) then return false end
 if isStealthInstance(model) then return false end
 if Svc.Players:GetPlayerFromCharacter(model) ~= nil then return false end
 if isLocalCharPart(model) or isLocalVehiclePart(model) then return false end
 local hum = model:FindFirstChildOfClass("Humanoid")
 local root = model:FindFirstChild("HumanoidRootPart") or model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart")
-if not root or root == Svc.Workspace.Terrain or root.Position.Magnitude < 3 then return false end
+if not root or SafeRef.isTerrain(root) or root.Position.Magnitude < 3 then return false end
 local nl = model.Name:lower()
 local pl = model.Parent and model.Parent.Name:lower() or ""
 local gpl = (model.Parent and model.Parent.Parent) and model.Parent.Parent.Name:lower() or ""
@@ -9295,10 +9393,10 @@ end
 function TaxiBossMod.registerNode(inst)
 if not inst or not inst.Parent then return end
 local model = inst:IsA("Model") and inst or inst:FindFirstAncestorOfClass("Model")
-if not model or model == Svc.Workspace or DiscoveredTBCustomers[model] then return end
+if not model or SafeRef.isWorkspace(model) or DiscoveredTBCustomers[model] then return end
 if TaxiBossMod.isCustomerModel(model) then
 local part = TaxiBossMod.findPickupPart(model)
-if part and part ~= Svc.Workspace.Terrain and part.Position.Magnitude >= 3 then
+if part and not SafeRef.isTerrain(part) and part.Position.Magnitude >= 3 then
 local stars, cash, dName = TaxiBossMod.extractCustomerMeta(model, part)
 DiscoveredTBCustomers[model] = {
 model = model,
@@ -9317,7 +9415,7 @@ local function resolveAttachmentTarget(att)
 if not att or not att:IsA("Attachment") then return nil end
 local p = att.Parent
 if not p then return nil end
-if p == Svc.Workspace.Terrain then
+if SafeRef.isTerrain(p) then
 return getOrMoveDestBeacon(att.WorldPosition)
 elseif isValidWorldTargetPart(p) then
 return p
@@ -9334,7 +9432,7 @@ if p0IsMe and not p1IsMe then
 return resolveAttachmentTarget(beam.Attachment1)
 elseif p1IsMe and not p0IsMe then
 return resolveAttachmentTarget(beam.Attachment0)
-elseif p0 == Svc.Workspace.Terrain and p1 == Svc.Workspace.Terrain then
+elseif SafeRef.isTerrain(p0) and SafeRef.isTerrain(p1) then
 local myPos = (vehModel and vehModel:GetPivot().Position) or (char and char:GetPivot().Position)
 if myPos then
 local d0 = (beam.Attachment0.WorldPosition - myPos).Magnitude
@@ -10022,10 +10120,10 @@ end
 local function getCartData()
 local seat, rootPart, vehicleModel = getVehicleData()
 if not seat then return nil, nil, nil end
-if vehicleModel == Svc.Workspace then
+if SafeRef.isWorkspace(vehicleModel) then
 vehicleModel = nil
 end
-if vehicleModel and vehicleModel.Parent and vehicleModel.Parent:IsA("Model") and vehicleModel.Parent ~= Svc.Workspace then
+if vehicleModel and vehicleModel.Parent and vehicleModel.Parent:IsA("Model") and not SafeRef.isWorkspace(vehicleModel.Parent) then
 local pModel = vehicleModel.Parent
 local mLow = vehicleModel.Name:lower()
 local pLow = pModel.Name:lower()
@@ -10231,7 +10329,7 @@ local rawParts = {}
 local seenPart = {}
 local function addCandidates(list)
 for _, p in ipairs(list) do
-if p and p:IsA("BasePart") and p ~= Svc.Workspace.Terrain and not seenPart[p] and not isStealthInstance(p) and not isLocalCharPart(p) then
+if p and p:IsA("BasePart") and not SafeRef.isTerrain(p) and not seenPart[p] and not isStealthInstance(p) and not isLocalCharPart(p) then
 seenPart[p] = true
 table.insert(rawParts, p)
 end
