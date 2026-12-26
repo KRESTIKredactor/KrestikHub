@@ -244,6 +244,16 @@ CRSnapOnDisable = true,
 CRAlignToRail = true,
 CRShowRailGhost = true,
 CRRailDropOffset = 0.0,
+RCAutoPlay = false,
+RCShowBestMove = true,
+RCShowHUD = true,
+RCSide = "Auto",
+RCThinkDepth = 3,
+RCMoveDelay = 0.65,
+RCHumanize = true,
+RCAutoPromotion = true,
+RCAutoRematch = false,
+RCInputMode = "Auto (Click+Drag)",
 SpinBot = false,
 SpinSpeed = 20,
 LowGravity = false,
@@ -546,7 +556,21 @@ CRFlySpeed = "Cart Flight Speed",
 CRSnapOnDisable = "Auto-Land on Rails When Off",
 CRAlignToRail = "Auto-Center & Align to Rails",
 CRShowRailGhost = "Highlight Landing Rail Below",
-CRRailDropOffset = "Rail Height Offset (Studs)"
+CRRailDropOffset = "Rail Height Offset (Studs)",
+RCAutoPlay = "Auto Play (Chess Engine Bot)",
+RCAutoPlayInfo = "Built-in pure Luau chess engine (alpha-beta negamax + quiescence + piece-square tables + opening book). Auto-detects FEN, 2D GUI boards (with image asset fingerprinting!), or 3D Workspace boards and plays legal moves automatically.",
+RCShowBestMove = "Show Best Move Arrow Overlay",
+RCShowHUD = "Chess Radar & Eval HUD",
+RCSide = "Your Side (Auto / White / Black)",
+RCThinkDepth = "Engine Search Depth (1-5)",
+RCMoveDelay = "Move Delay (sec)",
+RCHumanize = "Humanize Moves (Legit Jitter)",
+RCAutoPromotion = "Auto-Promote Pawn to Queen",
+RCAutoRematch = "Auto-Rematch / New Game",
+RCInputMode = "Move Input Method",
+RCScanBtn = "Rescan Board & Recalibrate Pieces",
+RCMakeMoveBtn = "Play Best Move Now (Once)",
+RCFlipBtn = "Swap Detected Side (W <-> B)"
 },
 RU = {
 Title = "KRESTIK HUB V0.9",
@@ -820,7 +844,21 @@ CRFlySpeed = "\u{421}\u{43A}\u{43E}\u{440}\u{43E}\u{441}\u{442}\u{44C} \u{43F}\u
 CRSnapOnDisable = "\u{421}\u{442}\u{430}\u{432}\u{438}\u{442}\u{44C} \u{43D}\u{430} \u{440}\u{435}\u{43B}\u{44C}\u{441}\u{44B} \u{43F}\u{440}\u{438} \u{432}\u{44B}\u{43A}\u{43B}\u{44E}\u{447}\u{435}\u{43D}\u{438}\u{438}",
 CRAlignToRail = "\u{426}\u{435}\u{43D}\u{442}\u{440}\u{438}\u{440}\u{43E}\u{432}\u{430}\u{442}\u{44C} \u{438} \u{432}\u{44B}\u{440}\u{430}\u{432}\u{43D}\u{438}\u{432}\u{430}\u{442}\u{44C} \u{43F}\u{43E} \u{440}\u{435}\u{43B}\u{44C}\u{441}\u{430}\u{43C}",
 CRShowRailGhost = "\u{41F}\u{43E}\u{434}\u{441}\u{432}\u{435}\u{442}\u{43A}\u{430} \u{440}\u{435}\u{43B}\u{44C}\u{441}\u{44B} \u{441}\u{43D}\u{438}\u{437}\u{443} \u{434}\u{43B}\u{44F} \u{43F}\u{43E}\u{441}\u{430}\u{434}\u{43A}\u{438}",
-CRRailDropOffset = "\u{41F}\u{43E}\u{43F}\u{440}\u{430}\u{432}\u{43A}\u{430} \u{432}\u{44B}\u{441}\u{43E}\u{442}\u{44B} \u{43D}\u{430}\u{434} \u{440}\u{435}\u{43B}\u{44C}\u{441}\u{430}\u{43C}\u{438} (Studs)"
+CRRailDropOffset = "\u{41F}\u{43E}\u{43F}\u{440}\u{430}\u{432}\u{43A}\u{430} \u{432}\u{44B}\u{441}\u{43E}\u{442}\u{44B} \u{43D}\u{430}\u{434} \u{440}\u{435}\u{43B}\u{44C}\u{441}\u{430}\u{43C}\u{438} (Studs)",
+RCAutoPlay = "\u{410}\u{432}\u{442}\u{43E}-\u{438}\u{433}\u{440}\u{430} RoChess (\u{412}\u{441}\u{442}\u{440}\u{43E}\u{435}\u{43D}\u{43D}\u{44B}\u{439} \u{431}\u{43E}\u{442})",
+RCAutoPlayInfo = "\u{412}\u{441}\u{442}\u{440}\u{43E}\u{435}\u{43D}\u{43D}\u{44B}\u{439} \u{448}\u{430}\u{445}\u{43C}\u{430}\u{442}\u{43D}\u{44B}\u{439} \u{434}\u{432}\u{438}\u{436}\u{43E}\u{43A} \u{43D}\u{430} \u{447}\u{438}\u{441}\u{442}\u{43E}\u{43C} Luau (Negamax + Alpha-Beta + Quiescence + \u{43F}\u{43E}\u{437}\u{438}\u{446}\u{438}\u{43E}\u{43D}\u{43D}\u{44B}\u{435} \u{442}\u{430}\u{431}\u{43B}\u{438}\u{446}\u{44B} + \u{434}\u{435}\u{431}\u{44E}\u{442}\u{43D}\u{430}\u{44F} \u{43A}\u{43D}\u{438}\u{433}\u{430}). \u{421}\u{430}\u{43C} \u{438}\u{449}\u{435}\u{442} FEN, 2D-\u{434}\u{43E}\u{441}\u{43A}\u{443} \u{432} PlayerGui (\u{432}\u{43A}\u{43B}\u{44E}\u{447}\u{430}\u{44F} \u{430}\u{432}\u{442}\u{43E}-\u{43E}\u{431}\u{443}\u{447}\u{435}\u{43D}\u{438}\u{435} \u{43F}\u{43E} ID \u{43A}\u{430}\u{440}\u{442}\u{438}\u{43D}\u{43E}\u{43A} \u{444}\u{438}\u{433}\u{443}\u{440}) \u{438}\u{43B}\u{438} 3D-\u{434}\u{43E}\u{441}\u{43A}\u{443} \u{432} Workspace \u{438} \u{434}\u{435}\u{43B}\u{430}\u{435}\u{442} \u{43B}\u{435}\u{433}\u{430}\u{43B}\u{44C}\u{43D}\u{44B}\u{435} \u{445}\u{43E}\u{434}\u{44B}.",
+RCShowBestMove = "\u{421}\u{442}\u{440}\u{435}\u{43B}\u{43A}\u{430} \u{43B}\u{443}\u{447}\u{448}\u{435}\u{433}\u{43E} \u{445}\u{43E}\u{434}\u{430} \u{43D}\u{430} \u{434}\u{43E}\u{441}\u{43A}\u{435}",
+RCShowHUD = "\u{420}\u{430}\u{434}\u{430}\u{440} \u{43E}\u{446}\u{435}\u{43D}\u{43A}\u{438} \u{438} \u{445}\u{43E}\u{434}\u{430} (HUD)",
+RCSide = "\u{422}\u{432}\u{43E}\u{44F} \u{441}\u{442}\u{43E}\u{440}\u{43E}\u{43D}\u{430} (Auto / White / Black)",
+RCThinkDepth = "\u{413}\u{43B}\u{443}\u{431}\u{438}\u{43D}\u{430} \u{440}\u{430}\u{441}\u{447}\u{451}\u{442}\u{430} \u{434}\u{432}\u{438}\u{436}\u{43A}\u{430} (1-5)",
+RCMoveDelay = "\u{417}\u{430}\u{434}\u{435}\u{440}\u{436}\u{43A}\u{430} \u{43F}\u{435}\u{440}\u{435}\u{434} \u{445}\u{43E}\u{434}\u{43E}\u{43C} (\u{441}\u{435}\u{43A})",
+RCHumanize = "\u{41B}\u{435}\u{433}\u{438}\u{442}-\u{440}\u{435}\u{436}\u{438}\u{43C} (\u{43B}\u{451}\u{433}\u{43A}\u{430}\u{44F} \u{432}\u{430}\u{440}\u{438}\u{430}\u{442}\u{438}\u{432}\u{43D}\u{43E}\u{441}\u{442}\u{44C})",
+RCAutoPromotion = "\u{410}\u{432}\u{442}\u{43E}-\u{43F}\u{440}\u{435}\u{432}\u{440}\u{430}\u{449}\u{435}\u{43D}\u{438}\u{435} \u{43F}\u{435}\u{448}\u{43A}\u{438} \u{432} \u{444}\u{435}\u{440}\u{437}\u{44F}",
+RCAutoRematch = "\u{410}\u{432}\u{442}\u{43E}-\u{440}\u{435}\u{432}\u{430}\u{43D}\u{448} / \u{43D}\u{43E}\u{432}\u{430}\u{44F} \u{438}\u{433}\u{440}\u{430}",
+RCInputMode = "\u{421}\u{43F}\u{43E}\u{441}\u{43E}\u{431} \u{432}\u{432}\u{43E}\u{434}\u{430} \u{445}\u{43E}\u{434}\u{430}",
+RCScanBtn = "\u{41F}\u{435}\u{440}\u{435}\u{441}\u{43A}\u{430}\u{43D}\u{438}\u{440}\u{43E}\u{432}\u{430}\u{442}\u{44C} \u{434}\u{43E}\u{441}\u{43A}\u{443} \u{438} \u{444}\u{438}\u{433}\u{443}\u{440}\u{44B}",
+RCMakeMoveBtn = "\u{421}\u{434}\u{435}\u{43B}\u{430}\u{442}\u{44C} \u{43B}\u{443}\u{447}\u{448}\u{438}\u{439} \u{445}\u{43E}\u{434} \u{441}\u{435}\u{439}\u{447}\u{430}\u{441} (1 \u{440}\u{430}\u{437})",
+RCFlipBtn = "\u{41F}\u{43E}\u{43C}\u{435}\u{43D}\u{44F}\u{442}\u{44C} \u{441}\u{442}\u{43E}\u{440}\u{43E}\u{43D}\u{443} (\u{411}\u{435}\u{43B}\u{44B}\u{435} <-> \u{427}\u{451}\u{440}\u{43D}\u{44B}\u{435})"
 }
 }
 local function langStr(key)
@@ -10716,6 +10754,1865 @@ end
 end)
 end
 end
+local RoChessMod = {}
+do
+local FILES = "abcdefgh"
+local PIECE_CHARS = { "P", "N", "B", "R", "Q", "K" }
+local UNICODE_PIECES = {
+["\u{2659}"] = 1,  ["\u{2658}"] = 2,  ["\u{2657}"] = 3,
+["\u{2656}"] = 4,  ["\u{2655}"] = 5,  ["\u{2654}"] = 6,
+["\u{265F}"] = -1, ["\u{265E}"] = -2, ["\u{265D}"] = -3,
+["\u{265C}"] = -4, ["\u{265B}"] = -5, ["\u{265A}"] = -6
+}
+local FEN_CHAR_MAP = {
+P = 1, N = 2, B = 3, R = 4, Q = 5, K = 6,
+p = -1, n = -2, b = -3, r = -4, q = -5, k = -6
+}
+local MAT_VAL = { [1] = 100, [2] = 320, [3] = 330, [4] = 500, [5] = 900, [6] = 20000 }
+local PHASE_W = { [1] = 0, [2] = 1, [3] = 1, [4] = 2, [5] = 4, [6] = 0 }
+local MATE_SCORE = 30000
+local START_BACK_TYPES = { 4, 2, 3, 5, 6, 3, 2, 4 }
+local PST_MG = {
+[1] = {
+0,   0,   0,   0,   0,   0,   0,   0,
+50,  50,  50,  50,  50,  50,  50,  50,
+10,  10,  20,  30,  30,  20,  10,  10,
+5,   5,  10,  27,  27,  10,   5,   5,
+0,   0,   0,  24,  24,   0,   0,   0,
+5,  -5, -10,   0,   0, -10,  -5,   5,
+5,  10,  10, -20, -20,  10,  10,   5,
+0,   0,   0,   0,   0,   0,   0,   0
+},
+[2] = {
+-50, -40, -30, -30, -30, -30, -40, -50,
+-40, -20,   0,   0,   0,   0, -20, -40,
+-30,   0,  10,  15,  15,  10,   0, -30,
+-30,   5,  15,  20,  20,  15,   5, -30,
+-30,   0,  15,  20,  20,  15,   0, -30,
+-30,   5,  10,  15,  15,  10,   5, -30,
+-40, -20,   0,   5,   5,   0, -20, -40,
+-50, -40, -30, -30, -30, -30, -40, -50
+},
+[3] = {
+-20, -10, -10, -10, -10, -10, -10, -20,
+-10,   0,   0,   0,   0,   0,   0, -10,
+-10,   0,   5,  10,  10,   5,   0, -10,
+-10,   5,   5,  10,  10,   5,   5, -10,
+-10,   0,  10,  10,  10,  10,   0, -10,
+-10,  10,  10,  10,  10,  10,  10, -10,
+-10,   5,   0,   0,   0,   0,   5, -10,
+-20, -10, -10, -10, -10, -10, -10, -20
+},
+[4] = {
+0,   0,   0,   0,   0,   0,   0,   0,
+5,  10,  10,  10,  10,  10,  10,   5,
+-5,   0,   0,   0,   0,   0,   0,  -5,
+-5,   0,   0,   0,   0,   0,   0,  -5,
+-5,   0,   0,   0,   0,   0,   0,  -5,
+-5,   0,   0,   0,   0,   0,   0,  -5,
+-5,   0,   0,   0,   0,   0,   0,  -5,
+0,   0,   0,   5,   5,   0,   0,   0
+},
+[5] = {
+-20, -10, -10,  -5,  -5, -10, -10, -20,
+-10,   0,   0,   0,   0,   0,   0, -10,
+-10,   0,   5,   5,   5,   5,   0, -10,
+-5,   0,   5,   5,   5,   5,   0,  -5,
+0,   0,   5,   5,   5,   5,   0,  -5,
+-10,   5,   5,   5,   5,   5,   0, -10,
+-10,   0,   5,   0,   0,   0,   0, -10,
+-20, -10, -10,  -5,  -5, -10, -10, -20
+},
+[6] = {
+-30, -40, -40, -50, -50, -40, -40, -30,
+-30, -40, -40, -50, -50, -40, -40, -30,
+-30, -40, -40, -50, -50, -40, -40, -30,
+-30, -40, -40, -50, -50, -40, -40, -30,
+-20, -30, -30, -40, -40, -30, -30, -20,
+-10, -20, -20, -20, -20, -20, -20, -10,
+20,  20,   0,   0,   0,   0,  20,  20,
+20,  30,  10,   0,   0,  10,  30,  20
+}
+}
+local PST_EG_KING = {
+-50, -40, -30, -20, -20, -30, -40, -50,
+-30, -20, -10,   0,   0, -10, -20, -30,
+-30, -10,  20,  30,  30,  20, -10, -30,
+-30, -10,  30,  40,  40,  30, -10, -30,
+-30, -10,  30,  40,  40,  30, -10, -30,
+-30, -10,  20,  30,  30,  20, -10, -30,
+-30, -30,   0,   0,   0,   0, -30, -30,
+-50, -30, -30, -30, -30, -30, -30, -50
+}
+local KNIGHT_DR = { -2, -2, -1, -1, 1, 1, 2, 2 }
+local KNIGHT_DC = { -1, 1, -2, 2, -2, 2, -1, 1 }
+local KING_DR   = { -1, -1, -1, 0, 0, 1, 1, 1 }
+local KING_DC   = { -1, 0, 1, -1, 1, -1, 0, 1 }
+local BISH_DR   = { -1, -1, 1, 1 }
+local BISH_DC   = { -1, 1, -1, 1 }
+local ROOK_DR   = { -1, 1, 0, 0 }
+local ROOK_DC   = { 0, 0, -1, 1 }
+local OPENING_BOOK = {
+["rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w"] = { "e2e4", "d2d4", "c2c4", "g1f3" },
+["rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b"] = { "e7e5", "c7c5", "e7e6", "c7c6" },
+["rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b"] = { "d7d5", "g8f6" },
+["rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w"] = { "g1f3", "f1c4" },
+["rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b"] = { "b8c6", "g8f6" },
+["r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w"] = { "f1b5", "f1c4", "d2d4" },
+["r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b"] = { "f8c5", "g8f6" },
+["r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b"] = { "a7a6", "g8f6" },
+["rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w"] = { "g1f3", "b1c3" },
+["rnbqkbnr/pp1ppppp/8/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R b"] = { "d7d6", "b8c6", "e7e6" },
+["rnbqkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w"] = { "c2c4", "g1f3" },
+["rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b"] = { "e7e6", "c7c6" },
+["rnbqkbnr/pppppppp/8/8/2P5/8/PP1PPPPP/RNBQKBNR b"] = { "e7e5", "g8f6", "c7c5" },
+["rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b"] = { "d7d5", "g8f6" },
+["rnbqkbnr/pppp1ppp/4p3/8/4P3/8/PPPP1PPP/RNBQKBNR w"] = { "d2d4" },
+["rnbqkbnr/pp1ppppp/2p5/8/4P3/8/PPPP1PPP/RNBQKBNR w"] = { "d2d4" },
+["rnbqkbnr/ppp1pppp/4p3/3p4/2PP4/8/PP2PPPP/RNBQKBNR w"] = { "b1c3", "g1f3" }
+}
+local function sqOf(r, c)
+return (r - 1) * 8 + c
+end
+local function rankOf(sq)
+return math.floor((sq - 1) / 8) + 1
+end
+local function fileOf(sq)
+return ((sq - 1) % 8) + 1
+end
+local function sqName(sq)
+local c = fileOf(sq)
+return FILES:sub(c, c) .. tostring(rankOf(sq))
+end
+local function parseSqName(s)
+if not s or #s < 2 then return nil end
+local f = FILES:find(s:sub(1, 1):lower(), 1, true)
+local r = tonumber(s:sub(2, 2))
+if f and r and r >= 1 and r <= 8 then
+return sqOf(r, f)
+end
+return nil
+end
+local function encodeMove(frm, to, promo, flag)
+return (frm - 1) + (to - 1) * 64 + (promo or 0) * 4096 + (flag or 0) * 32768
+end
+local function decodeMove(m)
+local frm = (m % 64) + 1
+local t = math.floor(m / 64)
+local to = (t % 64) + 1
+t = math.floor(t / 64)
+local promo = t % 8
+local flag = math.floor(t / 8)
+return frm, to, promo, flag
+end
+local function moveUCI(m)
+local frm, to, promo = decodeMove(m)
+local s = sqName(frm) .. sqName(to)
+if promo and promo > 0 then
+s = s .. PIECE_CHARS[promo]:lower()
+end
+return s
+end
+local function newBoardState()
+local b = {}
+for i = 1, 64 do b[i] = 0 end
+return { b = b, turn = 1, castle = 15, ep = 0, wKing = 5, bKing = 61 }
+end
+local function boardToKey(b)
+local rows = {}
+for r = 8, 1, -1 do
+local empty = 0
+local rowS = ""
+for c = 1, 8 do
+local p = b[sqOf(r, c)]
+if p == 0 then
+empty = empty + 1
+else
+if empty > 0 then
+rowS = rowS .. tostring(empty)
+empty = 0
+end
+local ch = PIECE_CHARS[math.abs(p)]
+rowS = rowS .. (p > 0 and ch or ch:lower())
+end
+end
+if empty > 0 then
+rowS = rowS .. tostring(empty)
+end
+rows[#rows + 1] = rowS
+end
+return table.concat(rows, "/")
+end
+local function parseFEN(fen)
+if type(fen) ~= "string" then return nil end
+local placement, side, castStr, epStr = fen:match("([pnbrqkPNBRQK1-8]+/[pnbrqkPNBRQK1-8]+/[pnbrqkPNBRQK1-8]+/[pnbrqkPNBRQK1-8]+/[pnbrqkPNBRQK1-8]+/[pnbrqkPNBRQK1-8]+/[pnbrqkPNBRQK1-8]+/[pnbrqkPNBRQK1-8]+)%s+([wb])%s*([KQkq%-]*)%s*([a-h1-8%-]*)")
+if not placement or not side then return nil end
+local st = newBoardState()
+st.castle = 0
+local r = 8
+for rankStr in placement:gmatch("[^/]+") do
+if r < 1 then return nil end
+local c = 1
+for i = 1, #rankStr do
+local ch = rankStr:sub(i, i)
+local num = tonumber(ch)
+if num then
+c = c + num
+else
+local p = FEN_CHAR_MAP[ch]
+if not p or c > 8 then return nil end
+local sq = sqOf(r, c)
+st.b[sq] = p
+if p == 6 then st.wKing = sq
+elseif p == -6 then st.bKing = sq end
+c = c + 1
+end
+end
+if c ~= 9 then return nil end
+r = r - 1
+end
+if r ~= 0 then return nil end
+st.turn = (side == "w") and 1 or -1
+if castStr and castStr ~= "" and castStr ~= "-" then
+if castStr:find("K", 1, true) then st.castle = st.castle + 1 end
+if castStr:find("Q", 1, true) then st.castle = st.castle + 2 end
+if castStr:find("k", 1, true) then st.castle = st.castle + 4 end
+if castStr:find("q", 1, true) then st.castle = st.castle + 8 end
+end
+if epStr and #epStr == 2 and epStr ~= "-" then
+local epSq = parseSqName(epStr)
+if epSq then st.ep = epSq end
+end
+return st
+end
+local function cloneState(st)
+local nb = {}
+local ob = st.b
+for i = 1, 64 do nb[i] = ob[i] end
+return {
+b = nb,
+turn = st.turn,
+castle = st.castle,
+ep = st.ep,
+wKing = st.wKing,
+bKing = st.bKing
+}
+end
+local function isAttacked(st, sq, bySide)
+local b = st.b
+local r = rankOf(sq)
+local c = fileOf(sq)
+local pr = r - bySide
+if pr >= 1 and pr <= 8 then
+if c > 1 and b[sqOf(pr, c - 1)] == bySide then return true end
+if c < 8 and b[sqOf(pr, c + 1)] == bySide then return true end
+end
+local kn = bySide * 2
+for i = 1, 8 do
+local nr, nc = r + KNIGHT_DR[i], c + KNIGHT_DC[i]
+if nr >= 1 and nr <= 8 and nc >= 1 and nc <= 8 and b[sqOf(nr, nc)] == kn then
+return true
+end
+end
+local kg = bySide * 6
+for i = 1, 8 do
+local nr, nc = r + KING_DR[i], c + KING_DC[i]
+if nr >= 1 and nr <= 8 and nc >= 1 and nc <= 8 and b[sqOf(nr, nc)] == kg then
+return true
+end
+end
+local bi = bySide * 3
+local qu = bySide * 5
+for i = 1, 4 do
+local dr, dc = BISH_DR[i], BISH_DC[i]
+local nr, nc = r + dr, c + dc
+while nr >= 1 and nr <= 8 and nc >= 1 and nc <= 8 do
+local p = b[sqOf(nr, nc)]
+if p ~= 0 then
+if p == bi or p == qu then return true end
+break
+end
+nr = nr + dr
+nc = nc + dc
+end
+end
+local rk = bySide * 4
+for i = 1, 4 do
+local dr, dc = ROOK_DR[i], ROOK_DC[i]
+local nr, nc = r + dr, c + dc
+while nr >= 1 and nr <= 8 and nc >= 1 and nc <= 8 do
+local p = b[sqOf(nr, nc)]
+if p ~= 0 then
+if p == rk or p == qu then return true end
+break
+end
+nr = nr + dr
+nc = nc + dc
+end
+end
+return false
+end
+local function hasBit(mask, bitVal)
+return (math.floor(mask / bitVal) % 2) == 1
+end
+local function clearBit(mask, bitVal)
+if hasBit(mask, bitVal) then return mask - bitVal end
+return mask
+end
+local function makeMove(st, m)
+local b = st.b
+local frm, to, promo, flag = decodeMove(m)
+local turn = st.turn
+local moved = b[frm]
+local captured = b[to]
+local prevCastle = st.castle
+local prevEp = st.ep
+local prevWK = st.wKing
+local prevBK = st.bKing
+b[frm] = 0
+if flag == 1 then
+local capSq = to - turn * 8
+captured = b[capSq]
+b[capSq] = 0
+end
+if promo > 0 then
+b[to] = turn * promo
+else
+b[to] = moved
+end
+if flag == 2 then
+if to == 7 then b[6] = 4; b[8] = 0
+elseif to == 3 then b[4] = 4; b[1] = 0
+elseif to == 63 then b[62] = -4; b[64] = 0
+elseif to == 59 then b[60] = -4; b[57] = 0 end
+end
+if moved == 6 then
+st.wKing = to
+st.castle = clearBit(clearBit(st.castle, 1), 2)
+elseif moved == -6 then
+st.bKing = to
+st.castle = clearBit(clearBit(st.castle, 4), 8)
+end
+if frm == 1 or to == 1 then st.castle = clearBit(st.castle, 2) end
+if frm == 8 or to == 8 then st.castle = clearBit(st.castle, 1) end
+if frm == 57 or to == 57 then st.castle = clearBit(st.castle, 8) end
+if frm == 64 or to == 64 then st.castle = clearBit(st.castle, 4) end
+if flag == 3 then
+st.ep = frm + turn * 8
+else
+st.ep = 0
+end
+st.turn = -turn
+return {
+m = m, frm = frm, to = to, promo = promo, flag = flag,
+moved = moved, captured = captured,
+castle = prevCastle, ep = prevEp, wKing = prevWK, bKing = prevBK
+}
+end
+local function unmakeMove(st, u)
+local b = st.b
+local turn = -st.turn
+st.turn = turn
+st.castle = u.castle
+st.ep = u.ep
+st.wKing = u.wKing
+st.bKing = u.bKing
+b[u.frm] = u.moved
+if u.flag == 1 then
+b[u.to] = 0
+b[u.to - turn * 8] = u.captured
+else
+b[u.to] = u.captured
+end
+if u.flag == 2 then
+if u.to == 7 then b[8] = 4; b[6] = 0
+elseif u.to == 3 then b[1] = 4; b[4] = 0
+elseif u.to == 63 then b[64] = -4; b[62] = 0
+elseif u.to == 59 then b[57] = -4; b[60] = 0 end
+end
+end
+local function genPseudoMoves(st, capturesOnly)
+local b = st.b
+local turn = st.turn
+local moves = {}
+local n = 0
+for sq = 1, 64 do
+local p = b[sq]
+if p ~= 0 and ((turn == 1 and p > 0) or (turn == -1 and p < 0)) then
+local pt = math.abs(p)
+local r = rankOf(sq)
+local c = fileOf(sq)
+if pt == 1 then
+local nextR = r + turn
+local promoRank = (turn == 1) and 8 or 1
+local startRank = (turn == 1) and 2 or 7
+if nextR >= 1 and nextR <= 8 then
+local fwdSq = sqOf(nextR, c)
+if b[fwdSq] == 0 then
+if nextR == promoRank then
+n = n + 1; moves[n] = encodeMove(sq, fwdSq, 5, 0)
+if not capturesOnly then
+n = n + 1; moves[n] = encodeMove(sq, fwdSq, 2, 0)
+end
+elseif not capturesOnly then
+n = n + 1; moves[n] = encodeMove(sq, fwdSq, 0, 0)
+if r == startRank then
+local dblSq = sqOf(r + turn * 2, c)
+if b[dblSq] == 0 then
+n = n + 1; moves[n] = encodeMove(sq, dblSq, 0, 3)
+end
+end
+end
+end
+for dc = -1, 1, 2 do
+local nc = c + dc
+if nc >= 1 and nc <= 8 then
+local capSq = sqOf(nextR, nc)
+local target = b[capSq]
+if target ~= 0 and ((turn == 1 and target < 0) or (turn == -1 and target > 0)) then
+if nextR == promoRank then
+n = n + 1; moves[n] = encodeMove(sq, capSq, 5, 0)
+if not capturesOnly then
+n = n + 1; moves[n] = encodeMove(sq, capSq, 2, 0)
+end
+else
+n = n + 1; moves[n] = encodeMove(sq, capSq, 0, 0)
+end
+elseif st.ep ~= 0 and capSq == st.ep then
+n = n + 1; moves[n] = encodeMove(sq, capSq, 0, 1)
+end
+end
+end
+end
+elseif pt == 2 then
+for i = 1, 8 do
+local nr, nc = r + KNIGHT_DR[i], c + KNIGHT_DC[i]
+if nr >= 1 and nr <= 8 and nc >= 1 and nc <= 8 then
+local tSq = sqOf(nr, nc)
+local target = b[tSq]
+if target == 0 then
+if not capturesOnly then
+n = n + 1; moves[n] = encodeMove(sq, tSq, 0, 0)
+end
+elseif (turn == 1 and target < 0) or (turn == -1 and target > 0) then
+n = n + 1; moves[n] = encodeMove(sq, tSq, 0, 0)
+end
+end
+end
+elseif pt == 6 then
+for i = 1, 8 do
+local nr, nc = r + KING_DR[i], c + KING_DC[i]
+if nr >= 1 and nr <= 8 and nc >= 1 and nc <= 8 then
+local tSq = sqOf(nr, nc)
+local target = b[tSq]
+if target == 0 then
+if not capturesOnly then
+n = n + 1; moves[n] = encodeMove(sq, tSq, 0, 0)
+end
+elseif (turn == 1 and target < 0) or (turn == -1 and target > 0) then
+n = n + 1; moves[n] = encodeMove(sq, tSq, 0, 0)
+end
+end
+end
+if not capturesOnly then
+if turn == 1 and sq == 5 and not isAttacked(st, 5, -1) then
+if hasBit(st.castle, 1) and b[6] == 0 and b[7] == 0 and b[8] == 4
+and not isAttacked(st, 6, -1) and not isAttacked(st, 7, -1) then
+n = n + 1; moves[n] = encodeMove(5, 7, 0, 2)
+end
+if hasBit(st.castle, 2) and b[4] == 0 and b[3] == 0 and b[2] == 0 and b[1] == 4
+and not isAttacked(st, 4, -1) and not isAttacked(st, 3, -1) then
+n = n + 1; moves[n] = encodeMove(5, 3, 0, 2)
+end
+elseif turn == -1 and sq == 61 and not isAttacked(st, 61, 1) then
+if hasBit(st.castle, 4) and b[62] == 0 and b[63] == 0 and b[64] == -4
+and not isAttacked(st, 62, 1) and not isAttacked(st, 63, 1) then
+n = n + 1; moves[n] = encodeMove(61, 63, 0, 2)
+end
+if hasBit(st.castle, 8) and b[60] == 0 and b[59] == 0 and b[58] == 0 and b[57] == -4
+and not isAttacked(st, 60, 1) and not isAttacked(st, 59, 1) then
+n = n + 1; moves[n] = encodeMove(61, 59, 0, 2)
+end
+end
+end
+else
+local useDiag = (pt == 3 or pt == 5)
+local useOrth = (pt == 4 or pt == 5)
+if useDiag then
+for i = 1, 4 do
+local dr, dc = BISH_DR[i], BISH_DC[i]
+local nr, nc = r + dr, c + dc
+while nr >= 1 and nr <= 8 and nc >= 1 and nc <= 8 do
+local tSq = sqOf(nr, nc)
+local target = b[tSq]
+if target == 0 then
+if not capturesOnly then
+n = n + 1; moves[n] = encodeMove(sq, tSq, 0, 0)
+end
+else
+if (turn == 1 and target < 0) or (turn == -1 and target > 0) then
+n = n + 1; moves[n] = encodeMove(sq, tSq, 0, 0)
+end
+break
+end
+nr = nr + dr
+nc = nc + dc
+end
+end
+end
+if useOrth then
+for i = 1, 4 do
+local dr, dc = ROOK_DR[i], ROOK_DC[i]
+local nr, nc = r + dr, c + dc
+while nr >= 1 and nr <= 8 and nc >= 1 and nc <= 8 do
+local tSq = sqOf(nr, nc)
+local target = b[tSq]
+if target == 0 then
+if not capturesOnly then
+n = n + 1; moves[n] = encodeMove(sq, tSq, 0, 0)
+end
+else
+if (turn == 1 and target < 0) or (turn == -1 and target > 0) then
+n = n + 1; moves[n] = encodeMove(sq, tSq, 0, 0)
+end
+break
+end
+nr = nr + dr
+nc = nc + dc
+end
+end
+end
+end
+end
+end
+return moves
+end
+local function genLegalMoves(st, capturesOnly)
+local pseudo = genPseudoMoves(st, capturesOnly)
+local legal = {}
+local turn = st.turn
+local ln = 0
+for i = 1, #pseudo do
+local m = pseudo[i]
+local u = makeMove(st, m)
+local myKing = (turn == 1) and st.wKing or st.bKing
+if myKing and myKing >= 1 and myKing <= 64 and not isAttacked(st, myKing, -turn) then
+ln = ln + 1
+legal[ln] = m
+end
+unmakeMove(st, u)
+end
+return legal
+end
+local function evaluate(st)
+local b = st.b
+local mgScore, egScore = 0, 0
+local phase = 0
+local wBishops, bBishops = 0, 0
+for sq = 1, 64 do
+local p = b[sq]
+if p ~= 0 then
+local pt = math.abs(p)
+local r = rankOf(sq)
+local c = fileOf(sq)
+phase = phase + PHASE_W[pt]
+local mat = MAT_VAL[pt]
+if p > 0 then
+local pi = (8 - r) * 8 + c
+local mg = mat + PST_MG[pt][pi]
+local eg = (pt == 6) and (mat + PST_EG_KING[pi]) or mg
+mgScore = mgScore + mg
+egScore = egScore + eg
+if pt == 3 then wBishops = wBishops + 1 end
+else
+local pi = (r - 1) * 8 + c
+local mg = mat + PST_MG[pt][pi]
+local eg = (pt == 6) and (mat + PST_EG_KING[pi]) or mg
+mgScore = mgScore - mg
+egScore = egScore - eg
+if pt == 3 then bBishops = bBishops + 1 end
+end
+end
+end
+if wBishops >= 2 then mgScore = mgScore + 30; egScore = egScore + 45 end
+if bBishops >= 2 then mgScore = mgScore - 30; egScore = egScore - 45 end
+if phase > 24 then phase = 24 end
+local score = math.floor((mgScore * phase + egScore * (24 - phase)) / 24)
+return (st.turn == 1) and score or -score
+end
+local function scoreMoveForOrder(st, m, pvMove, killer1, killer2)
+if m == pvMove then return 1000000 end
+local frm, to, promo, flag = decodeMove(m)
+local vic = (flag == 1) and 1 or math.abs(st.b[to])
+local att = math.abs(st.b[frm])
+local s = 0
+if vic > 0 then
+s = 10000 + MAT_VAL[vic] * 16 - MAT_VAL[att]
+elseif m == killer1 then
+s = 8000
+elseif m == killer2 then
+s = 7000
+elseif flag == 2 then
+s = 600
+end
+if promo > 0 then
+s = s + 9000 + MAT_VAL[promo]
+end
+return s
+end
+local function sortMoves(st, moves, pvMove, killer1, killer2)
+local n = #moves
+local scores = {}
+for i = 1, n do
+scores[i] = scoreMoveForOrder(st, moves[i], pvMove, killer1, killer2)
+end
+for i = 2, n do
+local mv = moves[i]
+local sc = scores[i]
+local j = i - 1
+while j >= 1 and scores[j] < sc do
+moves[j + 1] = moves[j]
+scores[j + 1] = scores[j]
+j = j - 1
+end
+moves[j + 1] = mv
+scores[j + 1] = sc
+end
+end
+local function findBestMove(origState, maxDepth, timeLimitSec, humanize)
+local st = cloneState(origState)
+local legalRoot = genLegalMoves(st, false)
+if #legalRoot == 0 then
+local kingSq = (st.turn == 1) and st.wKing or st.bKing
+local inCheck = isAttacked(st, kingSq, -st.turn)
+return nil, (inCheck and -MATE_SCORE or 0), 0, 0, (inCheck and "CHECKMATE" or "STALEMATE")
+end
+local bookKey = boardToKey(st.b) .. (st.turn == 1 and " w" or " b")
+local bookList = OPENING_BOOK[bookKey]
+if bookList and #bookList > 0 then
+local pickUci = humanize and bookList[math.random(1, #bookList)] or bookList[1]
+for _, m in ipairs(legalRoot) do
+if moveUCI(m) == pickUci then
+return m, 15, 0, 1, "BOOK"
+end
+end
+end
+if #legalRoot == 1 then
+return legalRoot[1], evaluate(st), 1, 1, "FORCED"
+end
+local nodes = 0
+local startT = tick()
+local aborted = false
+local killers = {}
+local function checkAbort()
+if nodes % 1024 == 0 and (tick() - startT) >= timeLimitSec then
+aborted = true
+end
+end
+local function quiesce(alpha, beta, qDepth)
+nodes = nodes + 1
+checkAbort()
+if aborted then return 0 end
+local stand = evaluate(st)
+if qDepth <= 0 then return stand end
+if stand >= beta then return beta end
+if stand > alpha then alpha = stand end
+local caps = genPseudoMoves(st, true)
+sortMoves(st, caps, 0, 0, 0)
+local turn = st.turn
+for i = 1, #caps do
+local m = caps[i]
+local u = makeMove(st, m)
+local myK = (turn == 1) and st.wKing or st.bKing
+if myK >= 1 and myK <= 64 and not isAttacked(st, myK, -turn) then
+local sc = -quiesce(-beta, -alpha, qDepth - 1)
+unmakeMove(st, u)
+if aborted then return 0 end
+if sc >= beta then return beta end
+if sc > alpha then alpha = sc end
+else
+unmakeMove(st, u)
+end
+end
+return alpha
+end
+local function negamax(depth, ply, alpha, beta)
+nodes = nodes + 1
+checkAbort()
+if aborted then return 0 end
+if depth <= 0 then
+return quiesce(alpha, beta, 4)
+end
+local turn = st.turn
+local kingSq = (turn == 1) and st.wKing or st.bKing
+local inCheck = isAttacked(st, kingSq, -turn)
+local pseudo = genPseudoMoves(st, false)
+local kRow = killers[ply]
+sortMoves(st, pseudo, 0, kRow and kRow[1] or 0, kRow and kRow[2] or 0)
+local legalCount = 0
+local best = -MATE_SCORE - 100
+for i = 1, #pseudo do
+local m = pseudo[i]
+local u = makeMove(st, m)
+local myK = (turn == 1) and st.wKing or st.bKing
+if myK >= 1 and myK <= 64 and not isAttacked(st, myK, -turn) then
+legalCount = legalCount + 1
+local sc = -negamax(depth - 1, ply + 1, -beta, -alpha)
+unmakeMove(st, u)
+if aborted then return 0 end
+if sc > best then best = sc end
+if sc > alpha then
+alpha = sc
+if alpha >= beta then
+if u.captured == 0 and u.promo == 0 then
+killers[ply] = killers[ply] or { 0, 0 }
+if killers[ply][1] ~= m then
+killers[ply][2] = killers[ply][1]
+killers[ply][1] = m
+end
+end
+return beta
+end
+end
+else
+unmakeMove(st, u)
+end
+end
+if legalCount == 0 then
+if inCheck then
+return -MATE_SCORE + ply
+end
+return 0
+end
+return best
+end
+local bestMove = legalRoot[1]
+local bestScore = 0
+local completedDepth = 0
+local maxD = math.clamp(math.floor(tonumber(maxDepth) or 3), 1, 5)
+for d = 1, maxD do
+sortMoves(st, legalRoot, bestMove, 0, 0)
+local iterBestMove = bestMove
+local iterBestScore = -MATE_SCORE - 100
+local rootScores = {}
+local alpha = -MATE_SCORE - 100
+local beta = MATE_SCORE + 100
+for i = 1, #legalRoot do
+local m = legalRoot[i]
+local u = makeMove(st, m)
+local sc = -negamax(d - 1, 1, -beta, -alpha)
+unmakeMove(st, u)
+if aborted and d > 1 then break end
+rootScores[i] = { m = m, sc = sc }
+if sc > iterBestScore then
+iterBestScore = sc
+iterBestMove = m
+end
+if sc > alpha then
+alpha = sc
+end
+end
+if not aborted or d == 1 then
+bestMove = iterBestMove
+bestScore = iterBestScore
+completedDepth = d
+if humanize and d == maxD and math.abs(bestScore) < 20000 and #rootScores > 1 then
+local nearBest = {}
+for i = 1, #rootScores do
+if (bestScore - rootScores[i].sc) <= 22 then
+nearBest[#nearBest + 1] = rootScores[i]
+end
+end
+if #nearBest > 1 then
+local pick = nearBest[math.random(1, #nearBest)]
+bestMove = pick.m
+bestScore = pick.sc
+end
+end
+if math.abs(bestScore) > (MATE_SCORE - 100) then
+break
+end
+else
+break
+end
+end
+local tag = "OK"
+local uFinal = makeMove(st, bestMove)
+local oppK = (st.turn == 1) and st.wKing or st.bKing
+if isAttacked(st, oppK, -st.turn) then
+local oppMoves = genLegalMoves(st, false)
+tag = (#oppMoves == 0) and "CHECKMATE!" or "CHECK"
+end
+unmakeMove(st, uFinal)
+return bestMove, bestScore, completedDepth, nodes, tag
+end
+local function formatEval(scoreCp, sideToMove)
+local whiteCp = (sideToMove == 1) and scoreCp or -scoreCp
+if math.abs(whiteCp) > (MATE_SCORE - 100) then
+local plies = MATE_SCORE - math.abs(whiteCp)
+local mateIn = math.max(1, math.ceil(plies / 2))
+return (whiteCp > 0) and ("+M" .. tostring(mateIn)) or ("-M" .. tostring(mateIn))
+end
+return string.format("%+.2f", whiteCp / 100)
+end
+local AssetPieceMap = {}
+local CachedBoard = nil
+local CachedFENSource = nil
+local LastBoardScanTick = 0
+local LastStateKey = ""
+local LastStableKey = ""
+local LastStableTick = 0
+local TrackedState = newBoardState()
+local LastSentKey = nil
+local LastPlayedMoveTick = 0
+local CurrentBestMove = nil
+local CurrentBestInfo = nil
+local DetectedMySide = nil
+local ManualSideFlip = false
+local StatusText = "\u{41F}\u{43E}\u{438}\u{441}\u{43A} \u{434}\u{43E}\u{441}\u{43A}\u{438} RoChess..."
+local rcOverlay = markStealthInstance(Instance.new("Frame"))
+rcOverlay.Name = generateNativeStealthName("BoardHint_")
+rcOverlay.Size = UDim2.new(1, 0, 1, 0)
+rcOverlay.BackgroundTransparency = 1
+rcOverlay.BorderSizePixel = 0
+rcOverlay.Active = false
+rcOverlay.Visible = false
+rcOverlay.ZIndex = 36
+rcOverlay.Parent = gui
+local rcFromBox = Instance.new("Frame", rcOverlay)
+rcFromBox.BackgroundColor3 = Color3.fromRGB(6, 182, 212)
+rcFromBox.BackgroundTransparency = 0.72
+rcFromBox.BorderSizePixel = 0
+rcFromBox.ZIndex = 37
+rcFromBox.Active = false
+local rcFromStroke = Instance.new("UIStroke", rcFromBox)
+rcFromStroke.Color = Color3.fromRGB(56, 189, 248)
+rcFromStroke.Thickness = 2
+local rcToBox = Instance.new("Frame", rcOverlay)
+rcToBox.BackgroundColor3 = Color3.fromRGB(34, 197, 94)
+rcToBox.BackgroundTransparency = 0.68
+rcToBox.BorderSizePixel = 0
+rcToBox.ZIndex = 37
+rcToBox.Active = false
+local rcToStroke = Instance.new("UIStroke", rcToBox)
+rcToStroke.Color = Color3.fromRGB(74, 222, 128)
+rcToStroke.Thickness = 2
+local rcArrowLine = Instance.new("Frame", rcOverlay)
+rcArrowLine.AnchorPoint = Vector2.new(0.5, 0.5)
+rcArrowLine.BackgroundColor3 = Color3.fromRGB(74, 222, 128)
+rcArrowLine.BackgroundTransparency = 0.22
+rcArrowLine.BorderSizePixel = 0
+rcArrowLine.ZIndex = 38
+rcArrowLine.Active = false
+Instance.new("UICorner", rcArrowLine).CornerRadius = UDim.new(1, 0)
+local rcArrowDot = Instance.new("Frame", rcOverlay)
+rcArrowDot.AnchorPoint = Vector2.new(0.5, 0.5)
+rcArrowDot.Size = UDim2.new(0, 12, 0, 12)
+rcArrowDot.BackgroundColor3 = Color3.fromRGB(74, 222, 128)
+rcArrowDot.BorderSizePixel = 0
+rcArrowDot.ZIndex = 39
+rcArrowDot.Active = false
+Instance.new("UICorner", rcArrowDot).CornerRadius = UDim.new(1, 0)
+local function hideOverlay()
+if rcOverlay.Visible then
+rcOverlay.Visible = false
+end
+end
+local function getGuiInsetVec()
+local ok, topLeft = pcall(function()
+local gs = Svc.GuiService or game:GetService("GuiService")
+return gs:GetGuiInset()
+end)
+if ok and typeof(topLeft) == "Vector2" then
+return topLeft
+end
+return Vector2.new(0, 0)
+end
+local function getGuiObjScreenCenterAndSize(obj, ancestorSG)
+if not obj or not obj.Parent then return nil, nil end
+local pos = obj.AbsolutePosition
+local sz = obj.AbsoluteSize
+if sz.X <= 4 or sz.Y <= 4 then return nil, nil end
+local ox, oy = 0, 0
+if ancestorSG and not ancestorSG.IgnoreGuiInset then
+local inset = getGuiInsetVec()
+ox, oy = inset.X, inset.Y
+end
+return Vector2.new(pos.X + sz.X * 0.5 + ox, pos.Y + sz.Y * 0.5 + oy), Vector2.new(sz.X, sz.Y)
+end
+local function getSquareScreenRect(boardInfo, sq)
+if not boardInfo or not boardInfo.squares then return nil, nil end
+local obj = boardInfo.squares[sq]
+if not obj or not obj.Parent then return nil, nil end
+if boardInfo.kind == "2D" then
+return getGuiObjScreenCenterAndSize(obj, boardInfo.screenGui)
+else
+local cam = Svc.Workspace.CurrentCamera
+if not cam then return nil, nil end
+local part = obj:IsA("BasePart") and obj or obj:FindFirstChildWhichIsA("BasePart")
+if not part then return nil, nil end
+local sp, onScr = cam:WorldToViewportPoint(part.Position + Vector3.new(0, 0.25, 0))
+if not onScr or sp.Z <= 0 then return nil, nil end
+local edge, _ = cam:WorldToViewportPoint(part.Position + cam.CFrame.RightVector * (math.max(part.Size.X, part.Size.Z) * 0.45))
+local px = math.max(18, math.floor((Vector2.new(edge.X, edge.Y) - Vector2.new(sp.X, sp.Y)).Magnitude * 2))
+return Vector2.new(sp.X, sp.Y), Vector2.new(px, px)
+end
+end
+local function updateOverlayArrow(boardInfo, m)
+if not Config.RCShowBestMove or not boardInfo or not m or Config.ActiveGameMode ~= "RoChess" then
+hideOverlay()
+return
+end
+local frm, to = decodeMove(m)
+local p1, s1 = getSquareScreenRect(boardInfo, frm)
+local p2, s2 = getSquareScreenRect(boardInfo, to)
+if not p1 or not p2 or not s1 or not s2 then
+hideOverlay()
+return
+end
+rcFromBox.Position = UDim2.fromOffset(p1.X - s1.X * 0.5, p1.Y - s1.Y * 0.5)
+rcFromBox.Size = UDim2.fromOffset(s1.X, s1.Y)
+rcToBox.Position = UDim2.fromOffset(p2.X - s2.X * 0.5, p2.Y - s2.Y * 0.5)
+rcToBox.Size = UDim2.fromOffset(s2.X, s2.Y)
+local dx, dy = p2.X - p1.X, p2.Y - p1.Y
+local len = math.sqrt(dx * dx + dy * dy)
+local midX, midY = (p1.X + p2.X) * 0.5, (p1.Y + p2.Y) * 0.5
+rcArrowLine.Position = UDim2.fromOffset(midX, midY)
+rcArrowLine.Size = UDim2.fromOffset(math.max(6, len - 8), 5)
+rcArrowLine.Rotation = math.deg(math.atan2(dy, dx))
+rcArrowDot.Position = UDim2.fromOffset(p2.X, p2.Y)
+rcOverlay.Visible = true
+end
+local function parsePieceCodeFromString(rawStr)
+if not rawStr or rawStr == "" then return nil end
+for sym, code in pairs(UNICODE_PIECES) do
+if rawStr:find(sym, 1, true) then
+return code
+end
+end
+local s = rawStr:lower():gsub("[%s_%-]", "")
+if #s == 2 then
+local c1, c2 = s:sub(1, 1), s:sub(2, 2)
+local side = (c1 == "w" and 1) or (c1 == "b" and -1) or nil
+if side then
+local pt = ({ p = 1, n = 2, b = 3, r = 4, q = 5, k = 6 })[c2]
+if pt then return side * pt end
+end
+end
+local color = nil
+if s:find("white") or s:find("light") or s:find("\u{431}\u{435}\u{43B}") then color = 1
+elseif s:find("black") or s:find("dark") or s:find("\u{447}\u{435}\u{440}\u{43D}") or s:find("\u{447}\u{451}\u{440}\u{43D}") then color = -1 end
+local pt = nil
+if s:find("knight") or s:find("horse") or s:find("\u{43A}\u{43E}\u{43D}\u{44C}") or s:find("\u{43A}\u{43E}\u{43D}") then pt = 2
+elseif s:find("bishop") or s:find("\u{441}\u{43B}\u{43E}\u{43D}") then pt = 3
+elseif s:find("rook") or s:find("castle") or s:find("tower") or s:find("\u{43B}\u{430}\u{434}\u{44C}") then pt = 4
+elseif s:find("queen") or s:find("\u{444}\u{435}\u{440}\u{437}") then pt = 5
+elseif s:find("king") or s:find("\u{43A}\u{43E}\u{440}\u{43E}\u{43B}") then pt = 6
+elseif s:find("pawn") or s:find("\u{43F}\u{435}\u{448}") then pt = 1 end
+if not color and pt then
+if s:match("^w") then color = 1
+elseif s:match("^b") then color = -1 end
+end
+if color and pt then
+return color * pt
+end
+return nil
+end
+local function normalizeAssetKey(img)
+if type(img) ~= "string" or img == "" then return nil end
+local id = img:match("(%d+)")
+return id or img
+end
+local function getPieceColorHint(obj)
+if not obj then return nil end
+local col = obj:GetAttribute("Color") or obj:GetAttribute("Side") or obj:GetAttribute("Team")
+if type(col) == "string" then
+local l = col:lower()
+if l:find("white") or l == "w" or l:find("light") then return 1 end
+if l:find("black") or l == "b" or l:find("dark") then return -1 end
+end
+if obj:IsA("ImageLabel") or obj:IsA("ImageButton") then
+local c = obj.ImageColor3
+local lum = c.R * 0.299 + c.G * 0.587 + c.B * 0.114
+if lum < 0.42 then return -1 end
+end
+return nil
+end
+local function identifyPieceFromObject(obj)
+if not obj then return nil, nil end
+local isImg = obj:IsA("ImageLabel") or obj:IsA("ImageButton")
+local isTxt = obj:IsA("TextLabel") or obj:IsA("TextButton")
+local imgKey = isImg and normalizeAssetKey(obj.Image) or nil
+if imgKey and AssetPieceMap[imgKey] then
+return AssetPieceMap[imgKey], imgKey
+end
+local attrType = obj:GetAttribute("Piece") or obj:GetAttribute("PieceType") or obj:GetAttribute("Type")
+local attrCol = obj:GetAttribute("Color") or obj:GetAttribute("Side") or obj:GetAttribute("Team")
+if attrType ~= nil then
+local code = parsePieceCodeFromString(tostring(attrCol or "") .. " " .. tostring(attrType))
+if code then return code, imgKey end
+end
+local candidates = { obj.Name }
+if isTxt and obj.Text ~= "" then
+candidates[#candidates + 1] = obj.Text
+end
+if obj.Parent then
+candidates[#candidates + 1] = obj.Parent.Name
+end
+if isImg and obj.Image ~= "" then
+candidates[#candidates + 1] = obj.Image
+end
+for _, cand in ipairs(candidates) do
+local code = parsePieceCodeFromString(cand)
+if code then
+if imgKey then AssetPieceMap[imgKey] = code end
+return code, imgKey
+end
+end
+return nil, imgKey
+end
+local function parseSquareNameMatch(rawName)
+if not rawName then return nil end
+local s = rawName:lower()
+local f, r = s:match("^([a-h])([1-8])$")
+if not f then f, r = s:match("^square[_%-]?([a-h])([1-8])$") end
+if not f then f, r = s:match("^tile[_%-]?([a-h])([1-8])$") end
+if not f then f, r = s:match("^cell[_%-]?([a-h])([1-8])$") end
+if not f then f, r = s:match("^([a-h])([1-8])[_%-]?square$") end
+if not f then f, r = s:match("^([a-h])([1-8])[_%-]?tile$") end
+if not f then f, r = s:match("^([a-h])([1-8])[_%-]?cell$") end
+if f and r then
+local c = FILES:find(f, 1, true)
+local rn = tonumber(r)
+if c and rn then return sqOf(rn, c) end
+end
+return nil
+end
+local function findFENState()
+local function checkObj(inst)
+if not inst or isStealthInstance(inst) then return nil end
+for _, attr in ipairs({ "FEN", "Fen", "fen", "BoardFEN", "Position", "BoardState" }) do
+local v = inst:GetAttribute(attr)
+if type(v) == "string" and #v >= 15 then
+local st = parseFEN(v)
+if st then return st, inst, attr end
+end
+end
+if inst:IsA("StringValue") and #inst.Value >= 15 then
+local st = parseFEN(inst.Value)
+if st then return st, inst, "Value" end
+elseif (inst:IsA("TextLabel") or inst:IsA("TextBox")) and #inst.Text >= 15 and #inst.Text <= 140 then
+local st = parseFEN(inst.Text)
+if st then return st, inst, "Text" end
+end
+return nil
+end
+if CachedFENSource and CachedFENSource.inst and CachedFENSource.inst.Parent then
+local s = CachedFENSource.inst
+local raw = nil
+if CachedFENSource.prop == "Value" then raw = s.Value
+elseif CachedFENSource.prop == "Text" then raw = s.Text
+else raw = s:GetAttribute(CachedFENSource.prop) end
+if type(raw) == "string" then
+local st = parseFEN(raw)
+if st then return st end
+end
+CachedFENSource = nil
+end
+local pg = LocalPlayer and LocalPlayer:FindFirstChild("PlayerGui")
+for _, root in ipairs({ Svc.ReplicatedStorage, Svc.Workspace, LocalPlayer, pg }) do
+if root then
+local st, inst, prop = checkObj(root)
+if st then
+CachedFENSource = { inst = inst, prop = prop }
+return st
+end
+for _, d in ipairs(root:GetDescendants()) do
+if d:IsA("StringValue") or d:IsA("TextLabel") or d:IsA("TextBox") or d:GetAttribute("FEN") ~= nil or d:GetAttribute("Fen") ~= nil then
+local st2, inst2, prop2 = checkObj(d)
+if st2 then
+CachedFENSource = { inst = inst2, prop = prop2 }
+return st2
+end
+end
+end
+end
+end
+return nil
+end
+local function detectPlayerSideFromUI()
+if Config.RCSide == "White" then return 1 end
+if Config.RCSide == "Black" then return -1 end
+for _, attr in ipairs({ "Color", "Side", "Team", "ChessColor", "PlayingAs", "PlayerColor" }) do
+local v = LocalPlayer and LocalPlayer:GetAttribute(attr)
+if type(v) == "string" then
+local l = v:lower()
+if l:find("white") or l == "w" then return 1 end
+if l:find("black") or l == "b" then return -1 end
+end
+end
+if CachedBoard and CachedBoard.isFlipped ~= nil then
+return CachedBoard.isFlipped and -1 or 1
+end
+return nil
+end
+local function detectTurnFromUI()
+local pg = LocalPlayer and LocalPlayer:FindFirstChild("PlayerGui")
+if not pg then return nil end
+for _, d in ipairs(pg:GetDescendants()) do
+if d:IsA("TextLabel") and d.Visible and not isStealthInstance(d) and d.Text ~= "" and #d.Text <= 40 then
+local l = d.Text:lower()
+if l:find("white to move") or l:find("white's turn") or l:find("\u{445}\u{43E}\u{434} \u{431}\u{435}\u{43B}\u{44B}\u{445}") or l:find("\u{431}\u{435}\u{43B}\u{44B}\u{435} \u{445}\u{43E}\u{434}\u{44F}\u{442}") then
+return 1
+elseif l:find("black to move") or l:find("black's turn") or l:find("\u{445}\u{43E}\u{434} \u{447}\u{451}\u{440}\u{43D}\u{44B}\u{445}") or l:find("\u{445}\u{43E}\u{434} \u{447}\u{435}\u{440}\u{43D}\u{44B}\u{445}") or l:find("\u{447}\u{451}\u{440}\u{43D}\u{44B}\u{435} \u{445}\u{43E}\u{434}\u{44F}\u{442}") then
+return -1
+elseif (l:find("your turn") or l:find("\u{442}\u{432}\u{43E}\u{439} \u{445}\u{43E}\u{434}") or l:find("\u{432}\u{430}\u{448} \u{445}\u{43E}\u{434}")) and DetectedMySide then
+return DetectedMySide
+end
+end
+end
+return nil
+end
+local function scanFor2DBoard()
+local pg = LocalPlayer and LocalPlayer:FindFirstChild("PlayerGui")
+if not pg then return nil end
+local bestNamed = nil
+local bestNamedCount = 0
+local bestNamedSG = nil
+local bestNamedContainer = nil
+for _, sg in ipairs(pg:GetChildren()) do
+if sg:IsA("ScreenGui") and sg.Enabled and not isStealthInstance(sg) then
+local foundMap = {}
+local cnt = 0
+local parentVotes = {}
+for _, d in ipairs(sg:GetDescendants()) do
+if d:IsA("GuiObject") and d.Visible and d.AbsoluteSize.X >= 14 and d.AbsoluteSize.Y >= 14 then
+local sq = parseSquareNameMatch(d.Name)
+if sq and not foundMap[sq] then
+foundMap[sq] = d
+cnt = cnt + 1
+if d.Parent then
+parentVotes[d.Parent] = (parentVotes[d.Parent] or 0) + 1
+end
+end
+end
+end
+if cnt >= 64 and cnt > bestNamedCount then
+bestNamedCount = cnt
+bestNamed = foundMap
+bestNamedSG = sg
+local topP, topV = nil, 0
+for p, v in pairs(parentVotes) do
+if v > topV then topV = v; topP = p end
+end
+bestNamedContainer = topP
+end
+end
+end
+if bestNamed and bestNamedCount >= 64 then
+local a1 = bestNamed[1]
+local h8 = bestNamed[64]
+local isFlipped = false
+if a1 and h8 then
+isFlipped = (a1.AbsolutePosition.Y < h8.AbsolutePosition.Y)
+end
+return {
+kind = "2D",
+named = true,
+squares = bestNamed,
+screenGui = bestNamedSG,
+container = bestNamedContainer or (bestNamed[1] and bestNamed[1].Parent),
+isFlipped = isFlipped
+}
+end
+local bestGrid = nil
+local bestArea = 0
+for _, sg in ipairs(pg:GetChildren()) do
+if sg:IsA("ScreenGui") and sg.Enabled and not isStealthInstance(sg) then
+for _, cont in ipairs(sg:GetDescendants()) do
+if (cont:IsA("Frame") or cont:IsA("CanvasGroup") or cont:IsA("ImageLabel")) and cont.Visible then
+local sz = cont.AbsoluteSize
+if sz.X >= 180 and sz.Y >= 180 then
+local ratio = sz.X / math.max(1, sz.Y)
+if ratio >= 0.80 and ratio <= 1.25 then
+local kids = {}
+local expSize = sz.X / 8
+for _, ch in ipairs(cont:GetChildren()) do
+if ch:IsA("GuiObject") and ch.Visible then
+local csz = ch.AbsoluteSize
+if math.abs(csz.X - expSize) <= expSize * 0.25 and math.abs(csz.Y - expSize) <= expSize * 0.25 then
+kids[#kids + 1] = ch
+end
+end
+end
+if #kids == 64 then
+local area = sz.X * sz.Y
+if area > bestArea then
+table.sort(kids, function(a, b)
+if math.abs(a.AbsolutePosition.Y - b.AbsolutePosition.Y) > expSize * 0.35 then
+return a.AbsolutePosition.Y < b.AbsolutePosition.Y
+end
+return a.AbsolutePosition.X < b.AbsolutePosition.X
+end)
+local isFlipped = (Config.RCSide == "Black")
+if Config.RCSide == "Auto" and ManualSideFlip then
+isFlipped = true
+end
+local sqMap = {}
+for rowIdx = 0, 7 do
+for colIdx = 0, 7 do
+local obj = kids[rowIdx * 8 + colIdx + 1]
+local r = isFlipped and (rowIdx + 1) or (8 - rowIdx)
+local c = isFlipped and (8 - colIdx) or (colIdx + 1)
+sqMap[sqOf(r, c)] = obj
+end
+end
+bestArea = area
+bestGrid = {
+kind = "2D",
+named = false,
+squares = sqMap,
+screenGui = sg,
+container = cont,
+isFlipped = isFlipped
+}
+end
+end
+end
+end
+end
+end
+end
+end
+return bestGrid
+end
+local function scanFor3DBoard()
+for _, obj in ipairs(Svc.Workspace:GetDescendants()) do
+if (obj:IsA("Model") or obj:IsA("Folder")) and not isStealthInstance(obj) then
+local nl = obj.Name:lower()
+if nl:find("board") or nl:find("chess") or nl:find("tiles") or nl:find("squares") then
+local found = {}
+local cnt = 0
+for _, ch in ipairs(obj:GetChildren()) do
+local sq = parseSquareNameMatch(ch.Name)
+if sq and not found[sq] and (ch:IsA("BasePart") or ch:IsA("Model")) then
+found[sq] = ch
+cnt = cnt + 1
+end
+end
+if cnt == 64 then
+return { kind = "3D", named = true, squares = found, container = obj, isFlipped = false }
+end
+end
+end
+end
+return nil
+end
+local function learnAssetsFromStartingBoard(sqImages, isFlipped)
+for r = 3, 6 do
+for c = 1, 8 do
+if sqImages[sqOf(r, c)] ~= nil then return false end
+end
+end
+for _, r in ipairs({ 1, 2, 7, 8 }) do
+for c = 1, 8 do
+if sqImages[sqOf(r, c)] == nil then return false end
+end
+end
+for c = 1, 8 do
+local bt = START_BACK_TYPES[c]
+local wBack = sqImages[sqOf(1, c)]
+local wPawn = sqImages[sqOf(2, c)]
+local bPawn = sqImages[sqOf(7, c)]
+local bBack = sqImages[sqOf(8, c)]
+if wBack and wBack.imgKey then AssetPieceMap[wBack.imgKey] = bt end
+if wPawn and wPawn.imgKey then AssetPieceMap[wPawn.imgKey] = 1 end
+if bPawn and bPawn.imgKey then AssetPieceMap[bPawn.imgKey] = -1 end
+if bBack and bBack.imgKey then AssetPieceMap[bBack.imgKey] = -bt end
+end
+return true
+end
+local function read2DBoardState(boardInfo)
+local b = {}
+local sqImages = {}
+local unknownCount = 0
+for sq = 1, 64 do b[sq] = 0 end
+for sq = 1, 64 do
+local tile = boardInfo.squares[sq]
+if tile and tile.Parent then
+local bestPieceObj = nil
+local bestCode = nil
+local bestKey = nil
+local pieceCandidates = {}
+if (tile:IsA("ImageButton") or tile:IsA("ImageLabel")) and tile.Image ~= "" then
+pieceCandidates[#pieceCandidates + 1] = tile
+end
+if tile:IsA("TextButton") and tile.Text ~= "" and #tile.Text <= 4 then
+pieceCandidates[#pieceCandidates + 1] = tile
+end
+for _, d in ipairs(tile:GetDescendants()) do
+if d:IsA("GuiObject") and d.Visible and (d:IsA("ImageLabel") or d:IsA("ImageButton") or d:IsA("TextLabel") or d:IsA("TextButton")) then
+if (d:IsA("ImageLabel") or d:IsA("ImageButton")) and d.Image ~= "" then
+pieceCandidates[#pieceCandidates + 1] = d
+elseif (d:IsA("TextLabel") or d:IsA("TextButton")) and d.Text ~= "" and #d.Text <= 6 then
+pieceCandidates[#pieceCandidates + 1] = d
+end
+end
+end
+for _, cand in ipairs(pieceCandidates) do
+local code, key = identifyPieceFromObject(cand)
+if code then
+bestCode = code
+bestKey = key
+bestPieceObj = cand
+break
+elseif key and not bestPieceObj then
+bestKey = key
+bestPieceObj = cand
+end
+end
+if bestCode then
+b[sq] = bestCode
+if bestKey then sqImages[sq] = { imgKey = bestKey, obj = bestPieceObj } end
+elseif bestPieceObj and bestKey then
+sqImages[sq] = { imgKey = bestKey, obj = bestPieceObj }
+unknownCount = unknownCount + 1
+end
+end
+end
+local occupiedCount = 0
+for sq = 1, 64 do if b[sq] ~= 0 or sqImages[sq] ~= nil then occupiedCount = occupiedCount + 1 end end
+if occupiedCount == 0 and boardInfo.container and boardInfo.container.Parent then
+local pLayer = boardInfo.container.Parent:FindFirstChild("Pieces")
+or boardInfo.container:FindFirstChild("Pieces")
+if pLayer then
+local centers = {}
+local cellSz = 40
+for sq = 1, 64 do
+local ctr, sz = getGuiObjScreenCenterAndSize(boardInfo.squares[sq], boardInfo.screenGui)
+if ctr then
+centers[sq] = ctr
+if sz then cellSz = sz.X end
+end
+end
+for _, pObj in ipairs(pLayer:GetDescendants()) do
+if pObj:IsA("GuiObject") and pObj.Visible and (pObj:IsA("ImageLabel") or pObj:IsA("ImageButton") or pObj:IsA("TextLabel")) then
+local hasContent = ((pObj:IsA("ImageLabel") or pObj:IsA("ImageButton")) and pObj.Image ~= "")
+or (pObj:IsA("TextLabel") and pObj.Text ~= "")
+if hasContent then
+local ctr = getGuiObjScreenCenterAndSize(pObj, boardInfo.screenGui)
+if ctr then
+local bestSq, bestD = nil, cellSz * 0.65
+for sq = 1, 64 do
+local sc = centers[sq]
+if sc then
+local d = (ctr - sc).Magnitude
+if d < bestD then bestD = d; bestSq = sq end
+end
+end
+if bestSq then
+local code, key = identifyPieceFromObject(pObj)
+if code then
+b[bestSq] = code
+if key then sqImages[bestSq] = { imgKey = key, obj = pObj } end
+elseif key then
+sqImages[bestSq] = { imgKey = key, obj = pObj }
+unknownCount = unknownCount + 1
+end
+end
+end
+end
+end
+end
+end
+end
+if unknownCount > 0 then
+if learnAssetsFromStartingBoard(sqImages, boardInfo.isFlipped) then
+unknownCount = 0
+for sq, entry in pairs(sqImages) do
+if entry.imgKey and AssetPieceMap[entry.imgKey] then
+b[sq] = AssetPieceMap[entry.imgKey]
+end
+end
+end
+end
+local total = 0
+local hasWK, hasBK = false, false
+for sq = 1, 64 do
+local p = b[sq]
+if p ~= 0 then
+total = total + 1
+if p == 6 then hasWK = true
+elseif p == -6 then hasBK = true end
+end
+end
+if total < 2 or not hasWK or not hasBK then
+return nil, unknownCount
+end
+return b, unknownCount
+end
+local function read3DBoardState(boardInfo)
+local b = {}
+for sq = 1, 64 do b[sq] = 0 end
+local sqParts = {}
+for sq = 1, 64 do
+local o = boardInfo.squares[sq]
+if o then
+sqParts[sq] = o:IsA("BasePart") and o or o:FindFirstChildWhichIsA("BasePart")
+end
+end
+local rootP = boardInfo.container.Parent or Svc.Workspace
+local piecesFolder = rootP:FindFirstChild("Pieces") or boardInfo.container:FindFirstChild("Pieces")
+if not piecesFolder then return nil end
+local hasWK, hasBK = false, false
+for _, pObj in ipairs(piecesFolder:GetChildren()) do
+local code = parsePieceCodeFromString(pObj.Name)
+if code then
+local ptPart = pObj:IsA("BasePart") and pObj or (pObj:IsA("Model") and (pObj.PrimaryPart or pObj:FindFirstChildWhichIsA("BasePart")))
+if ptPart then
+local bestSq, bestD = nil, 4.5
+for sq = 1, 64 do
+local sp = sqParts[sq]
+if sp then
+local dx = ptPart.Position.X - sp.Position.X
+local dz = ptPart.Position.Z - sp.Position.Z
+local d = math.sqrt(dx * dx + dz * dz)
+if d < bestD then bestD = d; bestSq = sq end
+end
+end
+if bestSq then
+b[bestSq] = code
+if code == 6 then hasWK = true
+elseif code == -6 then hasBK = true end
+end
+end
+end
+end
+if not hasWK or not hasBK then return nil end
+return b
+end
+local function syncTrackedStateFromBoard(newB)
+local newKey = boardToKey(newB)
+local startKey = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR"
+if newKey == startKey then
+local st = newBoardState()
+for i = 1, 64 do st.b[i] = newB[i] end
+TrackedState = st
+LastStateKey = newKey
+LastSentKey = nil
+return
+end
+if newKey ~= LastStateKey then
+local oldB = TrackedState.b
+local removed, added = {}, {}
+for sq = 1, 64 do
+if oldB[sq] ~= newB[sq] then
+if oldB[sq] ~= 0 and newB[sq] == 0 then
+removed[#removed + 1] = { sq = sq, p = oldB[sq] }
+elseif newB[sq] ~= 0 then
+added[#added + 1] = { sq = sq, p = newB[sq], old = oldB[sq] }
+end
+end
+end
+local movedSide = nil
+if #added >= 1 and #added <= 2 and #removed <= 2 then
+movedSide = (added[1].p > 0) and 1 or -1
+TrackedState.ep = 0
+if #removed == 1 and #added == 1 and math.abs(added[1].p) == 1 then
+local r1, c1 = rankOf(removed[1].sq), fileOf(removed[1].sq)
+local r2, c2 = rankOf(added[1].sq), fileOf(added[1].sq)
+if c1 == c2 and math.abs(r2 - r1) == 2 then
+TrackedState.ep = sqOf(math.floor((r1 + r2) / 2), c1)
+end
+end
+end
+for sq = 1, 64 do
+TrackedState.b[sq] = newB[sq]
+if newB[sq] == 6 then TrackedState.wKing = sq
+elseif newB[sq] == -6 then TrackedState.bKing = sq end
+end
+if newB[5] ~= 6 then TrackedState.castle = clearBit(clearBit(TrackedState.castle, 1), 2) end
+if newB[61] ~= -6 then TrackedState.castle = clearBit(clearBit(TrackedState.castle, 4), 8) end
+if newB[1] ~= 4 then TrackedState.castle = clearBit(TrackedState.castle, 2) end
+if newB[8] ~= 4 then TrackedState.castle = clearBit(TrackedState.castle, 1) end
+if newB[57] ~= -4 then TrackedState.castle = clearBit(TrackedState.castle, 8) end
+if newB[64] ~= -4 then TrackedState.castle = clearBit(TrackedState.castle, 4) end
+if movedSide then
+TrackedState.turn = -movedSide
+else
+local uiTurn = detectTurnFromUI()
+if uiTurn then TrackedState.turn = uiTurn end
+end
+LastStateKey = newKey
+end
+end
+local function isPointBlockedByHubMenu(pt)
+if not menuOpen or not mainFrame or not mainFrame.Visible then return false end
+local mp = mainFrame.AbsolutePosition
+local ms = mainFrame.AbsoluteSize
+local inset = getGuiInsetVec()
+local x1, y1 = mp.X + inset.X, mp.Y + inset.Y
+local x2, y2 = x1 + ms.X, y1 + ms.Y
+return pt.X >= x1 and pt.X <= x2 and pt.Y >= y1 and pt.Y <= y2
+end
+local function vimClickAt(pt)
+local vim = game:GetService("VirtualInputManager")
+vim:SendMouseMoveEvent(pt.X, pt.Y, game)
+task.wait(0.03)
+vim:SendMouseButtonEvent(pt.X, pt.Y, 0, true, game, 1)
+task.wait(0.03)
+vim:SendMouseButtonEvent(pt.X, pt.Y, 0, false, game, 1)
+end
+local function vimDrag(p1, p2)
+local vim = game:GetService("VirtualInputManager")
+vim:SendMouseMoveEvent(p1.X, p1.Y, game)
+task.wait(0.04)
+vim:SendMouseButtonEvent(p1.X, p1.Y, 0, true, game, 1)
+local steps = 8
+for i = 1, steps do
+local t = i / steps
+local mx = p1.X + (p2.X - p1.X) * t
+local my = p1.Y + (p2.Y - p1.Y) * t
+vim:SendMouseMoveEvent(mx, my, game)
+task.wait(0.015)
+end
+vim:SendMouseButtonEvent(p2.X, p2.Y, 0, false, game, 1)
+end
+local function tryClickPromotionQueen(boardInfo)
+if not Config.RCAutoPromotion then return end
+local pg = LocalPlayer and LocalPlayer:FindFirstChild("PlayerGui")
+if not pg then return end
+task.wait(0.18)
+for _, d in ipairs(pg:GetDescendants()) do
+if (d:IsA("TextButton") or d:IsA("ImageButton")) and d.Visible and not isStealthInstance(d) then
+local nl = (d.Name .. " " .. (d:IsA("TextButton") and d.Text or "")):lower()
+if nl:find("queen") or nl:find("\u{444}\u{435}\u{440}\u{437}") or nl:find("\u{2655}") or nl:find("\u{265B}") then
+local p = d.Parent
+local pn = p and p.Name:lower() or ""
+if pn:find("promo") or nl:find("queen") or nl:find("\u{2655}") or nl:find("\u{265B}") then
+local sg = d:FindFirstAncestorOfClass("ScreenGui")
+local pt = getGuiObjScreenCenterAndSize(d, sg)
+if pt then
+pcall(vimClickAt, pt)
+return
+end
+end
+end
+end
+end
+end
+local function tryClickRematchButton()
+if not Config.RCAutoRematch then return end
+local pg = LocalPlayer and LocalPlayer:FindFirstChild("PlayerGui")
+if not pg then return end
+for _, d in ipairs(pg:GetDescendants()) do
+if d:IsA("TextButton") and d.Visible and not isStealthInstance(d) then
+local l = d.Text:lower()
+if l:find("rematch") or l:find("play again") or l:find("new game") or l:find("\u{440}\u{435}\u{432}\u{430}\u{43D}\u{448}") or l:find("\u{43D}\u{43E}\u{432}\u{430}\u{44F} \u{438}\u{433}\u{440}\u{430}") then
+local sg = d:FindFirstAncestorOfClass("ScreenGui")
+local pt = getGuiObjScreenCenterAndSize(d, sg)
+if pt and not isPointBlockedByHubMenu(pt) then
+pcall(vimClickAt, pt)
+return
+end
+end
+end
+end
+end
+local function fireSquareSignal(obj)
+if not firesignal or not obj then return false end
+local ok = false
+for _, sigName in ipairs({ "MouseButton1Click", "Activated", "MouseButton1Down", "MouseButton1Up" }) do
+local sig = nil
+local has = pcall(function() sig = obj[sigName] end)
+if has and sig then
+local fired = pcall(firesignal, sig)
+if fired then ok = true end
+end
+end
+return ok
+end
+local function executeMove(boardInfo, m)
+if not boardInfo or not m then return false, "\u{41D}\u{435}\u{442} \u{434}\u{43E}\u{441}\u{43A}\u{438} \u{438}\u{43B}\u{438} \u{445}\u{43E}\u{434}\u{430}" end
+local frm, to, promo = decodeMove(m)
+local p1 = getSquareScreenRect(boardInfo, frm)
+local p2 = getSquareScreenRect(boardInfo, to)
+if boardInfo.kind == "3D" then
+local o1 = boardInfo.squares[frm]
+local o2 = boardInfo.squares[to]
+local cd1 = o1 and o1:FindFirstChildWhichIsA("ClickDetector", true)
+local cd2 = o2 and o2:FindFirstChildWhichIsA("ClickDetector", true)
+if fireclickdetector and cd1 and cd2 then
+pcall(fireclickdetector, cd1)
+task.wait(0.10)
+pcall(fireclickdetector, cd2)
+if promo > 0 then tryClickPromotionQueen(boardInfo) end
+return true, "ClickDetector"
+end
+end
+local mode = Config.RCInputMode or "Auto (Click+Drag)"
+if mode == "Signal (firesignal)" and boardInfo.kind == "2D" then
+local s1 = fireSquareSignal(boardInfo.squares[frm])
+task.wait(0.09)
+local s2 = fireSquareSignal(boardInfo.squares[to])
+if s1 and s2 then
+if promo > 0 then tryClickPromotionQueen(boardInfo) end
+return true, "Signal"
+end
+end
+if not p1 or not p2 then
+return false, "\u{41A}\u{43B}\u{435}\u{442}\u{43A}\u{430} \u{432}\u{43D}\u{435} \u{44D}\u{43A}\u{440}\u{430}\u{43D}\u{430}"
+end
+if isPointBlockedByHubMenu(p1) or isPointBlockedByHubMenu(p2) then
+return false, "\u{417}\u{430}\u{43A}\u{440}\u{43E}\u{439} \u{43C}\u{435}\u{43D}\u{44E} (RShift) \u{434}\u{43B}\u{44F} \u{43A}\u{43B}\u{438}\u{43A}\u{430}!"
+end
+local beforeKey = LastStateKey
+local okExec = pcall(function()
+if mode == "Drag Only" then
+vimDrag(p1, p2)
+else
+vimClickAt(p1)
+task.wait(0.09)
+vimClickAt(p2)
+end
+end)
+if promo > 0 then
+tryClickPromotionQueen(boardInfo)
+end
+if mode == "Auto (Click+Drag)" then
+task.wait(0.28)
+local checkB = nil
+if boardInfo.kind == "2D" then
+checkB = read2DBoardState(boardInfo)
+end
+if checkB and boardToKey(checkB) == beforeKey then
+pcall(vimDrag, p1, p2)
+if promo > 0 then tryClickPromotionQueen(boardInfo) end
+return true, "Drag fallback"
+end
+end
+return okExec, (mode == "Drag Only" and "Drag" or "Click")
+end
+function RoChessMod.cleanup()
+hideOverlay()
+CurrentBestMove = nil
+CurrentBestInfo = nil
+CachedBoard = nil
+CachedFENSource = nil
+LastSentKey = nil
+end
+local function rescanBoardNow(notify)
+CachedFENSource = nil
+AssetPieceMap = {}
+CachedBoard = scanFor2DBoard() or scanFor3DBoard()
+LastBoardScanTick = tick()
+LastStateKey = ""
+LastSentKey = nil
+CurrentBestMove = nil
+CurrentBestInfo = nil
+if notify then
+if CachedBoard then
+safeNotify("RoChess", string.format("\u{414}\u{43E}\u{441}\u{43A}\u{430} \u{43D}\u{430}\u{439}\u{434}\u{435}\u{43D}\u{430} (%s, %s)!", CachedBoard.kind, CachedBoard.named and "\u{438}\u{43C}\u{435}\u{43D}\u{43E}\u{432}\u{430}\u{43D}\u{43D}\u{44B}\u{435} \u{43A}\u{43B}\u{435}\u{442}\u{43A}\u{438}" or "\u{441}\u{435}\u{442}\u{43A}\u{430} 8x8"), 3)
+else
+safeNotify("RoChess", "\u{414}\u{43E}\u{441}\u{43A}\u{430} \u{43D}\u{435} \u{43D}\u{430}\u{439}\u{434}\u{435}\u{43D}\u{430} \u{2014} \u{43E}\u{442}\u{43A}\u{440}\u{43E}\u{439} \u{43F}\u{430}\u{440}\u{442}\u{438}\u{44E} \u{438} \u{43D}\u{430}\u{436}\u{43C}\u{438} \u{441}\u{43A}\u{430}\u{43D} \u{435}\u{449}\u{451} \u{440}\u{430}\u{437}", 3)
+end
+end
+end
+local function makeMoveOnce()
+if not CachedBoard then rescanBoardNow(false) end
+if not CachedBoard then
+safeNotify("RoChess", "\u{414}\u{43E}\u{441}\u{43A}\u{430} \u{43D}\u{435} \u{43D}\u{430}\u{439}\u{434}\u{435}\u{43D}\u{430}!", 3)
+return
+end
+local bNow = (CachedBoard.kind == "2D") and read2DBoardState(CachedBoard) or read3DBoardState(CachedBoard)
+local fenSt = findFENState()
+local evalSt = fenSt
+if not evalSt and bNow then
+syncTrackedStateFromBoard(bNow)
+evalSt = TrackedState
+end
+if not evalSt then
+safeNotify("RoChess", "\u{41D}\u{435} \u{443}\u{434}\u{430}\u{43B}\u{43E}\u{441}\u{44C} \u{43F}\u{440}\u{43E}\u{447}\u{438}\u{442}\u{430}\u{442}\u{44C} \u{444}\u{438}\u{433}\u{443}\u{440}\u{44B}!", 3)
+return
+end
+local mv, sc, d, nodes, tag = findBestMove(evalSt, Config.RCThinkDepth or 3, 1.5, Config.RCHumanize)
+if mv then
+CurrentBestMove = mv
+CurrentBestInfo = { score = sc, depth = d, nodes = nodes, tag = tag, side = evalSt.turn }
+updateOverlayArrow(CachedBoard, mv)
+local ok, how = executeMove(CachedBoard, mv)
+StatusText = ok and string.format("\u{425}\u{43E}\u{434} %s (%s)", moveUCI(mv), how) or how
+end
+end
+local function renderChessHUD(sourceName)
+if not Config.RCShowHUD then
+return
+end
+local sideStr = "\u{410}\u{432}\u{442}\u{43E} (?)"
+if DetectedMySide == 1 then sideStr = "<font color='#F8FAFC'><b>\u{411}\u{435}\u{43B}\u{44B}\u{435}</b></font>"
+elseif DetectedMySide == -1 then sideStr = "<font color='#CBD5E1'><b>\u{427}\u{451}\u{440}\u{43D}\u{44B}\u{435}</b></font>" end
+local turnStr = (TrackedState.turn == 1) and "\u{411}\u{435}\u{43B}\u{44B}\u{445}" or "\u{427}\u{451}\u{440}\u{43D}\u{44B}\u{445}"
+local bestStr = "\u{2014}"
+local evalStr = "0.00"
+local metaStr = ""
+if CurrentBestMove and CurrentBestInfo then
+bestStr = string.format("<font color='#4ADE80'><b>%s</b></font> (%s)", moveUCI(CurrentBestMove), CurrentBestInfo.tag)
+evalStr = string.format("<font color='#38BDF8'><b>%s</b></font>", formatEval(CurrentBestInfo.score, CurrentBestInfo.side))
+metaStr = string.format(" | d=%d (%d \u{443}\u{437}\u{43B}.)", CurrentBestInfo.depth, CurrentBestInfo.nodes)
+end
+showModeHUD(
+"ROCHESS \u{2022} AUTO PLAY",
+string.format(
+"\u{418}\u{441}\u{442}\u{43E}\u{447}\u{43D}\u{438}\u{43A}: <b>%s</b>\n\u{422}\u{432}\u{43E}\u{44F} \u{441}\u{442}\u{43E}\u{440}\u{43E}\u{43D}\u{430}: %s | \u{425}\u{43E}\u{434}: <b>%s</b>\n\u{41E}\u{446}\u{435}\u{43D}\u{43A}\u{430}: %s%s\n\u{41B}\u{443}\u{447}\u{448}\u{438}\u{439} \u{445}\u{43E}\u{434}: %s\n\u{410}\u{432}\u{442}\u{43E}-\u{438}\u{433}\u{440}\u{430}: %s\n\u{421}\u{442}\u{430}\u{442}\u{443}\u{441}: <font color='#FBBF24'>%s</font>",
+sourceName, sideStr, turnStr, evalStr, metaStr, bestStr,
+Config.RCAutoPlay and "<font color='#4ADE80'><b>\u{412}\u{41A}\u{41B}</b></font>" or "<font color='#9CA3AF'>\u{412}\u{44B}\u{43A}\u{43B}</font>",
+StatusText
+)
+)
+end
+table.insert(threads, task.spawn(function()
+while running do
+task.wait(0.22)
+if Config.ActiveGameMode == "RoChess" then
+pcall(function()
+local now = tick()
+if (not CachedBoard or (CachedBoard.container and not CachedBoard.container.Parent)) and (now - LastBoardScanTick) >= 1.5 then
+rescanBoardNow(false)
+end
+local fenSt = findFENState()
+local boardOk = false
+local sourceName = "\u{41E}\u{436}\u{438}\u{434}\u{430}\u{43D}\u{438}\u{435}..."
+local unknownCnt = 0
+if fenSt then
+TrackedState = fenSt
+LastStateKey = boardToKey(fenSt.b)
+boardOk = true
+sourceName = "FEN + " .. (CachedBoard and CachedBoard.kind or "\u{431}\u{435}\u{437} UI")
+elseif CachedBoard then
+local readB = nil
+if CachedBoard.kind == "2D" then
+readB, unknownCnt = read2DBoardState(CachedBoard)
+else
+readB = read3DBoardState(CachedBoard)
+end
+if readB then
+syncTrackedStateFromBoard(readB)
+boardOk = true
+sourceName = (CachedBoard.kind == "2D") and "2D GUI" or "3D Board"
+elseif unknownCnt > 0 then
+StatusText = string.format("\u{41D}\u{435} \u{440}\u{430}\u{441}\u{43F}\u{43E}\u{437}\u{43D}\u{430}\u{43D}\u{44B} \u{43A}\u{430}\u{440}\u{442}\u{438}\u{43D}\u{43A}\u{438} (%d) \u{2014} \u{43D}\u{430}\u{447}\u{43D}\u{438} \u{43F}\u{430}\u{440}\u{442}\u{438}\u{44E} \u{437}\u{430}\u{43D}\u{43E}\u{432}\u{43E} \u{434}\u{43B}\u{44F} \u{43A}\u{430}\u{43B}\u{438}\u{431}\u{440}\u{43E}\u{432}\u{43A}\u{438}", unknownCnt)
+end
+end
+local rawSide = detectPlayerSideFromUI()
+if rawSide then
+DetectedMySide = ManualSideFlip and -rawSide or rawSide
+else
+DetectedMySide = ManualSideFlip and -1 or 1
+end
+if not boardOk then
+hideOverlay()
+renderChessHUD(sourceName)
+return
+end
+if LastStateKey ~= LastStableKey then
+LastStableKey = LastStateKey
+LastStableTick = now
+CurrentBestMove = nil
+hideOverlay()
+end
+local stableFor = now - LastStableTick
+local isMyTurn = (TrackedState.turn == DetectedMySide)
+local needHint = (Config.RCShowBestMove or Config.RCAutoPlay) and (stableFor >= 0.16)
+if needHint and (not CurrentBestMove or (CurrentBestInfo and CurrentBestInfo.key ~= (LastStateKey .. tostring(TrackedState.turn)))) then
+local maxD = math.clamp(math.floor(tonumber(Config.RCThinkDepth) or 3), 1, 5)
+local timeCap = (maxD >= 5) and 2.2 or ((maxD >= 4) and 1.2 or 0.55)
+local mv, sc, d, nodes, tag = findBestMove(TrackedState, maxD, timeCap, Config.RCHumanize)
+CurrentBestMove = mv
+CurrentBestInfo = {
+score = sc, depth = d, nodes = nodes, tag = tag,
+side = TrackedState.turn,
+key = LastStateKey .. tostring(TrackedState.turn)
+}
+if not mv then
+StatusText = (tag == "CHECKMATE") and "\u{41C}\u{410}\u{422}! \u{418}\u{433}\u{440}\u{430} \u{43E}\u{43A}\u{43E}\u{43D}\u{447}\u{435}\u{43D}\u{430}" or "\u{41F}\u{410}\u{422} / \u{41D}\u{438}\u{447}\u{44C}\u{44F}!"
+if Config.RCAutoRematch then
+tryClickRematchButton()
+end
+end
+end
+if CurrentBestMove then
+updateOverlayArrow(CachedBoard, CurrentBestMove)
+else
+hideOverlay()
+end
+if Config.RCAutoPlay and isMyTurn and CurrentBestMove and CachedBoard then
+local delaySec = math.clamp(tonumber(Config.RCMoveDelay) or 0.65, 0.15, 10.0)
+if Config.RCHumanize then
+delaySec = delaySec * (0.85 + math.random() * 0.4)
+end
+if LastSentKey ~= (LastStateKey .. tostring(TrackedState.turn)) and (now - LastPlayedMoveTick) >= delaySec then
+LastPlayedMoveTick = now
+LastSentKey = LastStateKey .. tostring(TrackedState.turn)
+local okExec, how = executeMove(CachedBoard, CurrentBestMove)
+StatusText = okExec and string.format("\u{421}\u{44B}\u{433}\u{440}\u{430}\u{43D} %s (%s)", moveUCI(CurrentBestMove), how) or how
+elseif not (LastSentKey ~= (LastStateKey .. tostring(TrackedState.turn))) then
+StatusText = "\u{416}\u{434}\u{443} \u{445}\u{43E}\u{434} \u{441}\u{43E}\u{43F}\u{435}\u{440}\u{43D}\u{438}\u{43A}\u{430}..."
+end
+elseif not isMyTurn then
+StatusText = "\u{425}\u{43E}\u{434} \u{441}\u{43E}\u{43F}\u{435}\u{440}\u{43D}\u{438}\u{43A}\u{430}..."
+elseif CurrentBestMove then
+StatusText = "\u{413}\u{43E}\u{442}\u{43E}\u{432} \u{445}\u{43E}\u{434}: " .. moveUCI(CurrentBestMove)
+end
+renderChessHUD(sourceName)
+end)
+else
+hideOverlay()
+end
+end
+end))
+function RoChessMod.buildMode(parent)
+createFeatureCard(parent, "RCAutoPlay", {
+infoKey = "RCAutoPlayInfo",
+callback = function(state)
+if state then
+rescanBoardNow(false)
+LastSentKey = nil
+safeNotify("RoChess", "Auto Play \u{432}\u{43A}\u{43B}\u{44E}\u{447}\u{451}\u{43D}! \u{41F}\u{440}\u{438} 2D-\u{43A}\u{43B}\u{438}\u{43A}\u{435} \u{443}\u{431}\u{435}\u{434}\u{438}\u{441}\u{44C}, \u{447}\u{442}\u{43E} \u{43C}\u{435}\u{43D}\u{44E} \u{43D}\u{435} \u{437}\u{430}\u{43A}\u{440}\u{44B}\u{432}\u{430}\u{435}\u{442} \u{434}\u{43E}\u{441}\u{43A}\u{443} (RShift).", 4)
+else
+StatusText = "Auto Play \u{432}\u{44B}\u{43A}\u{43B}\u{44E}\u{447}\u{435}\u{43D}"
+end
+end,
+sub = {
+{ type = "dropdown", key = "RCSide", options = { "Auto", "White", "Black" }, callback = function() LastSentKey = nil; CurrentBestMove = nil end },
+{ type = "number", key = "RCThinkDepth", min = 1, max = 5, callback = function() CurrentBestMove = nil end },
+{ type = "number", key = "RCMoveDelay", min = 0.15, max = 10 },
+{ type = "dropdown", key = "RCInputMode", options = { "Auto (Click+Drag)", "Click Only", "Drag Only", "Signal (firesignal)" } },
+{ type = "toggle", key = "RCHumanize" },
+{ type = "toggle", key = "RCAutoPromotion" },
+{ type = "toggle", key = "RCAutoRematch" }
+}
+})
+createToggle(parent, "RCShowBestMove", function(state)
+if not state then hideOverlay() end
+end)
+createToggle(parent, "RCShowHUD", function(state)
+if not state then modeHUD.Visible = false end
+end)
+createButton(parent, "RCScanBtn", function()
+rescanBoardNow(true)
+end)
+createButton(parent, "RCMakeMoveBtn", function()
+task.spawn(makeMoveOnce)
+end)
+createButton(parent, "RCFlipBtn", function()
+ManualSideFlip = not ManualSideFlip
+LastSentKey = nil
+CurrentBestMove = nil
+safeNotify("RoChess", "\u{421}\u{442}\u{43E}\u{440}\u{43E}\u{43D}\u{430} \u{43F}\u{435}\u{440}\u{435}\u{43A}\u{43B}\u{44E}\u{447}\u{435}\u{43D}\u{430}!", 2)
+end)
+rescanBoardNow(true)
+end
+end
 local function clearDynamicTab()
 if currentDynamicTabFrame then
 currentDynamicTabFrame:Destroy()
@@ -10762,7 +12659,9 @@ TaxiBossMod.disconnectListener()
 TaxiBossMod.clearAllVisuals()
 TaxiBossMod.stopAutoOrders()
 CartRideMod.cleanup()
+RoChessMod.cleanup()
 Config.CRCartFlyOn = false
+Config.RCAutoPlay = false
 Config.DERecordActive = false
 DEActiveRunToken = DEActiveRunToken + 1
 setVehicleFlightNoClip(nil, false)
@@ -10809,6 +12708,9 @@ TaxiBossMod.buildMode(currentDynamicTabFrame)
 elseif modeName == "Cart Ride Around Nothing" then
 Config.ActiveGameMode = "CartRideAroundNothing"
 CartRideMod.buildMode(currentDynamicTabFrame)
+elseif modeName == "RoChess" then
+Config.ActiveGameMode = "RoChess"
+RoChessMod.buildMode(currentDynamicTabFrame)
 end
 refreshAllTranslations()
 activateTabByName("Dynamic")
@@ -10958,7 +12860,7 @@ Config.Language = "EN"
 end
 refreshAllTranslations()
 end)
-createDropdown(sysTab, "ActiveGameModeLabel", {"None", "Doors", "BloxStrike", "Murder Mystery 2", "Driving Empire", "Steal or Die", "Emergency Hamburg", "Zach's Service Station", "Taxi Boss", "Cart Ride Around Nothing"}, function(selected)
+createDropdown(sysTab, "ActiveGameModeLabel", {"None", "Doors", "BloxStrike", "Murder Mystery 2", "Driving Empire", "Steal or Die", "Emergency Hamburg", "Zach's Service Station", "Taxi Boss", "Cart Ride Around Nothing", "RoChess"}, function(selected)
 Config.ActiveGameModeLabel = selected
 setGameMode(selected)
 end)
@@ -11157,6 +13059,7 @@ local EXCLUDED_SAVE_KEYS = {
 DERecordActive = true,
 TBAutoOrders = true,
 CRCartFlyOn = true,
+RCAutoPlay = true,
 FreeCamOn = true,
 ThemeColor = true,
 ThemeAccent = true,
@@ -11176,7 +13079,8 @@ local internalToDisplayMode = {
 ["EmergencyHamburg"] = "Emergency Hamburg",
 ["ZachsServiceStation"] = "Zach's Service Station",
 ["TaxiBoss"] = "Taxi Boss",
-["CartRideAroundNothing"] = "Cart Ride Around Nothing"
+["CartRideAroundNothing"] = "Cart Ride Around Nothing",
+["RoChess"] = "RoChess"
 }
 local targetDisplayMode = internalToDisplayMode[Config.ActiveGameMode] or Config.ActiveGameModeLabel or "None"
 Config.ActiveGameModeLabel = targetDisplayMode
@@ -11286,7 +13190,8 @@ local internalToDisplayMode = {
 ["EmergencyHamburg"] = "Emergency Hamburg",
 ["ZachsServiceStation"] = "Zach's Service Station",
 ["TaxiBoss"] = "Taxi Boss",
-["CartRideAroundNothing"] = "Cart Ride Around Nothing"
+["CartRideAroundNothing"] = "Cart Ride Around Nothing",
+["RoChess"] = "RoChess"
 }
 local displayMode = internalToDisplayMode[savedModeToRestore] or savedModeToRestore
 if displayMode ~= Config.ActiveGameModeLabel then
@@ -11387,6 +13292,7 @@ TaxiBossMod.disconnectListener()
 TaxiBossMod.clearAllVisuals()
 TaxiBossMod.stopAutoOrders()
 CartRideMod.cleanup()
+RoChessMod.cleanup()
 DEActiveRunToken = DEActiveRunToken + 1
 setVehicleFlightNoClip(nil, false)
 for p, _ in pairs(PlayerESPRegistry) do
