@@ -1,4 +1,4 @@
-local _cloneref = (typeof(cloneref) == "function") and cloneref or function(obj) return obj end
+local _cloneref = (type(cloneref) == "function") and cloneref or function(obj) return obj end
 local function getSafeService(name)
 local ok, svc = pcall(function()
 return _cloneref(game:GetService(name))
@@ -1119,14 +1119,14 @@ end
 if not targetParent then
 targetParent = LocalPlayer:WaitForChild("PlayerGui")
 end
-for _, child in ipairs(targetParent:GetChildren()) do
+do (function() for _, child in ipairs(targetParent:GetChildren()) do
 if child.Name == "KrestikHubV3_Final" or child.Name == "KrestikHub_UI" or child:GetAttribute("IsKrestikHub") then
 pcall(function() child:Destroy() end)
 end
-end
+end end)() end
 local EspContainer = markStealthInstance(Instance.new("Folder"))
 EspContainer.Name = generateNativeStealthName("CoreRender_")
-do
+do (function()
 local placed = false
 local rawCoreGui = getSafeService("CoreGui")
 if rawCoreGui then
@@ -1159,7 +1159,7 @@ end
 if not placed then
 pcall(function() EspContainer.Parent = targetParent end)
 end
-end
+end)() end
 local SafeRef = {
 isPlayerInGame = function(plr)
 if not plr then return false end
@@ -1788,7 +1788,7 @@ mainFrame.BackgroundTransparency = 0.04
 mainFrame.BorderSizePixel = 0
 mainFrame.Active = true
 mainFrame.ClipsDescendants = true
-do
+do (function()
 local mainCorner = Instance.new("UICorner", mainFrame)
 mainCorner.CornerRadius = UDim.new(0, 10)
 local mainStroke = Instance.new("UIStroke", mainFrame)
@@ -2027,7 +2027,7 @@ UI.closeBtn.TextSize = 10
 Instance.new("UICorner", UI.closeBtn).CornerRadius = UDim.new(0, 6)
 UI.closeStroke = Instance.new("UIStroke", UI.closeBtn)
 UI.closeStroke.Color = Color3.fromRGB(36, 44, 58)
-end
+end)() end
 local OpenDropdowns = {}
 local function closeAllDropdowns(exceptContainer)
 for cont, setClosed in pairs(OpenDropdowns) do
@@ -3114,7 +3114,7 @@ end
 end
 })
 createFeatureCard(speedTab, "NoSlowdownOn")
-do
+do (function()
 local lastDashTick = 0
 local lastSafeGroundCF = nil
 performForwardDash = function()
@@ -3169,9 +3169,9 @@ hum.WalkSpeed = 16
 end
 end
 end))
-end
+end)() end
 local destroyAirWalkPlatform
-do
+do (function()
 local airWalkPart = nil
 local airWalkY = nil
 destroyAirWalkPlatform = function()
@@ -3258,7 +3258,7 @@ task.wait(0.2)
 end
 end
 end))
-end
+end)() end
 table.insert(connections, Svc.RunService.Heartbeat:Connect(function(dt)
 if not running then return end
 local char = getCharacter(LocalPlayer)
@@ -3455,7 +3455,7 @@ sub = {
 { type = "number", key = "ReachDistance", min = 4, max = 50 }
 }
 })
-do
+do (function()
 local targetHUDFrame = Instance.new("Frame", gui)
 targetHUDFrame.Name = "KrestikTargetHUD"
 targetHUDFrame.Size = UDim2.new(0, 235, 0, 58)
@@ -3602,9 +3602,9 @@ prevCamLook = nil
 end
 end
 end))
-end
+end)() end
 local restoreAllExpandedHitboxes
-do
+do (function()
 local ExpandedHitboxCache = {}
 restoreAllExpandedHitboxes = function()
 for part, orig in pairs(ExpandedHitboxCache) do
@@ -3749,7 +3749,7 @@ end
 end
 end
 end))
-end
+end)() end
 local OriginalSeatStats = {}
 local lastVehicleFlipTick = 0
 createFeatureCard(vehicleTab, "VehicleSpeedOn", {
@@ -3963,7 +3963,7 @@ task.wait(0.15)
 end
 end
 end))
-do
+do (function()
 local fovCircle = Instance.new("Frame", gui)
 fovCircle.AnchorPoint = Vector2.new(0.5, 0.5)
 fovCircle.BackgroundTransparency = 1
@@ -4186,7 +4186,7 @@ end
 end
 end
 end))
-end
+end)() end
 local OriginalLighting = {
 Brightness = Svc.Lighting.Brightness,
 ClockTime = Svc.Lighting.ClockTime,
@@ -4286,7 +4286,7 @@ end)
 end
 end
 })
-do
+do (function()
 local fcYaw = 0
 local fcPitch = 0
 local fcPos = Vector3.new()
@@ -4359,7 +4359,7 @@ if root then
 root.AssemblyLinearVelocity = Vector3.new(0, root.AssemblyLinearVelocity.Y, 0)
 end
 end))
-end
+end)() end
 espPlayersHUD = Instance.new("Frame", gui)
 espPlayersHUD.Name = "KrestikESPPlayersHUD"
 espPlayersHUD.Size = UDim2.new(0, 340, 0, 265)
@@ -4370,7 +4370,7 @@ espPlayersHUD.Visible = Config.ESPPlayersHUD
 espPlayersHUD.ZIndex = 48
 applyCyanDarkGradient(espPlayersHUD, 135, false)
 Instance.new("UICorner", espPlayersHUD).CornerRadius = UDim.new(0, 10)
-do
+do (function()
 local espHUDStroke = Instance.new("UIStroke", espPlayersHUD)
 espHUDStroke.Color = Color3.fromRGB(255, 255, 255)
 espHUDStroke.Thickness = 1.2
@@ -4429,9 +4429,9 @@ espHUDListLayout.Padding = UDim.new(0, 2)
 espHUDListLayout.SortOrder = Enum.SortOrder.LayoutOrder
 local espHUDPad = Instance.new("UIPadding", UI.espHUDScroll)
 espHUDPad.PaddingRight = UDim.new(0, 4)
-end
+end)() end
 local ESPHudRows = {}
-for idx = 1, 50 do
+do (function() for idx = 1, 50 do
 local row = Instance.new("Frame", UI.espHUDScroll)
 row.Name = "ESPRow_" .. idx
 row.Size = UDim2.new(1, 0, 0, 20)
@@ -4452,7 +4452,7 @@ lbl.TextXAlignment = Enum.TextXAlignment.Left
 lbl.RichText = true
 lbl.ZIndex = 51
 ESPHudRows[idx] = { frame = row, label = lbl, lastText = "" }
-end
+end end)() end
 local lastESPHudTick = 0
 local lastESPHudTitle = ""
 local SmartRolePalette = {
@@ -4988,11 +4988,11 @@ end))
 PlayerESPRegistry[player] = entry
 return entry
 end
-for _, p in ipairs(Svc.Players:GetPlayers()) do
+do (function() for _, p in ipairs(Svc.Players:GetPlayers()) do
 if not SafeRef.isLocalPlayer(p) then
 ensurePlayerESP(p)
 end
-end
+end end)() end
 table.insert(connections, Svc.Players.PlayerAdded:Connect(function(p)
 if not SafeRef.isLocalPlayer(p) then
 ensurePlayerESP(p)
@@ -5358,7 +5358,7 @@ end
 end)
 end
 end))
-do
+do (function()
 local chContainer = Instance.new("Frame", gui)
 chContainer.Name = "KrestikCrosshair"
 chContainer.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -5559,7 +5559,7 @@ end
 end
 end)
 end))
-end
+end)() end
 createFeatureCard(teleportTab, "TweenTP", {
 sub = {
 { type = "number", key = "TweenTPSpeed", min = 1, max = 100000 }
@@ -5641,7 +5641,7 @@ secureMove(savedCoords)
 end
 end
 })
-do
+do (function()
 local WAYPOINTS_FILE = "KrestikHub_Waypoints.json"
 local currentPlaceKey = tostring(game.PlaceId)
 local allGamesWaypoints = {}
@@ -5814,7 +5814,7 @@ saveWaypointsToDisk()
 rebuildWaypointsUI()
 end)
 rebuildWaypointsUI()
-end
+end)() end
 createButton(teleportTab, "WarpRandomBtn", function()
 local playersList = Svc.Players:GetPlayers()
 local targets = {}
@@ -5869,7 +5869,7 @@ sub = {
 { type = "number", key = "CollectRadius", min = 5, max = 150 }
 }
 })
-do
+do (function()
 local orbitAngle = 0
 table.insert(connections, Svc.RunService.Heartbeat:Connect(function(dt)
 if not running or not Config.OrbitPlayerOn then return end
@@ -5928,7 +5928,7 @@ end
 end
 end
 end))
-end
+end)() end
 table.insert(connections, Svc.UserInputService.InputBegan:Connect(function(input, gpe)
 if not gpe and Config.ClickTP and input.UserInputType == Enum.UserInputType.MouseButton1 then
 if Svc.UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
@@ -5950,7 +5950,7 @@ modeHUD.Visible = false
 modeHUD.ZIndex = 50
 applyCyanDarkGradient(modeHUD, 135, false)
 Instance.new("UICorner", modeHUD).CornerRadius = UDim.new(0, 10)
-do
+do (function()
 local modeHUDStroke = Instance.new("UIStroke", modeHUD)
 modeHUDStroke.Color = Color3.fromRGB(255, 255, 255)
 modeHUDStroke.Thickness = 1.2
@@ -6009,7 +6009,7 @@ UI.modeHUDBody.TextYAlignment = Enum.TextYAlignment.Top
 UI.modeHUDBody.TextWrapped = true
 UI.modeHUDBody.RichText = true
 UI.modeHUDBody.ZIndex = 52
-end
+end)() end
 local lastHUDTitle, lastHUDBody = "", ""
 local function showModeHUD(titleText, bodyText)
 if lastHUDTitle ~= titleText then
@@ -6032,17 +6032,17 @@ return entity.PrimaryPart or entity:FindFirstChild("Handle") or entity:FindFirst
 end
 return nil
 end
-local StealDescendantConn, clearAllStealVisuals, disconnectStealListener, classifySingleStealNode, scanStealOrDieMapAsync, syncStealVisuals, lastFullStealScanTick, buildStealOrDieMode
-do
+local _M = {}
+do (function()
 local StealItemVisuals = {}
 local StealMonsterVisuals = {}
 local StealExitVisuals = {}
 local DiscoveredStealItems = {}
 local DiscoveredStealMonsters = {}
 local DiscoveredStealExits = {}
-StealDescendantConn = nil
+_M.StealDescendantConn = nil
 local isStealScanning = false
-clearAllStealVisuals = function()
+_M.clearAllStealVisuals = function()
 for _, v in pairs(StealItemVisuals) do
 pcall(function()
 if v.HL then v.HL:Destroy() end
@@ -6065,10 +6065,10 @@ end)
 end
 table.clear(StealExitVisuals)
 end
-disconnectStealListener = function()
-if StealDescendantConn then
-pcall(function() StealDescendantConn:Disconnect() end)
-StealDescendantConn = nil
+_M.disconnectStealListener = function()
+if _M.StealDescendantConn then
+pcall(function() _M.StealDescendantConn:Disconnect() end)
+_M.StealDescendantConn = nil
 end
 end
 local function detectStealItemMetadata(entity, prompt)
@@ -6179,7 +6179,7 @@ return true
 end
 return false
 end
-classifySingleStealNode = function(desc)
+_M.classifySingleStealNode = function(desc)
 if not desc or not desc.Parent then return end
 if desc:IsA("Model") and not DiscoveredStealMonsters[desc] then
 if isStealMonsterModel(desc) then
@@ -6279,7 +6279,7 @@ local meta = detectStealItemMetadata(entity, prompt)
 DiscoveredStealItems[entity] = {part = part, prompt = prompt, meta = meta}
 end
 end
-scanStealOrDieMapAsync = function(showNotification, onComplete)
+_M.scanStealOrDieMapAsync = function(showNotification, onComplete)
 if isStealScanning then
 if onComplete then onComplete() end
 return
@@ -6296,7 +6296,7 @@ if not running or Config.ActiveGameMode ~= "StealOrDie" then
 isStealScanning = false
 return
 end
-classifySingleStealNode(descendants[i])
+_M.classifySingleStealNode(descendants[i])
 if i % 250 == 0 then
 task.wait()
 end
@@ -6326,9 +6326,9 @@ onComplete()
 end
 end)
 end
-syncStealVisuals = function()
+_M.syncStealVisuals = function()
 if not running or Config.ActiveGameMode ~= "StealOrDie" then
-clearAllStealVisuals()
+_M.clearAllStealVisuals()
 return
 end
 local minRank = StealMinRankMap[Config.StealMinRarity] or 1
@@ -6470,18 +6470,18 @@ end
 end
 end
 end
-lastFullStealScanTick = 0
+_M.lastFullStealScanTick = 0
 table.insert(threads, task.spawn(function()
 while running do
 task.wait(0.2)
 if Config.ActiveGameMode == "StealOrDie" then
 pcall(function()
-if ((tick() - lastFullStealScanTick) > 45 or next(DiscoveredStealItems) == nil) and not isStealScanning then
-lastFullStealScanTick = tick()
-scanStealOrDieMapAsync(false, syncStealVisuals)
+if ((tick() - _M.lastFullStealScanTick) > 45 or next(DiscoveredStealItems) == nil) and not isStealScanning then
+_M.lastFullStealScanTick = tick()
+_M.scanStealOrDieMapAsync(false, _M.syncStealVisuals)
 end
 if Config.StealItemsESP or Config.StealMonsterESP or Config.StealExitESP then
-syncStealVisuals()
+_M.syncStealVisuals()
 end
 local myChar = getCharacter(LocalPlayer) or LocalPlayer.Character
 local myRoot = myChar and (myChar:FindFirstChild("HumanoidRootPart") or myChar.PrimaryPart or myChar:FindFirstChild("Head"))
@@ -6584,14 +6584,14 @@ end)
 end
 end
 end))
-buildStealOrDieMode = function(parent)
+_M.buildStealOrDieMode = function(parent)
 createButton(parent, "StealScanBtn", function()
-lastFullStealScanTick = tick()
-scanStealOrDieMapAsync(true, syncStealVisuals)
+_M.lastFullStealScanTick = tick()
+_M.scanStealOrDieMapAsync(true, _M.syncStealVisuals)
 end)
 createFeatureCard(parent, "StealItemsESP", {
 callback = function()
-syncStealVisuals()
+_M.syncStealVisuals()
 end,
 sub = {
 {
@@ -6599,16 +6599,16 @@ type = "dropdown",
 key = "StealMinRarity",
 options = {"All (Common+)", "Uncommon+", "Rare+", "Epic+", "Mythic+", "Legendary+", "Secret Only"},
 callback = function()
-syncStealVisuals()
+_M.syncStealVisuals()
 end
 }
 }
 })
 createToggle(parent, "StealMonsterESP", function()
-syncStealVisuals()
+_M.syncStealVisuals()
 end)
 createToggle(parent, "StealExitESP", function()
-syncStealVisuals()
+_M.syncStealVisuals()
 end)
 createToggle(parent, "StealLootHUD", function(state)
 if not state then
@@ -6675,30 +6675,29 @@ safeNotify("Steal or Die", langStr("StealNoExitAlert"), 3)
 end
 end)
 end
-end
-local DEActiveRunToken, DECachedCheckpoints, disconnectDEListener, setVehicleFlightNoClip, clearAllDEVisuals, buildDrivingEmpireMode
-do
+end)() end
+do (function()
 local DECheckpointVisuals = {}
-DEActiveRunToken = 0
+_M.DEActiveRunToken = 0
 local OriginalVehicleCollideCache = {}
 local DECollisionAppliedModel = nil
-DECachedCheckpoints = {}
+_M.DECachedCheckpoints = {}
 local DEDescendantConn = nil
 local DEIsScanning = false
 local DELastFullScanTick = 0
-disconnectDEListener = function()
+_M.disconnectDEListener = function()
 if DEDescendantConn then
 pcall(function() DEDescendantConn:Disconnect() end)
 DEDescendantConn = nil
 end
 end
-setVehicleFlightNoClip = function(vehicleModel, enableNoClip)
+_M.setVehicleFlightNoClip = function(vehicleModel, enableNoClip)
 if enableNoClip then
 if not vehicleModel or not vehicleModel.Parent then return end
 if DECollisionAppliedModel == vehicleModel then
 return
 end
-setVehicleFlightNoClip(nil, false)
+_M.setVehicleFlightNoClip(nil, false)
 rebuildVehiclePartCache(vehicleModel)
 DECollisionAppliedModel = vehicleModel
 for _, part in ipairs(CachedVehiclePartsList) do
@@ -6737,7 +6736,7 @@ local DERaceDropdownOrder = {
 "Drag Race (Vine Hill)", "Highway Race", "Circuit Race (Joya Costa)",
 "Cross Country Race", "Drawbridge Sprint", "Rush Hour", "Sandy Shores", "Auto Detect"
 }
-clearAllDEVisuals = function()
+_M.clearAllDEVisuals = function()
 for _, v in pairs(DECheckpointVisuals) do
 pcall(function()
 if v.Box then v.Box:Destroy() end
@@ -6949,7 +6948,7 @@ name = isFinish and "FINISH" or ("CP #" .. tostring(num < 50000 and num or (#out
 end
 local function refreshDrivingEmpireCacheAsync(onDone)
 if DEIsScanning then
-if onDone then onDone(DECachedCheckpoints) end
+if onDone then onDone(_M.DECachedCheckpoints) end
 return
 end
 DEIsScanning = true
@@ -6982,16 +6981,16 @@ if a.isActive ~= b.isActive then return a.isActive end
 if a.order ~= b.order then return a.order < b.order end
 return a.score > b.score
 end)
-DECachedCheckpoints = newFound
+_M.DECachedCheckpoints = newFound
 DEIsScanning = false
-if onDone then onDone(DECachedCheckpoints) end
+if onDone then onDone(_M.DECachedCheckpoints) end
 end)
 end
 local function getFastDrivingEmpireCheckpoints()
 local rData = getSelectedRaceData()
 local alive = {}
 local seenEntities = {}
-for _, cp in ipairs(DECachedCheckpoints) do
+for _, cp in ipairs(_M.DECachedCheckpoints) do
 if cp.part and cp.part.Parent then
 local keyEntity = cp.model or cp.part
 if not seenEntities[keyEntity] then
@@ -7017,7 +7016,7 @@ if a.isActive ~= b.isActive then return a.isActive end
 if a.order ~= b.order then return a.order < b.order end
 return a.score > b.score
 end)
-DECachedCheckpoints = alive
+_M.DECachedCheckpoints = alive
 if #alive == 0 and (tick() - DELastFullScanTick) > 3.0 and not DEIsScanning then
 refreshDrivingEmpireCacheAsync(nil)
 end
@@ -7037,15 +7036,15 @@ elseif not (desc:IsA("Beam") or desc:IsA("Highlight") or desc:IsA("SelectionBox"
 return
 end
 local seen = {}
-for _, cp in ipairs(DECachedCheckpoints) do
+for _, cp in ipairs(_M.DECachedCheckpoints) do
 seen[cp.model or cp.part] = true
 end
-evaluateSingleCheckpointNode(desc, getSelectedRaceData(), seen, DECachedCheckpoints)
+evaluateSingleCheckpointNode(desc, getSelectedRaceData(), seen, _M.DECachedCheckpoints)
 end)
 end
 local function updateDECheckpointsESP(cpList)
 if not Config.DEShowCheckpointsESP or not running or Config.ActiveGameMode ~= "DrivingEmpire" then
-clearAllDEVisuals()
+_M.clearAllDEVisuals()
 return
 end
 cpList = cpList or getFastDrivingEmpireCheckpoints()
@@ -7232,8 +7231,8 @@ end
 end)
 end
 local function startDrivingEmpireRunner()
-DEActiveRunToken = DEActiveRunToken + 1
-local myToken = DEActiveRunToken
+_M.DEActiveRunToken = _M.DEActiveRunToken + 1
+local myToken = _M.DEActiveRunToken
 ensureDECheckpointListener()
 refreshDrivingEmpireCacheAsync(nil)
 task.spawn(function()
@@ -7267,7 +7266,7 @@ local cachedSeatToPivot = CFrame.identity
 local sharedRayParams = RaycastParams.new()
 sharedRayParams.FilterType = Enum.RaycastFilterType.Exclude
 sharedRayParams.IgnoreWater = true
-while running and Config.ActiveGameMode == "DrivingEmpire" and Config.DERecordActive and DEActiveRunToken == myToken do
+while running and Config.ActiveGameMode == "DrivingEmpire" and Config.DERecordActive and _M.DEActiveRunToken == myToken do
 local dt = Svc.RunService.Heartbeat:Wait()
 dt = math.clamp(dt, 0.001, 0.08)
 targetSec, minSec = enforceDERecordMinimum(false)
@@ -7331,7 +7330,7 @@ nextIdx = 1
 end
 local elapsed = tick() - runStartTime
 if not refPart or not nextIdx then
-setVehicleFlightNoClip(vehicleModel, false)
+_M.setVehicleFlightNoClip(vehicleModel, false)
 activeTargetKey = nil
 if refPart then
 lastValidRoadY = refPart.Position.Y - cachedSeatClearance
@@ -7350,7 +7349,7 @@ not refPart and "\u{421}\u{44F}\u{434}\u{44C}\u{442}\u{435} \u{432} \u{43C}\u{43
 end
 else
 if vehicleModel then
-setVehicleFlightNoClip(vehicleModel, true)
+_M.setVehicleFlightNoClip(vehicleModel, true)
 end
 local currentCP = cachedCpList[nextIdx]
 local cpPart = currentCP.part
@@ -7506,7 +7505,7 @@ Config.DEAutoLoop and "<font color='#38BDF8'>\u{410}\u{432}\u{442}\u{43E}-\u{43F
 )
 )
 if Config.DEAutoLoop then
-setVehicleFlightNoClip(vehicleModel, false)
+_M.setVehicleFlightNoClip(vehicleModel, false)
 task.wait(2.5)
 runStartTime = tick()
 currentLap = 1
@@ -7517,7 +7516,7 @@ activeTargetKey = nil
 lastListRefresh = 0
 else
 Config.DERecordActive = false
-setVehicleFlightNoClip(vehicleModel, false)
+_M.setVehicleFlightNoClip(vehicleModel, false)
 local toggleRef = tabsContainer:FindFirstChild("DERecordActive", true)
 local switch = toggleRef and toggleRef:FindFirstChild("Switch", true)
 local dot = switch and switch:FindFirstChild("Dot")
@@ -7551,7 +7550,7 @@ end
 end
 end
 local _, curRoot, curVeh = getVehicleData()
-setVehicleFlightNoClip(curVeh or vehicleModel, false)
+_M.setVehicleFlightNoClip(curVeh or vehicleModel, false)
 if curRoot and curRoot.Parent then
 curRoot.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
 curRoot.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
@@ -7568,7 +7567,7 @@ end)
 end
 end
 end))
-buildDrivingEmpireMode = function(parent)
+_M.buildDrivingEmpireMode = function(parent)
 createDropdown(parent, "DERaceSelect", DERaceDropdownOrder, function(selected)
 local rData = DrivingEmpireRaces[selected] or DrivingEmpireRaces["Auto Detect"]
 Config.DERecordSeconds = rData.defaultSec
@@ -7587,9 +7586,9 @@ callback = function(state)
 if state then
 startDrivingEmpireRunner()
 else
-DEActiveRunToken = DEActiveRunToken + 1
+_M.DEActiveRunToken = _M.DEActiveRunToken + 1
 local _, _, curVeh = getVehicleData()
-setVehicleFlightNoClip(curVeh, false)
+_M.setVehicleFlightNoClip(curVeh, false)
 end
 end,
 sub = {
@@ -7604,7 +7603,7 @@ if state then
 ensureDECheckpointListener()
 refreshDrivingEmpireCacheAsync(updateDECheckpointsESP)
 else
-clearAllDEVisuals()
+_M.clearAllDEVisuals()
 end
 end)
 createButton(parent, "DEShowTracksBtn", function()
@@ -7620,9 +7619,8 @@ end
 showModeHUD("DRIVING EMPIRE \u{2022} \u{422}\u{410}\u{411}\u{41B}\u{418}\u{426}\u{410} \u{420}\u{415}\u{41A}\u{41E}\u{420}\u{414}\u{41E}\u{412}", table.concat(lines, "\n"))
 end)
 end
-end
-local clearAllEHVisuals, disconnectEHListener, scanEmergencyHamburgCamerasAsync, buildEmergencyHamburgMode
-do
+end)() end
+do (function()
 local EHCameraVisuals = {}
 local DiscoveredEHCameras = {}
 local EHItemVisuals = {}
@@ -7630,7 +7628,7 @@ local DiscoveredEHItems = {}
 local EHDescendantConn = nil
 local isEHScanning = false
 local lastFullEHScanTick = 0
-clearAllEHVisuals = function()
+_M.clearAllEHVisuals = function()
 for _, v in pairs(EHCameraVisuals) do
 pcall(function()
 if v.HL then v.HL:Destroy() end
@@ -7648,7 +7646,7 @@ end)
 end
 table.clear(EHItemVisuals)
 end
-disconnectEHListener = function()
+_M.disconnectEHListener = function()
 if EHDescendantConn then
 pcall(function() EHDescendantConn:Disconnect() end)
 EHDescendantConn = nil
@@ -7825,7 +7823,7 @@ name = itemName,
 cash = cashAmount
 }
 end
-scanEmergencyHamburgCamerasAsync = function(notifyUser)
+_M.scanEmergencyHamburgCamerasAsync = function(notifyUser)
 if isEHScanning then return end
 isEHScanning = true
 lastFullEHScanTick = tick()
@@ -7871,7 +7869,7 @@ end)
 end
 local function syncEHCameraVisuals()
 if not running or Config.ActiveGameMode ~= "EmergencyHamburg" then
-clearAllEHVisuals()
+_M.clearAllEHVisuals()
 return
 end
 local maxDist = Config.EHCameraDist or 1800
@@ -8072,14 +8070,14 @@ task.wait(0.25)
 if Config.ActiveGameMode == "EmergencyHamburg" then
 pcall(function()
 if ((tick() - lastFullEHScanTick) > 45 or next(DiscoveredEHCameras) == nil) and not isEHScanning then
-scanEmergencyHamburgCamerasAsync(false)
+_M.scanEmergencyHamburgCamerasAsync(false)
 end
 syncEHCameraVisuals()
 end)
 end
 end
 end))
-buildEmergencyHamburgMode = function(parent)
+_M.buildEmergencyHamburgMode = function(parent)
 createFeatureCard(parent, "EHACShield", {
 callback = function(state)
 if state then
@@ -8089,7 +8087,7 @@ end
 end
 })
 createButton(parent, "EHScanBtn", function()
-scanEmergencyHamburgCamerasAsync(true)
+_M.scanEmergencyHamburgCamerasAsync(true)
 end)
 createFeatureCard(parent, "EHCameraESP", {
 callback = function(state)
@@ -8133,7 +8131,7 @@ sub = {
 })
 sanitizeAntiCheatConnections()
 grantClientPhysicsAuthority()
-scanEmergencyHamburgCamerasAsync(true)
+_M.scanEmergencyHamburgCamerasAsync(true)
 EHDescendantConn = Svc.Workspace.DescendantAdded:Connect(function(desc)
 if running and Config.ActiveGameMode == "EmergencyHamburg" then
 if desc:IsA("ProximityPrompt") or desc:IsA("ClickDetector") or desc:IsA("Tool") then
@@ -8151,13 +8149,12 @@ end
 end
 end)
 end
-end
-local clearAllDoorsVisuals, disconnectDoorsListener, buildDoorsMode
-do
+end)() end
+do (function()
 local DoorsVisuals = {}
 local DoorsConn = nil
 local isDoorsScanning = false
-clearAllDoorsVisuals = function()
+_M.clearAllDoorsVisuals = function()
 for _, v in pairs(DoorsVisuals) do
 pcall(function()
 if v.HL then v.HL:Destroy() end
@@ -8166,7 +8163,7 @@ end)
 end
 table.clear(DoorsVisuals)
 end
-disconnectDoorsListener = function()
+_M.disconnectDoorsListener = function()
 if DoorsConn then
 pcall(function() DoorsConn:Disconnect() end)
 DoorsConn = nil
@@ -8320,7 +8317,7 @@ end)
 end
 end
 end))
-buildDoorsMode = function(parent)
+_M.buildDoorsMode = function(parent)
 createFeatureCard(parent, "DoorsACShield")
 createFeatureCard(parent, "DoorsEntityAlert", {
 callback = function(state)
@@ -8329,7 +8326,7 @@ end
 })
 createFeatureCard(parent, "DoorsDoorESP", {
 callback = function(state)
-if state then scanDoorsRoomsAsync() else clearAllDoorsVisuals() end
+if state then scanDoorsRoomsAsync() else _M.clearAllDoorsVisuals() end
 end
 })
 createFeatureCard(parent, "DoorsAutoScreech")
@@ -8347,11 +8344,10 @@ end)
 end
 end)
 end
-end
-local clearAllBSVisuals, buildBloxStrikeMode
-do
+end)() end
+do (function()
 local BSBombVisuals = {}
-clearAllBSVisuals = function()
+_M.clearAllBSVisuals = function()
 for _, v in pairs(BSBombVisuals) do
 pcall(function()
 if v.HL then v.HL:Destroy() end
@@ -8478,7 +8474,7 @@ end
 end
 end
 end))
-buildBloxStrikeMode = function(parent)
+_M.buildBloxStrikeMode = function(parent)
 if Config.BSEnemyESP then
 Config.ESPOn = true
 Config.ESPTagsOn = true
@@ -8509,17 +8505,16 @@ createFeatureCard(parent, "BSNoRecoilSpread")
 createFeatureCard(parent, "BSNoFlashSmoke")
 createFeatureCard(parent, "BSBombESP", {
 callback = function(state)
-if not state then clearAllBSVisuals() end
+if not state then _M.clearAllBSVisuals() end
 end
 })
 createFeatureCard(parent, "BSBunnyHop")
 end
-end
-local clearAllMM2Visuals, buildMM2Mode
-do
+end)() end
+do (function()
 local MM2RoleHighlights = {}
 local MM2GunVisual = nil
-clearAllMM2Visuals = function()
+_M.clearAllMM2Visuals = function()
 for _, hl in pairs(MM2RoleHighlights) do
 pcall(function() hl:Destroy() end)
 end
@@ -8674,11 +8669,11 @@ task.wait(0.25)
 end
 end
 end))
-buildMM2Mode = function(parent)
+_M.buildMM2Mode = function(parent)
 createFeatureCard(parent, "MM2ACShield")
 createFeatureCard(parent, "MM2RoleESP", {
 callback = function(state)
-if not state then clearAllMM2Visuals() end
+if not state then _M.clearAllMM2Visuals() end
 end
 })
 createFeatureCard(parent, "MM2GunESP")
@@ -8713,15 +8708,14 @@ end
 end
 end)
 end
-end
-local clearAllZSSVisuals, disconnectZSSListener, buildZachsServiceStationMode
-do
+end)() end
+do (function()
 local ZSSVisuals = {}
 local DiscoveredZSSTasks = {}
 local ZSSDescendantConn = nil
 local isZSSScanning = false
 local lastFullZSSScanTick = 0
-clearAllZSSVisuals = function()
+_M.clearAllZSSVisuals = function()
 for _, v in pairs(ZSSVisuals) do
 pcall(function()
 if v.HL then v.HL:Destroy() end
@@ -8730,7 +8724,7 @@ end)
 end
 table.clear(ZSSVisuals)
 end
-disconnectZSSListener = function()
+_M.disconnectZSSListener = function()
 if ZSSDescendantConn then
 pcall(function() ZSSDescendantConn:Disconnect() end)
 ZSSDescendantConn = nil
@@ -8982,13 +8976,13 @@ end)
 end
 end
 end))
-buildZachsServiceStationMode = function(parent)
+_M.buildZachsServiceStationMode = function(parent)
 createButton(parent, "ZSSScanBtn", function()
 scanZSSStationAsync(true)
 end)
 createFeatureCard(parent, "ZSSTaskESP", {
 callback = function(state)
-if not state then clearAllZSSVisuals() end
+if not state then _M.clearAllZSSVisuals() end
 end,
 sub = {
 { type = "toggle", key = "ZSSStatusHUD", callback = function(state) if not state then modeHUD.Visible = false end end }
@@ -9027,10 +9021,11 @@ end
 end
 end)
 end
-end
+end)() end
 local TaxiBossMod = {}
-do
+do (function()
 local TBCustomerVisuals = {}
+local TBDestBeacon = nil
 local TBDestVisual = nil
 local DiscoveredTBCustomers = {}
 local TBDescendantConn = nil
@@ -9115,7 +9110,7 @@ function TaxiBossMod.stopAutoOrders()
 Config.TBAutoOrders = false
 TBActiveRunToken = TBActiveRunToken + 1
 local _, _, curVeh = getVehicleData()
-setVehicleFlightNoClip(curVeh, false)
+_M.setVehicleFlightNoClip(curVeh, false)
 end
 function TaxiBossMod.getStarTierStyle(stars)
 local s = tonumber(stars) or 1.0
@@ -9336,7 +9331,6 @@ end
 end
 return bestTouch or bestZone or model:FindFirstChild("HumanoidRootPart") or model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart")
 end
-local TBDestBeacon = nil
 local function getOrMoveDestBeacon(worldPos)
 if not worldPos or worldPos.Magnitude < 3 then return nil end
 if not TBDestBeacon or not TBDestBeacon.Parent then
@@ -9732,7 +9726,7 @@ if not seat or not rootPart or not vehicleModel then
 TBAutoStatusText = "<font color='#FBBF24'>\u{421}\u{44F}\u{434}\u{44C}\u{442}\u{435} \u{432} \u{43C}\u{430}\u{448}\u{438}\u{43D}\u{443} \u{442}\u{430}\u{43A}\u{441}\u{438}!</font>"
 task.wait(0.35)
 else
-setVehicleFlightNoClip(vehicleModel, true)
+_M.setVehicleFlightNoClip(vehicleModel, true)
 local activeDest = TaxiBossMod.findDestinationPart()
 if not activeDest then
 local minOrd = math.clamp(tonumber(Config.TBAutoMinStars) or 1.0, 1.0, 10.0)
@@ -9808,7 +9802,7 @@ end
 end
 end
 local _, _, curVeh = getVehicleData()
-setVehicleFlightNoClip(curVeh, false)
+_M.setVehicleFlightNoClip(curVeh, false)
 if not Config.TBAutoOrders then
 TBAutoStatusText = "\u{412}\u{44B}\u{43A}\u{43B}\u{44E}\u{447}\u{435}\u{43D}\u{43E}"
 end
@@ -10117,9 +10111,9 @@ end
 end
 end)
 end
-end
+end)() end
 local CartRideMod = {}
-do
+do (function()
 local CartOrigCollide = {}
 local CartNoClipKey = nil
 local CartActiveKey = nil
@@ -10753,9 +10747,9 @@ CartRideMod.stopFlight(true, false)
 end
 end)
 end
-end
+end)() end
 local RoChessMod = {}
-do
+do (function()
 local FILES = "abcdefgh"
 local PIECE_CHARS = { "P", "N", "B", "R", "Q", "K" }
 local UNICODE_PIECES = {
@@ -12612,7 +12606,7 @@ safeNotify("RoChess", "\u{421}\u{442}\u{43E}\u{440}\u{43E}\u{43D}\u{430} \u{43F}
 end)
 rescanBoardNow(true)
 end
-end
+end)() end
 local function clearDynamicTab()
 if currentDynamicTabFrame then
 currentDynamicTabFrame:Destroy()
@@ -12642,19 +12636,19 @@ end
 end
 local function setGameMode(modeName)
 clearDynamicTab()
-disconnectStealListener()
-clearAllStealVisuals()
-disconnectEHListener()
-clearAllEHVisuals()
-disconnectDoorsListener()
-clearAllDoorsVisuals()
-clearAllBSVisuals()
-clearAllMM2Visuals()
-disconnectZSSListener()
-clearAllZSSVisuals()
-disconnectDEListener()
-clearAllDEVisuals()
-table.clear(DECachedCheckpoints)
+_M.disconnectStealListener()
+_M.clearAllStealVisuals()
+_M.disconnectEHListener()
+_M.clearAllEHVisuals()
+_M.disconnectDoorsListener()
+_M.clearAllDoorsVisuals()
+_M.clearAllBSVisuals()
+_M.clearAllMM2Visuals()
+_M.disconnectZSSListener()
+_M.clearAllZSSVisuals()
+_M.disconnectDEListener()
+_M.clearAllDEVisuals()
+table.clear(_M.DECachedCheckpoints)
 TaxiBossMod.disconnectListener()
 TaxiBossMod.clearAllVisuals()
 TaxiBossMod.stopAutoOrders()
@@ -12663,8 +12657,8 @@ RoChessMod.cleanup()
 Config.CRCartFlyOn = false
 Config.RCAutoPlay = false
 Config.DERecordActive = false
-DEActiveRunToken = DEActiveRunToken + 1
-setVehicleFlightNoClip(nil, false)
+_M.DEActiveRunToken = _M.DEActiveRunToken + 1
+_M.setVehicleFlightNoClip(nil, false)
 modeHUD.Visible = false
 lastHUDTitle, lastHUDBody = "", ""
 if modeName == "None" or modeName == "\u{41E}\u{442}\u{441}\u{443}\u{442}\u{441}\u{442}\u{432}\u{443}\u{435}\u{442}" then
@@ -12674,34 +12668,34 @@ end
 currentDynamicTabFrame = createTab("Dynamic", "TabDynamic")
 if modeName == "Driving Empire" then
 Config.ActiveGameMode = "DrivingEmpire"
-buildDrivingEmpireMode(currentDynamicTabFrame)
+_M.buildDrivingEmpireMode(currentDynamicTabFrame)
 elseif modeName == "Steal or Die" then
 Config.ActiveGameMode = "StealOrDie"
-buildStealOrDieMode(currentDynamicTabFrame)
-lastFullStealScanTick = tick()
-scanStealOrDieMapAsync(true, syncStealVisuals)
-StealDescendantConn = Svc.Workspace.DescendantAdded:Connect(function(desc)
+_M.buildStealOrDieMode(currentDynamicTabFrame)
+_M.lastFullStealScanTick = tick()
+_M.scanStealOrDieMapAsync(true, _M.syncStealVisuals)
+_M.StealDescendantConn = Svc.Workspace.DescendantAdded:Connect(function(desc)
 if running and Config.ActiveGameMode == "StealOrDie" then
 task.defer(function()
-classifySingleStealNode(desc)
+_M.classifySingleStealNode(desc)
 end)
 end
 end)
 elseif modeName == "Emergency Hamburg" then
 Config.ActiveGameMode = "EmergencyHamburg"
-buildEmergencyHamburgMode(currentDynamicTabFrame)
+_M.buildEmergencyHamburgMode(currentDynamicTabFrame)
 elseif modeName == "Doors" then
 Config.ActiveGameMode = "Doors"
-buildDoorsMode(currentDynamicTabFrame)
+_M.buildDoorsMode(currentDynamicTabFrame)
 elseif modeName == "BloxStrike" then
 Config.ActiveGameMode = "BloxStrike"
-buildBloxStrikeMode(currentDynamicTabFrame)
+_M.buildBloxStrikeMode(currentDynamicTabFrame)
 elseif modeName == "Murder Mystery 2" then
 Config.ActiveGameMode = "MurderMystery2"
-buildMM2Mode(currentDynamicTabFrame)
+_M.buildMM2Mode(currentDynamicTabFrame)
 elseif modeName == "Zach's Service Station" then
 Config.ActiveGameMode = "ZachsServiceStation"
-buildZachsServiceStationMode(currentDynamicTabFrame)
+_M.buildZachsServiceStationMode(currentDynamicTabFrame)
 elseif modeName == "Taxi Boss" then
 Config.ActiveGameMode = "TaxiBoss"
 TaxiBossMod.buildMode(currentDynamicTabFrame)
@@ -12715,7 +12709,7 @@ end
 refreshAllTranslations()
 activateTabByName("Dynamic")
 end
-do
+do (function()
 local funTab = createTab("Fun", "TabUtilities")
 createToggle(funTab, "InstantInteract", function(state)
 if state then
@@ -12849,7 +12843,7 @@ end)
 end
 end
 end))
-end
+end)() end
 local sysTab = createTab("System", "TabSystem")
 createDropdown(sysTab, "LangLabel", {"\u{420}\u{443}\u{441}\u{441}\u{43A}\u{438}\u{439}", "English"}, function(selected)
 Config.LangLabel = selected
@@ -12875,7 +12869,7 @@ sub = {
 { type = "toggle", key = "ACStealthLegitMode" }
 }
 })
-do
+do (function()
 local acStatusFrame = Instance.new("Frame", getNextBentoColumn(sysTab))
 acStatusFrame.Size = UDim2.new(1, 0, 0, 36)
 acStatusFrame.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
@@ -12889,7 +12883,7 @@ UI.acStatusLabel.Font = Enum.Font.Code
 UI.acStatusLabel.TextSize = 8.5
 UI.acStatusLabel.TextXAlignment = Enum.TextXAlignment.Left
 UI.acStatusLabel.TextTruncate = Enum.TextTruncate.AtEnd
-end
+end)() end
 local function updateACStatusLabel()
 if Config.AntiCheatBypass then
 UI.acStatusLabel.Text = "\u{1F6E1} " .. langStr("ACShieldStatusLabel") .. tostring(ACBlockedCount)
@@ -12926,7 +12920,7 @@ sub = {
 })
 createToggle(sysTab, "AntiAFK")
 createFeatureCard(sysTab, "ActiveArrayListOn")
-do
+do (function()
 local arrayHUD = Instance.new("Frame", gui)
 arrayHUD.Name = "KrestikArrayList"
 arrayHUD.Size = UDim2.new(0, 210, 0, 240)
@@ -12967,8 +12961,8 @@ arrText.Text = table.concat(activeLines, "\n")
 end
 end
 end))
-end
-do
+end)() end
+do (function()
 local checkedStaffUsers = {}
 local function checkPlayerIsStaff(player)
 if not running or not Config.StaffDetectorOn or not player or player == LocalPlayer then return end
@@ -13008,8 +13002,8 @@ for _, p in ipairs(Svc.Players:GetPlayers()) do
 checkPlayerIsStaff(p)
 end
 table.insert(connections, Svc.Players.PlayerAdded:Connect(checkPlayerIsStaff))
-end
-do
+end)() end
+do (function()
 local bindFrame = Instance.new("Frame", getNextBentoColumn(sysTab))
 bindFrame.Size = UDim2.new(1, 0, 0, 36)
 bindFrame.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
@@ -13052,8 +13046,8 @@ end
 end
 end
 end))
-end
-do
+end)() end
+do (function()
 local CONFIG_FILE = "KrestikHub_Config.json"
 local EXCLUDED_SAVE_KEYS = {
 DERecordActive = true,
@@ -13221,7 +13215,7 @@ end)
 task.defer(function()
 loadHubConfigFromFile(true)
 end)
-end
+end)() end
 createButton(sysTab, "FpsBoost", function()
 task.spawn(function()
 pcall(function()
@@ -13267,7 +13261,7 @@ running = false
 if _G._KrestikUnbindAimbot then
 _G._KrestikUnbindAimbot()
 end
-disconnectStealListener()
+_M.disconnectStealListener()
 for _, conn in ipairs(connections) do
 pcall(function() conn:Disconnect() end)
 end
@@ -13277,24 +13271,24 @@ restoreOriginalCollisions()
 if destroyAirWalkPlatform then destroyAirWalkPlatform() end
 if restoreAllExpandedHitboxes then restoreAllExpandedHitboxes() end
 if toggleFreeCamState and Config.FreeCamOn then toggleFreeCamState(false) end
-clearAllStealVisuals()
-disconnectEHListener()
-clearAllEHVisuals()
-disconnectDoorsListener()
-clearAllDoorsVisuals()
-clearAllBSVisuals()
-clearAllMM2Visuals()
-disconnectZSSListener()
-clearAllZSSVisuals()
-disconnectDEListener()
-clearAllDEVisuals()
+_M.clearAllStealVisuals()
+_M.disconnectEHListener()
+_M.clearAllEHVisuals()
+_M.disconnectDoorsListener()
+_M.clearAllDoorsVisuals()
+_M.clearAllBSVisuals()
+_M.clearAllMM2Visuals()
+_M.disconnectZSSListener()
+_M.clearAllZSSVisuals()
+_M.disconnectDEListener()
+_M.clearAllDEVisuals()
 TaxiBossMod.disconnectListener()
 TaxiBossMod.clearAllVisuals()
 TaxiBossMod.stopAutoOrders()
 CartRideMod.cleanup()
 RoChessMod.cleanup()
-DEActiveRunToken = DEActiveRunToken + 1
-setVehicleFlightNoClip(nil, false)
+_M.DEActiveRunToken = _M.DEActiveRunToken + 1
+_M.setVehicleFlightNoClip(nil, false)
 for p, _ in pairs(PlayerESPRegistry) do
 destroyPlayerESP(p)
 end
