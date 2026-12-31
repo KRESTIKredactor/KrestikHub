@@ -1244,7 +1244,12 @@ return false
 end,
 executorName = "Executor",
 fastChar = nil,
+fastCharRoot = nil,
 fastCharHum = nil,
+fastCharAnimate = nil,
+fastCharAnimator = nil,
+fastCharBaseParts = {},
+fastCharLegParts = setmetatable({}, {__mode = "k"}),
 fastCharParts = setmetatable({}, {__mode = "k"}),
 silentTargetPart = nil,
 silentTargetPlayer = nil,
@@ -1267,32 +1272,67 @@ local function disconnectCharDescConns()
 if charDescAddConn then pcall(function() charDescAddConn:Disconnect() end); charDescAddConn = nil end
 if charDescRemConn then pcall(function() charDescRemConn:Disconnect() end); charDescRemConn = nil end
 end
+local LEG_NAMES = { ["LeftFoot"] = true, ["RightFoot"] = true, ["Left Leg"] = true, ["Right Leg"] = true }
+local function trackDescAdd(d)
+SafeRef.fastCharParts[d] = true
+if d:IsA("BasePart") then
+local arr = SafeRef.fastCharBaseParts
+arr[#arr + 1] = d
+if d.Name == "HumanoidRootPart" then
+SafeRef.fastCharRoot = d
+elseif LEG_NAMES[d.Name] then
+SafeRef.fastCharLegParts[d] = true
+end
+elseif d:IsA("Humanoid") then
+SafeRef.fastCharHum = d
+local anim = d:FindFirstChildOfClass("Animator")
+if anim then SafeRef.fastCharAnimator = anim end
+elseif d:IsA("Animator") then
+SafeRef.fastCharAnimator = d
+elseif d:IsA("LocalScript") and d.Name == "Animate" then
+SafeRef.fastCharAnimate = d
+end
+end
 local function bindFastCharCache(char)
 disconnectCharDescConns()
 table.clear(SafeRef.fastCharParts)
+table.clear(SafeRef.fastCharBaseParts)
+table.clear(SafeRef.fastCharLegParts)
 SafeRef.fastChar = char
+SafeRef.fastCharRoot = nil
 SafeRef.fastCharHum = nil
+SafeRef.fastCharAnimate = nil
+SafeRef.fastCharAnimator = nil
 if not char then return end
 SafeRef.fastCharParts[char] = true
 pcall(function()
 for _, d in ipairs(char:GetDescendants()) do
-SafeRef.fastCharParts[d] = true
-if d:IsA("Humanoid") then
-SafeRef.fastCharHum = d
-end
+trackDescAdd(d)
 end
 end)
 pcall(function()
-charDescAddConn = char.DescendantAdded:Connect(function(d)
-SafeRef.fastCharParts[d] = true
-if d:IsA("Humanoid") then
-SafeRef.fastCharHum = d
-end
-end)
+charDescAddConn = char.DescendantAdded:Connect(trackDescAdd)
 charDescRemConn = char.DescendantRemoving:Connect(function(d)
 SafeRef.fastCharParts[d] = nil
+SafeRef.fastCharLegParts[d] = nil
 if SafeRef.fastCharHum == d then
 SafeRef.fastCharHum = nil
+SafeRef.fastCharAnimator = nil
+elseif SafeRef.fastCharRoot == d then
+SafeRef.fastCharRoot = nil
+elseif SafeRef.fastCharAnimator == d then
+SafeRef.fastCharAnimator = nil
+elseif SafeRef.fastCharAnimate == d then
+SafeRef.fastCharAnimate = nil
+end
+if d:IsA("BasePart") then
+local arr = SafeRef.fastCharBaseParts
+for i = #arr, 1, -1 do
+if arr[i] == d then
+table.remove(arr, i)
+break
+end
+end
 end
 end)
 end)
@@ -1300,8 +1340,35 @@ end
 SafeRef.clearFastCharCache = function()
 disconnectCharDescConns()
 table.clear(SafeRef.fastCharParts)
+table.clear(SafeRef.fastCharBaseParts)
+table.clear(SafeRef.fastCharLegParts)
 SafeRef.fastChar = nil
+SafeRef.fastCharRoot = nil
 SafeRef.fastCharHum = nil
+SafeRef.fastCharAnimate = nil
+SafeRef.fastCharAnimator = nil
+end
+SafeRef.getLocalRig = function()
+local c = SafeRef.fastChar
+if not c or not c.Parent then
+c = LocalPlayer and LocalPlayer.Character or nil
+if c and c.Parent then
+bindFastCharCache(c)
+else
+return nil, nil, nil
+end
+end
+local r = SafeRef.fastCharRoot
+if not r or not r.Parent then
+r = c:FindFirstChild("HumanoidRootPart") or c.PrimaryPart
+SafeRef.fastCharRoot = r
+end
+local h = SafeRef.fastCharHum
+if not h or not h.Parent then
+h = c:FindFirstChildOfClass("Humanoid")
+SafeRef.fastCharHum = h
+end
+return c, r, h
 end
 if LocalPlayer then
 if LocalPlayer.Character then
@@ -2079,7 +2146,7 @@ UI.titleLabel.BackgroundTransparency = 1
 local subBrandLabel = Instance.new("TextLabel", brandHeader)
 subBrandLabel.Size = UDim2.new(1, -46, 0, 12)
 subBrandLabel.Position = UDim2.new(0, 44, 0, 26)
-subBrandLabel.Text = "VELOCITY EDITION"
+subBrandLabel.Text = "VELOCITY OPT v2"
 subBrandLabel.TextColor3 = Color3.fromRGB(6, 182, 212)
 subBrandLabel.Font = Enum.Font.Code
 subBrandLabel.TextSize = 8.5
@@ -3226,25 +3293,43 @@ if not char or not hum then return end
 if hum.PlatformStand then
 hum.PlatformStand = false
 end
-local animateScript = char:FindFirstChild("Animate")
+local animateScript = SafeRef.fastCharAnimate
+if not animateScript or not animateScript.Parent then
+animateScript = char:FindFirstChild("Animate")
+SafeRef.fastCharAnimate = animateScript
+end
 if animateScript and animateScript:IsA("LocalScript") and not animateScript.Enabled then
 animateScript.Enabled = true
 end
-local animator = hum:FindFirstChildOfClass("Animator")
-if animator then
+local now = os.clock()
+if (now - (SafeRef.lastRunAnimCheck or 0)) < 0.25 then return end
+SafeRef.lastRunAnimCheck = now
+local animator = SafeRef.fastCharAnimator
+if not animator or not animator.Parent then
+animator = hum:FindFirstChildOfClass("Animator")
+SafeRef.fastCharAnimator = animator
+end
+if animator and hum.FloorMaterial ~= Enum.Material.Air then
 local hasRunTrack = false
-for _, track in ipairs(animator:GetPlayingAnimationTracks()) do
+local tracks = animator:GetPlayingAnimationTracks()
+for i = 1, #tracks do
+local track = tracks[i]
 local tName = track.Name:lower()
-local aName = (track.Animation and track.Animation.Name or ""):lower()
-if tName:find("run") or tName:find("walk") or aName:find("run") or aName:find("walk") then
+if tName:find("run", 1, true) or tName:find("walk", 1, true) then
+hasRunTrack = true
+break
+end
+local anim = track.Animation
+if anim then
+local aName = anim.Name:lower()
+if aName:find("run", 1, true) or aName:find("walk", 1, true) then
 hasRunTrack = true
 break
 end
 end
-if not hasRunTrack and hum.FloorMaterial ~= Enum.Material.Air then
-pcall(function()
-hum:ChangeState(Enum.HumanoidStateType.Running)
-end)
+end
+if not hasRunTrack then
+pcall(hum.ChangeState, hum, Enum.HumanoidStateType.Running)
 end
 end
 end
@@ -3338,56 +3423,64 @@ createFeatureCard(speedTab, "NoSlowdownOn")
 do (function()
 local lastDashTick = 0
 local lastSafeGroundCF = nil
+local wallRayParams = RaycastParams.new()
+wallRayParams.FilterType = Enum.RaycastFilterType.Exclude
+wallRayParams.IgnoreWater = true
+local wallFilterChar = nil
+local ws = Svc.Workspace
 performForwardDash = function()
-local now = tick()
+local now = os.clock()
 if (now - lastDashTick) < (Config.DashCooldown or 0.8) then return end
 lastDashTick = now
-local char = getCharacter(LocalPlayer)
-local root = char and char:FindFirstChild("HumanoidRootPart")
-local cam = Svc.Workspace.CurrentCamera
+local _, root = SafeRef.getLocalRig()
+local cam = ws.CurrentCamera
 if root and cam then
-local look = Vector3.new(cam.CFrame.LookVector.X, 0.15, cam.CFrame.LookVector.Z)
-if look.Magnitude > 0.01 then
-root.AssemblyLinearVelocity = look.Unit * (Config.DashPower or 95)
+local lv = cam.CFrame.LookVector
+local look = Vector3.new(lv.X, 0.15, lv.Z)
+local lMag = look.Magnitude
+if lMag > 0.01 then
+root.AssemblyLinearVelocity = (look / lMag) * (Config.DashPower or 95)
 end
 end
 end
 table.insert(connections, Svc.RunService.Heartbeat:Connect(function()
 if not running then return end
-local char = getCharacter(LocalPlayer)
-local root = char and char:FindFirstChild("HumanoidRootPart")
-local hum = char and char:FindFirstChildOfClass("Humanoid")
-if not root or not hum then return end
-if hum.FloorMaterial ~= Enum.Material.Air and root.Position.Y > (Config.AntiVoidHeight or -60) + 5 then
-lastSafeGroundCF = root.CFrame
+if not Config.AntiVoidOn and not Config.WallClimbOn and not Config.SwimInAirOn and not Config.NoSlowdownOn then
+return
 end
-if Config.AntiVoidOn and root.Position.Y < (Config.AntiVoidHeight or -60) then
-root.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+local char, root, hum = SafeRef.getLocalRig()
+if not root or not hum then return end
+if Config.AntiVoidOn then
+local voidY = Config.AntiVoidHeight or -60
+local posY = root.Position.Y
+if hum.FloorMaterial ~= Enum.Material.Air and posY > voidY + 5 then
+lastSafeGroundCF = root.CFrame
+elseif posY < voidY then
+root.AssemblyLinearVelocity = Vector3.zero
 if lastSafeGroundCF then
 root.CFrame = lastSafeGroundCF + Vector3.new(0, 4, 0)
 else
-root.CFrame = CFrame.new(root.Position.X, 50, root.Position.Z)
+local p = root.Position
+root.CFrame = CFrame.new(p.X, 50, p.Z)
+end
 end
 end
 if Config.WallClimbOn and hum.MoveDirection.Magnitude > 0.1 then
-local rayP = RaycastParams.new()
-rayP.FilterType = Enum.RaycastFilterType.Exclude
-rayP.FilterDescendantsInstances = {char}
-local wallHit = Svc.Workspace:Raycast(root.Position, root.CFrame.LookVector * 2.6, rayP)
+if wallFilterChar ~= char then
+wallFilterChar = char
+wallRayParams.FilterDescendantsInstances = {char}
+end
+local wallHit = ws:Raycast(root.Position, root.CFrame.LookVector * 2.6, wallRayParams)
 if wallHit and wallHit.Instance and wallHit.Instance.CanCollide and math.abs(wallHit.Normal.Y) < 0.4 then
 local curV = root.AssemblyLinearVelocity
 root.AssemblyLinearVelocity = Vector3.new(curV.X, Config.WallClimbSpeed or 38, curV.Z)
 end
 end
-if Config.SwimInAirOn then
-if hum:GetState() ~= Enum.HumanoidStateType.Swimming then
+if Config.SwimInAirOn and hum:GetState() ~= Enum.HumanoidStateType.Swimming then
 hum:ChangeState(Enum.HumanoidStateType.Swimming)
 end
-end
-if Config.NoSlowdownOn and not Config.SpeedOn then
-if hum.WalkSpeed < 16 then
+if Config.NoSlowdownOn and not Config.SpeedOn and hum.WalkSpeed < 16 then
 hum.WalkSpeed = 16
-end
 end
 end))
 end)() end
@@ -3402,16 +3495,19 @@ airWalkPart = nil
 end
 airWalkY = nil
 end
+local uisAW = Svc.UserInputService
+local lastAWPos = nil
 table.insert(connections, Svc.RunService.Heartbeat:Connect(function(dt)
 if not running then return end
-local char = getCharacter(LocalPlayer)
-local root = char and char:FindFirstChild("HumanoidRootPart")
-local hum = char and char:FindFirstChildOfClass("Humanoid")
+if not Config.AirWalkOn and not airWalkPart and not Config.BHopOn then return end
+local _, root, hum = SafeRef.getLocalRig()
 if not root or not hum then
-destroyAirWalkPlatform()
+if airWalkPart then destroyAirWalkPlatform(); lastAWPos = nil end
 return
 end
 if Config.AirWalkOn and not Config.FlyOn then
+local rPos = root.Position
+local off = Config.AirWalkOffset or 0
 if not airWalkPart or not airWalkPart.Parent then
 airWalkPart = markStealthInstance(Instance.new("Part"))
 airWalkPart.Name = generateNativeStealthName("TerrainStep_")
@@ -3421,36 +3517,43 @@ airWalkPart.CanCollide = true
 airWalkPart.Transparency = 1
 airWalkPart.Material = Enum.Material.SmoothPlastic
 airWalkPart.Parent = Svc.Workspace
-airWalkY = root.Position.Y - 3.5 + (Config.AirWalkOffset or 0)
+airWalkY = rPos.Y - 3.5 + off
+lastAWPos = nil
 end
-if Svc.UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
-airWalkPart.CanCollide = false
-airWalkY = root.Position.Y - 3.5 + (Config.AirWalkOffset or 0)
+if uisAW:IsKeyDown(Enum.KeyCode.LeftShift) then
+if airWalkPart.CanCollide then airWalkPart.CanCollide = false end
+airWalkY = rPos.Y - 3.5 + off
 else
-airWalkPart.CanCollide = true
-if Svc.UserInputService:IsKeyDown(Enum.KeyCode.Space) then
-airWalkY = math.max(airWalkY or (root.Position.Y - 3.5), root.Position.Y - 3.5 + (Config.AirWalkOffset or 0))
-elseif Svc.UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
-airWalkY = (airWalkY or (root.Position.Y - 3.5)) - (18 * math.clamp(dt, 0.001, 0.1))
+if not airWalkPart.CanCollide then airWalkPart.CanCollide = true end
+if uisAW:IsKeyDown(Enum.KeyCode.Space) then
+local floorY = rPos.Y - 3.5 + off
+if not airWalkY or floorY > airWalkY then airWalkY = floorY end
+elseif uisAW:IsKeyDown(Enum.KeyCode.LeftControl) then
+airWalkY = (airWalkY or (rPos.Y - 3.5)) - (18 * (dt < 0.1 and (dt > 0.001 and dt or 0.001) or 0.1))
 end
 end
-local targetY = (airWalkY or (root.Position.Y - 3.5)) + (Config.AirWalkOffset or 0)
-airWalkPart.CFrame = CFrame.new(root.Position.X, targetY, root.Position.Z)
-else
-if airWalkPart then
+local targetPos = Vector3.new(rPos.X, (airWalkY or (rPos.Y - 3.5)) + off, rPos.Z)
+if not lastAWPos or (targetPos - lastAWPos).Magnitude > 0.02 then
+lastAWPos = targetPos
+airWalkPart.CFrame = CFrame.new(targetPos)
+end
+elseif airWalkPart then
 destroyAirWalkPlatform()
+lastAWPos = nil
 end
-end
-if Config.BHopOn and not Config.FlyOn and Svc.UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+if Config.BHopOn and not Config.FlyOn and uisAW:IsKeyDown(Enum.KeyCode.Space) then
 if hum.FloorMaterial ~= Enum.Material.Air then
 hum:ChangeState(Enum.HumanoidStateType.Jumping)
 end
 local moveDir = hum.MoveDirection
-if moveDir.Magnitude > 0.05 then
-local flatDir = Vector3.new(moveDir.X, 0, moveDir.Z).Unit
+local flatMag = math.sqrt(moveDir.X * moveDir.X + moveDir.Z * moveDir.Z)
+if flatMag > 0.05 then
+local inv = 1 / flatMag
+local fx, fz = moveDir.X * inv, moveDir.Z * inv
 local curVel = root.AssemblyLinearVelocity
-local bSpeed = math.max(Config.BHopSpeed or 52, Vector3.new(curVel.X, 0, curVel.Z).Magnitude)
-root.AssemblyLinearVelocity = Vector3.new(flatDir.X * bSpeed, curVel.Y, flatDir.Z * bSpeed)
+local curH = math.sqrt(curVel.X * curVel.X + curVel.Z * curVel.Z)
+local bSpeed = math.max(Config.BHopSpeed or 52, curH)
+root.AssemblyLinearVelocity = Vector3.new(fx * bSpeed, curVel.Y, fz * bSpeed)
 end
 end
 end))
@@ -3480,71 +3583,107 @@ end
 end
 end))
 end)() end
+do (function()
+local uis = Svc.UserInputService
+local ws = Svc.Workspace
+local ZERO_VEC = Vector3.zero
+local UP_VEC = Vector3.yAxis
+local CHEST_OFF = Vector3.new(0, 0.5, 0)
+local HEAD_OFF = Vector3.new(0, 2.4, 0)
+local STEP_UP_OFF = Vector3.new(0, 0.35, 0)
+local DOWN_RAY = Vector3.new(0, -4.2, 0)
+local speedRayParams = RaycastParams.new()
+speedRayParams.FilterType = Enum.RaycastFilterType.Exclude
+speedRayParams.IgnoreWater = true
+local speedFilterChar = nil
+local noclipRayParams = RaycastParams.new()
+noclipRayParams.FilterType = Enum.RaycastFilterType.Exclude
+noclipRayParams.IgnoreWater = true
+local noclipFilterChar = nil
+local lastFloorCheck = 0
+local cachedKeepFloor = false
+local lastFlyFlatLook = Vector3.new(0, 0, -1)
 table.insert(connections, Svc.RunService.Heartbeat:Connect(function(dt)
 if not running then return end
-local char = getCharacter(LocalPlayer)
-local root = char and char:FindFirstChild("HumanoidRootPart")
-local hum = char and char:FindFirstChildOfClass("Humanoid")
+local flyOn = Config.FlyOn
+local speedOn = Config.SpeedOn
+if not flyOn and not speedOn then return end
+local char, root, hum = SafeRef.getLocalRig()
 if not root or not hum then return end
-dt = math.clamp(dt, 0.001, 0.1)
-if Config.FlyOn then
-local camera = Svc.Workspace.CurrentCamera
-local moveDir = Vector3.new(0, 0, 0)
-if Svc.UserInputService:IsKeyDown(Enum.KeyCode.W) then moveDir = moveDir + camera.CFrame.LookVector end
-if Svc.UserInputService:IsKeyDown(Enum.KeyCode.S) then moveDir = moveDir - camera.CFrame.LookVector end
-if Svc.UserInputService:IsKeyDown(Enum.KeyCode.A) then moveDir = moveDir - camera.CFrame.RightVector end
-if Svc.UserInputService:IsKeyDown(Enum.KeyCode.D) then moveDir = moveDir + camera.CFrame.RightVector end
-if Svc.UserInputService:IsKeyDown(Enum.KeyCode.Space) then moveDir = moveDir + Vector3.new(0, 1, 0) end
-if Svc.UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then moveDir = moveDir - Vector3.new(0, 1, 0) end
-if moveDir.Magnitude > 0 then
-moveDir = moveDir.Unit
+if dt > 0.1 then dt = 0.1 elseif dt < 0.001 then dt = 0.001 end
+if flyOn then
+local cam = ws.CurrentCamera
+if not cam then return end
+local camCF = cam.CFrame
+local lookVec = camCF.LookVector
+local rightVec = camCF.RightVector
+local mx, my, mz = 0, 0, 0
+if uis:IsKeyDown(Enum.KeyCode.W) then mx = mx + lookVec.X; my = my + lookVec.Y; mz = mz + lookVec.Z end
+if uis:IsKeyDown(Enum.KeyCode.S) then mx = mx - lookVec.X; my = my - lookVec.Y; mz = mz - lookVec.Z end
+if uis:IsKeyDown(Enum.KeyCode.D) then mx = mx + rightVec.X; my = my + rightVec.Y; mz = mz + rightVec.Z end
+if uis:IsKeyDown(Enum.KeyCode.A) then mx = mx - rightVec.X; my = my - rightVec.Y; mz = mz - rightVec.Z end
+if uis:IsKeyDown(Enum.KeyCode.Space) then my = my + 1 end
+if uis:IsKeyDown(Enum.KeyCode.LeftShift) then my = my - 1 end
+local nextPos = root.Position
+local mSq = mx * mx + my * my + mz * mz
+if mSq > 1e-6 then
+local step = (Config.FlySpeed * dt) / math.sqrt(mSq)
+nextPos = Vector3.new(nextPos.X + mx * step, nextPos.Y + my * step, nextPos.Z + mz * step)
 end
-root.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
-root.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
-local nextPos = root.Position + (moveDir * Config.FlySpeed * dt)
-local lookAt = nextPos + camera.CFrame.LookVector
-root.CFrame = CFrame.new(nextPos, Vector3.new(lookAt.X, nextPos.Y, lookAt.Z))
+root.AssemblyLinearVelocity = ZERO_VEC
+root.AssemblyAngularVelocity = ZERO_VEC
+local flatSq = lookVec.X * lookVec.X + lookVec.Z * lookVec.Z
+if flatSq > 0.0025 then
+local invF = 1 / math.sqrt(flatSq)
+lastFlyFlatLook = Vector3.new(lookVec.X * invF, 0, lookVec.Z * invF)
+end
+root.CFrame = CFrame.lookAt(nextPos, nextPos + lastFlyFlatLook, UP_VEC)
 return
 end
-local isClimbing = (hum:GetState() == Enum.HumanoidStateType.Climbing)
-if Config.SpeedOn then
-if isClimbing then
+if hum:GetState() == Enum.HumanoidStateType.Climbing then
 local climbSpeed = math.clamp(Config.SpeedPower * 0.45, 20, 120)
 local yVel = 0
-if Svc.UserInputService:IsKeyDown(Enum.KeyCode.W) then
+if uis:IsKeyDown(Enum.KeyCode.W) then
 yVel = climbSpeed
-elseif Svc.UserInputService:IsKeyDown(Enum.KeyCode.S) then
+elseif uis:IsKeyDown(Enum.KeyCode.S) then
 yVel = -climbSpeed
 end
 if yVel ~= 0 then
-root.AssemblyLinearVelocity = Vector3.new(root.AssemblyLinearVelocity.X, yVel, root.AssemblyLinearVelocity.Z)
+local curV = root.AssemblyLinearVelocity
+root.AssemblyLinearVelocity = Vector3.new(curV.X, yVel, curV.Z)
 end
-else
+return
+end
 local moveDir = hum.MoveDirection
-if moveDir.Magnitude > 0.05 then
-local flatDir = Vector3.new(moveDir.X, 0, moveDir.Z).Unit
+local flatSq = moveDir.X * moveDir.X + moveDir.Z * moveDir.Z
+if flatSq > 0.0025 then
+local invF = 1 / math.sqrt(flatSq)
+local sx, sz = moveDir.X * invF, moveDir.Z * invF
 local targetSpeed = Config.SpeedPower
-local slideDir = flatDir
+local rootPos = root.Position
 if Config.AdaptiveSpeed and not Config.NoClipOn then
-local rayParams = RaycastParams.new()
-rayParams.FilterType = Enum.RaycastFilterType.Exclude
-rayParams.FilterDescendantsInstances = {char}
-rayParams.IgnoreWater = true
-local chestOrigin = root.Position + Vector3.new(0, 0.5, 0)
-local checkDist = math.clamp(targetSpeed * dt + 2.2, 2.5, 6.0)
-local hit = Svc.Workspace:Raycast(chestOrigin, flatDir * checkDist, rayParams)
+if speedFilterChar ~= char then
+speedFilterChar = char
+speedRayParams.FilterDescendantsInstances = {char}
+end
+local checkDist = targetSpeed * dt + 2.2
+if checkDist < 2.5 then checkDist = 2.5 elseif checkDist > 6.0 then checkDist = 6.0 end
+local rayVec = Vector3.new(sx * checkDist, 0, sz * checkDist)
+local hit = ws:Raycast(rootPos + CHEST_OFF, rayVec, speedRayParams)
 if hit and hit.Instance and hit.Instance.CanCollide then
 local normal = hit.Normal
-if math.abs(normal.Y) < 0.65 then
-local headOrigin = root.Position + Vector3.new(0, 2.4, 0)
-local upperHit = Svc.Workspace:Raycast(headOrigin, flatDir * checkDist, rayParams)
+if normal.Y < 0.65 and normal.Y > -0.65 then
+local upperHit = ws:Raycast(rootPos + HEAD_OFF, rayVec, speedRayParams)
 if not upperHit then
-root.CFrame = root.CFrame + Vector3.new(0, 0.35, 0)
+root.CFrame = root.CFrame + STEP_UP_OFF
 else
-local tangent = flatDir - (flatDir:Dot(normal) * normal)
-if tangent.Magnitude > 0.1 then
-slideDir = tangent.Unit
-targetSpeed = math.min(targetSpeed, 28)
+local dot = sx * normal.X + sz * normal.Z
+local tx, tz = sx - dot * normal.X, sz - dot * normal.Z
+local tSq = tx * tx + tz * tz
+if tSq > 0.01 then
+local invT = 1 / math.sqrt(tSq)
+sx, sz = tx * invT, tz * invT
+if targetSpeed > 28 then targetSpeed = 28 end
 else
 targetSpeed = 16
 end
@@ -3553,59 +3692,67 @@ end
 end
 end
 ensureNaturalRunAnimation(char, hum)
+local curVel = root.AssemblyLinearVelocity
 if Config.SpeedMethod == "Natural Velocity" then
-local curVel = root.AssemblyLinearVelocity
-root.AssemblyLinearVelocity = Vector3.new(slideDir.X * targetSpeed, curVel.Y, slideDir.Z * targetSpeed)
+root.AssemblyLinearVelocity = Vector3.new(sx * targetSpeed, curVel.Y, sz * targetSpeed)
 else
-local baseWalk = math.min(targetSpeed, hum.WalkSpeed)
-local curVel = root.AssemblyLinearVelocity
-root.AssemblyLinearVelocity = Vector3.new(slideDir.X * baseWalk, curVel.Y, slideDir.Z * baseWalk)
-local extraSpeed = math.max(0, targetSpeed - baseWalk)
+local baseWalk = hum.WalkSpeed
+if targetSpeed < baseWalk then baseWalk = targetSpeed end
+root.AssemblyLinearVelocity = Vector3.new(sx * baseWalk, curVel.Y, sz * baseWalk)
+local extraSpeed = targetSpeed - baseWalk
 if extraSpeed > 0 then
-root.CFrame = root.CFrame + (slideDir * extraSpeed * dt)
+local extra = extraSpeed * dt
+root.CFrame = root.CFrame + Vector3.new(sx * extra, 0, sz * extra)
 end
 end
-else
-if Config.AntiSlip then
-root.AssemblyLinearVelocity = Vector3.new(0, root.AssemblyLinearVelocity.Y, 0)
-end
-end
+elseif Config.AntiSlip then
+local curVel = root.AssemblyLinearVelocity
+if curVel.X ~= 0 or curVel.Z ~= 0 then
+root.AssemblyLinearVelocity = Vector3.new(0, curVel.Y, 0)
 end
 end
 end))
 local function applyPersistentNoClip()
 if not running or not Config.NoClipOn then return end
-local char = getCharacter(LocalPlayer)
+local char, root = SafeRef.getLocalRig()
 if not char then return end
-local root = char:FindFirstChild("HumanoidRootPart")
 local keepFloorSolid = false
-if Config.SmartNoClip and not Config.FlyOn and root and not Svc.UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
-local rayParams = RaycastParams.new()
-rayParams.FilterType = Enum.RaycastFilterType.Exclude
-rayParams.FilterDescendantsInstances = {char}
-rayParams.IgnoreWater = true
-local floorHit = Svc.Workspace:Raycast(root.Position, Vector3.new(0, -4.2, 0), rayParams)
-if floorHit and floorHit.Instance and floorHit.Instance.CanCollide and floorHit.Normal.Y > 0.65 then
-keepFloorSolid = true
+if Config.SmartNoClip and not Config.FlyOn and root and not uis:IsKeyDown(Enum.KeyCode.LeftControl) then
+local now = os.clock()
+if (now - lastFloorCheck) >= 0.05 then
+lastFloorCheck = now
+if noclipFilterChar ~= char then
+noclipFilterChar = char
+noclipRayParams.FilterDescendantsInstances = {char}
 end
+local floorHit = ws:Raycast(root.Position, DOWN_RAY, noclipRayParams)
+cachedKeepFloor = (floorHit ~= nil and floorHit.Instance ~= nil and floorHit.Instance.CanCollide and floorHit.Normal.Y > 0.65)
 end
-for _, part in ipairs(char:GetDescendants()) do
-if part:IsA("BasePart") then
+keepFloorSolid = cachedKeepFloor
+end
+local parts = SafeRef.fastCharBaseParts
+local legs = SafeRef.fastCharLegParts
+local partCount = #parts
+if partCount == 0 then
+parts = char:GetDescendants()
+partCount = #parts
+end
+for i = 1, partCount do
+local part = parts[i]
+if part and part.Parent and part:IsA("BasePart") then
 if OriginalCollideCache[part] == nil then
 OriginalCollideCache[part] = part.CanCollide
 end
-if keepFloorSolid and (part.Name == "LeftFoot" or part.Name == "RightFoot" or part.Name == "Left Leg" or part.Name == "Right Leg") then
-part.CanCollide = true
-else
-if part.CanCollide then
+if keepFloorSolid and legs[part] then
+if not part.CanCollide then part.CanCollide = true end
+elseif part.CanCollide then
 part.CanCollide = false
 end
 end
 end
 end
-end
 table.insert(connections, Svc.RunService.Stepped:Connect(applyPersistentNoClip))
-table.insert(connections, Svc.RunService.PreSimulation:Connect(applyPersistentNoClip))
+end)() end
 table.insert(connections, Svc.UserInputService.JumpRequest:Connect(function()
 if not running then return end
 pcall(function()
@@ -3752,10 +3899,16 @@ SafeRef.silentTargetPlayer = nil
 return
 end
 local mousePos = Svc.UserInputService:GetMouseLocation()
-local screenCenter = Vector2.new(cam.ViewportSize.X * 0.5, cam.ViewportSize.Y * 0.5)
-local bestPart, bestPlayer, bestDist = nil, nil, fovLimit
-for _, p in ipairs(Svc.Players:GetPlayers()) do
-if not SafeRef.isLocalPlayer(p) then
+local mx, my = mousePos.X, mousePos.Y
+local vp = cam.ViewportSize
+local cx, cy = vp.X * 0.5, vp.Y * 0.5
+local bestPart, bestPlayer = nil, nil
+local bestDistSq = fovLimit * fovLimit
+local players = Svc.Players:GetPlayers()
+local myUid = LocalPlayer and LocalPlayer.UserId or 0
+for i = 1, #players do
+local p = players[i]
+if p ~= LocalPlayer and p.UserId ~= myUid then
 local char = getCharacter(p)
 if char and isCharacterAlive(char) then
 local isTeam = (Config.AimbotTeamCheck or isBS) and isPlayerTeammate(p, char)
@@ -3764,10 +3917,13 @@ local part = resolveTargetBodyPart(char, partPref)
 if part then
 local sp, onScreen = cam:WorldToViewportPoint(part.Position)
 if onScreen and sp.Z > 0 then
-local spVec = Vector2.new(sp.X, sp.Y)
-local d = math.min((spVec - mousePos).Magnitude, (spVec - screenCenter).Magnitude)
-if d < bestDist then
-bestDist = d
+local dmx, dmy = sp.X - mx, sp.Y - my
+local dcx, dcy = sp.X - cx, sp.Y - cy
+local dSq1 = dmx * dmx + dmy * dmy
+local dSq2 = dcx * dcx + dcy * dcy
+local dSq = (dSq1 < dSq2) and dSq1 or dSq2
+if dSq < bestDistSq then
+bestDistSq = dSq
 bestPart = part
 bestPlayer = p
 end
@@ -3787,8 +3943,7 @@ if Config.TargetHUDOn then
 local part, targetPlr = SafeRef.silentTargetPart, SafeRef.silentTargetPlayer
 if part and targetPlr and part.Parent then
 local hum = part.Parent:FindFirstChildOfClass("Humanoid")
-local myChar = getCharacter(LocalPlayer)
-local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+local _, myRoot = SafeRef.getLocalRig()
 local dist = myRoot and math.floor((part.Position - myRoot.Position).Magnitude) or 0
 local hp = hum and math.max(0, math.floor(hum.Health)) or 0
 local maxHp = (hum and hum.MaxHealth > 0) and math.floor(hum.MaxHealth) or 100
@@ -3803,7 +3958,7 @@ elseif targetHUDFrame.Visible then
 targetHUDFrame.Visible = false
 end
 if Config.ReachOn or Config.RapidFireOn then
-local char = getCharacter(LocalPlayer)
+local char = SafeRef.getLocalRig()
 local tool = char and char:FindFirstChildOfClass("Tool")
 if tool then
 if Config.ReachOn then
@@ -4030,66 +4185,96 @@ sub = {
 }
 })
 createFeatureCard(vehicleTab, "VehicleWaterDrive")
+do (function()
+local cachedVehObj = nil
+local cachedVehScanClock = 0
+local nitroVals, healthVals, poppedBools = {}, {}, {}
+local nitroAttrs, healthAttrs = {}, {}
+local NITRO_ATTR_NAMES = {"Nitro", "Boost", "NOS", "Stamina", "Fuel"}
+local HEALTH_ATTR_NAMES = {"Health", "Durability", "EngineHealth"}
+local uisV = Svc.UserInputService
+local function refreshVehicleStatCache(veh)
+cachedVehObj = veh
+cachedVehScanClock = os.clock()
+table.clear(nitroVals); table.clear(healthVals); table.clear(poppedBools)
+table.clear(nitroAttrs); table.clear(healthAttrs)
+for i = 1, #NITRO_ATTR_NAMES do
+local a = NITRO_ATTR_NAMES[i]
+if veh:GetAttribute(a) ~= nil then nitroAttrs[#nitroAttrs + 1] = a end
+end
+for i = 1, #HEALTH_ATTR_NAMES do
+local a = HEALTH_ATTR_NAMES[i]
+if veh:GetAttribute(a) ~= nil then healthAttrs[#healthAttrs + 1] = a end
+end
+local desc = veh:GetDescendants()
+for i = 1, #desc do
+local d = desc[i]
+if d:IsA("NumberValue") or d:IsA("IntValue") then
+local nl = d.Name:lower()
+if nl:find("nitro", 1, true) or nl:find("boost", 1, true) or nl:find("nos", 1, true) or nl:find("fuel", 1, true) then
+nitroVals[#nitroVals + 1] = d
+elseif nl:find("health", 1, true) or nl:find("hp", 1, true) or nl:find("durab", 1, true) then
+healthVals[#healthVals + 1] = d
+end
+elseif d:IsA("BoolValue") and d.Name:lower():find("popped", 1, true) then
+poppedBools[#poppedBools + 1] = d
+end
+end
+end
 table.insert(connections, Svc.RunService.Heartbeat:Connect(function(dt)
 if not running then return end
 if not Config.VehicleInfiniteNitro and not Config.VehicleGodMode and not Config.VehicleDriftTune and not Config.VehicleWaterDrive then
 return
 end
-dt = math.clamp(dt, 0.001, 0.1)
+if dt > 0.1 then dt = 0.1 elseif dt < 0.001 then dt = 0.001 end
 pcall(function()
 local seat, rootPart, vehicleModel = getVehicleData()
-if not seat or not rootPart or not vehicleModel then return end
+if not seat or not rootPart or not vehicleModel then
+cachedVehObj = nil
+return
+end
+if (Config.VehicleInfiniteNitro or Config.VehicleGodMode) and (vehicleModel ~= cachedVehObj or (os.clock() - cachedVehScanClock) >= 2.0) then
+refreshVehicleStatCache(vehicleModel)
+end
 if Config.VehicleInfiniteNitro then
-for _, attrName in ipairs({"Nitro", "Boost", "NOS", "Stamina", "Fuel"}) do
-if vehicleModel:GetAttribute(attrName) ~= nil then
-vehicleModel:SetAttribute(attrName, 100)
-end
-end
-for _, d in ipairs(vehicleModel:GetDescendants()) do
-if (d:IsA("NumberValue") or d:IsA("IntValue")) then
-local nl = d.Name:lower()
-if nl:find("nitro") or nl:find("boost") or nl:find("nos") or nl:find("fuel") then
-d.Value = 100
-end
-end
+for i = 1, #nitroAttrs do vehicleModel:SetAttribute(nitroAttrs[i], 100) end
+for i = 1, #nitroVals do
+local v = nitroVals[i]
+if v.Parent and v.Value ~= 100 then v.Value = 100 end
 end
 end
 if Config.VehicleGodMode then
-for _, attrName in ipairs({"Health", "Durability", "EngineHealth"}) do
-if vehicleModel:GetAttribute(attrName) ~= nil then
-vehicleModel:SetAttribute(attrName, 1000)
+for i = 1, #healthAttrs do vehicleModel:SetAttribute(healthAttrs[i], 1000) end
+for i = 1, #healthVals do
+local v = healthVals[i]
+if v.Parent and v.Value ~= 1000 then v.Value = 1000 end
+end
+for i = 1, #poppedBools do
+local b = poppedBools[i]
+if b.Parent and b.Value then b.Value = false end
 end
 end
-for _, d in ipairs(vehicleModel:GetDescendants()) do
-if (d:IsA("NumberValue") or d:IsA("IntValue")) then
-local nl = d.Name:lower()
-if nl:find("health") or nl:find("hp") or nl:find("durab") then
-d.Value = 1000
-end
-elseif d:IsA("BoolValue") and d.Name:lower():find("popped") then
-d.Value = false
-end
-end
-end
-if Config.VehicleDriftTune and (Svc.UserInputService:IsKeyDown(Enum.KeyCode.A) or Svc.UserInputService:IsKeyDown(Enum.KeyCode.D)) then
+if Config.VehicleDriftTune and (uisV:IsKeyDown(Enum.KeyCode.A) or uisV:IsKeyDown(Enum.KeyCode.D)) then
 local rawLook = seat.CFrame.LookVector
-local flatLook = Vector3.new(rawLook.X, 0, rawLook.Z)
-if flatLook.Magnitude > 0.01 then
-flatLook = flatLook.Unit
+local flatSq = rawLook.X * rawLook.X + rawLook.Z * rawLook.Z
+if flatSq > 0.0001 then
+local inv = 1 / math.sqrt(flatSq)
+local fx, fz = rawLook.X * inv, rawLook.Z * inv
 local curVel = rootPart.AssemblyLinearVelocity
-local horiz = Vector3.new(curVel.X, 0, curVel.Z)
-local fwd = flatLook * horiz:Dot(flatLook)
-local lat = (horiz - fwd) * (1 - (Config.VehicleDriftGrip or 0.35) * dt * 2)
-rootPart.AssemblyLinearVelocity = Vector3.new((fwd + lat).X, curVel.Y, (fwd + lat).Z)
+local dot = curVel.X * fx + curVel.Z * fz
+local px, pz = fx * dot, fz * dot
+local factor = 1 - (Config.VehicleDriftGrip or 0.35) * dt * 2
+rootPart.AssemblyLinearVelocity = Vector3.new(px + (curVel.X - px) * factor, curVel.Y, pz + (curVel.Z - pz) * factor)
 end
 end
 if Config.VehicleWaterDrive and rootPart.Position.Y < 2.5 then
 local curVel = rootPart.AssemblyLinearVelocity
-rootPart.AssemblyLinearVelocity = Vector3.new(curVel.X, math.max(0, curVel.Y), curVel.Z)
+rootPart.AssemblyLinearVelocity = Vector3.new(curVel.X, curVel.Y > 0 and curVel.Y or 0, curVel.Z)
 rootPart.CFrame = CFrame.new(rootPart.Position.X, 2.5, rootPart.Position.Z) * rootPart.CFrame.Rotation
 end
 end)
 end))
+end)() end
 table.insert(connections, Svc.RunService.Heartbeat:Connect(function(dt)
 if not running then return end
 if not Config.VehicleFlyOn and not Config.VehicleSpeedOn and not Config.VehicleNoFlip and not Config.VehicleInstantBrake then
@@ -5630,30 +5815,38 @@ local chRight = Instance.new("Frame", chContainer)
 chRight.AnchorPoint = Vector2.new(0, 0.5)
 chRight.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 chRight.BorderSizePixel = 0
+local lastChSz, lastChGap = -1, -1
+local wsEsp = Svc.Workspace
 table.insert(connections, Svc.RunService.RenderStepped:Connect(function()
 if not running then return end
-if Config.CameraFOVOn and not Config.FreeCamOn and Svc.Workspace.CurrentCamera then
-Svc.Workspace.CurrentCamera.FieldOfView = Config.CameraFOVValue or 90
+local cam = wsEsp.CurrentCamera
+if Config.CameraFOVOn and not Config.FreeCamOn and cam then
+local targetFov = Config.CameraFOVValue or 90
+if cam.FieldOfView ~= targetFov then
+cam.FieldOfView = targetFov
 end
+end
+if chContainer.Visible ~= Config.CrosshairOn then
 chContainer.Visible = Config.CrosshairOn
+end
+local _, myRoot = SafeRef.getLocalRig()
 if Config.CrosshairOn then
 local sz = Config.CrosshairSize or 8
 local gap = Config.CrosshairGap or 4
-if Config.CrosshairDynamic then
-local myChar = getCharacter(LocalPlayer)
-local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
-if myRoot then
+if Config.CrosshairDynamic and myRoot then
 gap = gap + math.min(12, math.floor(myRoot.AssemblyLinearVelocity.Magnitude * 0.25))
 end
-end
-chTop.Size = UDim2.new(0, 2, 0, sz)
+if sz ~= lastChSz or gap ~= lastChGap then
+lastChSz, lastChGap = sz, gap
+chTop.Size = UDim2.fromOffset(2, sz)
 chTop.Position = UDim2.new(0.5, 0, 0.5, -gap)
-chBottom.Size = UDim2.new(0, 2, 0, sz)
+chBottom.Size = UDim2.fromOffset(2, sz)
 chBottom.Position = UDim2.new(0.5, 0, 0.5, gap)
-chLeft.Size = UDim2.new(0, sz, 0, 2)
+chLeft.Size = UDim2.fromOffset(sz, 2)
 chLeft.Position = UDim2.new(0.5, -gap, 0.5, 0)
-chRight.Size = UDim2.new(0, sz, 0, 2)
+chRight.Size = UDim2.fromOffset(sz, 2)
 chRight.Position = UDim2.new(0.5, gap, 0.5, 0)
+end
 end
 local show2DBoxes = Config.ESPOn or Config.ESPBoxesOn
 if not show2DBoxes and not Config.ESPTracers and not Config.ESPSkeletonOn then
@@ -5672,13 +5865,10 @@ if not esp2DLayer.Visible then
 esp2DLayer.Visible = true
 end
 pcall(function()
-local cam = Svc.Workspace.CurrentCamera
 local camCF = cam and cam.CFrame
 local camPos = camCF and camCF.Position
 local camLook = camCF and camCF.LookVector
-local myChar = getCharacter(LocalPlayer) or LocalPlayer.Character
-local myRoot = myChar and (myChar:FindFirstChild("HumanoidRootPart") or myChar.PrimaryPart or myChar:FindFirstChild("Head"))
-if myRoot and not SafeRef.isInWorkspace(myRoot) then myRoot = nil end
+if myRoot and not myRoot.Parent then myRoot = nil end
 local refPos = (myRoot and myRoot.Position) or camPos
 local nowFrame = tick()
 for plr, entry in pairs(PlayerESPRegistry) do
@@ -5764,13 +5954,18 @@ elseif entry.box2D and entry.box2D.Visible then
 entry.box2D.Visible = false
 end
 if Config.ESPTracers and refPos and entry.line.Adornee then
+local originP = refPos - Vector3.new(0, 2.5, 0)
+local tLen = (tPos - originP).Magnitude
+if tLen > 0.05 then
 if not entry.line.Visible then entry.line.Visible = true end
 if entry.line.Color3 ~= activeCol then
 entry.line.Color3 = activeCol
 end
-local originP = refPos - Vector3.new(0, 2.5, 0)
-entry.line.Length = (tPos - originP).Magnitude
-entry.line.CFrame = CFrame.new(originP, tPos)
+entry.line.Length = tLen
+entry.line.CFrame = CFrame.lookAt(originP, tPos)
+elseif entry.line.Visible then
+entry.line.Visible = false
+end
 elseif entry.line.Visible then
 entry.line.Visible = false
 end
@@ -6141,28 +6336,60 @@ myRoot.AssemblyLinearVelocity = Vector3.zero
 myRoot.CFrame = CFrame.lookAt(targetRoot.Position + offset, targetRoot.Position)
 end
 end))
+local cachedOrbParts = setmetatable({}, {__mode = "k"})
+local lastOrbScanClock = 0
+local orbScanning = false
+local function maybeTrackOrb(obj)
+if not obj or not obj.Parent or not obj:IsA("TouchTransmitter") then return end
+local part = obj.Parent
+if not part or not part:IsA("BasePart") then return end
+local nl = part.Name:lower()
+local pl = part.Parent and part.Parent.Name:lower() or ""
+if nl:find("coin", 1, true) or nl:find("orb", 1, true) or nl:find("cash", 1, true) or nl:find("money", 1, true)
+or nl:find("gem", 1, true) or nl:find("star", 1, true) or nl:find("drop", 1, true)
+or pl:find("coin", 1, true) or pl:find("orb", 1, true) or pl:find("drop", 1, true) or pl:find("collect", 1, true) then
+cachedOrbParts[part] = true
+end
+end
+table.insert(connections, Svc.Workspace.DescendantAdded:Connect(function(d)
+if running and Config.AutoCollectOrbs and d:IsA("TouchTransmitter") then
+maybeTrackOrb(d)
+end
+end))
+local function rescanOrbsAsync()
+if orbScanning then return end
+orbScanning = true
+lastOrbScanClock = os.clock()
+task.spawn(function()
+local desc = Svc.Workspace:GetDescendants()
+for i = 1, #desc do
+if not running or not Config.AutoCollectOrbs then break end
+local d = desc[i]
+if d:IsA("TouchTransmitter") then maybeTrackOrb(d) end
+if i % 600 == 0 then task.wait() end
+end
+orbScanning = false
+end)
+end
 table.insert(threads, task.spawn(function()
 while running do
 task.wait(0.25)
 if Config.AutoCollectOrbs then
-local myChar = getCharacter(LocalPlayer)
-local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+if (os.clock() - lastOrbScanClock) >= 20.0 then
+rescanOrbsAsync()
+end
+local _, myRoot = SafeRef.getLocalRig()
 if myRoot and firetouchinterest then
 local rad = Config.CollectRadius or 35
-for _, obj in ipairs(Svc.Workspace:GetDescendants()) do
-if obj:IsA("TouchTransmitter") and obj.Parent and obj.Parent:IsA("BasePart") then
-local part = obj.Parent
-local nl = part.Name:lower()
-local pl = part.Parent and part.Parent.Name:lower() or ""
-if nl:find("coin") or nl:find("orb") or nl:find("cash") or nl:find("money") or nl:find("gem") or nl:find("star") or nl:find("drop")
-or pl:find("coin") or pl:find("orb") or pl:find("drop") or pl:find("collect") then
-if (part.Position - myRoot.Position).Magnitude <= rad then
+local rPos = myRoot.Position
+for part in pairs(cachedOrbParts) do
+if not part.Parent then
+cachedOrbParts[part] = nil
+elseif (part.Position - rPos).Magnitude <= rad then
 pcall(function()
 firetouchinterest(myRoot, part, 0)
 firetouchinterest(myRoot, part, 1)
 end)
-end
-end
 end
 end
 end
@@ -8393,7 +8620,17 @@ end)() end
 do (function()
 local DoorsVisuals = {}
 local DoorsConn = nil
+local DoorsClosetPrompts = setmetatable({}, {__mode = "k"})
 local isDoorsScanning = false
+local function trackClosetPrompt(desc)
+if desc and desc:IsA("ProximityPrompt") then
+local p = desc.Parent and desc.Parent.Parent
+local pn = p and p.Name:lower() or ""
+if pn:find("wardrobe", 1, true) or pn:find("closet", 1, true) or pn:find("bed", 1, true) then
+DoorsClosetPrompts[desc] = true
+end
+end
+end
 _M.clearAllDoorsVisuals = function()
 for _, v in pairs(DoorsVisuals) do
 pcall(function()
@@ -8466,6 +8703,7 @@ end
 if Config.DoorsDoorESP then
 registerDoorsEntity(desc)
 end
+trackClosetPrompt(desc)
 end
 end
 isDoorsScanning = false
@@ -8531,18 +8769,15 @@ end
 if needHide then
 lines[#lines + 1] = "\n<font color='#4ADE80'><b>\u{25B6} \u{41D}\u{415}\u{41C}\u{415}\u{414}\u{41B}\u{415}\u{41D}\u{41D}\u{41E} \u{41F}\u{420}\u{42F}\u{427}\u{42C}\u{421}\u{42F} \u{412} \u{428}\u{41A}\u{410}\u{424}!</b></font>"
 if Config.DoorsAutoCloset and myRoot then
-local curRooms = Svc.Workspace:FindFirstChild("CurrentRooms")
-if curRooms then
-for _, desc in ipairs(curRooms:GetDescendants()) do
-if desc:IsA("ProximityPrompt") and desc.Enabled then
-local pn = desc.Parent and desc.Parent.Parent and desc.Parent.Parent.Name:lower() or ""
-if pn:find("wardrobe") or pn:find("closet") or pn:find("bed") then
-local pPart = getTargetPart(desc.Parent)
-if pPart and (pPart.Position - myRoot.Position).Magnitude <= 18 then
-triggerPrompt(desc)
+local rPos = myRoot.Position
+for prompt in pairs(DoorsClosetPrompts) do
+if not prompt.Parent then
+DoorsClosetPrompts[prompt] = nil
+elseif prompt.Enabled then
+local pPart = getTargetPart(prompt.Parent)
+if pPart and (pPart.Position - rPos).Magnitude <= 18 then
+triggerPrompt(prompt)
 break
-end
-end
 end
 end
 end
@@ -8577,10 +8812,13 @@ if Config.DoorsDoorESP then
 scanDoorsRoomsAsync()
 end
 DoorsConn = Svc.Workspace.DescendantAdded:Connect(function(desc)
-if running and Config.ActiveGameMode == "Doors" and Config.DoorsDoorESP then
-task.defer(function()
-registerDoorsEntity(desc)
-end)
+if running and Config.ActiveGameMode == "Doors" then
+if Config.DoorsDoorESP then
+task.defer(registerDoorsEntity, desc)
+end
+if desc:IsA("ProximityPrompt") then
+task.defer(trackClosetPrompt, desc)
+end
 end
 end)
 end
@@ -8596,23 +8834,42 @@ end)
 end
 table.clear(BSBombVisuals)
 end
+local bsFlashCache = setmetatable({}, {__mode = "k"})
+local bsLastFlashScan = 0
+local bsClearedSmokes = setmetatable({}, {__mode = "k"})
+local bsLastTool = nil
+local bsToolVals = {}
+local RECOIL_ATTRS = {"Recoil", "Spread", "Kickback", "Bloom"}
 table.insert(threads, task.spawn(function()
 while running do
 task.wait(0.2)
 if Config.ActiveGameMode == "BloxStrike" then
 pcall(function()
 if Config.BSNoFlashSmoke then
+local nowClk = os.clock()
+if (nowClk - bsLastFlashScan) >= 2.0 then
+bsLastFlashScan = nowClk
 local pg = LocalPlayer:FindFirstChild("PlayerGui")
 if pg then
-for _, g in ipairs(pg:GetDescendants()) do
-if (g:IsA("Frame") or g:IsA("ImageLabel")) and g.Visible and g.Size.X.Scale >= 0.9 and g.Size.Y.Scale >= 0.9 then
+local pgDesc = pg:GetDescendants()
+for i = 1, #pgDesc do
+local g = pgDesc[i]
+if (g:IsA("Frame") or g:IsA("ImageLabel")) and g.Size.X.Scale >= 0.9 and g.Size.Y.Scale >= 0.9 then
 local gName = g.Name:lower()
 local pName = g.Parent and g.Parent.Name:lower() or ""
-if (gName:find("flash") or gName:find("blind") or pName:find("flash") or pName:find("blind"))
-and not (gName:find("shop") or gName:find("buy") or gName:find("store") or gName:find("menu") or pName:find("shop") or pName:find("buy")) then
+if (gName:find("flash", 1, true) or gName:find("blind", 1, true) or pName:find("flash", 1, true) or pName:find("blind", 1, true))
+and not (gName:find("shop", 1, true) or gName:find("buy", 1, true) or gName:find("store", 1, true) or gName:find("menu", 1, true) or pName:find("shop", 1, true) or pName:find("buy", 1, true)) then
+bsFlashCache[g] = true
+end
+end
+end
+end
+end
+for g in pairs(bsFlashCache) do
+if not g.Parent then
+bsFlashCache[g] = nil
+elseif g.Visible then
 g.Visible = false
-end
-end
 end
 end
 for _, eff in ipairs(Svc.Lighting:GetChildren()) do
@@ -8621,7 +8878,8 @@ eff.Brightness = 0
 end
 end
 for _, obj in ipairs(Svc.Workspace:GetChildren()) do
-if obj.Name:lower():find("smoke") then
+if not bsClearedSmokes[obj] and obj.Name:lower():find("smoke", 1, true) then
+bsClearedSmokes[obj] = true
 for _, d in ipairs(obj:GetDescendants()) do
 if d:IsA("ParticleEmitter") then
 d.Enabled = false
@@ -8633,22 +8891,32 @@ end
 end
 end
 if Config.BSNoRecoilSpread then
-local char = getCharacter(LocalPlayer)
+local char = SafeRef.getLocalRig()
 local tool = char and char:FindFirstChildOfClass("Tool")
 if tool then
-for _, attr in ipairs({"Recoil", "Spread", "Kickback", "Bloom"}) do
-if tool:GetAttribute(attr) ~= nil then
-tool:SetAttribute(attr, 0)
-end
-end
+if tool ~= bsLastTool then
+bsLastTool = tool
+table.clear(bsToolVals)
 for _, d in ipairs(tool:GetDescendants()) do
-if (d:IsA("NumberValue") or d:IsA("IntValue")) then
+if d:IsA("NumberValue") or d:IsA("IntValue") then
 local nl = d.Name:lower()
-if nl:find("recoil") or nl:find("spread") or nl:find("kick") or nl:find("bloom") then
-d.Value = 0
+if nl:find("recoil", 1, true) or nl:find("spread", 1, true) or nl:find("kick", 1, true) or nl:find("bloom", 1, true) then
+bsToolVals[#bsToolVals + 1] = d
 end
 end
 end
+end
+for i = 1, #RECOIL_ATTRS do
+local attr = RECOIL_ATTRS[i]
+local v = tool:GetAttribute(attr)
+if v ~= nil and v ~= 0 then tool:SetAttribute(attr, 0) end
+end
+for i = 1, #bsToolVals do
+local d = bsToolVals[i]
+if d.Parent and d.Value ~= 0 then d.Value = 0 end
+end
+else
+bsLastTool = nil
 end
 end
 for obj, vis in pairs(BSBombVisuals) do
@@ -10182,9 +10450,10 @@ TBMapMinStars, TBMapMaxStars = detectedMin, detectedMax
 end
 local destPart = nil
 if Config.TBESPShowDestination then
-if TaxiBossMod._cachedDest and TaxiBossMod._cachedDest.Parent and (now - (TaxiBossMod._lastDestTick or 0)) < 0.35 then
+local dtSince = now - (TaxiBossMod._lastDestTick or 0)
+if TaxiBossMod._cachedDest and TaxiBossMod._cachedDest.Parent and dtSince < 0.65 then
 destPart = TaxiBossMod._cachedDest
-elseif (now - (TaxiBossMod._lastDestTick or 0)) >= 0.55 then
+elseif dtSince >= ((TaxiBossMod._cachedDest ~= nil) and 0.65 or 1.65) then
 TaxiBossMod._lastDestTick = now
 destPart = TaxiBossMod.findDestinationPart()
 TaxiBossMod._cachedDest = destPart
@@ -11088,6 +11357,13 @@ local PST_EG_KING = {
 -30, -30,   0,   0,   0,   0, -30, -30,
 -50, -30, -30, -30, -30, -30, -30, -50
 }
+local bAND, bRSH, bLSH, bXOR = bit32.band, bit32.rshift, bit32.lshift, bit32.bxor
+local SQ_RANK, SQ_FILE = {}, {}
+local KNIGHT_TARGETS, KING_TARGETS = {}, {}
+local DIAG_RAYS, ORTH_RAYS = {}, {}
+local PAWN_ATK_BY_W, PAWN_ATK_BY_B = {}, {}
+local PST_BAKED_MG, PST_BAKED_EG = {}, {}
+local PHASE_SIGNED = {}
 local KNIGHT_DR = { -2, -2, -1, -1, 1, 1, 2, 2 }
 local KNIGHT_DC = { -1, 1, -2, 2, -2, 2, -1, 1 }
 local KING_DR   = { -1, -1, -1, 0, 0, 1, 1, 1 }
@@ -11096,6 +11372,135 @@ local BISH_DR   = { -1, -1, 1, 1 }
 local BISH_DC   = { -1, 1, -1, 1 }
 local ROOK_DR   = { -1, 1, 0, 0 }
 local ROOK_DC   = { 0, 0, -1, 1 }
+local function sqOf(r, c) return (r - 1) * 8 + c end
+local function rankOf(sq) return SQ_RANK[sq] end
+local function fileOf(sq) return SQ_FILE[sq] end
+for r = 1, 8 do
+for c = 1, 8 do
+local sq = (r - 1) * 8 + c
+SQ_RANK[sq] = r
+SQ_FILE[sq] = c
+local kn = {}
+for i = 1, 8 do
+local nr, nc = r + KNIGHT_DR[i], c + KNIGHT_DC[i]
+if nr >= 1 and nr <= 8 and nc >= 1 and nc <= 8 then kn[#kn + 1] = (nr - 1) * 8 + nc end
+end
+KNIGHT_TARGETS[sq] = kn
+local kg = {}
+for i = 1, 8 do
+local nr, nc = r + KING_DR[i], c + KING_DC[i]
+if nr >= 1 and nr <= 8 and nc >= 1 and nc <= 8 then kg[#kg + 1] = (nr - 1) * 8 + nc end
+end
+KING_TARGETS[sq] = kg
+local drays = {}
+for i = 1, 4 do
+local ray = {}
+local nr, nc = r + BISH_DR[i], c + BISH_DC[i]
+while nr >= 1 and nr <= 8 and nc >= 1 and nc <= 8 do
+ray[#ray + 1] = (nr - 1) * 8 + nc
+nr = nr + BISH_DR[i]; nc = nc + BISH_DC[i]
+end
+drays[i] = ray
+end
+DIAG_RAYS[sq] = drays
+local orays = {}
+for i = 1, 4 do
+local ray = {}
+local nr, nc = r + ROOK_DR[i], c + ROOK_DC[i]
+while nr >= 1 and nr <= 8 and nc >= 1 and nc <= 8 do
+ray[#ray + 1] = (nr - 1) * 8 + nc
+nr = nr + ROOK_DR[i]; nc = nc + ROOK_DC[i]
+end
+orays[i] = ray
+end
+ORTH_RAYS[sq] = orays
+local pw = {}
+if r > 1 then
+if c > 1 then pw[#pw + 1] = (r - 2) * 8 + (c - 1) end
+if c < 8 then pw[#pw + 1] = (r - 2) * 8 + (c + 1) end
+end
+PAWN_ATK_BY_W[sq] = pw
+local pb = {}
+if r < 8 then
+if c > 1 then pb[#pb + 1] = r * 8 + (c - 1) end
+if c < 8 then pb[#pb + 1] = r * 8 + (c + 1) end
+end
+PAWN_ATK_BY_B[sq] = pb
+end
+end
+for pt = 1, 6 do
+local mgW, egW, mgB, egB = {}, {}, {}, {}
+local mat = MAT_VAL[pt]
+for r = 1, 8 do
+for c = 1, 8 do
+local sq = (r - 1) * 8 + c
+local piW = (8 - r) * 8 + c
+local piB = (r - 1) * 8 + c
+local mW = mat + PST_MG[pt][piW]
+local mB = mat + PST_MG[pt][piB]
+mgW[sq] = mW
+egW[sq] = (pt == 6) and (mat + PST_EG_KING[piW]) or mW
+mgB[sq] = -mB
+egB[sq] = (pt == 6) and -(mat + PST_EG_KING[piB]) or -mB
+end
+end
+PST_BAKED_MG[pt] = mgW
+PST_BAKED_EG[pt] = egW
+PST_BAKED_MG[-pt] = mgB
+PST_BAKED_EG[-pt] = egB
+PHASE_SIGNED[pt] = PHASE_W[pt]
+PHASE_SIGNED[-pt] = PHASE_W[pt]
+end
+local Z_H1, Z_H2 = {}, {}
+local Z_CAST1, Z_CAST2 = {}, {}
+local Z_EP1, Z_EP2 = {}, {}
+local zSeed = 13374291
+local function nextZ()
+zSeed = (zSeed * 1664525 + 1013904223) % 4294967296
+return zSeed
+end
+for p = -6, 6 do
+if p ~= 0 then
+local t1, t2 = {}, {}
+for sq = 1, 64 do
+t1[sq] = nextZ()
+t2[sq] = nextZ()
+end
+Z_H1[p] = t1
+Z_H2[p] = t2
+end
+end
+local Z_TURN1, Z_TURN2 = nextZ(), nextZ()
+for c = 0, 15 do Z_CAST1[c] = nextZ(); Z_CAST2[c] = nextZ() end
+for ep = 0, 64 do Z_EP1[ep] = nextZ(); Z_EP2[ep] = nextZ() end
+local TT_MASK = 16383
+local TT_LOCK, TT_SCORE, TT_DEPTH, TT_FLAG, TT_MOVE = {}, {}, {}, {}, {}
+local function computeHash(st)
+local h1, h2 = 0, 0
+local b = st.b
+for sq = 1, 64 do
+local p = b[sq]
+if p ~= 0 then
+h1 = bXOR(h1, Z_H1[p][sq])
+h2 = bXOR(h2, Z_H2[p][sq])
+end
+end
+if st.turn == -1 then
+h1 = bXOR(h1, Z_TURN1); h2 = bXOR(h2, Z_TURN2)
+end
+h1 = bXOR(h1, Z_CAST1[st.castle]); h2 = bXOR(h2, Z_CAST2[st.castle])
+h1 = bXOR(h1, Z_EP1[st.ep]); h2 = bXOR(h2, Z_EP2[st.ep])
+return h1, h2
+end
+local MAX_PLY = 32
+local UNDO_FRM, UNDO_TO, UNDO_PROMO, UNDO_FLAG = {}, {}, {}, {}
+local UNDO_MOVED, UNDO_CAP, UNDO_CAST, UNDO_EP = {}, {}, {}, {}
+local UNDO_WK, UNDO_BK, UNDO_H1, UNDO_H2 = {}, {}, {}, {}
+local MOVE_BUFS, SCORE_BUFS = {}, {}
+for ply = 0, MAX_PLY do
+MOVE_BUFS[ply] = {}
+SCORE_BUFS[ply] = {}
+end
 local OPENING_BOOK = {
 ["rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w"] = { "e2e4", "d2d4", "c2c4", "g1f3" },
 ["rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b"] = { "e7e5", "c7c5", "e7e6", "c7c6" },
@@ -11115,39 +11520,24 @@ local OPENING_BOOK = {
 ["rnbqkbnr/pp1ppppp/2p5/8/4P3/8/PPPP1PPP/RNBQKBNR w"] = { "d2d4" },
 ["rnbqkbnr/ppp1pppp/4p3/3p4/2PP4/8/PP2PPPP/RNBQKBNR w"] = { "b1c3", "g1f3" }
 }
-local function sqOf(r, c)
-return (r - 1) * 8 + c
-end
-local function rankOf(sq)
-return math.floor((sq - 1) / 8) + 1
-end
-local function fileOf(sq)
-return ((sq - 1) % 8) + 1
-end
 local function sqName(sq)
-local c = fileOf(sq)
-return FILES:sub(c, c) .. tostring(rankOf(sq))
+local c = SQ_FILE[sq]
+return FILES:sub(c, c) .. tostring(SQ_RANK[sq])
 end
 local function parseSqName(s)
 if not s or #s < 2 then return nil end
 local f = FILES:find(s:sub(1, 1):lower(), 1, true)
 local r = tonumber(s:sub(2, 2))
 if f and r and r >= 1 and r <= 8 then
-return sqOf(r, f)
+return (r - 1) * 8 + f
 end
 return nil
 end
 local function encodeMove(frm, to, promo, flag)
-return (frm - 1) + (to - 1) * 64 + (promo or 0) * 4096 + (flag or 0) * 32768
+return (frm - 1) + bLSH(to - 1, 6) + bLSH(promo or 0, 12) + bLSH(flag or 0, 15)
 end
 local function decodeMove(m)
-local frm = (m % 64) + 1
-local t = math.floor(m / 64)
-local to = (t % 64) + 1
-t = math.floor(t / 64)
-local promo = t % 8
-local flag = math.floor(t / 8)
-return frm, to, promo, flag
+return bAND(m, 63) + 1, bAND(bRSH(m, 6), 63) + 1, bAND(bRSH(m, 12), 7), bRSH(m, 15)
 end
 local function moveUCI(m)
 local frm, to, promo = decodeMove(m)
@@ -11160,15 +11550,16 @@ end
 local function newBoardState()
 local b = {}
 for i = 1, 64 do b[i] = 0 end
-return { b = b, turn = 1, castle = 15, ep = 0, wKing = 5, bKing = 61 }
+return { b = b, turn = 1, castle = 15, ep = 0, wKing = 5, bKing = 61, h1 = 0, h2 = 0 }
 end
 local function boardToKey(b)
 local rows = {}
 for r = 8, 1, -1 do
 local empty = 0
 local rowS = ""
+local base = (r - 1) * 8
 for c = 1, 8 do
-local p = b[sqOf(r, c)]
+local p = b[base + c]
 if p == 0 then
 empty = empty + 1
 else
@@ -11176,7 +11567,7 @@ if empty > 0 then
 rowS = rowS .. tostring(empty)
 empty = 0
 end
-local ch = PIECE_CHARS[math.abs(p)]
+local ch = PIECE_CHARS[p > 0 and p or -p]
 rowS = rowS .. (p > 0 and ch or ch:lower())
 end
 end
@@ -11197,6 +11588,7 @@ local r = 8
 for rankStr in placement:gmatch("[^/]+") do
 if r < 1 then return nil end
 local c = 1
+local base = (r - 1) * 8
 for i = 1, #rankStr do
 local ch = rankStr:sub(i, i)
 local num = tonumber(ch)
@@ -11205,7 +11597,7 @@ c = c + num
 else
 local p = FEN_CHAR_MAP[ch]
 if not p or c > 8 then return nil end
-local sq = sqOf(r, c)
+local sq = base + c
 st.b[sq] = p
 if p == 6 then st.wKing = sq
 elseif p == -6 then st.bKing = sq end
@@ -11227,171 +11619,184 @@ if epStr and #epStr == 2 and epStr ~= "-" then
 local epSq = parseSqName(epStr)
 if epSq then st.ep = epSq end
 end
+st.h1, st.h2 = computeHash(st)
 return st
 end
 local function cloneState(st)
 local nb = {}
 local ob = st.b
 for i = 1, 64 do nb[i] = ob[i] end
-return {
-b = nb,
-turn = st.turn,
-castle = st.castle,
-ep = st.ep,
-wKing = st.wKing,
-bKing = st.bKing
+local res = {
+b = nb, turn = st.turn, castle = st.castle,
+ep = st.ep, wKing = st.wKing, bKing = st.bKing,
+h1 = st.h1 or 0, h2 = st.h2 or 0
 }
+if res.h1 == 0 and res.h2 == 0 then
+res.h1, res.h2 = computeHash(res)
+end
+return res
 end
 local function isAttacked(st, sq, bySide)
 local b = st.b
-local r = rankOf(sq)
-local c = fileOf(sq)
-local pr = r - bySide
-if pr >= 1 and pr <= 8 then
-if c > 1 and b[sqOf(pr, c - 1)] == bySide then return true end
-if c < 8 and b[sqOf(pr, c + 1)] == bySide then return true end
+local pAtk = (bySide == 1) and PAWN_ATK_BY_W[sq] or PAWN_ATK_BY_B[sq]
+for i = 1, #pAtk do
+if b[pAtk[i]] == bySide then return true end
 end
 local kn = bySide * 2
-for i = 1, 8 do
-local nr, nc = r + KNIGHT_DR[i], c + KNIGHT_DC[i]
-if nr >= 1 and nr <= 8 and nc >= 1 and nc <= 8 and b[sqOf(nr, nc)] == kn then
-return true
-end
+local kTargets = KNIGHT_TARGETS[sq]
+for i = 1, #kTargets do
+if b[kTargets[i]] == kn then return true end
 end
 local kg = bySide * 6
-for i = 1, 8 do
-local nr, nc = r + KING_DR[i], c + KING_DC[i]
-if nr >= 1 and nr <= 8 and nc >= 1 and nc <= 8 and b[sqOf(nr, nc)] == kg then
-return true
+local kgTargets = KING_TARGETS[sq]
+for i = 1, #kgTargets do
+if b[kgTargets[i]] == kg then return true end
 end
-end
-local bi = bySide * 3
-local qu = bySide * 5
+local bi, qu = bySide * 3, bySide * 5
+local drays = DIAG_RAYS[sq]
 for i = 1, 4 do
-local dr, dc = BISH_DR[i], BISH_DC[i]
-local nr, nc = r + dr, c + dc
-while nr >= 1 and nr <= 8 and nc >= 1 and nc <= 8 do
-local p = b[sqOf(nr, nc)]
+local ray = drays[i]
+for j = 1, #ray do
+local p = b[ray[j]]
 if p ~= 0 then
 if p == bi or p == qu then return true end
 break
 end
-nr = nr + dr
-nc = nc + dc
 end
 end
 local rk = bySide * 4
+local orays = ORTH_RAYS[sq]
 for i = 1, 4 do
-local dr, dc = ROOK_DR[i], ROOK_DC[i]
-local nr, nc = r + dr, c + dc
-while nr >= 1 and nr <= 8 and nc >= 1 and nc <= 8 do
-local p = b[sqOf(nr, nc)]
+local ray = orays[i]
+for j = 1, #ray do
+local p = b[ray[j]]
 if p ~= 0 then
 if p == rk or p == qu then return true end
 break
 end
-nr = nr + dr
-nc = nc + dc
 end
 end
 return false
 end
-local function hasBit(mask, bitVal)
-return (math.floor(mask / bitVal) % 2) == 1
-end
+local function hasBit(mask, bitVal) return bAND(mask, bitVal) ~= 0 end
 local function clearBit(mask, bitVal)
-if hasBit(mask, bitVal) then return mask - bitVal end
+if bAND(mask, bitVal) ~= 0 then return mask - bitVal end
 return mask
 end
-local function makeMove(st, m)
+local function makeMoveFast(st, m, ply)
 local b = st.b
-local frm, to, promo, flag = decodeMove(m)
+local frm = bAND(m, 63) + 1
+local to = bAND(bRSH(m, 6), 63) + 1
+local promo = bAND(bRSH(m, 12), 7)
+local flag = bRSH(m, 15)
 local turn = st.turn
 local moved = b[frm]
 local captured = b[to]
-local prevCastle = st.castle
-local prevEp = st.ep
-local prevWK = st.wKing
-local prevBK = st.bKing
+local h1, h2 = st.h1, st.h2
+local prevCastle, prevEp = st.castle, st.ep
+UNDO_FRM[ply] = frm; UNDO_TO[ply] = to; UNDO_PROMO[ply] = promo; UNDO_FLAG[ply] = flag
+UNDO_MOVED[ply] = moved; UNDO_CAP[ply] = captured
+UNDO_CAST[ply] = prevCastle; UNDO_EP[ply] = prevEp
+UNDO_WK[ply] = st.wKing; UNDO_BK[ply] = st.bKing
+UNDO_H1[ply] = h1; UNDO_H2[ply] = h2
+h1 = bXOR(h1, Z_EP1[prevEp], Z_CAST1[prevCastle], Z_H1[moved][frm])
+h2 = bXOR(h2, Z_EP2[prevEp], Z_CAST2[prevCastle], Z_H2[moved][frm])
 b[frm] = 0
 if flag == 1 then
 local capSq = to - turn * 8
 captured = b[capSq]
+UNDO_CAP[ply] = captured
+h1 = bXOR(h1, Z_H1[captured][capSq])
+h2 = bXOR(h2, Z_H2[captured][capSq])
 b[capSq] = 0
+elseif captured ~= 0 then
+h1 = bXOR(h1, Z_H1[captured][to])
+h2 = bXOR(h2, Z_H2[captured][to])
 end
-if promo > 0 then
-b[to] = turn * promo
-else
-b[to] = moved
-end
+local placed = (promo > 0) and (turn * promo) or moved
+b[to] = placed
+h1 = bXOR(h1, Z_H1[placed][to])
+h2 = bXOR(h2, Z_H2[placed][to])
 if flag == 2 then
-if to == 7 then b[6] = 4; b[8] = 0
-elseif to == 3 then b[4] = 4; b[1] = 0
-elseif to == 63 then b[62] = -4; b[64] = 0
-elseif to == 59 then b[60] = -4; b[57] = 0 end
+if to == 7 then
+b[6] = 4; b[8] = 0
+h1 = bXOR(h1, Z_H1[4][8], Z_H1[4][6]); h2 = bXOR(h2, Z_H2[4][8], Z_H2[4][6])
+elseif to == 3 then
+b[4] = 4; b[1] = 0
+h1 = bXOR(h1, Z_H1[4][1], Z_H1[4][4]); h2 = bXOR(h2, Z_H2[4][1], Z_H2[4][4])
+elseif to == 63 then
+b[62] = -4; b[64] = 0
+h1 = bXOR(h1, Z_H1[-4][64], Z_H1[-4][62]); h2 = bXOR(h2, Z_H2[-4][64], Z_H2[-4][62])
+elseif to == 59 then
+b[60] = -4; b[57] = 0
+h1 = bXOR(h1, Z_H1[-4][57], Z_H1[-4][60]); h2 = bXOR(h2, Z_H2[-4][57], Z_H2[-4][60])
 end
+end
+local nc = prevCastle
 if moved == 6 then
 st.wKing = to
-st.castle = clearBit(clearBit(st.castle, 1), 2)
+if bAND(nc, 1) ~= 0 then nc = nc - 1 end
+if bAND(nc, 2) ~= 0 then nc = nc - 2 end
 elseif moved == -6 then
 st.bKing = to
-st.castle = clearBit(clearBit(st.castle, 4), 8)
+if bAND(nc, 4) ~= 0 then nc = nc - 4 end
+if bAND(nc, 8) ~= 0 then nc = nc - 8 end
 end
-if frm == 1 or to == 1 then st.castle = clearBit(st.castle, 2) end
-if frm == 8 or to == 8 then st.castle = clearBit(st.castle, 1) end
-if frm == 57 or to == 57 then st.castle = clearBit(st.castle, 8) end
-if frm == 64 or to == 64 then st.castle = clearBit(st.castle, 4) end
-if flag == 3 then
-st.ep = frm + turn * 8
-else
-st.ep = 0
+if nc ~= 0 then
+if (frm == 1 or to == 1) and bAND(nc, 2) ~= 0 then nc = nc - 2 end
+if (frm == 8 or to == 8) and bAND(nc, 1) ~= 0 then nc = nc - 1 end
+if (frm == 57 or to == 57) and bAND(nc, 8) ~= 0 then nc = nc - 8 end
+if (frm == 64 or to == 64) and bAND(nc, 4) ~= 0 then nc = nc - 4 end
 end
+st.castle = nc
+local newEp = (flag == 3) and (frm + turn * 8) or 0
+st.ep = newEp
 st.turn = -turn
-return {
-m = m, frm = frm, to = to, promo = promo, flag = flag,
-moved = moved, captured = captured,
-castle = prevCastle, ep = prevEp, wKing = prevWK, bKing = prevBK
-}
+st.h1 = bXOR(h1, Z_CAST1[nc], Z_EP1[newEp], Z_TURN1)
+st.h2 = bXOR(h2, Z_CAST2[nc], Z_EP2[newEp], Z_TURN2)
 end
-local function unmakeMove(st, u)
+local function unmakeMoveFast(st, ply)
 local b = st.b
 local turn = -st.turn
 st.turn = turn
-st.castle = u.castle
-st.ep = u.ep
-st.wKing = u.wKing
-st.bKing = u.bKing
-b[u.frm] = u.moved
-if u.flag == 1 then
-b[u.to] = 0
-b[u.to - turn * 8] = u.captured
+st.castle = UNDO_CAST[ply]
+st.ep = UNDO_EP[ply]
+st.wKing = UNDO_WK[ply]
+st.bKing = UNDO_BK[ply]
+st.h1 = UNDO_H1[ply]
+st.h2 = UNDO_H2[ply]
+local frm, to, flag = UNDO_FRM[ply], UNDO_TO[ply], UNDO_FLAG[ply]
+b[frm] = UNDO_MOVED[ply]
+if flag == 1 then
+b[to] = 0
+b[to - turn * 8] = UNDO_CAP[ply]
 else
-b[u.to] = u.captured
+b[to] = UNDO_CAP[ply]
 end
-if u.flag == 2 then
-if u.to == 7 then b[8] = 4; b[6] = 0
-elseif u.to == 3 then b[1] = 4; b[4] = 0
-elseif u.to == 63 then b[64] = -4; b[62] = 0
-elseif u.to == 59 then b[57] = -4; b[60] = 0 end
+if flag == 2 then
+if to == 7 then b[8] = 4; b[6] = 0
+elseif to == 3 then b[1] = 4; b[4] = 0
+elseif to == 63 then b[64] = -4; b[62] = 0
+elseif to == 59 then b[57] = -4; b[60] = 0 end
 end
 end
-local function genPseudoMoves(st, capturesOnly)
+local function genPseudoMovesInto(st, capturesOnly, moves)
 local b = st.b
 local turn = st.turn
-local moves = {}
 local n = 0
+local isW = (turn == 1)
+local epSq = st.ep
 for sq = 1, 64 do
 local p = b[sq]
-if p ~= 0 and ((turn == 1 and p > 0) or (turn == -1 and p < 0)) then
-local pt = math.abs(p)
-local r = rankOf(sq)
-local c = fileOf(sq)
+if p ~= 0 and (isW and p > 0 or (not isW and p < 0)) then
+local pt = isW and p or -p
 if pt == 1 then
+local r = SQ_RANK[sq]
+local c = SQ_FILE[sq]
+local fwdSq = sq + turn * 8
+local promoRank = isW and 8 or 1
 local nextR = r + turn
-local promoRank = (turn == 1) and 8 or 1
-local startRank = (turn == 1) and 2 or 7
-if nextR >= 1 and nextR <= 8 then
-local fwdSq = sqOf(nextR, c)
+if fwdSq >= 1 and fwdSq <= 64 then
 if b[fwdSq] == 0 then
 if nextR == promoRank then
 n = n + 1; moves[n] = encodeMove(sq, fwdSq, 5, 0)
@@ -11400,201 +11805,183 @@ n = n + 1; moves[n] = encodeMove(sq, fwdSq, 2, 0)
 end
 elseif not capturesOnly then
 n = n + 1; moves[n] = encodeMove(sq, fwdSq, 0, 0)
-if r == startRank then
-local dblSq = sqOf(r + turn * 2, c)
+if r == (isW and 2 or 7) then
+local dblSq = fwdSq + turn * 8
 if b[dblSq] == 0 then
 n = n + 1; moves[n] = encodeMove(sq, dblSq, 0, 3)
 end
 end
 end
 end
-for dc = -1, 1, 2 do
-local nc = c + dc
-if nc >= 1 and nc <= 8 then
-local capSq = sqOf(nextR, nc)
-local target = b[capSq]
-if target ~= 0 and ((turn == 1 and target < 0) or (turn == -1 and target > 0)) then
+if c > 1 then
+local capSq = fwdSq - 1
+local t = b[capSq]
+if t ~= 0 and (isW and t < 0 or (not isW and t > 0)) then
 if nextR == promoRank then
 n = n + 1; moves[n] = encodeMove(sq, capSq, 5, 0)
-if not capturesOnly then
-n = n + 1; moves[n] = encodeMove(sq, capSq, 2, 0)
-end
+if not capturesOnly then n = n + 1; moves[n] = encodeMove(sq, capSq, 2, 0) end
 else
 n = n + 1; moves[n] = encodeMove(sq, capSq, 0, 0)
 end
-elseif st.ep ~= 0 and capSq == st.ep then
+elseif epSq ~= 0 and capSq == epSq then
+n = n + 1; moves[n] = encodeMove(sq, capSq, 0, 1)
+end
+end
+if c < 8 then
+local capSq = fwdSq + 1
+local t = b[capSq]
+if t ~= 0 and (isW and t < 0 or (not isW and t > 0)) then
+if nextR == promoRank then
+n = n + 1; moves[n] = encodeMove(sq, capSq, 5, 0)
+if not capturesOnly then n = n + 1; moves[n] = encodeMove(sq, capSq, 2, 0) end
+else
+n = n + 1; moves[n] = encodeMove(sq, capSq, 0, 0)
+end
+elseif epSq ~= 0 and capSq == epSq then
 n = n + 1; moves[n] = encodeMove(sq, capSq, 0, 1)
 end
 end
 end
-end
 elseif pt == 2 then
-for i = 1, 8 do
-local nr, nc = r + KNIGHT_DR[i], c + KNIGHT_DC[i]
-if nr >= 1 and nr <= 8 and nc >= 1 and nc <= 8 then
-local tSq = sqOf(nr, nc)
-local target = b[tSq]
-if target == 0 then
-if not capturesOnly then
+local tgts = KNIGHT_TARGETS[sq]
+for i = 1, #tgts do
+local tSq = tgts[i]
+local t = b[tSq]
+if t == 0 then
+if not capturesOnly then n = n + 1; moves[n] = encodeMove(sq, tSq, 0, 0) end
+elseif isW and t < 0 or (not isW and t > 0) then
 n = n + 1; moves[n] = encodeMove(sq, tSq, 0, 0)
-end
-elseif (turn == 1 and target < 0) or (turn == -1 and target > 0) then
-n = n + 1; moves[n] = encodeMove(sq, tSq, 0, 0)
-end
 end
 end
 elseif pt == 6 then
-for i = 1, 8 do
-local nr, nc = r + KING_DR[i], c + KING_DC[i]
-if nr >= 1 and nr <= 8 and nc >= 1 and nc <= 8 then
-local tSq = sqOf(nr, nc)
-local target = b[tSq]
-if target == 0 then
-if not capturesOnly then
-n = n + 1; moves[n] = encodeMove(sq, tSq, 0, 0)
-end
-elseif (turn == 1 and target < 0) or (turn == -1 and target > 0) then
+local tgts = KING_TARGETS[sq]
+for i = 1, #tgts do
+local tSq = tgts[i]
+local t = b[tSq]
+if t == 0 then
+if not capturesOnly then n = n + 1; moves[n] = encodeMove(sq, tSq, 0, 0) end
+elseif isW and t < 0 or (not isW and t > 0) then
 n = n + 1; moves[n] = encodeMove(sq, tSq, 0, 0)
 end
 end
-end
 if not capturesOnly then
-if turn == 1 and sq == 5 and not isAttacked(st, 5, -1) then
-if hasBit(st.castle, 1) and b[6] == 0 and b[7] == 0 and b[8] == 4
-and not isAttacked(st, 6, -1) and not isAttacked(st, 7, -1) then
+local cst = st.castle
+if isW and sq == 5 and bAND(cst, 3) ~= 0 and not isAttacked(st, 5, -1) then
+if bAND(cst, 1) ~= 0 and b[6] == 0 and b[7] == 0 and b[8] == 4 and not isAttacked(st, 6, -1) and not isAttacked(st, 7, -1) then
 n = n + 1; moves[n] = encodeMove(5, 7, 0, 2)
 end
-if hasBit(st.castle, 2) and b[4] == 0 and b[3] == 0 and b[2] == 0 and b[1] == 4
-and not isAttacked(st, 4, -1) and not isAttacked(st, 3, -1) then
+if bAND(cst, 2) ~= 0 and b[4] == 0 and b[3] == 0 and b[2] == 0 and b[1] == 4 and not isAttacked(st, 4, -1) and not isAttacked(st, 3, -1) then
 n = n + 1; moves[n] = encodeMove(5, 3, 0, 2)
 end
-elseif turn == -1 and sq == 61 and not isAttacked(st, 61, 1) then
-if hasBit(st.castle, 4) and b[62] == 0 and b[63] == 0 and b[64] == -4
-and not isAttacked(st, 62, 1) and not isAttacked(st, 63, 1) then
+elseif (not isW) and sq == 61 and bAND(cst, 12) ~= 0 and not isAttacked(st, 61, 1) then
+if bAND(cst, 4) ~= 0 and b[62] == 0 and b[63] == 0 and b[64] == -4 and not isAttacked(st, 62, 1) and not isAttacked(st, 63, 1) then
 n = n + 1; moves[n] = encodeMove(61, 63, 0, 2)
 end
-if hasBit(st.castle, 8) and b[60] == 0 and b[59] == 0 and b[58] == 0 and b[57] == -4
-and not isAttacked(st, 60, 1) and not isAttacked(st, 59, 1) then
+if bAND(cst, 8) ~= 0 and b[60] == 0 and b[59] == 0 and b[58] == 0 and b[57] == -4 and not isAttacked(st, 60, 1) and not isAttacked(st, 59, 1) then
 n = n + 1; moves[n] = encodeMove(61, 59, 0, 2)
 end
 end
 end
 else
-local useDiag = (pt == 3 or pt == 5)
-local useOrth = (pt == 4 or pt == 5)
-if useDiag then
+if pt == 3 or pt == 5 then
+local drays = DIAG_RAYS[sq]
 for i = 1, 4 do
-local dr, dc = BISH_DR[i], BISH_DC[i]
-local nr, nc = r + dr, c + dc
-while nr >= 1 and nr <= 8 and nc >= 1 and nc <= 8 do
-local tSq = sqOf(nr, nc)
-local target = b[tSq]
-if target == 0 then
-if not capturesOnly then
-n = n + 1; moves[n] = encodeMove(sq, tSq, 0, 0)
-end
+local ray = drays[i]
+for j = 1, #ray do
+local tSq = ray[j]
+local t = b[tSq]
+if t == 0 then
+if not capturesOnly then n = n + 1; moves[n] = encodeMove(sq, tSq, 0, 0) end
 else
-if (turn == 1 and target < 0) or (turn == -1 and target > 0) then
+if isW and t < 0 or (not isW and t > 0) then
 n = n + 1; moves[n] = encodeMove(sq, tSq, 0, 0)
 end
 break
 end
-nr = nr + dr
-nc = nc + dc
 end
 end
 end
-if useOrth then
+if pt == 4 or pt == 5 then
+local orays = ORTH_RAYS[sq]
 for i = 1, 4 do
-local dr, dc = ROOK_DR[i], ROOK_DC[i]
-local nr, nc = r + dr, c + dc
-while nr >= 1 and nr <= 8 and nc >= 1 and nc <= 8 do
-local tSq = sqOf(nr, nc)
-local target = b[tSq]
-if target == 0 then
-if not capturesOnly then
-n = n + 1; moves[n] = encodeMove(sq, tSq, 0, 0)
-end
+local ray = orays[i]
+for j = 1, #ray do
+local tSq = ray[j]
+local t = b[tSq]
+if t == 0 then
+if not capturesOnly then n = n + 1; moves[n] = encodeMove(sq, tSq, 0, 0) end
 else
-if (turn == 1 and target < 0) or (turn == -1 and target > 0) then
+if isW and t < 0 or (not isW and t > 0) then
 n = n + 1; moves[n] = encodeMove(sq, tSq, 0, 0)
 end
 break
 end
-nr = nr + dr
-nc = nc + dc
 end
 end
 end
 end
 end
 end
-return moves
+return n
 end
 local function genLegalMoves(st, capturesOnly)
-local pseudo = genPseudoMoves(st, capturesOnly)
+local pseudo = MOVE_BUFS[0]
+local pn = genPseudoMovesInto(st, capturesOnly, pseudo)
 local legal = {}
 local turn = st.turn
 local ln = 0
-for i = 1, #pseudo do
+for i = 1, pn do
 local m = pseudo[i]
-local u = makeMove(st, m)
+makeMoveFast(st, m, 0)
 local myKing = (turn == 1) and st.wKing or st.bKing
 if myKing and myKing >= 1 and myKing <= 64 and not isAttacked(st, myKing, -turn) then
 ln = ln + 1
 legal[ln] = m
 end
-unmakeMove(st, u)
+unmakeMoveFast(st, 0)
 end
 return legal
 end
 local function evaluate(st)
 local b = st.b
-local mgScore, egScore = 0, 0
-local phase = 0
-local wBishops, bBishops = 0, 0
+local mg, eg, phase, wb, bb = 0, 0, 0, 0, 0
 for sq = 1, 64 do
 local p = b[sq]
 if p ~= 0 then
-local pt = math.abs(p)
-local r = rankOf(sq)
-local c = fileOf(sq)
-phase = phase + PHASE_W[pt]
-local mat = MAT_VAL[pt]
-if p > 0 then
-local pi = (8 - r) * 8 + c
-local mg = mat + PST_MG[pt][pi]
-local eg = (pt == 6) and (mat + PST_EG_KING[pi]) or mg
-mgScore = mgScore + mg
-egScore = egScore + eg
-if pt == 3 then wBishops = wBishops + 1 end
-else
-local pi = (r - 1) * 8 + c
-local mg = mat + PST_MG[pt][pi]
-local eg = (pt == 6) and (mat + PST_EG_KING[pi]) or mg
-mgScore = mgScore - mg
-egScore = egScore - eg
-if pt == 3 then bBishops = bBishops + 1 end
+mg = mg + PST_BAKED_MG[p][sq]
+eg = eg + PST_BAKED_EG[p][sq]
+phase = phase + PHASE_SIGNED[p]
+if p == 3 then wb = wb + 1
+elseif p == -3 then bb = bb + 1 end
 end
 end
-end
-if wBishops >= 2 then mgScore = mgScore + 30; egScore = egScore + 45 end
-if bBishops >= 2 then mgScore = mgScore - 30; egScore = egScore - 45 end
+if wb >= 2 then mg = mg + 30; eg = eg + 45 end
+if bb >= 2 then mg = mg - 30; eg = eg - 45 end
 if phase > 24 then phase = 24 end
-local score = math.floor((mgScore * phase + egScore * (24 - phase)) / 24)
+local score = math.floor((mg * phase + eg * (24 - phase)) / 24)
 return (st.turn == 1) and score or -score
 end
-local function scoreMoveForOrder(st, m, pvMove, killer1, killer2)
-if m == pvMove then return 1000000 end
-local frm, to, promo, flag = decodeMove(m)
-local vic = (flag == 1) and 1 or math.abs(st.b[to])
-local att = math.abs(st.b[frm])
+local function sortMovesBuf(b, moves, n, scores, pvMove, k1, k2)
+if n <= 1 then return end
+for i = 1, n do
+local m = moves[i]
 local s = 0
+if m == pvMove then
+s = 1000000
+else
+local frm = bAND(m, 63) + 1
+local to = bAND(bRSH(m, 6), 63) + 1
+local promo = bAND(bRSH(m, 12), 7)
+local flag = bRSH(m, 15)
+local v = b[to]
+local vic = (flag == 1) and 1 or (v >= 0 and v or -v)
 if vic > 0 then
+local a = b[frm]
+local att = (a >= 0 and a or -a)
 s = 10000 + MAT_VAL[vic] * 16 - MAT_VAL[att]
-elseif m == killer1 then
+elseif m == k1 then
 s = 8000
-elseif m == killer2 then
+elseif m == k2 then
 s = 7000
 elseif flag == 2 then
 s = 600
@@ -11602,13 +11989,8 @@ end
 if promo > 0 then
 s = s + 9000 + MAT_VAL[promo]
 end
-return s
 end
-local function sortMoves(st, moves, pvMove, killer1, killer2)
-local n = #moves
-local scores = {}
-for i = 1, n do
-scores[i] = scoreMoveForOrder(st, moves[i], pvMove, killer1, killer2)
+scores[i] = s
 end
 for i = 2, n do
 local mv = moves[i]
@@ -11623,12 +12005,15 @@ moves[j + 1] = mv
 scores[j + 1] = sc
 end
 end
-local function findBestMove(origState, maxDepth, timeLimitSec, humanize)
+local ActiveSearchToken = 0
+local function findBestMove(origState, maxDepth, timeLimitSec, humanize, allowYield)
+ActiveSearchToken = ActiveSearchToken + 1
+local myToken = ActiveSearchToken
 local st = cloneState(origState)
 local legalRoot = genLegalMoves(st, false)
 if #legalRoot == 0 then
 local kingSq = (st.turn == 1) and st.wKing or st.bKing
-local inCheck = isAttacked(st, kingSq, -st.turn)
+local inCheck = (kingSq >= 1 and kingSq <= 64) and isAttacked(st, kingSq, -st.turn)
 return nil, (inCheck and -MATE_SCORE or 0), 0, 0, (inCheck and "CHECKMATE" or "STALEMATE")
 end
 local bookKey = boardToKey(st.b) .. (st.turn == 1 and " w" or " b")
@@ -11645,116 +12030,165 @@ if #legalRoot == 1 then
 return legalRoot[1], evaluate(st), 1, 1, "FORCED"
 end
 local nodes = 0
-local startT = tick()
+local startT = os.clock()
+local lastYieldT = startT
 local aborted = false
-local killers = {}
-local function checkAbort()
-if nodes % 1024 == 0 and (tick() - startT) >= timeLimitSec then
+local killers1, killers2 = {}, {}
+local rootScoresBuf = {}
+local function checkAbortAndYield()
+if bAND(nodes, 2047) == 0 then
+if myToken ~= ActiveSearchToken or not running then
+aborted = true
+return
+end
+local now = os.clock()
+if (now - startT) >= timeLimitSec then
+aborted = true
+return
+end
+if allowYield and (now - lastYieldT) >= 0.012 then
+task.wait()
+lastYieldT = os.clock()
+if myToken ~= ActiveSearchToken or not running then
 aborted = true
 end
 end
-local function quiesce(alpha, beta, qDepth)
+end
+end
+local function quiesce(ply, alpha, beta, qDepth)
 nodes = nodes + 1
-checkAbort()
+checkAbortAndYield()
 if aborted then return 0 end
 local stand = evaluate(st)
-if qDepth <= 0 then return stand end
+if qDepth <= 0 or ply >= MAX_PLY then return stand end
 if stand >= beta then return beta end
 if stand > alpha then alpha = stand end
-local caps = genPseudoMoves(st, true)
-sortMoves(st, caps, 0, 0, 0)
+local caps = MOVE_BUFS[ply]
+local cn = genPseudoMovesInto(st, true, caps)
+sortMovesBuf(st.b, caps, cn, SCORE_BUFS[ply], 0, 0, 0)
 local turn = st.turn
-for i = 1, #caps do
+for i = 1, cn do
 local m = caps[i]
-local u = makeMove(st, m)
+makeMoveFast(st, m, ply)
 local myK = (turn == 1) and st.wKing or st.bKing
 if myK >= 1 and myK <= 64 and not isAttacked(st, myK, -turn) then
-local sc = -quiesce(-beta, -alpha, qDepth - 1)
-unmakeMove(st, u)
+local sc = -quiesce(ply + 1, -beta, -alpha, qDepth - 1)
+unmakeMoveFast(st, ply)
 if aborted then return 0 end
 if sc >= beta then return beta end
 if sc > alpha then alpha = sc end
 else
-unmakeMove(st, u)
+unmakeMoveFast(st, ply)
 end
 end
 return alpha
 end
 local function negamax(depth, ply, alpha, beta)
 nodes = nodes + 1
-checkAbort()
+checkAbortAndYield()
 if aborted then return 0 end
-if depth <= 0 then
-return quiesce(alpha, beta, 4)
+if depth <= 0 or ply >= MAX_PLY then
+return quiesce(ply, alpha, beta, 4)
+end
+local origAlpha = alpha
+local ttIdx = bAND(st.h1, TT_MASK) + 1
+local ttLock = st.h2
+local ttMove = 0
+if TT_LOCK[ttIdx] == ttLock then
+ttMove = TT_MOVE[ttIdx] or 0
+local td = TT_DEPTH[ttIdx]
+if td and td >= depth then
+local ts = TT_SCORE[ttIdx]
+local tf = TT_FLAG[ttIdx]
+if ts > MATE_SCORE - 200 then ts = ts - ply
+elseif ts < -MATE_SCORE + 200 then ts = ts + ply end
+if tf == 0 then return ts
+elseif tf == 1 and ts >= beta then return ts
+elseif tf == 2 and ts <= alpha then return ts end
+end
 end
 local turn = st.turn
 local kingSq = (turn == 1) and st.wKing or st.bKing
-local inCheck = isAttacked(st, kingSq, -turn)
-local pseudo = genPseudoMoves(st, false)
-local kRow = killers[ply]
-sortMoves(st, pseudo, 0, kRow and kRow[1] or 0, kRow and kRow[2] or 0)
+local inCheck = (kingSq >= 1 and kingSq <= 64) and isAttacked(st, kingSq, -turn)
+local pseudo = MOVE_BUFS[ply]
+local pn = genPseudoMovesInto(st, false, pseudo)
+sortMovesBuf(st.b, pseudo, pn, SCORE_BUFS[ply], ttMove, killers1[ply] or 0, killers2[ply] or 0)
 local legalCount = 0
 local best = -MATE_SCORE - 100
-for i = 1, #pseudo do
+local bestLocalMove = 0
+for i = 1, pn do
 local m = pseudo[i]
-local u = makeMove(st, m)
+makeMoveFast(st, m, ply)
 local myK = (turn == 1) and st.wKing or st.bKing
 if myK >= 1 and myK <= 64 and not isAttacked(st, myK, -turn) then
 legalCount = legalCount + 1
 local sc = -negamax(depth - 1, ply + 1, -beta, -alpha)
-unmakeMove(st, u)
+local capMade = UNDO_CAP[ply]
+local promoMade = UNDO_PROMO[ply]
+unmakeMoveFast(st, ply)
 if aborted then return 0 end
-if sc > best then best = sc end
+if sc > best then
+best = sc
+bestLocalMove = m
+end
 if sc > alpha then
 alpha = sc
 if alpha >= beta then
-if u.captured == 0 and u.promo == 0 then
-killers[ply] = killers[ply] or { 0, 0 }
-if killers[ply][1] ~= m then
-killers[ply][2] = killers[ply][1]
-killers[ply][1] = m
+if capMade == 0 and promoMade == 0 then
+if killers1[ply] ~= m then
+killers2[ply] = killers1[ply] or 0
+killers1[ply] = m
 end
 end
+local storeS = beta
+if storeS > MATE_SCORE - 200 then storeS = storeS + ply
+elseif storeS < -MATE_SCORE + 200 then storeS = storeS - ply end
+TT_LOCK[ttIdx] = ttLock; TT_SCORE[ttIdx] = storeS
+TT_DEPTH[ttIdx] = depth; TT_FLAG[ttIdx] = 1; TT_MOVE[ttIdx] = m
 return beta
 end
 end
 else
-unmakeMove(st, u)
+unmakeMoveFast(st, ply)
 end
 end
 if legalCount == 0 then
-if inCheck then
-return -MATE_SCORE + ply
+return inCheck and (-MATE_SCORE + ply) or 0
 end
-return 0
-end
+local storeS = best
+if storeS > MATE_SCORE - 200 then storeS = storeS + ply
+elseif storeS < -MATE_SCORE + 200 then storeS = storeS - ply end
+TT_LOCK[ttIdx] = ttLock
+TT_SCORE[ttIdx] = storeS
+TT_DEPTH[ttIdx] = depth
+TT_FLAG[ttIdx] = (best <= origAlpha) and 2 or 0
+TT_MOVE[ttIdx] = bestLocalMove
 return best
 end
 local bestMove = legalRoot[1]
 local bestScore = 0
 local completedDepth = 0
 local maxD = math.clamp(math.floor(tonumber(maxDepth) or 3), 1, 5)
+local rootScores = {}
 for d = 1, maxD do
-sortMoves(st, legalRoot, bestMove, 0, 0)
+sortMovesBuf(st.b, legalRoot, #legalRoot, rootScoresBuf, bestMove, 0, 0)
 local iterBestMove = bestMove
 local iterBestScore = -MATE_SCORE - 100
-local rootScores = {}
 local alpha = -MATE_SCORE - 100
 local beta = MATE_SCORE + 100
+table.clear(rootScores)
 for i = 1, #legalRoot do
 local m = legalRoot[i]
-local u = makeMove(st, m)
+makeMoveFast(st, m, 0)
 local sc = -negamax(d - 1, 1, -beta, -alpha)
-unmakeMove(st, u)
+unmakeMoveFast(st, 0)
 if aborted and d > 1 then break end
 rootScores[i] = { m = m, sc = sc }
 if sc > iterBestScore then
 iterBestScore = sc
 iterBestMove = m
 end
-if sc > alpha then
-alpha = sc
-end
+if sc > alpha then alpha = sc end
 end
 if not aborted or d == 1 then
 bestMove = iterBestMove
@@ -11773,21 +12207,22 @@ bestMove = pick.m
 bestScore = pick.sc
 end
 end
-if math.abs(bestScore) > (MATE_SCORE - 100) then
-break
-end
+if math.abs(bestScore) > (MATE_SCORE - 100) then break end
 else
 break
 end
 end
+if myToken ~= ActiveSearchToken then
+return nil, 0, 0, nodes, "CANCELLED"
+end
 local tag = "OK"
-local uFinal = makeMove(st, bestMove)
+makeMoveFast(st, bestMove, 0)
 local oppK = (st.turn == 1) and st.wKing or st.bKing
 if oppK and oppK >= 1 and oppK <= 64 and isAttacked(st, oppK, -st.turn) then
 local oppMoves = genLegalMoves(st, false)
 tag = (#oppMoves == 0) and "CHECKMATE!" or "CHECK"
 end
-unmakeMove(st, uFinal)
+unmakeMoveFast(st, 0)
 return bestMove, bestScore, completedDepth, nodes, tag
 end
 local function formatEval(scoreCp, sideToMove)
@@ -11802,6 +12237,9 @@ end
 local AssetPieceMap = {}
 local CachedBoard = nil
 local CachedFENSource = nil
+local LastFENFullScanTick = 0
+local CachedTurnLabel = nil
+local LastTurnScanTick = 0
 local LastBoardScanTick = 0
 local LastStateKey = ""
 local LastStableKey = ""
@@ -12067,6 +12505,9 @@ if st then return st end
 end
 CachedFENSource = nil
 end
+local nowClk = os.clock()
+if (nowClk - LastFENFullScanTick) < 5.0 then return nil end
+LastFENFullScanTick = nowClk
 local pg = LocalPlayer and LocalPlayer:FindFirstChild("PlayerGui")
 for _, root in ipairs({ Svc.ReplicatedStorage, Svc.Workspace, LocalPlayer, pg }) do
 if root then
@@ -12104,18 +12545,34 @@ return CachedBoard.isFlipped and -1 or 1
 end
 return nil
 end
+local function parseTurnText(txt)
+if not txt or txt == "" or #txt > 40 then return nil end
+local l = txt:lower()
+if l:find("white to move", 1, true) or l:find("white's turn", 1, true) or l:find("\u{445}\u{43E}\u{434} \u{431}\u{435}\u{43B}\u{44B}\u{445}", 1, true) or l:find("\u{431}\u{435}\u{43B}\u{44B}\u{435} \u{445}\u{43E}\u{434}\u{44F}\u{442}", 1, true) then
+return 1
+elseif l:find("black to move", 1, true) or l:find("black's turn", 1, true) or l:find("\u{445}\u{43E}\u{434} \u{447}\u{451}\u{440}\u{43D}\u{44B}\u{445}", 1, true) or l:find("\u{445}\u{43E}\u{434} \u{447}\u{435}\u{440}\u{43D}\u{44B}\u{445}", 1, true) or l:find("\u{447}\u{451}\u{440}\u{43D}\u{44B}\u{435} \u{445}\u{43E}\u{434}\u{44F}\u{442}", 1, true) then
+return -1
+elseif (l:find("your turn", 1, true) or l:find("\u{442}\u{432}\u{43E}\u{439} \u{445}\u{43E}\u{434}", 1, true) or l:find("\u{432}\u{430}\u{448} \u{445}\u{43E}\u{434}", 1, true)) and DetectedMySide then
+return DetectedMySide
+end
+return nil
+end
 local function detectTurnFromUI()
+if CachedTurnLabel and CachedTurnLabel.Parent and CachedTurnLabel.Visible then
+local t = parseTurnText(CachedTurnLabel.Text)
+if t then return t end
+end
+local nowClk = os.clock()
+if (nowClk - LastTurnScanTick) < 2.0 then return nil end
+LastTurnScanTick = nowClk
 local pg = LocalPlayer and LocalPlayer:FindFirstChild("PlayerGui")
 if not pg then return nil end
 for _, d in ipairs(pg:GetDescendants()) do
 if d:IsA("TextLabel") and d.Visible and not isStealthInstance(d) and d.Text ~= "" and #d.Text <= 40 then
-local l = d.Text:lower()
-if l:find("white to move") or l:find("white's turn") or l:find("\u{445}\u{43E}\u{434} \u{431}\u{435}\u{43B}\u{44B}\u{445}") or l:find("\u{431}\u{435}\u{43B}\u{44B}\u{435} \u{445}\u{43E}\u{434}\u{44F}\u{442}") then
-return 1
-elseif l:find("black to move") or l:find("black's turn") or l:find("\u{445}\u{43E}\u{434} \u{447}\u{451}\u{440}\u{43D}\u{44B}\u{445}") or l:find("\u{445}\u{43E}\u{434} \u{447}\u{435}\u{440}\u{43D}\u{44B}\u{445}") or l:find("\u{447}\u{451}\u{440}\u{43D}\u{44B}\u{435} \u{445}\u{43E}\u{434}\u{44F}\u{442}") then
-return -1
-elseif (l:find("your turn") or l:find("\u{442}\u{432}\u{43E}\u{439} \u{445}\u{43E}\u{434}") or l:find("\u{432}\u{430}\u{448} \u{445}\u{43E}\u{434}")) and DetectedMySide then
-return DetectedMySide
+local t = parseTurnText(d.Text)
+if t then
+CachedTurnLabel = d
+return t
 end
 end
 end
@@ -12298,12 +12755,26 @@ end
 if tile:IsA("TextButton") and tile.Text ~= "" and #tile.Text <= 4 then
 pieceCandidates[#pieceCandidates + 1] = tile
 end
-for _, d in ipairs(tile:GetDescendants()) do
-if d:IsA("GuiObject") and d.Visible and (d:IsA("ImageLabel") or d:IsA("ImageButton") or d:IsA("TextLabel") or d:IsA("TextButton")) then
+local directKids = tile:GetChildren()
+local childScan = (#directKids > 0 and directKids) or {}
+for ci = 1, #childScan do
+local d = childScan[ci]
+if d:IsA("GuiObject") and d.Visible then
 if (d:IsA("ImageLabel") or d:IsA("ImageButton")) and d.Image ~= "" then
 pieceCandidates[#pieceCandidates + 1] = d
 elseif (d:IsA("TextLabel") or d:IsA("TextButton")) and d.Text ~= "" and #d.Text <= 6 then
 pieceCandidates[#pieceCandidates + 1] = d
+end
+end
+end
+if #pieceCandidates == 0 then
+for _, d in ipairs(tile:GetDescendants()) do
+if d:IsA("GuiObject") and d.Visible then
+if (d:IsA("ImageLabel") or d:IsA("ImageButton")) and d.Image ~= "" then
+pieceCandidates[#pieceCandidates + 1] = d
+elseif (d:IsA("TextLabel") or d:IsA("TextButton")) and d.Text ~= "" and #d.Text <= 6 then
+pieceCandidates[#pieceCandidates + 1] = d
+end
 end
 end
 end
@@ -12445,6 +12916,7 @@ local startKey = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR"
 if newKey == startKey then
 local st = newBoardState()
 for i = 1, 64 do st.b[i] = newB[i] end
+st.h1, st.h2 = computeHash(st)
 TrackedState = st
 LastStateKey = newKey
 LastSentKey = nil
@@ -12491,6 +12963,7 @@ else
 local uiTurn = detectTurnFromUI()
 if uiTurn then TrackedState.turn = uiTurn end
 end
+TrackedState.h1, TrackedState.h2 = computeHash(TrackedState)
 LastStateKey = newKey
 end
 end
@@ -12642,15 +13115,23 @@ end
 return okExec, (mode == "Drag Only" and "Drag" or "Click")
 end
 function RoChessMod.cleanup()
+ActiveSearchToken = ActiveSearchToken + 1
 hideOverlay()
 CurrentBestMove = nil
 CurrentBestInfo = nil
 CachedBoard = nil
 CachedFENSource = nil
+CachedTurnLabel = nil
+LastFENFullScanTick = 0
+LastTurnScanTick = 0
 LastSentKey = nil
 end
 local function rescanBoardNow(notify)
+ActiveSearchToken = ActiveSearchToken + 1
 CachedFENSource = nil
+CachedTurnLabel = nil
+LastFENFullScanTick = 0
+LastTurnScanTick = 0
 AssetPieceMap = {}
 CachedBoard = scanFor2DBoard() or scanFor3DBoard()
 LastBoardScanTick = tick()
@@ -12683,7 +13164,8 @@ if not evalSt then
 safeNotify("RoChess", "\u{41D}\u{435} \u{443}\u{434}\u{430}\u{43B}\u{43E}\u{441}\u{44C} \u{43F}\u{440}\u{43E}\u{447}\u{438}\u{442}\u{430}\u{442}\u{44C} \u{444}\u{438}\u{433}\u{443}\u{440}\u{44B}!", 3)
 return
 end
-local mv, sc, d, nodes, tag = findBestMove(evalSt, Config.RCThinkDepth or 3, 1.5, Config.RCHumanize)
+local mv, sc, d, nodes, tag = findBestMove(evalSt, Config.RCThinkDepth or 3, 1.5, Config.RCHumanize, true)
+if tag == "CANCELLED" then return end
 if mv then
 CurrentBestMove = mv
 CurrentBestInfo = { score = sc, depth = d, nodes = nodes, tag = tag, side = evalSt.turn, key = boardToKey(evalSt.b) .. tostring(evalSt.turn) }
@@ -12724,7 +13206,7 @@ task.wait(0.22)
 if Config.ActiveGameMode == "RoChess" then
 pcall(function()
 local now = tick()
-if (not CachedBoard or (CachedBoard.container and not CachedBoard.container.Parent)) and (now - LastBoardScanTick) >= 1.5 then
+if (not CachedBoard or (CachedBoard.container and not CachedBoard.container.Parent)) and (now - LastBoardScanTick) >= 3.0 then
 rescanBoardNow(false)
 end
 local fenSt = findFENState()
@@ -12774,7 +13256,8 @@ local needHint = (Config.RCShowBestMove or Config.RCAutoPlay) and (stableFor >= 
 if needHint and (not CurrentBestMove or (CurrentBestInfo and CurrentBestInfo.key ~= (LastStateKey .. tostring(TrackedState.turn)))) then
 local maxD = math.clamp(math.floor(tonumber(Config.RCThinkDepth) or 3), 1, 5)
 local timeCap = (maxD >= 5) and 2.2 or ((maxD >= 4) and 1.2 or 0.55)
-local mv, sc, d, nodes, tag = findBestMove(TrackedState, maxD, timeCap, Config.RCHumanize)
+local mv, sc, d, nodes, tag = findBestMove(TrackedState, maxD, timeCap, Config.RCHumanize, true)
+if tag == "CANCELLED" then return end
 CurrentBestMove = mv
 CurrentBestInfo = {
 score = sc, depth = d, nodes = nodes, tag = tag,
@@ -13029,13 +13512,18 @@ end
 end
 end
 end))
+local myUidAF = LocalPlayer and LocalPlayer.UserId or 0
 table.insert(connections, Svc.RunService.Stepped:Connect(function()
 if not running or not Config.AntiFlingOn then return end
-for _, p in ipairs(Svc.Players:GetPlayers()) do
-if not SafeRef.isLocalPlayer(p) then
-local c = getCharacter(p)
+local plrs = Svc.Players:GetPlayers()
+for i = 1, #plrs do
+local p = plrs[i]
+if p ~= LocalPlayer and p.UserId ~= myUidAF then
+local c = p.Character
 if c then
-for _, part in ipairs(c:GetChildren()) do
+local kids = c:GetChildren()
+for j = 1, #kids do
+local part = kids[j]
 if part:IsA("BasePart") and part.CanCollide then
 part.CanCollide = false
 end
@@ -13072,9 +13560,7 @@ if not Config.SpinBot and not Config.LowGravity and not wasLowGravity and not Co
 return
 end
 pcall(function()
-local char = getCharacter(LocalPlayer)
-local root = char and char:FindFirstChild("HumanoidRootPart")
-local hum = char and char:FindFirstChildOfClass("Humanoid")
+local _, root, hum = SafeRef.getLocalRig()
 if Config.SpinBot and root then
 root.CFrame = root.CFrame * CFrame.Angles(0, math.rad(Config.SpinSpeed), 0)
 end
