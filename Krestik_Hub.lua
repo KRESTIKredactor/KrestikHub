@@ -265,6 +265,14 @@ JesusWalk = false,
 SitSpam = false,
 RagdollSelf = false
 }
+local DefaultConfig = {}
+do (function()
+for k, v in pairs(Config) do
+if type(v) == "number" or type(v) == "boolean" or type(v) == "string" then
+DefaultConfig[k] = v
+end
+end
+end)() end
 local StealRarityOrder = {
 ["Common"]    = {rank = 1, label = "COMMON",    color = Color3.fromRGB(185, 192, 204), hex = "#B9C0CC"},
 ["Uncommon"]  = {rank = 2, label = "UNCOMMON",  color = Color3.fromRGB(34, 197, 94),   hex = "#22C55E"},
@@ -1081,11 +1089,13 @@ end
 local function protectStealthGui(guiObj)
 markStealthInstance(guiObj)
 pcall(function()
-if syn and syn.protect_gui then
+if syn and type(syn.protect_gui) == "function" then
 syn.protect_gui(guiObj)
-elseif protect_gui then
+elseif type(protect_gui) == "function" then
 protect_gui(guiObj)
-elseif gethiddenui then
+elseif type(gethui) == "function" then
+guiObj.Parent = gethui()
+elseif type(gethiddenui) == "function" then
 guiObj.Parent = gethiddenui()
 end
 end)
@@ -1126,6 +1136,7 @@ end
 end end)() end
 local EspContainer = markStealthInstance(Instance.new("Folder"))
 EspContainer.Name = generateNativeStealthName("CoreRender_")
+local _EspFallbackSG = nil
 do (function()
 local placed = false
 local rawCoreGui = getSafeService("CoreGui")
@@ -1150,6 +1161,7 @@ fallbackSG.Parent = pg
 EspContainer.Parent = fallbackSG
 end)
 if okPg and EspContainer.Parent ~= nil then
+_EspFallbackSG = fallbackSG
 placed = true
 else
 pcall(function() fallbackSG:Destroy() end)
@@ -1172,6 +1184,10 @@ end,
 isLocalPlayer = function(plr)
 if not plr or not LocalPlayer then return false end
 if plr == LocalPlayer then return true end
+if type(compareinstances) == "function" then
+local okCmp, eq = pcall(compareinstances, plr, LocalPlayer)
+if okCmp and eq then return true end
+end
 local ok, same = pcall(function()
 return plr.UserId ~= 0 and plr.UserId == LocalPlayer.UserId
 end)
@@ -1206,8 +1222,99 @@ if hum.Health <= 0 then return true end
 return hum:GetState() == Enum.HumanoidStateType.Dead
 end)
 return ok and dead
+end,
+isSameTeam = function(plr)
+if not plr or not LocalPlayer then return false end
+local ok, same = pcall(function()
+if LocalPlayer.Team ~= nil and plr.Team ~= nil then
+return LocalPlayer.Team == plr.Team or LocalPlayer.Team.Name == plr.Team.Name
 end
+return false
+end)
+return ok and same
+end,
+compare = function(a, b)
+if a == b then return true end
+if a == nil or b == nil then return false end
+if type(compareinstances) == "function" then
+local ok, eq = pcall(compareinstances, a, b)
+if ok then return eq end
+end
+return false
+end,
+executorName = "Executor",
+fastChar = nil,
+fastCharHum = nil,
+fastCharParts = setmetatable({}, {__mode = "k"}),
+silentTargetPart = nil,
+silentTargetPlayer = nil,
+silentTargetChance = 100
 }
+do (function()
+local okEx, exName = pcall(function()
+if type(identifyexecutor) == "function" then
+return identifyexecutor()
+elseif type(getexecutorname) == "function" then
+return getexecutorname()
+end
+return nil
+end)
+if okEx and type(exName) == "string" and exName ~= "" then
+SafeRef.executorName = exName
+end
+local charDescAddConn, charDescRemConn = nil, nil
+local function disconnectCharDescConns()
+if charDescAddConn then pcall(function() charDescAddConn:Disconnect() end); charDescAddConn = nil end
+if charDescRemConn then pcall(function() charDescRemConn:Disconnect() end); charDescRemConn = nil end
+end
+local function bindFastCharCache(char)
+disconnectCharDescConns()
+table.clear(SafeRef.fastCharParts)
+SafeRef.fastChar = char
+SafeRef.fastCharHum = nil
+if not char then return end
+SafeRef.fastCharParts[char] = true
+pcall(function()
+for _, d in ipairs(char:GetDescendants()) do
+SafeRef.fastCharParts[d] = true
+if d:IsA("Humanoid") then
+SafeRef.fastCharHum = d
+end
+end
+end)
+pcall(function()
+charDescAddConn = char.DescendantAdded:Connect(function(d)
+SafeRef.fastCharParts[d] = true
+if d:IsA("Humanoid") then
+SafeRef.fastCharHum = d
+end
+end)
+charDescRemConn = char.DescendantRemoving:Connect(function(d)
+SafeRef.fastCharParts[d] = nil
+if SafeRef.fastCharHum == d then
+SafeRef.fastCharHum = nil
+end
+end)
+end)
+end
+SafeRef.clearFastCharCache = function()
+disconnectCharDescConns()
+table.clear(SafeRef.fastCharParts)
+SafeRef.fastChar = nil
+SafeRef.fastCharHum = nil
+end
+if LocalPlayer then
+if LocalPlayer.Character then
+bindFastCharCache(LocalPlayer.Character)
+end
+table.insert(connections, LocalPlayer.CharacterAdded:Connect(function(c)
+bindFastCharCache(c)
+end))
+table.insert(connections, LocalPlayer.CharacterRemoving:Connect(function()
+bindFastCharCache(nil)
+end))
+end
+end)() end
 local CharacterCacheMap = setmetatable({}, {__mode = "k"})
 local CharacterScanTickMap = setmetatable({}, {__mode = "k"})
 local function isValidRigModel(m)
@@ -1367,9 +1474,9 @@ end
 return nil
 end
 local function isPlayerTeammate(player, char)
-if not player or player == LocalPlayer then return false end
+if not player or SafeRef.isLocalPlayer(player) then return false end
 if LocalPlayer.Team ~= nil and player.Team ~= nil then
-return player.Team == LocalPlayer.Team
+return SafeRef.isSameTeam(player)
 end
 local myChar = getCharacter(LocalPlayer)
 local myTag = getEntityTeamTag(LocalPlayer, myChar)
@@ -1446,15 +1553,28 @@ pcall(function() table.insert(signalsToClean, root:GetPropertyChangedSignal("Can
 pcall(function() table.insert(signalsToClean, root:GetPropertyChangedSignal("AssemblyLinearVelocity")) end)
 end
 end
+local checkOurFn = (type(isourclosure) == "function" and isourclosure)
+or (type(isexecutorclosure) == "function" and isexecutorclosure)
+or (type(checkclosure) == "function" and checkclosure)
+or nil
 for _, sig in ipairs(signalsToClean) do
 if sig then
+local okList, conns = pcall(getconnections, sig)
+if okList and type(conns) == "table" then
+for _, conn in ipairs(conns) do
 pcall(function()
-for _, conn in ipairs(getconnections(sig)) do
-if conn.Function and (not isourclosure or not isourclosure(conn.Function)) then
-local info = debug and debug.getinfo and debug.getinfo(conn.Function)
-local src = info and tostring(info.source):lower() or ""
-if src:find("anticheat") or src:find("anti_cheat") or src:find("exploit")
-or src:find("adonis") or src:find("byfron") or src:find("hyperion") then
+local fn = conn.Function
+if type(fn) ~= "function" then return end
+if checkOurFn then
+local okOurs, ours = pcall(checkOurFn, fn)
+if okOurs and ours then return end
+end
+if debug and type(debug.getinfo) == "function" then
+local okInfo, info = pcall(debug.getinfo, fn)
+local fnSrc = (okInfo and type(info) == "table" and info.source) and tostring(info.source):lower() or ""
+if fnSrc:find("anticheat") or fnSrc:find("anti_cheat") or fnSrc:find("exploit")
+or fnSrc:find("adonis") or fnSrc:find("byfron") or fnSrc:find("hyperion") then
+if type(conn.Disable) == "function" then
 conn:Disable()
 ACBlockedCount = ACBlockedCount + 1
 end
@@ -1464,10 +1584,13 @@ end)
 end
 end
 end
+end
+end
 local function hasAggressivePhysicsFeatureEnabled()
 return Config.SpeedOn or Config.FlyOn or Config.NoClipOn or Config.JumpOn or Config.InfJumpOn
 or Config.VehicleSpeedOn or Config.VehicleFlyOn or Config.DERecordActive or Config.TBAutoOrders or Config.CRCartFlyOn
 or Config.SilentAimOn or Config.HitboxOn or Config.LowGravity or Config.SpinBot or Config.JesusWalk
+or Config.AntiRagdoll or Config.CameraFOVOn
 or (Config.ActiveGameMode == "BloxStrike" and Config.BSSilentAim)
 end
 local function grantClientPhysicsAuthority()
@@ -1483,69 +1606,131 @@ sethiddenproperty(LocalPlayer, "SimulationRadius", 1000)
 end
 end)
 end
-pcall(function()
-if hookmetamethod and newcclosure and getnamecallmethod and checkcaller then
-local dummyKickFn = newcclosure(function()
-ACBlockedCount = ACBlockedCount + 1
-return nil
-end)
-if hookfunction then
-pcall(function()
-local origKick = LocalPlayer.Kick
-if origKick then
-hookfunction(origKick, newcclosure(function(self, ...)
-if running and Config.AntiCheatBypass and not checkcaller() and self == LocalPlayer then
-ACBlockedCount = ACBlockedCount + 1
+do (function()
+local env = (type(getgenv) == "function" and getgenv()) or _G
+local hookStore = env._KrestikVelocityHooks
+if type(hookStore) ~= "table" then
+hookStore = { installed = false, kickHooked = false, ctx = nil }
+env._KrestikVelocityHooks = hookStore
+end
+local function getFastSilentTarget()
+local isBS = (Config.ActiveGameMode == "BloxStrike" and Config.BSSilentAim)
+if not Config.SilentAimOn and not isBS then return nil end
+local part = SafeRef.silentTargetPart
+if not part or not part.Parent then return nil end
+local chance = SafeRef.silentTargetChance or 100
+if chance < 100 and math.random(1, 100) > chance then
 return nil
 end
-return origKick(self, ...)
+return part
+end
+local myCtx = {
+active = true,
+config = Config,
+localPlayer = LocalPlayer,
+targetParent = targetParent,
+espContainer = EspContainer,
+hiddenInstances = HiddenInstances,
+safeRef = SafeRef,
+vehiclePartSet = CachedVehiclePartSet,
+compare = SafeRef.compare,
+isSuspicious = isSuspiciousACName,
+shouldHook = function()
+return running
+and (Config.AntiCheatBypass or (Config.ActiveGameMode == "EmergencyHamburg" and Config.EHACShield))
+and (not Config.ACStealthLegitMode or hasAggressivePhysicsFeatureEnabled())
+end,
+shouldBlockKick = function()
+return running and Config.AntiCheatBypass
+end,
+onBlocked = function()
+ACBlockedCount = ACBlockedCount + 1
+end,
+getSilentTarget = getFastSilentTarget
+}
+hookStore.ctx = myCtx
+SafeRef.hookCtx = myCtx
+SafeRef.hooksInstalled = hookStore.installed
+pcall(function()
+if not hookStore.installed and type(hookmetamethod) == "function" and type(newcclosure) == "function" and type(getnamecallmethod) == "function" and type(checkcaller) == "function" then
+local dummyKickFn = newcclosure(function()
+local ctx = hookStore.ctx
+if ctx and ctx.active then
+ctx.onBlocked()
+end
+return nil
+end)
+if not hookStore.kickHooked and type(hookfunction) == "function" then
+pcall(function()
+local kickFn = LocalPlayer and LocalPlayer.Kick
+if type(kickFn) == "function" then
+local oldKick = nil
+oldKick = hookfunction(kickFn, newcclosure(function(self, ...)
+local ctx = hookStore.ctx
+if ctx and ctx.active and ctx.shouldBlockKick() and not checkcaller() and ctx.compare(self, ctx.localPlayer) then
+ctx.onBlocked()
+return nil
+end
+if oldKick then
+return oldKick(self, ...)
+end
+return nil
 end))
+hookStore.kickHooked = true
 end
 end)
 end
 local old_index
 old_index = hookmetamethod(game, "__index", newcclosure(function(self, key)
-if running and (Config.AntiCheatBypass or (Config.ActiveGameMode == "EmergencyHamburg" and Config.EHACShield)) and (not Config.ACStealthLegitMode or hasAggressivePhysicsFeatureEnabled()) and not checkcaller() then
-if self == LocalPlayer and (key == "Kick" or key == "kick") then
-ACBlockedCount = ACBlockedCount + 1
+local ctx = hookStore.ctx
+if not ctx or not ctx.active or checkcaller() or not ctx.shouldHook() then
+return old_index(self, key)
+end
+local cfg = ctx.config
+local sRef = ctx.safeRef
+if (key == "Kick" or key == "kick") and typeof(self) == "Instance" and ctx.compare(self, ctx.localPlayer) then
+ctx.onBlocked()
 return dummyKickFn
 elseif key == "WalkSpeed" or key == "JumpPower" or key == "JumpHeight" or key == "HipHeight" or key == "PlatformStand" or key == "Sit" or key == "AutoRotate" then
-if typeof(self) == "Instance" and self:IsA("Humanoid") and isLocalCharPart(self) then
+if typeof(self) == "Instance" and self == sRef.fastCharHum then
 if key == "WalkSpeed" then
-if Config.ActiveGameMode == "BloxStrike" then return 15.5 end
+if cfg.ActiveGameMode == "BloxStrike" then return 15.5 end
 return 16
 end
 if key == "JumpPower" then return 50 end
 if key == "JumpHeight" then return 7.2 end
 if key == "HipHeight" then return 2.0 end
-if key == "PlatformStand" and (Config.FlyOn or Config.DERecordActive) then return false end
-if key == "Sit" and Config.SitSpam then return false end
-if key == "AutoRotate" and Config.SpinBot then return true end
+if key == "PlatformStand" and (cfg.FlyOn or cfg.DERecordActive or cfg.AntiRagdoll) then return false end
+if key == "Sit" and cfg.SitSpam then return false end
+if key == "AutoRotate" and cfg.SpinBot then return true end
 end
 elseif key == "CanCollide" or key == "AssemblyLinearVelocity" or key == "Velocity" or key == "AssemblyAngularVelocity" or key == "RotVelocity" then
 if typeof(self) == "Instance" then
-if (Config.DERecordActive or Config.VehicleFlyOn or Config.VehicleSpeedOn or Config.VehicleNoFlip or Config.CRCartFlyOn) and CachedVehiclePartSet[self] then
+if (cfg.DERecordActive or cfg.VehicleFlyOn or cfg.VehicleSpeedOn or cfg.VehicleNoFlip or cfg.CRCartFlyOn) and ctx.vehiclePartSet[self] then
 if key == "CanCollide" then
 return true
 elseif key == "AssemblyAngularVelocity" or key == "RotVelocity" then
 return Vector3.zero
 else
 local realVel = old_index(self, key)
-if realVel.Magnitude > 165 then
+if typeof(realVel) == "Vector3" and realVel.Magnitude > 165 then
 return realVel.Unit * 155
 end
 end
-elseif self:IsA("BasePart") and isLocalCharPart(self) then
-if key == "CanCollide" and Config.NoClipOn then
+elseif sRef.fastCharParts[self] then
+if key == "CanCollide" and cfg.NoClipOn then
 return true
-elseif (key == "AssemblyAngularVelocity" or key == "RotVelocity") and Config.SpinBot then
+elseif (key == "AssemblyAngularVelocity" or key == "RotVelocity") and cfg.SpinBot then
 return Vector3.zero
-elseif (key == "AssemblyLinearVelocity" or key == "Velocity") and (Config.SpeedOn or Config.FlyOn or Config.JumpOn or Config.InfJumpOn or Config.JesusWalk or Config.TweenTP) then
-local callerScript = getcallingscript and getcallingscript()
-if callerScript and callerScript.Name == "Animate" then
+elseif (key == "AssemblyLinearVelocity" or key == "Velocity") and (cfg.SpeedOn or cfg.FlyOn or cfg.JumpOn or cfg.InfJumpOn or cfg.JesusWalk or cfg.TweenTP) then
+if type(getcallingscript) == "function" then
+local okCs, callerScript = pcall(getcallingscript)
+if okCs and callerScript and old_index(callerScript, "Name") == "Animate" then
 return old_index(self, key)
 end
+end
 local realVel = old_index(self, key)
+if typeof(realVel) == "Vector3" then
 local horiz = Vector3.new(realVel.X, 0, realVel.Z)
 local clampedY = math.clamp(realVel.Y, -55, 52)
 if horiz.Magnitude > 18 then
@@ -1557,103 +1742,123 @@ end
 end
 end
 end
-elseif key == "Size" and Config.HitboxOn and typeof(self) == "Instance" and self:IsA("BasePart") and (self.Name == "Head" or self.Name == "HumanoidRootPart") and not isLocalCharPart(self) then
-if self.Parent and self.Parent:FindFirstChildOfClass("Humanoid") then
-if self.Name == "Head" then
+end
+elseif key == "Size" and cfg.HitboxOn and typeof(self) == "Instance" and not sRef.fastCharParts[self] then
+local cls = old_index(self, "ClassName")
+if cls == "BasePart" or cls == "MeshPart" or cls == "Part" then
+local nm = old_index(self, "Name")
+if nm == "Head" or nm == "HumanoidRootPart" then
+local par = old_index(self, "Parent")
+if par and par:FindFirstChildOfClass("Humanoid") then
+if nm == "Head" then
 return Vector3.new(2, 1, 1)
 else
 return Vector3.new(2, 2, 1)
 end
 end
-elseif key == "FieldOfView" and typeof(self) == "Instance" and self:IsA("Camera") then
-if (Config.ActiveGameMode == "BloxStrike" and Config.BloxStrikeACShield) or Config.CameraFOVOn then
+end
+end
+elseif key == "FieldOfView" and typeof(self) == "Instance" and old_index(self, "ClassName") == "Camera" then
+if (cfg.ActiveGameMode == "BloxStrike" and cfg.BloxStrikeACShield) or cfg.CameraFOVOn then
 return 70
 end
-elseif (key == "Hit" or key == "Target") and typeof(self) == "Instance" and self:IsA("Mouse") then
-if (Config.SilentAimOn or (Config.ActiveGameMode == "BloxStrike" and Config.BSSilentAim)) and _G._KrestikGetSilentTarget then
-local stPart = _G._KrestikGetSilentTarget()
+elseif (key == "Hit" or key == "Target") and typeof(self) == "Instance" and old_index(self, "ClassName") == "Mouse" then
+if cfg.SilentAimOn or (cfg.ActiveGameMode == "BloxStrike" and cfg.BSSilentAim) then
+local stPart = ctx.getSilentTarget()
 if stPart then
-if key == "Hit" then return stPart.CFrame end
+if key == "Hit" then return old_index(stPart, "CFrame") end
 if key == "Target" then return stPart end
 end
 end
 elseif key == "Gravity" and typeof(self) == "Instance" and old_index(self, "ClassName") == "Workspace" then
 return 196.2
 end
-end
 return old_index(self, key)
 end))
 local old_newindex
 old_newindex = hookmetamethod(game, "__newindex", newcclosure(function(self, key, value)
-if running and (Config.AntiCheatBypass or (Config.ActiveGameMode == "EmergencyHamburg" and Config.EHACShield)) and (not Config.ACStealthLegitMode or hasAggressivePhysicsFeatureEnabled()) and not checkcaller() then
-if key == "CanCollide" and value == true then
-if (Config.DERecordActive or Config.VehicleFlyOn or Config.CRCartFlyOn) and CachedVehiclePartSet[self] then
-return
-elseif typeof(self) == "Instance" and self:IsA("BasePart") and isLocalCharPart(self) and Config.NoClipOn then
-return
+local ctx = hookStore.ctx
+if not ctx or not ctx.active or checkcaller() or not ctx.shouldHook() then
+return old_newindex(self, key, value)
 end
-elseif (key == "WalkSpeed" or key == "JumpPower" or key == "JumpHeight" or key == "PlatformStand") then
-if typeof(self) == "Instance" and self:IsA("Humanoid") and isLocalCharPart(self) then
-if key == "WalkSpeed" and Config.SpeedOn then return end
-if key == "JumpPower" and Config.JumpOn then return end
-if key == "JumpHeight" and Config.JumpOn then return end
-if key == "PlatformStand" and value == true and (Config.FlyOn or Config.AntiRagdoll) then return end
-end
-elseif key == "Gravity" and Config.LowGravity and typeof(self) == "Instance" and old_index(self, "ClassName") == "Workspace" then
+local cfg = ctx.config
+local sRef = ctx.safeRef
+if key == "CanCollide" and value == true and typeof(self) == "Instance" then
+if (cfg.DERecordActive or cfg.VehicleFlyOn or cfg.CRCartFlyOn) and ctx.vehiclePartSet[self] then
+return
+elseif cfg.NoClipOn and sRef.fastCharParts[self] then
 return
 end
+elseif (key == "WalkSpeed" or key == "JumpPower" or key == "JumpHeight" or key == "PlatformStand") and typeof(self) == "Instance" then
+if self == sRef.fastCharHum then
+if key == "WalkSpeed" and cfg.SpeedOn then return end
+if key == "JumpPower" and cfg.JumpOn then return end
+if key == "JumpHeight" and cfg.JumpOn then return end
+if key == "PlatformStand" and value == true and (cfg.FlyOn or cfg.AntiRagdoll) then return end
+end
+elseif key == "Gravity" and cfg.LowGravity and typeof(self) == "Instance" and old_index and old_index(self, "ClassName") == "Workspace" then
+return
 end
 return old_newindex(self, key, value)
 end))
 local old_namecall
 old_namecall = hookmetamethod(game, "__namecall", newcclosure(function(self, ...)
+local ctx = hookStore.ctx
+if not ctx or not ctx.active or checkcaller() or not ctx.shouldHook() then
+return old_namecall(self, ...)
+end
+if typeof(self) ~= "Instance" then
+return old_namecall(self, ...)
+end
 local method = getnamecallmethod()
-if running and (Config.AntiCheatBypass or (Config.ActiveGameMode == "EmergencyHamburg" and Config.EHACShield)) and (not Config.ACStealthLegitMode or hasAggressivePhysicsFeatureEnabled()) and not checkcaller() then
-if typeof(self) == "Instance" then
-if self == LocalPlayer and (method == "Kick" or method == "kick") then
-ACBlockedCount = ACBlockedCount + 1
+local cfg = ctx.config
+local sRef = ctx.safeRef
+if (method == "Kick" or method == "kick") and ctx.compare(self, ctx.localPlayer) then
+ctx.onBlocked()
 return nil
 end
-if method == "GetChildren" and (self == targetParent or self == EspContainer) then
+if method == "GetChildren" and (ctx.compare(self, ctx.targetParent) or ctx.compare(self, ctx.espContainer)) then
 local res = old_namecall(self, ...)
 if type(res) == "table" then
+local hidden = ctx.hiddenInstances
 local filtered = {}
 for i = 1, #res do
 local item = res[i]
-if not HiddenInstances[item] then
+if not hidden[item] then
 filtered[#filtered + 1] = item
 end
 end
 return filtered
 end
 return res
-elseif (method == "FindFirstChild" or method == "FindFirstChildWhichIsA" or method == "FindFirstChildOfClass") and (self == targetParent or self == EspContainer) then
+elseif (method == "FindFirstChild" or method == "FindFirstChildWhichIsA" or method == "FindFirstChildOfClass") and (ctx.compare(self, ctx.targetParent) or ctx.compare(self, ctx.espContainer)) then
 local found = old_namecall(self, ...)
-if found and HiddenInstances[found] then
+if found and ctx.hiddenInstances[found] then
 return nil
 end
 return found
 end
-if method == "GetState" and self:IsA("Humanoid") and isLocalCharPart(self) then
+if method == "GetState" and self == sRef.fastCharHum then
 local st = old_namecall(self, ...)
-if (Config.FlyOn or Config.NoClipOn or Config.DERecordActive) and (st == Enum.HumanoidStateType.PlatformStanding or st == Enum.HumanoidStateType.Physics or st == Enum.HumanoidStateType.StrafingNoPhysics) then
+if (cfg.FlyOn or cfg.NoClipOn or cfg.DERecordActive) and (st == Enum.HumanoidStateType.PlatformStanding or st == Enum.HumanoidStateType.Physics or st == Enum.HumanoidStateType.StrafingNoPhysics) then
 return Enum.HumanoidStateType.Running
 end
-if Config.AntiRagdoll and (st == Enum.HumanoidStateType.Ragdoll or st == Enum.HumanoidStateType.FallingDown) then
+if cfg.AntiRagdoll and (st == Enum.HumanoidStateType.Ragdoll or st == Enum.HumanoidStateType.FallingDown) then
 return Enum.HumanoidStateType.Running
 end
 return st
 end
-if (method == "Raycast" and old_index(self, "ClassName") == "Workspace")
+if cfg.SilentAimOn or (cfg.ActiveGameMode == "BloxStrike" and cfg.BSSilentAim) then
+if (method == "Raycast" and old_index and old_index(self, "ClassName") == "Workspace")
 or method == "FindPartOnRay" or method == "FindPartOnRayWithIgnoreList" or method == "FindPartOnRayWithWhitelist"
-or ((method == "ScreenPointToRay" or method == "ViewportPointToRay") and self:IsA("Camera")) then
-if (Config.SilentAimOn or (Config.ActiveGameMode == "BloxStrike" and Config.BSSilentAim)) and _G._KrestikGetSilentTarget then
-local stPart = _G._KrestikGetSilentTarget()
-if stPart and stPart.Parent then
+or ((method == "ScreenPointToRay" or method == "ViewportPointToRay") and old_index and old_index(self, "ClassName") == "Camera") then
+local stPart = ctx.getSilentTarget()
+if stPart and old_index(stPart, "Parent") ~= nil then
+local stPos = old_index(stPart, "Position")
 if method == "ScreenPointToRay" or method == "ViewportPointToRay" then
 local baseRay = old_namecall(self, ...)
 if typeof(baseRay) == "Ray" then
-local dir = (stPart.Position - baseRay.Origin)
+local dir = stPos - baseRay.Origin
 if dir.Magnitude > 0.01 then
 return Ray.new(baseRay.Origin, dir.Unit)
 end
@@ -1661,39 +1866,46 @@ end
 elseif method == "Raycast" then
 local origin, dir, rParams = ...
 if typeof(origin) == "Vector3" and typeof(dir) == "Vector3" then
-local newDir = (stPart.Position - origin).Unit * dir.Magnitude
-return old_namecall(self, origin, newDir, rParams)
+local aimVec = stPos - origin
+if aimVec.Magnitude > 0.01 and dir.Magnitude > 0.01 then
+return old_namecall(self, origin, aimVec.Unit * dir.Magnitude, rParams)
+end
 end
 else
 local ray, arg2, arg3, arg4 = ...
 if typeof(ray) == "Ray" then
-local newRay = Ray.new(ray.Origin, (stPart.Position - ray.Origin).Unit * ray.Direction.Magnitude)
+local aimVec = stPos - ray.Origin
+if aimVec.Magnitude > 0.01 and ray.Direction.Magnitude > 0.01 then
+local newRay = Ray.new(ray.Origin, aimVec.Unit * ray.Direction.Magnitude)
 return old_namecall(self, newRay, arg2, arg3, arg4)
 end
 end
 end
 end
 end
+end
 if method == "FireServer" or method == "Fire" then
-if isSuspiciousACName(self.Name) then
-ACBlockedCount = ACBlockedCount + 1
+local selfName = old_index and old_index(self, "Name") or self.Name
+if ctx.isSuspicious(selfName) then
+ctx.onBlocked()
 return nil
 end
 local firstArg = select(1, ...)
 if type(firstArg) == "string" then
 local lowArg = firstArg:lower()
 if lowArg:find("exploit") or lowArg:find("anticheat") or lowArg:find("speedhack") or lowArg:find("flyhack") or lowArg:find("noclip") then
-ACBlockedCount = ACBlockedCount + 1
+ctx.onBlocked()
 return nil
-end
-end
 end
 end
 end
 return old_namecall(self, ...)
 end))
+hookStore.installed = true
+SafeRef.hooksInstalled = true
 end
 end)
+end)() end
 sanitizeAntiCheatConnections()
 grantClientPhysicsAuthority()
 table.insert(connections, LocalPlayer.CharacterAdded:Connect(function()
@@ -1867,7 +2079,7 @@ UI.titleLabel.BackgroundTransparency = 1
 local subBrandLabel = Instance.new("TextLabel", brandHeader)
 subBrandLabel.Size = UDim2.new(1, -46, 0, 12)
 subBrandLabel.Position = UDim2.new(0, 44, 0, 26)
-subBrandLabel.Text = "NEVERLOSE BENTO"
+subBrandLabel.Text = "VELOCITY EDITION"
 subBrandLabel.TextColor3 = Color3.fromRGB(6, 182, 212)
 subBrandLabel.Font = Enum.Font.Code
 subBrandLabel.TextSize = 8.5
@@ -1960,7 +2172,7 @@ UI.accShieldBadge.Font = Enum.Font.Code
 UI.accShieldBadge.TextSize = 8
 UI.accShieldBadge.TextColor3 = Color3.fromRGB(52, 211, 153)
 UI.accShieldBadge.TextXAlignment = Enum.TextXAlignment.Left
-UI.accShieldBadge.Text = "AC Shield: v750"
+UI.accShieldBadge.Text = "AC: " .. SafeRef.executorName:sub(1, 14)
 UI.rightWorkspace = Instance.new("Frame", mainFrame)
 UI.rightWorkspace.Size = UDim2.new(1, -158, 1, 0)
 UI.rightWorkspace.Position = UDim2.new(0, 158, 0, 0)
@@ -2269,9 +2481,18 @@ Config[bound.configKey] = not Config[bound.configKey]
 local toggleRef = tabsContainer:FindFirstChild(bound.configKey, true)
 local switch = toggleRef and toggleRef:FindFirstChild("Switch", true)
 local dot = switch and switch:FindFirstChild("Dot")
+local sDot = toggleRef and toggleRef:FindFirstChild("StatusDot", true)
 if switch and dot then
+local isSub = (dot.Size.X.Offset == 7)
 switch.BackgroundColor3 = Config[bound.configKey] and Config.ThemeColor or Color3.fromRGB(38, 42, 52)
+if isSub then
+dot.Position = Config[bound.configKey] and UDim2.new(1, -10, 0.5, -3.5) or UDim2.new(0, 3, 0.5, -3.5)
+else
 dot.Position = Config[bound.configKey] and UDim2.new(1, -11, 0.5, -4) or UDim2.new(0, 3, 0.5, -4)
+end
+end
+if sDot then
+sDot.BackgroundColor3 = Config[bound.configKey] and Config.ThemeColor or Color3.fromRGB(63, 68, 82)
 end
 if bound.callback then bound.callback(Config[bound.configKey]) end
 elseif bound.type == "button" then
@@ -3501,20 +3722,40 @@ tHudHpFill.BackgroundColor3 = Color3.fromRGB(6, 182, 212)
 tHudHpFill.BorderSizePixel = 0
 tHudHpFill.ZIndex = 48
 Instance.new("UICorner", tHudHpFill).CornerRadius = UDim.new(1, 0)
-local function getBestSilentAimTarget()
+_G._KrestikGetSilentTarget = function()
 local isBS = (Config.ActiveGameMode == "BloxStrike" and Config.BSSilentAim)
-if not Config.SilentAimOn and not isBS then return nil, nil end
+if not Config.SilentAimOn and not isBS then return nil end
+local part = SafeRef.silentTargetPart
+if not part or not part.Parent then return nil end
+local chance = SafeRef.silentTargetChance or 100
+if chance < 100 and math.random(1, 100) > chance then
+return nil
+end
+return part
+end
+table.insert(connections, Svc.RunService.RenderStepped:Connect(function()
+if not running then return end
+local isBS = (Config.ActiveGameMode == "BloxStrike" and Config.BSSilentAim)
+if not Config.SilentAimOn and not isBS then
+SafeRef.silentTargetPart = nil
+SafeRef.silentTargetPlayer = nil
+return
+end
 local chance = isBS and (Config.BSHeadChance or 65) or (Config.SilentAimHitChance or 85)
-if math.random(1, 100) > chance then return nil, nil end
+SafeRef.silentTargetChance = chance
 local fovLimit = isBS and (Config.BSFOV or 140) or (Config.SilentAimFOV or 160)
 local partPref = isBS and "Head" or (Config.SilentAimPart or "Head")
 local cam = Svc.Workspace.CurrentCamera
-if not cam then return nil, nil end
+if not cam then
+SafeRef.silentTargetPart = nil
+SafeRef.silentTargetPlayer = nil
+return
+end
 local mousePos = Svc.UserInputService:GetMouseLocation()
 local screenCenter = Vector2.new(cam.ViewportSize.X * 0.5, cam.ViewportSize.Y * 0.5)
 local bestPart, bestPlayer, bestDist = nil, nil, fovLimit
 for _, p in ipairs(Svc.Players:GetPlayers()) do
-if p ~= LocalPlayer then
+if not SafeRef.isLocalPlayer(p) then
 local char = getCharacter(p)
 if char and isCharacterAlive(char) then
 local isTeam = (Config.AimbotTeamCheck or isBS) and isPlayerTeammate(p, char)
@@ -3536,17 +3777,14 @@ end
 end
 end
 end
-return bestPart, bestPlayer
-end
-_G._KrestikGetSilentTarget = function()
-local part = getBestSilentAimTarget()
-return part
-end
+SafeRef.silentTargetPart = bestPart
+SafeRef.silentTargetPlayer = bestPlayer
+end))
 table.insert(threads, task.spawn(function()
 while running do
 task.wait(0.12)
 if Config.TargetHUDOn then
-local part, targetPlr = getBestSilentAimTarget()
+local part, targetPlr = SafeRef.silentTargetPart, SafeRef.silentTargetPlayer
 if part and targetPlr and part.Parent then
 local hum = part.Parent:FindFirstChildOfClass("Humanoid")
 local myChar = getCharacter(LocalPlayer)
@@ -3631,8 +3869,8 @@ local sz = math.clamp(tonumber(Config.HitboxSize) or 6, 2, 35)
 local transp = math.clamp(tonumber(Config.HitboxTransparency) or 0.7, 0, 1)
 local targetVec = Vector3.new(sz, sz, sz)
 for _, p in ipairs(Svc.Players:GetPlayers()) do
-if p ~= LocalPlayer then
-local isTeam = (Config.AimbotTeamCheck and LocalPlayer.Team ~= nil and p.Team == LocalPlayer.Team)
+if not SafeRef.isLocalPlayer(p) then
+local isTeam = (Config.AimbotTeamCheck and SafeRef.isSameTeam(p))
 local char = getCharacter(p)
 local hum = char and char:FindFirstChildOfClass("Humanoid")
 local part = char and char:FindFirstChild(targetPartName)
@@ -3697,7 +3935,7 @@ local speed = vel.Magnitude
 if speed > 32 then
 local toMe = myRoot.Position - obj.Position
 local dist = toMe.Magnitude
-if dist <= maxDist and vel.Unit:Dot(toMe.Unit) > 0.72 then
+if dist > 0.01 and dist <= maxDist and vel.Unit:Dot(toMe.Unit) > 0.72 then
 triggerParryInput()
 return
 end
@@ -3710,7 +3948,8 @@ if part:IsA("BasePart") and not part.Anchored then
 local vel = part.AssemblyLinearVelocity
 if vel.Magnitude > 30 then
 local toMe = myRoot.Position - part.Position
-if toMe.Magnitude <= maxDist and vel.Unit:Dot(toMe.Unit) > 0.72 then
+local pDist = toMe.Magnitude
+if pDist > 0.01 and pDist <= maxDist and vel.Unit:Dot(toMe.Unit) > 0.72 then
 triggerParryInput()
 return
 end
@@ -3721,8 +3960,8 @@ end
 end
 end
 for _, p in ipairs(Svc.Players:GetPlayers()) do
-if p ~= LocalPlayer then
-local isTeam = (Config.AimbotTeamCheck and LocalPlayer.Team ~= nil and p.Team == LocalPlayer.Team)
+if not SafeRef.isLocalPlayer(p) then
+local isTeam = (Config.AimbotTeamCheck and SafeRef.isSameTeam(p))
 if not isTeam then
 local char = getCharacter(p)
 local eRoot = char and char:FindFirstChild("HumanoidRootPart")
@@ -4005,6 +4244,7 @@ end
 return false
 end
 local targetLockedPlayer = nil
+local lastTriggerTick = 0
 local function getClosestPlayerToMouse()
 local camera = Svc.Workspace.CurrentCamera
 if not camera then return nil end
@@ -4031,7 +4271,7 @@ targetLockedPlayer = nil
 local closest = nil
 local maxDistance = Config.AimbotFOV
 for _, p in ipairs(Svc.Players:GetPlayers()) do
-if p ~= LocalPlayer then
+if not SafeRef.isLocalPlayer(p) then
 local char = getCharacter(p)
 if char and isCharacterAlive(char) then
 if Config.AimbotTeamCheck and isPlayerTeammate(p, char) then continue end
@@ -4161,7 +4401,7 @@ local targetSize = Config.AimbotFOV * 2
 fovCircle.Size = UDim2.new(0, targetSize, 0, targetSize)
 fovCircle.Position = UDim2.new(0, mousePos.X, 0, mousePos.Y)
 end
-if Config.Triggerbot and (tick() - (Config._lastTriggerTick or 0)) >= 0.065 then
+if Config.Triggerbot and (tick() - lastTriggerTick) >= 0.065 then
 local mouse = LocalPlayer:GetMouse()
 local target = mouse.Target
 if target and target.Parent then
@@ -4176,9 +4416,9 @@ break
 end
 end
 end
-if targetPlayer and targetPlayer ~= LocalPlayer then
+if targetPlayer and not SafeRef.isLocalPlayer(targetPlayer) then
 if not (Config.AimbotTeamCheck and isPlayerTeammate(targetPlayer, targetModel)) then
-Config._lastTriggerTick = tick()
+lastTriggerTick = tick()
 performMouseClick(false)
 end
 end
@@ -4192,7 +4432,8 @@ Brightness = Svc.Lighting.Brightness,
 ClockTime = Svc.Lighting.ClockTime,
 FogEnd = Svc.Lighting.FogEnd,
 GlobalShadows = Svc.Lighting.GlobalShadows,
-Ambient = Svc.Lighting.Ambient
+Ambient = Svc.Lighting.Ambient,
+Gravity = Svc.Workspace.Gravity
 }
 createFeatureCard(espTab, "ESPOn", {
 sub = {
@@ -5276,7 +5517,7 @@ local hudOriginPos = (hudRoot and SafeRef.isInWorkspace(hudRoot) and hudRoot.Pos
 local rowsData = {}
 for _, player in ipairs(Svc.Players:GetPlayers()) do
 if not SafeRef.isLocalPlayer(player) and SafeRef.isPlayerInGame(player) then
-local isTeam = (LocalPlayer.Team ~= nil and player.Team == LocalPlayer.Team)
+local isTeam = SafeRef.isSameTeam(player)
 if not (Config.ESPTeamCheck and isTeam) then
 local wPos, char = resolvePlayerWorldPosition(player, hudOriginPos)
 local hum = char and char:FindFirstChildOfClass("Humanoid")
@@ -5820,7 +6061,7 @@ local playersList = Svc.Players:GetPlayers()
 local targets = {}
 for _, p in ipairs(playersList) do
 local char = getCharacter(p)
-if p ~= LocalPlayer and char and char:FindFirstChild("HumanoidRootPart") then
+if not SafeRef.isLocalPlayer(p) and char and char:FindFirstChild("HumanoidRootPart") then
 table.insert(targets, char.HumanoidRootPart)
 end
 end
@@ -5836,7 +6077,7 @@ local closest = nil
 local minDist = math.huge
 for _, p in ipairs(Svc.Players:GetPlayers()) do
 local char = getCharacter(p)
-if p ~= LocalPlayer and char and char:FindFirstChild("HumanoidRootPart") then
+if not SafeRef.isLocalPlayer(p) and char and char:FindFirstChild("HumanoidRootPart") then
 local dist = (myRoot.Position - char.HumanoidRootPart.Position).Magnitude
 if dist < minDist then
 minDist = dist
@@ -5879,7 +6120,7 @@ if not myRoot then return end
 local targetRoot = nil
 local minDist = math.huge
 for _, p in ipairs(Svc.Players:GetPlayers()) do
-if p ~= LocalPlayer then
+if not SafeRef.isLocalPlayer(p) then
 local c = getCharacter(p)
 local r = c and c:FindFirstChild("HumanoidRootPart")
 local h = c and c:FindFirstChildOfClass("Humanoid")
@@ -7073,7 +7314,6 @@ box.Name = "DE_CP_Box"
 box.Adornee = cp.model or cp.part
 box.Color3 = col
 box.LineThickness = 0.06
-box.AlwaysOnTop = true
 box.Parent = EspContainer
 local bb = Instance.new("BillboardGui")
 bb.Name = "DE_CP_Tag"
@@ -8695,7 +8935,7 @@ sub = {
 })
 createButton(parent, "MM2ShootMurdererBtn", function()
 for _, p in ipairs(Svc.Players:GetPlayers()) do
-if p ~= LocalPlayer and detectMM2PlayerRole(p) == "Murderer" then
+if not SafeRef.isLocalPlayer(p) and detectMM2PlayerRole(p) == "Murderer" then
 local mChar = getCharacter(p)
 local mRoot = mChar and mChar:FindFirstChild("HumanoidRootPart")
 local cam = Svc.Workspace.CurrentCamera
@@ -9964,7 +10204,6 @@ box.Name = "TB_Dest_Box"
 box.Adornee = destPart
 box.Color3 = Color3.fromRGB(34, 197, 94)
 box.LineThickness = 0.06
-box.AlwaysOnTop = true
 box.Parent = EspContainer
 local bb = Instance.new("BillboardGui")
 bb.Name = "TB_Dest_Tag"
@@ -10289,7 +10528,6 @@ CartGhostBox.Adornee = CartGhostPart
 CartGhostBox.Color3 = Color3.fromRGB(74, 222, 128)
 CartGhostBox.LineThickness = 0.05
 CartGhostBox.SurfaceTransparency = 0.85
-CartGhostBox.AlwaysOnTop = true
 CartGhostBox.Parent = EspContainer
 CartGhostBB = Instance.new("BillboardGui")
 CartGhostBB.Name = "RailGhost_Tag"
@@ -10743,6 +10981,18 @@ CartKeyConn = Svc.UserInputService.InputBegan:Connect(function(input, gpe)
 if gpe or not running or Config.ActiveGameMode ~= "CartRideAroundNothing" then return end
 if input.KeyCode == Enum.KeyCode.R and Config.CRCartFlyOn and ConfigKeyToBindName["CRCartFlyOn"] ~= "R" then
 playClickSound()
+Config.CRCartFlyOn = false
+local card = tabsContainer:FindFirstChild("CRCartFlyOn", true)
+local sw = card and card:FindFirstChild("Switch", true)
+local dot = sw and sw:FindFirstChild("Dot")
+local sDot = card and card:FindFirstChild("StatusDot", true)
+if sw and dot then
+sw.BackgroundColor3 = Color3.fromRGB(38, 42, 52)
+dot.Position = UDim2.new(0, 3, 0.5, -4)
+end
+if sDot then
+sDot.BackgroundColor3 = Color3.fromRGB(63, 68, 82)
+end
 CartRideMod.stopFlight(true, false)
 end
 end)
@@ -11533,7 +11783,7 @@ end
 local tag = "OK"
 local uFinal = makeMove(st, bestMove)
 local oppK = (st.turn == 1) and st.wKing or st.bKing
-if isAttacked(st, oppK, -st.turn) then
+if oppK and oppK >= 1 and oppK <= 64 and isAttacked(st, oppK, -st.turn) then
 local oppMoves = genLegalMoves(st, false)
 tag = (#oppMoves == 0) and "CHECKMATE!" or "CHECK"
 end
@@ -11559,6 +11809,7 @@ local LastStableTick = 0
 local TrackedState = newBoardState()
 local LastSentKey = nil
 local LastPlayedMoveTick = 0
+local LastRematchClickTick = 0
 local CurrentBestMove = nil
 local CurrentBestInfo = nil
 local DetectedMySide = nil
@@ -11704,8 +11955,11 @@ elseif s:find("queen") or s:find("\u{444}\u{435}\u{440}\u{437}") then pt = 5
 elseif s:find("king") or s:find("\u{43A}\u{43E}\u{440}\u{43E}\u{43B}") then pt = 6
 elseif s:find("pawn") or s:find("\u{43F}\u{435}\u{448}") then pt = 1 end
 if not color and pt then
-if s:match("^w") then color = 1
-elseif s:match("^b") then color = -1 end
+if s:match("^w[pnbrqk]$") or s:match("^wpawn") or s:match("^wknight") or s:match("^wbishop") or s:match("^wrook") or s:match("^wqueen") or s:match("^wking") then
+color = 1
+elseif s:match("^b[pnbrqk]$") or s:match("^bpawn") or s:match("^bknight") or s:match("^bbishop") or s:match("^brook") or s:match("^bqueen") or s:match("^bking") then
+color = -1
+end
 end
 if color and pt then
 return color * pt
@@ -12432,7 +12686,7 @@ end
 local mv, sc, d, nodes, tag = findBestMove(evalSt, Config.RCThinkDepth or 3, 1.5, Config.RCHumanize)
 if mv then
 CurrentBestMove = mv
-CurrentBestInfo = { score = sc, depth = d, nodes = nodes, tag = tag, side = evalSt.turn }
+CurrentBestInfo = { score = sc, depth = d, nodes = nodes, tag = tag, side = evalSt.turn, key = boardToKey(evalSt.b) .. tostring(evalSt.turn) }
 updateOverlayArrow(CachedBoard, mv)
 local ok, how = executeMove(CachedBoard, mv)
 StatusText = ok and string.format("\u{425}\u{43E}\u{434} %s (%s)", moveUCI(mv), how) or how
@@ -12529,7 +12783,8 @@ key = LastStateKey .. tostring(TrackedState.turn)
 }
 if not mv then
 StatusText = (tag == "CHECKMATE") and "\u{41C}\u{410}\u{422}! \u{418}\u{433}\u{440}\u{430} \u{43E}\u{43A}\u{43E}\u{43D}\u{447}\u{435}\u{43D}\u{430}" or "\u{41F}\u{410}\u{422} / \u{41D}\u{438}\u{447}\u{44C}\u{44F}!"
-if Config.RCAutoRematch then
+if Config.RCAutoRematch and (now - LastRematchClickTick) >= 2.0 then
+LastRematchClickTick = now
 tryClickRematchButton()
 end
 end
@@ -12608,6 +12863,10 @@ rescanBoardNow(true)
 end
 end)() end
 local function clearDynamicTab()
+if UI.searchBox and UI.searchBox.Text ~= "" then
+UI.searchBox.Text = ""
+applyMenuSearchFilter("")
+end
 if currentDynamicTabFrame then
 currentDynamicTabFrame:Destroy()
 currentDynamicTabFrame = nil
@@ -12729,6 +12988,11 @@ sub = {
 }
 })
 createFeatureCard(funTab, "LowGravity", {
+callback = function(state)
+if not state then
+Svc.Workspace.Gravity = OriginalLighting.Gravity or 196.2
+end
+end,
 sub = {
 { type = "number", key = "GravityValue", min = 0, max = 100000 }
 }
@@ -12758,7 +13022,7 @@ if not gpe and Config.ClickDeleteTool and input.UserInputType == Enum.UserInputT
 if Svc.UserInputService:IsKeyDown(Enum.KeyCode.LeftAlt) then
 local mouse = LocalPlayer:GetMouse()
 local targ = mouse and mouse.Target
-if targ and targ:IsA("BasePart") and not isLocalCharPart(targ) then
+if targ and targ:IsA("BasePart") and not SafeRef.isTerrain(targ) and not isLocalCharPart(targ) then
 table.insert(deletedPartsCache, { part = targ, parent = targ.Parent })
 targ.Parent = nil
 end
@@ -12768,7 +13032,7 @@ end))
 table.insert(connections, Svc.RunService.Stepped:Connect(function()
 if not running or not Config.AntiFlingOn then return end
 for _, p in ipairs(Svc.Players:GetPlayers()) do
-if p ~= LocalPlayer then
+if not SafeRef.isLocalPlayer(p) then
 local c = getCharacter(p)
 if c then
 for _, part in ipairs(c:GetChildren()) do
@@ -12801,9 +13065,10 @@ prompt.HoldDuration = 0
 triggerPrompt(prompt)
 end
 end))
+local wasLowGravity = false
 table.insert(connections, Svc.RunService.Heartbeat:Connect(function()
 if not running then return end
-if not Config.SpinBot and not Config.LowGravity and not Config.JesusWalk and not Config.SitSpam and not Config.RagdollSelf then
+if not Config.SpinBot and not Config.LowGravity and not wasLowGravity and not Config.JesusWalk and not Config.SitSpam and not Config.RagdollSelf then
 return
 end
 pcall(function()
@@ -12814,9 +13079,11 @@ if Config.SpinBot and root then
 root.CFrame = root.CFrame * CFrame.Angles(0, math.rad(Config.SpinSpeed), 0)
 end
 if Config.LowGravity then
-workspace.Gravity = Config.GravityValue
-elseif workspace.Gravity ~= 196.2 then
-workspace.Gravity = 196.2
+wasLowGravity = true
+Svc.Workspace.Gravity = Config.GravityValue
+elseif wasLowGravity then
+wasLowGravity = false
+Svc.Workspace.Gravity = OriginalLighting.Gravity or 196.2
 end
 if Config.JesusWalk and root then
 if root.Position.Y < 3 then
@@ -12837,7 +13104,12 @@ local events = game:GetService("ReplicatedStorage"):FindFirstChild("DefaultChatS
 if events then
 events.SayMessageRequest:FireServer(Config.SpamText, "All")
 else
-game:GetService("TextChatService").TextChannels.RBXGeneral:SendAsync(Config.SpamText)
+local tcs = game:GetService("TextChatService")
+local channels = tcs and tcs:FindFirstChild("TextChannels")
+local general = channels and channels:FindFirstChild("RBXGeneral")
+if general then
+general:SendAsync(Config.SpamText)
+end
 end
 end)
 end
@@ -12885,14 +13157,16 @@ UI.acStatusLabel.TextXAlignment = Enum.TextXAlignment.Left
 UI.acStatusLabel.TextTruncate = Enum.TextTruncate.AtEnd
 end)() end
 local function updateACStatusLabel()
+local shortEx = tostring(SafeRef.executorName or "Velocity"):sub(1, 10)
 if Config.AntiCheatBypass then
-UI.acStatusLabel.Text = "\u{1F6E1} " .. langStr("ACShieldStatusLabel") .. tostring(ACBlockedCount)
+local modeTag = SafeRef.hooksInstalled and ((Config.ACStealthLegitMode and not hasAggressivePhysicsFeatureEnabled()) and "LEGIT" or "HOOKS") or "SCAN"
+UI.acStatusLabel.Text = "\u{1F6E1} [" .. shortEx .. "/" .. modeTag .. "] " .. langStr("ACShieldStatusLabel") .. tostring(ACBlockedCount)
 UI.acStatusLabel.TextColor3 = Color3.fromRGB(74, 222, 128)
-if UI.accShieldBadge then UI.accShieldBadge.Text = "AC Shield: v750 OK" end
+if UI.accShieldBadge then UI.accShieldBadge.Text = "AC: " .. shortEx .. " " .. modeTag end
 else
 UI.acStatusLabel.Text = "\u{26A0} " .. langStr("ACShieldOffLabel")
 UI.acStatusLabel.TextColor3 = Color3.fromRGB(248, 113, 113)
-if UI.accShieldBadge then UI.accShieldBadge.Text = "AC Shield: OFF" end
+if UI.accShieldBadge then UI.accShieldBadge.Text = "AC: OFF" end
 end
 end
 updateACStatusLabel()
@@ -12965,7 +13239,7 @@ end)() end
 do (function()
 local checkedStaffUsers = {}
 local function checkPlayerIsStaff(player)
-if not running or not Config.StaffDetectorOn or not player or player == LocalPlayer then return end
+if not running or not Config.StaffDetectorOn or not player or SafeRef.isLocalPlayer(player) then return end
 if checkedStaffUsers[player.UserId] then return end
 checkedStaffUsers[player.UserId] = true
 task.spawn(function()
@@ -13038,7 +13312,10 @@ end)
 table.insert(connections, Svc.UserInputService.InputBegan:Connect(function(input, gpe)
 if isConfiguringMenuBind and not gpe then
 if input.UserInputType == Enum.UserInputType.Keyboard then
-if input.KeyCode ~= Enum.KeyCode.Unknown then
+if input.KeyCode == Enum.KeyCode.Escape then
+UI.bindBtn.Text = currentBind.Name
+isConfiguringMenuBind = false
+elseif input.KeyCode ~= Enum.KeyCode.Unknown then
 currentBind = input.KeyCode
 UI.bindBtn.Text = currentBind.Name
 isConfiguringMenuBind = false
@@ -13088,8 +13365,13 @@ local sw = card and card:FindFirstChild("Switch", true)
 local dot = sw and sw:FindFirstChild("Dot")
 local sDot = card and card:FindFirstChild("StatusDot", true)
 if sw and dot then
+local isSub = (dot.Size.X.Offset == 7)
 sw.BackgroundColor3 = v and Config.ThemeColor or Color3.fromRGB(38, 42, 52)
+if isSub then
+dot.Position = v and UDim2.new(1, -10, 0.5, -3.5) or UDim2.new(0, 3, 0.5, -3.5)
+else
 dot.Position = v and UDim2.new(1, -11, 0.5, -4) or UDim2.new(0, 3, 0.5, -4)
+end
 end
 if sDot then
 sDot.BackgroundColor3 = v and Config.ThemeColor or Color3.fromRGB(63, 68, 82)
@@ -13212,6 +13494,25 @@ createButton(sysTab, "SaveConfigBtn", saveHubConfigToFile)
 createButton(sysTab, "LoadConfigBtn", function()
 loadHubConfigFromFile(false)
 end)
+createButton(sysTab, "ResetConfigBtn", function()
+for k, defVal in pairs(DefaultConfig) do
+if k ~= "ActiveGameMode" and k ~= "ActiveGameModeLabel" then
+Config[k] = defVal
+end
+end
+currentBind = Enum.KeyCode.RightShift
+table.clear(FeatureBinds)
+table.clear(ConfigKeyToBindName)
+Config.ActiveGameModeLabel = "None"
+setGameMode("None")
+syncAllVisualControlsFromConfig()
+pcall(function()
+if delfile and isfile and isfile(CONFIG_FILE) then
+delfile(CONFIG_FILE)
+end
+end)
+safeNotify("KRESTIK HUB", (Config.Language == "EN") and "Config reset to defaults!" or "\u{41A}\u{43E}\u{43D}\u{444}\u{438}\u{433} \u{441}\u{431}\u{440}\u{43E}\u{448}\u{435}\u{43D} \u{43F}\u{43E} \u{443}\u{43C}\u{43E}\u{43B}\u{447}\u{430}\u{43D}\u{438}\u{44E}!", 3)
+end)
 task.defer(function()
 loadHubConfigFromFile(true)
 end)
@@ -13226,11 +13527,13 @@ end)
 local descendants = Svc.Workspace:GetDescendants()
 for i = 1, #descendants do
 local obj = descendants[i]
+if not isStealthInstance(obj) then
 if obj:IsA("Texture") or obj:IsA("Decal") or obj:IsA("ParticleEmitter") or obj:IsA("Trail") then
 pcall(function() obj:Destroy() end)
 elseif obj:IsA("BasePart") then
 obj.Material = Enum.Material.SmoothPlastic
 obj.CastShadow = false
+end
 end
 if i % 500 == 0 then task.wait() end
 end
@@ -13258,6 +13561,14 @@ killBtn.BackgroundColor3 = Color3.fromRGB(45, 22, 26)
 end)
 local function unloadHubCleanly()
 running = false
+if SafeRef.hookCtx then
+SafeRef.hookCtx.active = false
+end
+SafeRef.silentTargetPart = nil
+SafeRef.silentTargetPlayer = nil
+if SafeRef.clearFastCharCache then
+SafeRef.clearFastCharCache()
+end
 if _G._KrestikUnbindAimbot then
 _G._KrestikUnbindAimbot()
 end
@@ -13307,10 +13618,16 @@ end)
 pcall(function()
 EspContainer:Destroy()
 end)
-workspace.Gravity = 196.2
+if _EspFallbackSG then
+pcall(function() _EspFallbackSG:Destroy() end)
+_EspFallbackSG = nil
+end
+Svc.Workspace.Gravity = OriginalLighting.Gravity or 196.2
 if Svc.Workspace.CurrentCamera then
 Svc.Workspace.CurrentCamera.FieldOfView = 70
 end
+_G._KrestikGetSilentTarget = nil
+_G._KrestikUnbindAimbot = nil
 pcall(function() gui:Destroy() end)
 end
 pcall(function()
@@ -13328,13 +13645,16 @@ refreshAllTranslations()
 table.insert(connections, LocalPlayer.Idled:Connect(function()
 if Config.AntiAFK and running then
 pcall(function()
+local cam = Svc.Workspace.CurrentCamera
+if cam then
 local virtualUser = game:GetService("VirtualUser")
-virtualUser:Button2Down(Vector2.new(0, 0), Svc.Workspace.CurrentCamera.CFrame)
+virtualUser:Button2Down(Vector2.new(0, 0), cam.CFrame)
 task.wait(0.2)
-virtualUser:Button2Up(Vector2.new(0, 0), Svc.Workspace.CurrentCamera.CFrame)
+virtualUser:Button2Up(Vector2.new(0, 0), cam.CFrame)
+end
 end)
 end
 end))
 pcall(function()
-safeNotify("KRESTIK HUB", "Neverlose Bento Edition loaded.\nPress Right Shift to toggle GUI.", 5)
+safeNotify("KRESTIK HUB", "Velocity Edition loaded (" .. tostring(SafeRef.executorName) .. ").\nHooks: " .. (SafeRef.hooksInstalled and "ACTIVE" or "FALLBACK") .. " \u{2022} Right Shift = GUI", 5)
 end)
