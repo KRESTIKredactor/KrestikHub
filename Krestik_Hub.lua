@@ -565,10 +565,10 @@ CRSnapOnDisable = "Auto-Land on Rails When Off",
 CRAlignToRail = "Auto-Center & Align to Rails",
 CRShowRailGhost = "Highlight Landing Rail Below",
 CRRailDropOffset = "Rail Height Offset (Studs)",
-RCAutoPlay = "Auto Play (Chess Engine Bot)",
-RCAutoPlayInfo = "Built-in pure Luau chess engine (alpha-beta negamax + quiescence + piece-square tables + opening book). Auto-detects FEN, 2D GUI boards (with image asset fingerprinting!), or 3D Workspace boards and plays legal moves automatically.",
+RCAutoPlay = "Auto Play (CHESS Bot)",
+RCAutoPlayInfo = "Universal built-in Luau chess engine for ALL chess games (2D GUI, 3D tables, FEN, RoChess, Chess Club, Classic Chess, etc.). Uses Negamax + Alpha-Beta + Zobrist TT + Quiescence + Opening Book. Automatically picks the nearest active board, calibrates sprite/mesh IDs, detects your side, and plays legal moves.",
 RCShowBestMove = "Show Best Move Arrow Overlay",
-RCShowHUD = "Chess Radar & Eval HUD",
+RCShowHUD = "CHESS Radar & Eval HUD",
 RCSide = "Your Side (Auto / White / Black)",
 RCThinkDepth = "Engine Search Depth (1-5)",
 RCMoveDelay = "Move Delay (sec)",
@@ -853,10 +853,10 @@ CRSnapOnDisable = "\u{421}\u{442}\u{430}\u{432}\u{438}\u{442}\u{44C} \u{43D}\u{4
 CRAlignToRail = "\u{426}\u{435}\u{43D}\u{442}\u{440}\u{438}\u{440}\u{43E}\u{432}\u{430}\u{442}\u{44C} \u{438} \u{432}\u{44B}\u{440}\u{430}\u{432}\u{43D}\u{438}\u{432}\u{430}\u{442}\u{44C} \u{43F}\u{43E} \u{440}\u{435}\u{43B}\u{44C}\u{441}\u{430}\u{43C}",
 CRShowRailGhost = "\u{41F}\u{43E}\u{434}\u{441}\u{432}\u{435}\u{442}\u{43A}\u{430} \u{440}\u{435}\u{43B}\u{44C}\u{441}\u{44B} \u{441}\u{43D}\u{438}\u{437}\u{443} \u{434}\u{43B}\u{44F} \u{43F}\u{43E}\u{441}\u{430}\u{434}\u{43A}\u{438}",
 CRRailDropOffset = "\u{41F}\u{43E}\u{43F}\u{440}\u{430}\u{432}\u{43A}\u{430} \u{432}\u{44B}\u{441}\u{43E}\u{442}\u{44B} \u{43D}\u{430}\u{434} \u{440}\u{435}\u{43B}\u{44C}\u{441}\u{430}\u{43C}\u{438} (Studs)",
-RCAutoPlay = "\u{410}\u{432}\u{442}\u{43E}-\u{438}\u{433}\u{440}\u{430} RoChess (\u{412}\u{441}\u{442}\u{440}\u{43E}\u{435}\u{43D}\u{43D}\u{44B}\u{439} \u{431}\u{43E}\u{442})",
-RCAutoPlayInfo = "\u{412}\u{441}\u{442}\u{440}\u{43E}\u{435}\u{43D}\u{43D}\u{44B}\u{439} \u{448}\u{430}\u{445}\u{43C}\u{430}\u{442}\u{43D}\u{44B}\u{439} \u{434}\u{432}\u{438}\u{436}\u{43E}\u{43A} \u{43D}\u{430} \u{447}\u{438}\u{441}\u{442}\u{43E}\u{43C} Luau (Negamax + Alpha-Beta + Quiescence + \u{43F}\u{43E}\u{437}\u{438}\u{446}\u{438}\u{43E}\u{43D}\u{43D}\u{44B}\u{435} \u{442}\u{430}\u{431}\u{43B}\u{438}\u{446}\u{44B} + \u{434}\u{435}\u{431}\u{44E}\u{442}\u{43D}\u{430}\u{44F} \u{43A}\u{43D}\u{438}\u{433}\u{430}). \u{421}\u{430}\u{43C} \u{438}\u{449}\u{435}\u{442} FEN, 2D-\u{434}\u{43E}\u{441}\u{43A}\u{443} \u{432} PlayerGui (\u{432}\u{43A}\u{43B}\u{44E}\u{447}\u{430}\u{44F} \u{430}\u{432}\u{442}\u{43E}-\u{43E}\u{431}\u{443}\u{447}\u{435}\u{43D}\u{438}\u{435} \u{43F}\u{43E} ID \u{43A}\u{430}\u{440}\u{442}\u{438}\u{43D}\u{43E}\u{43A} \u{444}\u{438}\u{433}\u{443}\u{440}) \u{438}\u{43B}\u{438} 3D-\u{434}\u{43E}\u{441}\u{43A}\u{443} \u{432} Workspace \u{438} \u{434}\u{435}\u{43B}\u{430}\u{435}\u{442} \u{43B}\u{435}\u{433}\u{430}\u{43B}\u{44C}\u{43D}\u{44B}\u{435} \u{445}\u{43E}\u{434}\u{44B}.",
+RCAutoPlay = "\u{410}\u{432}\u{442}\u{43E}-\u{438}\u{433}\u{440}\u{430} (\u{428}\u{410}\u{425}\u{41C}\u{410}\u{422}\u{42B} \u{2014} \u{431}\u{43E}\u{442})",
+RCAutoPlayInfo = "\u{423}\u{43D}\u{438}\u{432}\u{435}\u{440}\u{441}\u{430}\u{43B}\u{44C}\u{43D}\u{44B}\u{439} \u{448}\u{430}\u{445}\u{43C}\u{430}\u{442}\u{43D}\u{44B}\u{439} \u{434}\u{432}\u{438}\u{436}\u{43E}\u{43A} \u{434}\u{43B}\u{44F} \u{412}\u{421}\u{415}\u{425} \u{440}\u{435}\u{436}\u{438}\u{43C}\u{43E}\u{432} \u{441} \u{448}\u{430}\u{445}\u{43C}\u{430}\u{442}\u{430}\u{43C}\u{438} (2D GUI, 3D-\u{441}\u{442}\u{43E}\u{43B}\u{44B}, FEN, RoChess, Chess Club, Classic Chess \u{438} \u{434}\u{440}.). \u{412}\u{441}\u{442}\u{440}\u{43E}\u{435}\u{43D}\u{43D}\u{44B}\u{439} Luau-\u{434}\u{432}\u{438}\u{436}\u{43E}\u{43A} (Negamax + Alpha-Beta + Zobrist TT + Quiescence + \u{434}\u{435}\u{431}\u{44E}\u{442}\u{43D}\u{430}\u{44F} \u{43A}\u{43D}\u{438}\u{433}\u{430}). \u{421}\u{430}\u{43C} \u{43D}\u{430}\u{445}\u{43E}\u{434}\u{438}\u{442} \u{431}\u{43B}\u{438}\u{436}\u{430}\u{439}\u{448}\u{443}\u{44E} \u{430}\u{43A}\u{442}\u{438}\u{432}\u{43D}\u{443}\u{44E} \u{434}\u{43E}\u{441}\u{43A}\u{443}, \u{43A}\u{430}\u{43B}\u{438}\u{431}\u{440}\u{443}\u{435}\u{442} ID \u{43A}\u{430}\u{440}\u{442}\u{438}\u{43D}\u{43E}\u{43A} \u{438} 3D-\u{43C}\u{435}\u{448}\u{438} \u{444}\u{438}\u{433}\u{443}\u{440}, \u{43E}\u{43F}\u{440}\u{435}\u{434}\u{435}\u{43B}\u{44F}\u{435}\u{442} \u{446}\u{432}\u{435}\u{442} \u{438}\u{433}\u{440}\u{43E}\u{43A}\u{430} \u{438} \u{434}\u{435}\u{43B}\u{430}\u{435}\u{442} \u{43B}\u{435}\u{433}\u{430}\u{43B}\u{44C}\u{43D}\u{44B}\u{435} \u{445}\u{43E}\u{434}\u{44B}.",
 RCShowBestMove = "\u{421}\u{442}\u{440}\u{435}\u{43B}\u{43A}\u{430} \u{43B}\u{443}\u{447}\u{448}\u{435}\u{433}\u{43E} \u{445}\u{43E}\u{434}\u{430} \u{43D}\u{430} \u{434}\u{43E}\u{441}\u{43A}\u{435}",
-RCShowHUD = "\u{420}\u{430}\u{434}\u{430}\u{440} \u{43E}\u{446}\u{435}\u{43D}\u{43A}\u{438} \u{438} \u{445}\u{43E}\u{434}\u{430} (HUD)",
+RCShowHUD = "\u{420}\u{430}\u{434}\u{430}\u{440} \u{43E}\u{446}\u{435}\u{43D}\u{43A}\u{438} \u{438} \u{445}\u{43E}\u{434}\u{430} (\u{428}\u{410}\u{425}\u{41C}\u{410}\u{422}\u{42B})",
 RCSide = "\u{422}\u{432}\u{43E}\u{44F} \u{441}\u{442}\u{43E}\u{440}\u{43E}\u{43D}\u{430} (Auto / White / Black)",
 RCThinkDepth = "\u{413}\u{43B}\u{443}\u{431}\u{438}\u{43D}\u{430} \u{440}\u{430}\u{441}\u{447}\u{451}\u{442}\u{430} \u{434}\u{432}\u{438}\u{436}\u{43A}\u{430} (1-5)",
 RCMoveDelay = "\u{417}\u{430}\u{434}\u{435}\u{440}\u{436}\u{43A}\u{430} \u{43F}\u{435}\u{440}\u{435}\u{434} \u{445}\u{43E}\u{434}\u{43E}\u{43C} (\u{441}\u{435}\u{43A})",
@@ -2146,7 +2146,7 @@ UI.titleLabel.BackgroundTransparency = 1
 local subBrandLabel = Instance.new("TextLabel", brandHeader)
 subBrandLabel.Size = UDim2.new(1, -46, 0, 12)
 subBrandLabel.Position = UDim2.new(0, 44, 0, 26)
-subBrandLabel.Text = "VELOCITY OPT v2"
+subBrandLabel.Text = "VELOCITY OPT v3"
 subBrandLabel.TextColor3 = Color3.fromRGB(6, 182, 212)
 subBrandLabel.Font = Enum.Font.Code
 subBrandLabel.TextSize = 8.5
@@ -11267,7 +11267,7 @@ end
 end)
 end
 end)() end
-local RoChessMod = {}
+local ChessMod = {}
 do (function()
 local FILES = "abcdefgh"
 local PIECE_CHARS = { "P", "N", "B", "R", "Q", "K" }
@@ -12234,25 +12234,149 @@ return (whiteCp > 0) and ("+M" .. tostring(mateIn)) or ("-M" .. tostring(mateIn)
 end
 return string.format("%+.2f", whiteCp / 100)
 end
-local AssetPieceMap = {}
-local CachedBoard = nil
-local CachedFENSource = nil
-local LastFENFullScanTick = 0
-local CachedTurnLabel = nil
-local LastTurnScanTick = 0
-local LastBoardScanTick = 0
-local LastStateKey = ""
-local LastStableKey = ""
-local LastStableTick = 0
-local TrackedState = newBoardState()
-local LastSentKey = nil
-local LastPlayedMoveTick = 0
-local LastRematchClickTick = 0
-local CurrentBestMove = nil
-local CurrentBestInfo = nil
-local DetectedMySide = nil
-local ManualSideFlip = false
-local StatusText = "\u{41F}\u{43E}\u{438}\u{441}\u{43A} \u{434}\u{43E}\u{441}\u{43A}\u{438} RoChess..."
+local CS = {
+AssetPieceMap = {},
+MeshPieceMap = {},
+CachedBoard = nil,
+CachedFENSource = nil,
+LastFENFullScanTick = 0,
+CachedTurnLabel = nil,
+LastTurnScanTick = 0,
+CachedSideLabel = nil,
+LastSideScanTick = 0,
+LastBoardScanTick = 0,
+LastStateKey = "",
+LastStableKey = "",
+LastStableTick = 0,
+TrackedState = newBoardState(),
+LastSentKey = nil,
+LastPlayedMoveTick = 0,
+LastRematchClickTick = 0,
+CurrentBestMove = nil,
+CurrentBestInfo = nil,
+DetectedMySide = nil,
+ManualSideFlip = false,
+StatusText = "\u{41F}\u{43E}\u{438}\u{441}\u{43A} \u{448}\u{430}\u{445}\u{43C}\u{430}\u{442}\u{43D}\u{43E}\u{439} \u{434}\u{43E}\u{441}\u{43A}\u{438}..."
+}
+local function chessBrand()
+return (Config.Language == "EN") and "CHESS" or "\u{428}\u{410}\u{425}\u{41C}\u{410}\u{422}\u{42B}"
+end
+local function getColorLuminance(c)
+if typeof(c) ~= "Color3" then return nil end
+return c.R * 0.299 + c.G * 0.587 + c.B * 0.114
+end
+local function getRefWorldPos()
+local _, root, hum = SafeRef.getLocalRig()
+if hum and hum.SeatPart then
+return hum.SeatPart.Position, true
+end
+if root and root.Parent then
+return root.Position, false
+end
+local cam = Svc.Workspace.CurrentCamera
+if cam then
+return cam.CFrame.Position, false
+end
+return nil, false
+end
+local function getPieceColorFromWord(s)
+if not s or s == "" then return nil end
+local l = s:lower()
+if l:find("white", 1, true) or l:find("light", 1, true) or l:find("ivory", 1, true)
+or l:find("cream", 1, true) or l:find("bright", 1, true) or l:find("\u{431}\u{435}\u{43B}", 1, true) or l:find("\u{441}\u{432}\u{435}\u{442}\u{43B}", 1, true) then
+return 1
+end
+if l:find("black", 1, true) or l:find("dark", 1, true) or l:find("ebony", 1, true)
+or l:find("walnut", 1, true) or l:find("\u{447}\u{435}\u{440}\u{43D}", 1, true) or l:find("\u{447}\u{451}\u{440}\u{43D}", 1, true) or l:find("\u{442}\u{435}\u{43C}\u{43D}", 1, true) or l:find("\u{442}\u{451}\u{43C}\u{43D}", 1, true) then
+return -1
+end
+return nil
+end
+local function parsePieceTypeFromWord(s)
+if not s or s == "" then return nil end
+if s:find("knight", 1, true) or s:find("horse", 1, true) or s:find("\u{43A}\u{43E}\u{43D}\u{44C}", 1, true) or s:find("\u{43A}\u{43E}\u{43D}", 1, true) then return 2 end
+if s:find("bishop", 1, true) or s:find("\u{441}\u{43B}\u{43E}\u{43D}", 1, true) then return 3 end
+if s:find("rook", 1, true) or s:find("castle", 1, true) or s:find("tower", 1, true) or s:find("\u{43B}\u{430}\u{434}\u{44C}", 1, true) then return 4 end
+if s:find("queen", 1, true) or s:find("dama", 1, true) or s:find("\u{444}\u{435}\u{440}\u{437}", 1, true) or s:find("\u{43A}\u{43E}\u{440}\u{43E}\u{43B}\u{435}\u{432}", 1, true) then return 5 end
+if s:find("king", 1, true) or s:find("\u{43A}\u{43E}\u{440}\u{43E}\u{43B}", 1, true) then return 6 end
+if s:find("pawn", 1, true) or s:find("peon", 1, true) or s:find("\u{43F}\u{435}\u{448}", 1, true) then return 1 end
+return nil
+end
+local function parsePieceInfo(rawStr, allowSingleChar, parentHint)
+if not rawStr or rawStr == "" then
+return nil, getPieceColorFromWord(parentHint), nil
+end
+for sym, code in pairs(UNICODE_PIECES) do
+if rawStr:find(sym, 1, true) then
+return code, (code > 0 and 1 or -1), math.abs(code)
+end
+end
+if allowSingleChar and #rawStr == 1 then
+local fc = FEN_CHAR_MAP[rawStr]
+if fc then
+return fc, (fc > 0 and 1 or -1), math.abs(fc)
+end
+end
+local s = rawStr:lower():gsub("[%s_%-]", "")
+if #s == 2 then
+local c1, c2 = s:sub(1, 1), s:sub(2, 2)
+local ptMap = { p = 1, n = 2, b = 3, r = 4, q = 5, k = 6 }
+if (c1 == "w" or c1 == "b") and ptMap[c2] then
+local side = (c1 == "w") and 1 or -1
+return side * ptMap[c2], side, ptMap[c2]
+elseif ptMap[c1] and (c2 == "w" or c2 == "b") then
+local side = (c2 == "w") and 1 or -1
+return side * ptMap[c1], side, ptMap[c1]
+end
+end
+local color = getPieceColorFromWord(s) or getPieceColorFromWord(parentHint)
+local pt = parsePieceTypeFromWord(s)
+if not color and pt then
+if s:match("^w[pnbrqk]") then color = 1
+elseif s:match("^b[pnbrqk]") then color = -1
+elseif s:match("[pnbrqk]w$") then color = 1
+elseif s:match("[pnbrqk]b$") then color = -1 end
+end
+if color and pt then
+return color * pt, color, pt
+end
+return nil, color, pt
+end
+local function normalizeAssetKey(img)
+if type(img) ~= "string" or img == "" then return nil end
+local id = img:match("(%d+)")
+return id or img
+end
+local function get3DMeshKey(obj)
+if not obj then return nil end
+if obj:IsA("MeshPart") and obj.MeshId ~= "" then
+return normalizeAssetKey(obj.MeshId)
+end
+local sm = obj:IsA("SpecialMesh") and obj or obj:FindFirstChildWhichIsA("SpecialMesh", true)
+if sm and sm.MeshId ~= "" then
+return normalizeAssetKey(sm.MeshId)
+end
+local mp = obj:FindFirstChildWhichIsA("MeshPart", true)
+if mp and mp.MeshId ~= "" then
+return normalizeAssetKey(mp.MeshId)
+end
+return nil
+end
+local function get3DObjColor(obj)
+if not obj then return nil end
+if obj:IsA("BasePart") then return obj.Color end
+if obj.PrimaryPart and obj.PrimaryPart:IsA("BasePart") then return obj.PrimaryPart.Color end
+local bp = obj:FindFirstChildWhichIsA("BasePart", true)
+return bp and bp.Color or nil
+end
+local function get3DObjPart(obj)
+if not obj then return nil end
+if obj:IsA("BasePart") then return obj end
+if obj:IsA("Model") then
+return obj.PrimaryPart or obj:FindFirstChildWhichIsA("BasePart", true)
+end
+return nil
+end
 local rcOverlay = markStealthInstance(Instance.new("Frame"))
 rcOverlay.Name = generateNativeStealthName("BoardHint_")
 rcOverlay.Size = UDim2.new(1, 0, 1, 0)
@@ -12323,26 +12447,43 @@ ox, oy = inset.X, inset.Y
 end
 return Vector2.new(pos.X + sz.X * 0.5 + ox, pos.Y + sz.Y * 0.5 + oy), Vector2.new(sz.X, sz.Y)
 end
+local function getSquareWorldPos(boardInfo, sq)
+local obj = boardInfo and boardInfo.squares and boardInfo.squares[sq]
+if not obj then return nil, nil end
+if type(obj) == "table" and obj.isVirtual then
+return obj.pos, obj.size
+end
+if typeof(obj) == "Instance" and obj.Parent then
+local part = get3DObjPart(obj)
+if part then
+local sz = math.max(part.Size.X, part.Size.Z)
+return part.Position + Vector3.new(0, part.Size.Y * 0.5, 0), sz
+end
+end
+return nil, nil
+end
 local function getSquareScreenRect(boardInfo, sq)
 if not boardInfo or not boardInfo.squares then return nil, nil end
 local obj = boardInfo.squares[sq]
-if not obj or not obj.Parent then return nil, nil end
+if not obj then return nil, nil end
 if boardInfo.kind == "2D" then
+if not obj.Parent then return nil, nil end
 return getGuiObjScreenCenterAndSize(obj, boardInfo.screenGui)
 else
 local cam = Svc.Workspace.CurrentCamera
 if not cam then return nil, nil end
-local part = obj:IsA("BasePart") and obj or obj:FindFirstChildWhichIsA("BasePart")
-if not part then return nil, nil end
-local sp, onScr = cam:WorldToViewportPoint(part.Position + Vector3.new(0, 0.25, 0))
+local wPos, cellSz = getSquareWorldPos(boardInfo, sq)
+if not wPos then return nil, nil end
+cellSz = cellSz or boardInfo.cellSize or 2.5
+local sp, onScr = cam:WorldToViewportPoint(wPos + Vector3.new(0, 0.2, 0))
 if not onScr or sp.Z <= 0 then return nil, nil end
-local edge, _ = cam:WorldToViewportPoint(part.Position + cam.CFrame.RightVector * (math.max(part.Size.X, part.Size.Z) * 0.45))
+local edge = cam:WorldToViewportPoint(wPos + cam.CFrame.RightVector * (cellSz * 0.45))
 local px = math.max(18, math.floor((Vector2.new(edge.X, edge.Y) - Vector2.new(sp.X, sp.Y)).Magnitude * 2))
 return Vector2.new(sp.X, sp.Y), Vector2.new(px, px)
 end
 end
 local function updateOverlayArrow(boardInfo, m)
-if not Config.RCShowBestMove or not boardInfo or not m or Config.ActiveGameMode ~= "RoChess" then
+if not Config.RCShowBestMove or not boardInfo or not m or Config.ActiveGameMode ~= "Chess" then
 hideOverlay()
 return
 end
@@ -12359,120 +12500,98 @@ rcToBox.Position = UDim2.fromOffset(p2.X - s2.X * 0.5, p2.Y - s2.Y * 0.5)
 rcToBox.Size = UDim2.fromOffset(s2.X, s2.Y)
 local dx, dy = p2.X - p1.X, p2.Y - p1.Y
 local len = math.sqrt(dx * dx + dy * dy)
-local midX, midY = (p1.X + p2.X) * 0.5, (p1.Y + p2.Y) * 0.5
-rcArrowLine.Position = UDim2.fromOffset(midX, midY)
+rcArrowLine.Position = UDim2.fromOffset((p1.X + p2.X) * 0.5, (p1.Y + p2.Y) * 0.5)
 rcArrowLine.Size = UDim2.fromOffset(math.max(6, len - 8), 5)
 rcArrowLine.Rotation = math.deg(math.atan2(dy, dx))
 rcArrowDot.Position = UDim2.fromOffset(p2.X, p2.Y)
 rcOverlay.Visible = true
 end
-local function parsePieceCodeFromString(rawStr)
-if not rawStr or rawStr == "" then return nil end
-for sym, code in pairs(UNICODE_PIECES) do
-if rawStr:find(sym, 1, true) then
-return code
+local function flipSquaresMapInPlace(boardInfo)
+if not boardInfo or not boardInfo.squares then return end
+local flipped = {}
+for sq = 1, 64 do
+flipped[65 - sq] = boardInfo.squares[sq]
+end
+boardInfo.squares = flipped
+boardInfo.isFlipped = not boardInfo.isFlipped
+if boardInfo.lastPieceObjects then table.clear(boardInfo.lastPieceObjects) end
+end
+local function transposeSquaresMapInPlace(boardInfo)
+if not boardInfo or not boardInfo.squares then return end
+local tr = {}
+for r = 1, 8 do
+for c = 1, 8 do
+tr[(c - 1) * 8 + r] = boardInfo.squares[(r - 1) * 8 + c]
 end
 end
-local s = rawStr:lower():gsub("[%s_%-]", "")
-if #s == 2 then
-local c1, c2 = s:sub(1, 1), s:sub(2, 2)
-local side = (c1 == "w" and 1) or (c1 == "b" and -1) or nil
-if side then
-local pt = ({ p = 1, n = 2, b = 3, r = 4, q = 5, k = 6 })[c2]
-if pt then return side * pt end
+boardInfo.squares = tr
+if boardInfo.lastPieceObjects then table.clear(boardInfo.lastPieceObjects) end
 end
-end
-local color = nil
-if s:find("white") or s:find("light") or s:find("\u{431}\u{435}\u{43B}") then color = 1
-elseif s:find("black") or s:find("dark") or s:find("\u{447}\u{435}\u{440}\u{43D}") or s:find("\u{447}\u{451}\u{440}\u{43D}") then color = -1 end
-local pt = nil
-if s:find("knight") or s:find("horse") or s:find("\u{43A}\u{43E}\u{43D}\u{44C}") or s:find("\u{43A}\u{43E}\u{43D}") then pt = 2
-elseif s:find("bishop") or s:find("\u{441}\u{43B}\u{43E}\u{43D}") then pt = 3
-elseif s:find("rook") or s:find("castle") or s:find("tower") or s:find("\u{43B}\u{430}\u{434}\u{44C}") then pt = 4
-elseif s:find("queen") or s:find("\u{444}\u{435}\u{440}\u{437}") then pt = 5
-elseif s:find("king") or s:find("\u{43A}\u{43E}\u{440}\u{43E}\u{43B}") then pt = 6
-elseif s:find("pawn") or s:find("\u{43F}\u{435}\u{448}") then pt = 1 end
-if not color and pt then
-if s:match("^w[pnbrqk]$") or s:match("^wpawn") or s:match("^wknight") or s:match("^wbishop") or s:match("^wrook") or s:match("^wqueen") or s:match("^wking") then
-color = 1
-elseif s:match("^b[pnbrqk]$") or s:match("^bpawn") or s:match("^bknight") or s:match("^bbishop") or s:match("^brook") or s:match("^bqueen") or s:match("^bking") then
-color = -1
-end
-end
-if color and pt then
-return color * pt
-end
-return nil
-end
-local function normalizeAssetKey(img)
-if type(img) ~= "string" or img == "" then return nil end
-local id = img:match("(%d+)")
-return id or img
-end
-local function getPieceColorHint(obj)
-if not obj then return nil end
-local col = obj:GetAttribute("Color") or obj:GetAttribute("Side") or obj:GetAttribute("Team")
-if type(col) == "string" then
-local l = col:lower()
-if l:find("white") or l == "w" or l:find("light") then return 1 end
-if l:find("black") or l == "b" or l:find("dark") then return -1 end
-end
-if obj:IsA("ImageLabel") or obj:IsA("ImageButton") then
-local c = obj.ImageColor3
-local lum = c.R * 0.299 + c.G * 0.587 + c.B * 0.114
-if lum < 0.42 then return -1 end
-end
-return nil
-end
-local function identifyPieceFromObject(obj)
-if not obj then return nil, nil end
-local isImg = obj:IsA("ImageLabel") or obj:IsA("ImageButton")
-local isTxt = obj:IsA("TextLabel") or obj:IsA("TextButton")
-local imgKey = isImg and normalizeAssetKey(obj.Image) or nil
-if imgKey and AssetPieceMap[imgKey] then
-return AssetPieceMap[imgKey], imgKey
-end
-local attrType = obj:GetAttribute("Piece") or obj:GetAttribute("PieceType") or obj:GetAttribute("Type")
-local attrCol = obj:GetAttribute("Color") or obj:GetAttribute("Side") or obj:GetAttribute("Team")
-if attrType ~= nil then
-local code = parsePieceCodeFromString(tostring(attrCol or "") .. " " .. tostring(attrType))
-if code then return code, imgKey end
-end
-local candidates = { obj.Name }
-if isTxt and obj.Text ~= "" then
-candidates[#candidates + 1] = obj.Text
-end
-if obj.Parent then
-candidates[#candidates + 1] = obj.Parent.Name
-end
-if isImg and obj.Image ~= "" then
-candidates[#candidates + 1] = obj.Image
-end
-for _, cand in ipairs(candidates) do
-local code = parsePieceCodeFromString(cand)
-if code then
-if imgKey then AssetPieceMap[imgKey] = code end
-return code, imgKey
-end
-end
-return nil, imgKey
-end
-local function parseSquareNameMatch(rawName)
+local function parseSquareAlgebraic(rawName)
 if not rawName then return nil end
 local s = rawName:lower()
 local f, r = s:match("^([a-h])([1-8])$")
-if not f then f, r = s:match("^square[_%-]?([a-h])([1-8])$") end
-if not f then f, r = s:match("^tile[_%-]?([a-h])([1-8])$") end
-if not f then f, r = s:match("^cell[_%-]?([a-h])([1-8])$") end
-if not f then f, r = s:match("^([a-h])([1-8])[_%-]?square$") end
-if not f then f, r = s:match("^([a-h])([1-8])[_%-]?tile$") end
-if not f then f, r = s:match("^([a-h])([1-8])[_%-]?cell$") end
+if not f then f, r = s:match("^([a-h])[_%-]([1-8])$") end
+if not f then f, r = s:match("^[a-z]+[_%-]?([a-h])[_%-]?([1-8])$") end
+if not f then f, r = s:match("^([a-h])([1-8])[_%-]?[a-z]+$") end
 if f and r then
 local c = FILES:find(f, 1, true)
 local rn = tonumber(r)
-if c and rn then return sqOf(rn, c) end
+if c and rn then return (rn - 1) * 8 + c end
 end
 return nil
+end
+local function parseSquareRC(rawName)
+if not rawName then return nil, nil end
+local s = rawName:lower()
+local r, c = s:match("^r(%d)c(%d)$")
+if not r then r, c = s:match("^row[_%-]?(%d)[_%-]?col[_%-]?(%d)$") end
+if not r then r, c = s:match("^[a-z]*[_%-]?(%d)[_%-](%d)$") end
+if r and c then
+return tonumber(r), tonumber(c)
+end
+return nil, nil
+end
+local function buildNamedSquareMap(objs)
+local algMap, algCnt = {}, 0
+local rcList = {}
+local minRC, maxRC = 9, -1
+for i = 1, #objs do
+local d = objs[i]
+local nm = d.Name
+local sq = parseSquareAlgebraic(nm)
+if sq and not algMap[sq] then
+algMap[sq] = d
+algCnt = algCnt + 1
+else
+local rr, cc = parseSquareRC(nm)
+if rr and cc and rr >= 0 and rr <= 8 and cc >= 0 and cc <= 8 then
+rcList[#rcList + 1] = { r = rr, c = cc, obj = d }
+if rr < minRC then minRC = rr end
+if cc < minRC then minRC = cc end
+if rr > maxRC then maxRC = rr end
+if cc > maxRC then maxRC = cc end
+end
+end
+end
+if algCnt == 64 then return algMap, 64 end
+if #rcList >= 64 and ((minRC == 0 and maxRC == 7) or (minRC == 1 and maxRC == 8)) then
+local off = (minRC == 0) and 1 or 0
+local rcMap, rcCnt = {}, 0
+for i = 1, #rcList do
+local it = rcList[i]
+local r, c = it.r + off, it.c + off
+if r >= 1 and r <= 8 and c >= 1 and c <= 8 then
+local sq = (r - 1) * 8 + c
+if not rcMap[sq] then
+rcMap[sq] = it.obj
+rcCnt = rcCnt + 1
+end
+end
+end
+if rcCnt == 64 then return rcMap, 64 end
+end
+return nil, algCnt
 end
 local function findFENState()
 local function checkObj(inst)
@@ -12493,34 +12612,34 @@ if st then return st, inst, "Text" end
 end
 return nil
 end
-if CachedFENSource and CachedFENSource.inst and CachedFENSource.inst.Parent then
-local s = CachedFENSource.inst
+if CS.CachedFENSource and CS.CachedFENSource.inst and CS.CachedFENSource.inst.Parent then
+local s = CS.CachedFENSource.inst
 local raw = nil
-if CachedFENSource.prop == "Value" then raw = s.Value
-elseif CachedFENSource.prop == "Text" then raw = s.Text
-else raw = s:GetAttribute(CachedFENSource.prop) end
+if CS.CachedFENSource.prop == "Value" then raw = s.Value
+elseif CS.CachedFENSource.prop == "Text" then raw = s.Text
+else raw = s:GetAttribute(CS.CachedFENSource.prop) end
 if type(raw) == "string" then
 local st = parseFEN(raw)
 if st then return st end
 end
-CachedFENSource = nil
+CS.CachedFENSource = nil
 end
 local nowClk = os.clock()
-if (nowClk - LastFENFullScanTick) < 5.0 then return nil end
-LastFENFullScanTick = nowClk
+if (nowClk - CS.LastFENFullScanTick) < 5.0 then return nil end
+CS.LastFENFullScanTick = nowClk
 local pg = LocalPlayer and LocalPlayer:FindFirstChild("PlayerGui")
 for _, root in ipairs({ Svc.ReplicatedStorage, Svc.Workspace, LocalPlayer, pg }) do
 if root then
 local st, inst, prop = checkObj(root)
 if st then
-CachedFENSource = { inst = inst, prop = prop }
+CS.CachedFENSource = { inst = inst, prop = prop }
 return st
 end
 for _, d in ipairs(root:GetDescendants()) do
 if d:IsA("StringValue") or d:IsA("TextLabel") or d:IsA("TextBox") or d:GetAttribute("FEN") ~= nil or d:GetAttribute("Fen") ~= nil then
 local st2, inst2, prop2 = checkObj(d)
 if st2 then
-CachedFENSource = { inst = inst2, prop = prop2 }
+CS.CachedFENSource = { inst = inst2, prop = prop2 }
 return st2
 end
 end
@@ -12529,50 +12648,132 @@ end
 end
 return nil
 end
+local function parsePlayerSideText(txt)
+if not txt or txt == "" or #txt > 48 then return nil end
+local l = txt:lower()
+if l:find("playing as white", 1, true) or l:find("you are white", 1, true) or l:find("you play white", 1, true)
+or l:find("color: white", 1, true) or l:find("side: white", 1, true)
+or l:find("\u{438}\u{433}\u{440}\u{430}\u{435}\u{448}\u{44C} \u{437}\u{430} \u{431}\u{435}\u{43B}", 1, true) or l:find("\u{432}\u{44B} \u{438}\u{433}\u{440}\u{430}\u{435}\u{442}\u{435} \u{437}\u{430} \u{431}\u{435}\u{43B}", 1, true) or l:find("\u{441}\u{442}\u{43E}\u{440}\u{43E}\u{43D}\u{430}: \u{431}\u{435}\u{43B}", 1, true) then
+return 1
+end
+if l:find("playing as black", 1, true) or l:find("you are black", 1, true) or l:find("you play black", 1, true)
+or l:find("color: black", 1, true) or l:find("side: black", 1, true)
+or l:find("\u{438}\u{433}\u{440}\u{430}\u{435}\u{448}\u{44C} \u{437}\u{430} \u{447}\u{435}\u{440}\u{43D}", 1, true) or l:find("\u{438}\u{433}\u{440}\u{430}\u{435}\u{448}\u{44C} \u{437}\u{430} \u{447}\u{451}\u{440}\u{43D}", 1, true)
+or l:find("\u{432}\u{44B} \u{438}\u{433}\u{440}\u{430}\u{435}\u{442}\u{435} \u{437}\u{430} \u{447}\u{435}\u{440}\u{43D}", 1, true) or l:find("\u{432}\u{44B} \u{438}\u{433}\u{440}\u{430}\u{435}\u{442}\u{435} \u{437}\u{430} \u{447}\u{451}\u{440}\u{43D}", 1, true)
+or l:find("\u{441}\u{442}\u{43E}\u{440}\u{43E}\u{43D}\u{430}: \u{447}\u{435}\u{440}\u{43D}", 1, true) or l:find("\u{441}\u{442}\u{43E}\u{440}\u{43E}\u{43D}\u{430}: \u{447}\u{451}\u{440}\u{43D}", 1, true) then
+return -1
+end
+return nil
+end
 local function detectPlayerSideFromUI()
 if Config.RCSide == "White" then return 1 end
 if Config.RCSide == "Black" then return -1 end
-for _, attr in ipairs({ "Color", "Side", "Team", "ChessColor", "PlayingAs", "PlayerColor" }) do
+for _, attr in ipairs({ "Color", "Side", "Team", "ChessColor", "PlayingAs", "PlayerColor", "PieceColor", "AssignedColor", "SeatColor" }) do
 local v = LocalPlayer and LocalPlayer:GetAttribute(attr)
 if type(v) == "string" then
+local c = getPieceColorFromWord(v)
+if c then return c end
 local l = v:lower()
-if l:find("white") or l == "w" then return 1 end
-if l:find("black") or l == "b" then return -1 end
+if l == "w" then return 1 elseif l == "b" then return -1 end
 end
 end
-if CachedBoard and CachedBoard.isFlipped ~= nil then
-return CachedBoard.isFlipped and -1 or 1
+if LocalPlayer and LocalPlayer.Team and LocalPlayer.Team.Name ~= "" then
+local tc = getPieceColorFromWord(LocalPlayer.Team.Name)
+if tc then return tc end
+end
+if CS.CachedSideLabel and CS.CachedSideLabel.Parent and CS.CachedSideLabel.Visible then
+local s = parsePlayerSideText(CS.CachedSideLabel.Text)
+if s then return s end
+end
+local nowClk = os.clock()
+if (nowClk - CS.LastSideScanTick) >= 2.0 then
+CS.LastSideScanTick = nowClk
+local pg = LocalPlayer and LocalPlayer:FindFirstChild("PlayerGui")
+if pg then
+for _, d in ipairs(pg:GetDescendants()) do
+if d:IsA("TextLabel") and d.Visible and not isStealthInstance(d) and d.Text ~= "" and #d.Text <= 48 then
+local s = parsePlayerSideText(d.Text)
+if s then
+CS.CachedSideLabel = d
+return s
+end
+end
+end
+end
+end
+local cb = CS.CachedBoard
+if cb and cb.kind == "3D" then
+local refPos = getRefWorldPos()
+if refPos then
+local r1Sum, r1N, r8Sum, r8N = Vector3.zero, 0, Vector3.zero, 0
+for c = 1, 8 do
+local p1 = getSquareWorldPos(cb, c)
+local p8 = getSquareWorldPos(cb, 56 + c)
+if p1 then r1Sum = r1Sum + p1; r1N = r1N + 1 end
+if p8 then r8Sum = r8Sum + p8; r8N = r8N + 1 end
+end
+if r1N > 0 and r8N > 0 then
+local c1, c8 = r1Sum / r1N, r8Sum / r8N
+local d1 = (c1.X - refPos.X)^2 + (c1.Z - refPos.Z)^2
+local d8 = (c8.X - refPos.X)^2 + (c8.Z - refPos.Z)^2
+if math.abs(d1 - d8) > 1.5 then
+return (d8 < d1) and -1 or 1
+end
+end
+end
+end
+if cb and cb.isFlipped ~= nil then
+return cb.isFlipped and -1 or 1
 end
 return nil
 end
 local function parseTurnText(txt)
-if not txt or txt == "" or #txt > 40 then return nil end
+if not txt or txt == "" or #txt > 44 then return nil end
 local l = txt:lower()
-if l:find("white to move", 1, true) or l:find("white's turn", 1, true) or l:find("\u{445}\u{43E}\u{434} \u{431}\u{435}\u{43B}\u{44B}\u{445}", 1, true) or l:find("\u{431}\u{435}\u{43B}\u{44B}\u{435} \u{445}\u{43E}\u{434}\u{44F}\u{442}", 1, true) then
+if l:find("white to move", 1, true) or l:find("white's turn", 1, true) or l:find("white turn", 1, true)
+or l:find("\u{445}\u{43E}\u{434} \u{431}\u{435}\u{43B}\u{44B}\u{445}", 1, true) or l:find("\u{431}\u{435}\u{43B}\u{44B}\u{435} \u{445}\u{43E}\u{434}\u{44F}\u{442}", 1, true) or l:find("\u{43E}\u{447}\u{435}\u{440}\u{435}\u{434}\u{44C} \u{431}\u{435}\u{43B}\u{44B}\u{445}", 1, true) then
 return 1
-elseif l:find("black to move", 1, true) or l:find("black's turn", 1, true) or l:find("\u{445}\u{43E}\u{434} \u{447}\u{451}\u{440}\u{43D}\u{44B}\u{445}", 1, true) or l:find("\u{445}\u{43E}\u{434} \u{447}\u{435}\u{440}\u{43D}\u{44B}\u{445}", 1, true) or l:find("\u{447}\u{451}\u{440}\u{43D}\u{44B}\u{435} \u{445}\u{43E}\u{434}\u{44F}\u{442}", 1, true) then
+elseif l:find("black to move", 1, true) or l:find("black's turn", 1, true) or l:find("black turn", 1, true)
+or l:find("\u{445}\u{43E}\u{434} \u{447}\u{451}\u{440}\u{43D}\u{44B}\u{445}", 1, true) or l:find("\u{445}\u{43E}\u{434} \u{447}\u{435}\u{440}\u{43D}\u{44B}\u{445}", 1, true) or l:find("\u{447}\u{451}\u{440}\u{43D}\u{44B}\u{435} \u{445}\u{43E}\u{434}\u{44F}\u{442}", 1, true) or l:find("\u{43E}\u{447}\u{435}\u{440}\u{435}\u{434}\u{44C} \u{447}\u{435}\u{440}\u{43D}\u{44B}\u{445}", 1, true) then
 return -1
-elseif (l:find("your turn", 1, true) or l:find("\u{442}\u{432}\u{43E}\u{439} \u{445}\u{43E}\u{434}", 1, true) or l:find("\u{432}\u{430}\u{448} \u{445}\u{43E}\u{434}", 1, true)) and DetectedMySide then
-return DetectedMySide
+elseif (l:find("your turn", 1, true) or l:find("\u{442}\u{432}\u{43E}\u{439} \u{445}\u{43E}\u{434}", 1, true) or l:find("\u{432}\u{430}\u{448} \u{445}\u{43E}\u{434}", 1, true)) and CS.DetectedMySide then
+return CS.DetectedMySide
 end
 return nil
 end
 local function detectTurnFromUI()
-if CachedTurnLabel and CachedTurnLabel.Parent and CachedTurnLabel.Visible then
-local t = parseTurnText(CachedTurnLabel.Text)
+if CS.CachedTurnLabel and CS.CachedTurnLabel.Parent and CS.CachedTurnLabel.Visible then
+local t = parseTurnText(CS.CachedTurnLabel.Text)
 if t then return t end
 end
 local nowClk = os.clock()
-if (nowClk - LastTurnScanTick) < 2.0 then return nil end
-LastTurnScanTick = nowClk
+if (nowClk - CS.LastTurnScanTick) < 2.0 then return nil end
+CS.LastTurnScanTick = nowClk
 local pg = LocalPlayer and LocalPlayer:FindFirstChild("PlayerGui")
 if not pg then return nil end
 for _, d in ipairs(pg:GetDescendants()) do
-if d:IsA("TextLabel") and d.Visible and not isStealthInstance(d) and d.Text ~= "" and #d.Text <= 40 then
+if d:IsA("TextLabel") and d.Visible and not isStealthInstance(d) and d.Text ~= "" and #d.Text <= 44 then
 local t = parseTurnText(d.Text)
 if t then
-CachedTurnLabel = d
+CS.CachedTurnLabel = d
 return t
+end
+end
+end
+return nil
+end
+local PIECE_LAYER_NAMES = { "Pieces", "ChessPieces", "PieceLayer", "PiecesContainer", "PiecesFolder", "BoardPieces", "Figures", "ActivePieces", "Sprites", "UnitLayer", "Tokens" }
+local function find2DPieceLayer(container, sg)
+local scopes = { container }
+if container and container.Parent then scopes[#scopes + 1] = container.Parent end
+if container and container.Parent and container.Parent.Parent then scopes[#scopes + 1] = container.Parent.Parent end
+if sg then scopes[#scopes + 1] = sg end
+for i = 1, #scopes do
+local sc = scopes[i]
+if sc then
+for j = 1, #PIECE_LAYER_NAMES do
+local f = sc:FindFirstChild(PIECE_LAYER_NAMES[j])
+if f and f ~= container then return f end
 end
 end
 end
@@ -12581,78 +12782,66 @@ end
 local function scanFor2DBoard()
 local pg = LocalPlayer and LocalPlayer:FindFirstChild("PlayerGui")
 if not pg then return nil end
-local bestNamed = nil
-local bestNamedCount = 0
-local bestNamedSG = nil
-local bestNamedContainer = nil
+local bestNamed, bestNamedSG, bestNamedCont = nil, nil, nil
 for _, sg in ipairs(pg:GetChildren()) do
 if sg:IsA("ScreenGui") and sg.Enabled and not isStealthInstance(sg) then
-local foundMap = {}
-local cnt = 0
+local candGuiObjs = {}
 local parentVotes = {}
 for _, d in ipairs(sg:GetDescendants()) do
-if d:IsA("GuiObject") and d.Visible and d.AbsoluteSize.X >= 14 and d.AbsoluteSize.Y >= 14 then
-local sq = parseSquareNameMatch(d.Name)
-if sq and not foundMap[sq] then
-foundMap[sq] = d
-cnt = cnt + 1
-if d.Parent then
-parentVotes[d.Parent] = (parentVotes[d.Parent] or 0) + 1
+if d:IsA("GuiObject") and d.Visible and d.AbsoluteSize.X >= 12 and d.AbsoluteSize.Y >= 12 then
+candGuiObjs[#candGuiObjs + 1] = d
 end
 end
+local sqMap, cnt = buildNamedSquareMap(candGuiObjs)
+if sqMap and cnt == 64 then
+for sq = 1, 64 do
+local p = sqMap[sq].Parent
+if p then parentVotes[p] = (parentVotes[p] or 0) + 1 end
 end
-end
-if cnt >= 64 and cnt > bestNamedCount then
-bestNamedCount = cnt
-bestNamed = foundMap
-bestNamedSG = sg
 local topP, topV = nil, 0
-for p, v in pairs(parentVotes) do
-if v > topV then topV = v; topP = p end
-end
-bestNamedContainer = topP
-end
+for p, v in pairs(parentVotes) do if v > topV then topV = v; topP = p end end
+bestNamed, bestNamedSG, bestNamedCont = sqMap, sg, topP
+break
 end
 end
-if bestNamed and bestNamedCount >= 64 then
-local a1 = bestNamed[1]
-local h8 = bestNamed[64]
+end
+if bestNamed then
+local a1, h8 = bestNamed[1], bestNamed[64]
 local isFlipped = false
-if a1 and h8 then
-isFlipped = (a1.AbsolutePosition.Y < h8.AbsolutePosition.Y)
-end
-return {
-kind = "2D",
-named = true,
-squares = bestNamed,
-screenGui = bestNamedSG,
-container = bestNamedContainer or (bestNamed[1] and bestNamed[1].Parent),
-isFlipped = isFlipped
+if a1 and h8 then isFlipped = (a1.AbsolutePosition.Y < h8.AbsolutePosition.Y) end
+local info = {
+kind = "2D", named = true, squares = bestNamed,
+screenGui = bestNamedSG, container = bestNamedCont or (a1 and a1.Parent),
+isFlipped = isFlipped, lastPieceObjects = {}
 }
+info.pieceLayer = find2DPieceLayer(info.container, bestNamedSG)
+return info
 end
-local bestGrid = nil
-local bestArea = 0
+local bestGrid, bestScore = nil, -1
 for _, sg in ipairs(pg:GetChildren()) do
 if sg:IsA("ScreenGui") and sg.Enabled and not isStealthInstance(sg) then
-for _, cont in ipairs(sg:GetDescendants()) do
-if (cont:IsA("Frame") or cont:IsA("CanvasGroup") or cont:IsA("ImageLabel")) and cont.Visible then
+local containers = sg:GetDescendants()
+containers[#containers + 1] = sg
+for i = 1, #containers do
+local cont = containers[i]
+if cont:IsA("ScreenGui") or ((cont:IsA("Frame") or cont:IsA("CanvasGroup") or cont:IsA("ImageLabel") or cont:IsA("ImageButton") or cont:IsA("ScrollingFrame")) and cont.Visible) then
 local sz = cont.AbsoluteSize
-if sz.X >= 180 and sz.Y >= 180 then
+if sz.X >= 130 and sz.Y >= 130 then
 local ratio = sz.X / math.max(1, sz.Y)
-if ratio >= 0.80 and ratio <= 1.25 then
+local ratioOk = cont:IsA("ScreenGui") or (ratio >= 0.72 and ratio <= 1.38)
+if ratioOk then
+local baseDim = math.min(sz.X, sz.Y)
+local expSize = baseDim / 8
 local kids = {}
-local expSize = sz.X / 8
 for _, ch in ipairs(cont:GetChildren()) do
 if ch:IsA("GuiObject") and ch.Visible then
 local csz = ch.AbsoluteSize
-if math.abs(csz.X - expSize) <= expSize * 0.25 and math.abs(csz.Y - expSize) <= expSize * 0.25 then
+if math.abs(csz.X - expSize) <= expSize * 0.32 and math.abs(csz.Y - expSize) <= expSize * 0.32 then
 kids[#kids + 1] = ch
 end
 end
 end
 if #kids == 64 then
-local area = sz.X * sz.Y
-if area > bestArea then
 table.sort(kids, function(a, b)
 if math.abs(a.AbsolutePosition.Y - b.AbsolutePosition.Y) > expSize * 0.35 then
 return a.AbsolutePosition.Y < b.AbsolutePosition.Y
@@ -12660,26 +12849,31 @@ end
 return a.AbsolutePosition.X < b.AbsolutePosition.X
 end)
 local isFlipped = (Config.RCSide == "Black")
-if Config.RCSide == "Auto" and ManualSideFlip then
-isFlipped = true
-end
+if Config.RCSide == "Auto" and CS.ManualSideFlip then isFlipped = true end
 local sqMap = {}
+local pieceContentScore = 0
 for rowIdx = 0, 7 do
 for colIdx = 0, 7 do
 local obj = kids[rowIdx * 8 + colIdx + 1]
 local r = isFlipped and (rowIdx + 1) or (8 - rowIdx)
 local c = isFlipped and (8 - colIdx) or (colIdx + 1)
-sqMap[sqOf(r, c)] = obj
+sqMap[(r - 1) * 8 + c] = obj
+if ((obj:IsA("ImageLabel") or obj:IsA("ImageButton")) and obj.Image ~= "")
+or obj:FindFirstChildWhichIsA("ImageLabel")
+or obj:FindFirstChildWhichIsA("ImageButton")
+or obj:FindFirstChildWhichIsA("ViewportFrame") then
+pieceContentScore = pieceContentScore + 1
 end
 end
-bestArea = area
+end
+local pLayer = find2DPieceLayer(cont, sg)
+local score = (baseDim * baseDim) + pieceContentScore * 5000 + (pLayer and 80000 or 0)
+if score > bestScore then
+bestScore = score
 bestGrid = {
-kind = "2D",
-named = false,
-squares = sqMap,
-screenGui = sg,
-container = cont,
-isFlipped = isFlipped
+kind = "2D", named = false, squares = sqMap,
+screenGui = sg, container = cont, pieceLayer = pLayer,
+isFlipped = isFlipped, lastPieceObjects = {}
 }
 end
 end
@@ -12691,137 +12885,378 @@ end
 end
 return bestGrid
 end
-local function scanFor3DBoard()
-for _, obj in ipairs(Svc.Workspace:GetDescendants()) do
-if (obj:IsA("Model") or obj:IsA("Folder")) and not isStealthInstance(obj) then
-local nl = obj.Name:lower()
-if nl:find("board") or nl:find("chess") or nl:find("tiles") or nl:find("squares") then
-local found = {}
-local cnt = 0
-for _, ch in ipairs(obj:GetChildren()) do
-local sq = parseSquareNameMatch(ch.Name)
-if sq and not found[sq] and (ch:IsA("BasePart") or ch:IsA("Model")) then
-found[sq] = ch
-cnt = cnt + 1
+local function find3DPieceContainer(boardContainer)
+local scopes = { boardContainer }
+if boardContainer and boardContainer.Parent and not SafeRef.isWorkspace(boardContainer.Parent) then
+scopes[#scopes + 1] = boardContainer.Parent
+if boardContainer.Parent.Parent and not SafeRef.isWorkspace(boardContainer.Parent.Parent) then
+scopes[#scopes + 1] = boardContainer.Parent.Parent
 end
 end
-if cnt == 64 then
-return { kind = "3D", named = true, squares = found, container = obj, isFlipped = false }
-end
+for i = 1, #scopes do
+local sc = scopes[i]
+if sc then
+for j = 1, #PIECE_LAYER_NAMES do
+local f = sc:FindFirstChild(PIECE_LAYER_NAMES[j])
+if f then return f end
 end
 end
 end
 return nil
 end
-local function learnAssetsFromStartingBoard(sqImages, isFlipped)
+local function orient3DGridFromSquares(tileParts, refPos)
+local minX, maxX, minZ, maxZ = math.huge, -math.huge, math.huge, -math.huge
+for i = 1, #tileParts do
+local p = get3DObjPart(tileParts[i]).Position
+if p.X < minX then minX = p.X end; if p.X > maxX then maxX = p.X end
+if p.Z < minZ then minZ = p.Z end; if p.Z > maxZ then maxZ = p.Z end
+end
+local spanX, spanZ = maxX - minX, maxZ - minZ
+local cellSize = math.max(0.4, (spanX + spanZ) / 14)
+table.sort(tileParts, function(a, b)
+local pa, pb = get3DObjPart(a).Position, get3DObjPart(b).Position
+if math.abs(pa.Z - pb.Z) > cellSize * 0.4 then return pa.Z < pb.Z end
+return pa.X < pb.X
+end)
+local sqMap = {}
+for rowIdx = 0, 7 do
+for colIdx = 0, 7 do
+sqMap[(7 - rowIdx) * 8 + (colIdx + 1)] = tileParts[rowIdx * 8 + colIdx + 1]
+end
+end
+local isFlipped = false
+if refPos then
+isFlipped = (refPos.Z < (minZ + maxZ) * 0.5)
+end
+return sqMap, cellSize, isFlipped
+end
+local function scanFor3DBoard()
+local refPos, isSeated = getRefWorldPos()
+local candidates = {}
+local function scoreAndPush(boardObj, scoreBonus)
+local center = boardObj.center
+local dist = (refPos and center) and (center - refPos).Magnitude or 0
+local seatBonus = (isSeated and dist <= 24) and 10000 or 0
+local nl = boardObj.container and boardObj.container.Name:lower() or ""
+local nameBonus = (nl:find("chess", 1, true) or nl:find("\u{448}\u{430}\u{445}\u{43C}\u{430}\u{442}", 1, true)) and 120 or 0
+boardObj.score = seatBonus + scoreBonus + nameBonus - dist
+candidates[#candidates + 1] = boardObj
+end
+local wsDesc = Svc.Workspace:GetDescendants()
+for i = 1, #wsDesc do
+local obj = wsDesc[i]
+if not isStealthInstance(obj) then
+if obj:IsA("Model") or obj:IsA("Folder") then
+local kids = obj:GetChildren()
+if #kids >= 64 and #kids <= 300 then
+local sqMap, cnt = buildNamedSquareMap(kids)
+if sqMap and cnt == 64 then
+local sum, n, cszSum = Vector3.zero, 0, 0
+for sq = 1, 64 do
+local p = get3DObjPart(sqMap[sq])
+if p then sum = sum + p.Position; n = n + 1; cszSum = cszSum + math.max(p.Size.X, p.Size.Z) end
+end
+if n == 64 then
+local center = sum / 64
+local cellSz = cszSum / 64
+local pLayer = find3DPieceContainer(obj)
+scoreAndPush({
+kind = "3D", named = true, squares = sqMap, container = obj,
+pieceLayer = pLayer, center = center, cellSize = cellSz,
+isFlipped = false, lastPieceObjects = {}
+}, pLayer and 700 or 400)
+end
+else
+local nl = obj.Name:lower()
+local maybeBoard = nl:find("board", 1, true) or nl:find("chess", 1, true) or nl:find("tile", 1, true)
+or nl:find("square", 1, true) or nl:find("grid", 1, true) or nl:find("\u{434}\u{43E}\u{441}\u{43A}", 1, true) or nl:find("\u{448}\u{430}\u{445}\u{43C}\u{430}\u{442}", 1, true)
+if maybeBoard then
+local flatParts = {}
+for k = 1, #kids do
+local ch = kids[k]
+local p = get3DObjPart(ch)
+if p and p.Size.X >= 0.35 and p.Size.Z >= 0.35 and p.Size.X <= 24 and p.Size.Z <= 24 then
+local r = p.Size.X / math.max(0.01, p.Size.Z)
+if r >= 0.78 and r <= 1.28 then
+flatParts[#flatParts + 1] = ch
+end
+end
+end
+if #flatParts == 64 then
+local sqMapG, cellSz, isFlip = orient3DGridFromSquares(flatParts, refPos)
+local sum = Vector3.zero
+for sq = 1, 64 do sum = sum + get3DObjPart(sqMapG[sq]).Position end
+local center = sum / 64
+local pLayer = find3DPieceContainer(obj)
+scoreAndPush({
+kind = "3D", named = false, squares = sqMapG, container = obj,
+pieceLayer = pLayer, center = center, cellSize = cellSz,
+isFlipped = isFlip, lastPieceObjects = {}
+}, pLayer and 550 or 250)
+end
+end
+end
+end
+elseif obj:IsA("BasePart") then
+local nl = obj.Name:lower()
+if nl == "board" or nl == "chessboard" or nl == "chess_board" or nl == "gameboard" or nl == "playarea" then
+local sz = obj.Size
+local ratio = sz.X / math.max(0.01, sz.Z)
+if sz.X >= 3.5 and sz.Z >= 3.5 and sz.X <= 120 and sz.Z <= 120 and ratio >= 0.80 and ratio <= 1.25 and sz.Y <= math.max(3.5, sz.X * 0.25) then
+local pLayer = find3DPieceContainer(obj)
+if pLayer then
+local cf = obj.CFrame
+local topY = sz.Y * 0.5
+local cellX, cellZ = sz.X / 8, sz.Z / 8
+local cellSz = (cellX + cellZ) * 0.5
+local vSquares = {}
+for r = 1, 8 do
+for c = 1, 8 do
+local wPos = (cf * CFrame.new((c - 4.5) * cellX, topY, (4.5 - r) * cellZ)).Position
+vSquares[(r - 1) * 8 + c] = { isVirtual = true, pos = wPos, size = cellSz, boardPart = obj }
+end
+end
+local isFlip = false
+if refPos then isFlip = (cf:PointToObjectSpace(refPos).Z < 0) end
+scoreAndPush({
+kind = "3D", named = false, virtual = true, squares = vSquares,
+container = obj, pieceLayer = pLayer, center = obj.Position,
+cellSize = cellSz, isFlipped = isFlip, lastPieceObjects = {}
+}, 450)
+end
+end
+end
+end
+end
+end
+if #candidates == 0 then return nil end
+table.sort(candidates, function(a, b) return a.score > b.score end)
+return candidates[1]
+end
+local function calibrateStartingAssets(boardInfo, sqEntries, mapTable)
+local rowPatternOk = true
 for r = 3, 6 do
 for c = 1, 8 do
-if sqImages[sqOf(r, c)] ~= nil then return false end
+if sqEntries[(r - 1) * 8 + c] ~= nil then rowPatternOk = false; break end
 end
+if not rowPatternOk then break end
 end
+if rowPatternOk then
 for _, r in ipairs({ 1, 2, 7, 8 }) do
 for c = 1, 8 do
-if sqImages[sqOf(r, c)] == nil then return false end
+if sqEntries[(r - 1) * 8 + c] == nil then rowPatternOk = false; break end
+end
+if not rowPatternOk then break end
+end
+end
+if not rowPatternOk and not boardInfo.named then
+local colPatternOk = true
+for c = 3, 6 do
+for r = 1, 8 do
+if sqEntries[(r - 1) * 8 + c] ~= nil then colPatternOk = false; break end
+end
+if not colPatternOk then break end
+end
+if colPatternOk then
+for _, c in ipairs({ 1, 2, 7, 8 }) do
+for r = 1, 8 do
+if sqEntries[(r - 1) * 8 + c] == nil then colPatternOk = false; break end
+end
+if not colPatternOk then break end
+end
+end
+if not colPatternOk then return false end
+transposeSquaresMapInPlace(boardInfo)
+local tr = {}
+for r = 1, 8 do
+for c = 1, 8 do
+tr[(c - 1) * 8 + r] = sqEntries[(r - 1) * 8 + c]
+end
+end
+sqEntries = tr
+elseif not rowPatternOk then
+return false
+end
+local lumLow, lumLowN, lumHigh, lumHighN = 0, 0, 0, 0
+for c = 1, 8 do
+for _, r in ipairs({ 1, 2 }) do
+local l = sqEntries[(r - 1) * 8 + c].lum
+if l then lumLow = lumLow + l; lumLowN = lumLowN + 1 end
+end
+for _, r in ipairs({ 7, 8 }) do
+local l = sqEntries[(r - 1) * 8 + c].lum
+if l then lumHigh = lumHigh + l; lumHighN = lumHighN + 1 end
+end
+end
+if not boardInfo.named and lumLowN >= 4 and lumHighN >= 4 then
+if ((lumHigh / lumHighN) - (lumLow / lumLowN)) > 0.10 then
+flipSquaresMapInPlace(boardInfo)
+local re = {}
+for sq = 1, 64 do re[65 - sq] = sqEntries[sq] end
+sqEntries = re
+end
+end
+local wSet, hasOverlap = {}, false
+for c = 1, 8 do
+local e1, e2 = sqEntries[c], sqEntries[8 + c]
+if e1 and e1.assetKey then wSet[e1.assetKey] = true end
+if e2 and e2.assetKey then wSet[e2.assetKey] = true end
+end
+for c = 1, 8 do
+local e7, e8 = sqEntries[48 + c], sqEntries[56 + c]
+if (e7 and e7.assetKey and wSet[e7.assetKey]) or (e8 and e8.assetKey and wSet[e8.assetKey]) then
+hasOverlap = true; break
 end
 end
 for c = 1, 8 do
 local bt = START_BACK_TYPES[c]
-local wBack = sqImages[sqOf(1, c)]
-local wPawn = sqImages[sqOf(2, c)]
-local bPawn = sqImages[sqOf(7, c)]
-local bBack = sqImages[sqOf(8, c)]
-if wBack and wBack.imgKey then AssetPieceMap[wBack.imgKey] = bt end
-if wPawn and wPawn.imgKey then AssetPieceMap[wPawn.imgKey] = 1 end
-if bPawn and bPawn.imgKey then AssetPieceMap[bPawn.imgKey] = -1 end
-if bBack and bBack.imgKey then AssetPieceMap[bBack.imgKey] = -bt end
+local wBack, wPawn = sqEntries[c], sqEntries[8 + c]
+local bPawn, bBack = sqEntries[48 + c], sqEntries[56 + c]
+if hasOverlap then
+if wBack and wBack.assetKey then mapTable[wBack.assetKey .. ":L"] = bt end
+if wPawn and wPawn.assetKey then mapTable[wPawn.assetKey .. ":L"] = 1 end
+if bPawn and bPawn.assetKey then mapTable[bPawn.assetKey .. ":D"] = -1 end
+if bBack and bBack.assetKey then mapTable[bBack.assetKey .. ":D"] = -bt end
+else
+if wBack and wBack.assetKey then mapTable[wBack.assetKey] = bt end
+if wPawn and wPawn.assetKey then mapTable[wPawn.assetKey] = 1 end
+if bPawn and bPawn.assetKey then mapTable[bPawn.assetKey] = -1 end
+if bBack and bBack.assetKey then mapTable[bBack.assetKey] = -bt end
 end
-return true
+end
+return true, sqEntries
+end
+local function lookupMappedAsset(mapTable, assetKey, lum, threshold)
+if not assetKey then return nil end
+if mapTable[assetKey] then return mapTable[assetKey] end
+if lum and threshold then
+local suffix = (lum >= threshold) and ":L" or ":D"
+if mapTable[assetKey .. suffix] then return mapTable[assetKey .. suffix] end
+end
+return nil
+end
+local function identify2DPiece(obj)
+if not obj then return nil, nil, nil, nil, nil end
+local isImg = obj:IsA("ImageLabel") or obj:IsA("ImageButton")
+local isTxt = obj:IsA("TextLabel") or obj:IsA("TextButton")
+local isVP = obj:IsA("ViewportFrame")
+local imgKey = isImg and normalizeAssetKey(obj.Image) or nil
+local lum = nil
+if isImg then lum = getColorLuminance(obj.ImageColor3)
+elseif isTxt then lum = getColorLuminance(obj.TextColor3) end
+if isVP then
+local m = obj:FindFirstChildWhichIsA("Model") or obj:FindFirstChildWhichIsA("BasePart")
+if m then
+lum = getColorLuminance(get3DObjColor(m))
+imgKey = get3DMeshKey(m)
+local code, sH, tO = parsePieceInfo(m.Name, false, obj.Name)
+if code then return code, imgKey, lum, sH, tO end
+end
+end
+local attrType = obj:GetAttribute("Piece") or obj:GetAttribute("PieceType") or obj:GetAttribute("Type")
+local attrCol = obj:GetAttribute("Color") or obj:GetAttribute("Side") or obj:GetAttribute("Team")
+if attrType ~= nil then
+local code, sH, tO = parsePieceInfo(tostring(attrCol or "") .. " " .. tostring(attrType), true, obj.Parent and obj.Parent.Name)
+if code then return code, imgKey, lum, sH, tO end
+end
+local directCode = imgKey and CS.AssetPieceMap[imgKey]
+if directCode then return directCode, imgKey, lum, (directCode > 0 and 1 or -1), math.abs(directCode) end
+local pName = obj.Parent and obj.Parent.Name or ""
+local code, sH, tO = parsePieceInfo(obj.Name, false, pName)
+if code then
+if imgKey then CS.AssetPieceMap[imgKey] = code end
+return code, imgKey, lum, sH, tO
+end
+if isTxt and obj.Text ~= "" and #obj.Text <= 12 then
+local tCode, tSH, tTO = parsePieceInfo(obj.Text, true, pName)
+if tCode then return tCode, imgKey, lum, tSH, tTO end
+if tTO and not tSH then tO = tTO end
+end
+if isImg and obj.Image ~= "" then
+local iCode, iSH, iTO = parsePieceInfo(obj.Image, false, pName)
+if iCode then
+if imgKey then CS.AssetPieceMap[imgKey] = iCode end
+return iCode, imgKey, lum, iSH, iTO
+end
+end
+return nil, imgKey, lum, sH, tO
 end
 local function read2DBoardState(boardInfo)
 local b = {}
-local sqImages = {}
-local unknownCount = 0
+local sqEntries = {}
 for sq = 1, 64 do b[sq] = 0 end
+table.clear(boardInfo.lastPieceObjects)
+local function isCoordNoiseLabel(d)
+if not (d:IsA("TextLabel") or d:IsA("TextButton")) then return false end
+local t = d.Text:lower()
+if #t == 1 then
+if t:match("[1-8]") then return true end
+if t:match("[a-h]") and (d.AbsoluteSize.X < 20 or d.AbsoluteSize.Y < 20) then return true end
+end
+return false
+end
 for sq = 1, 64 do
 local tile = boardInfo.squares[sq]
 if tile and tile.Parent then
-local bestPieceObj = nil
-local bestCode = nil
-local bestKey = nil
-local pieceCandidates = {}
-if (tile:IsA("ImageButton") or tile:IsA("ImageLabel")) and tile.Image ~= "" then
-pieceCandidates[#pieceCandidates + 1] = tile
-end
-if tile:IsA("TextButton") and tile.Text ~= "" and #tile.Text <= 4 then
-pieceCandidates[#pieceCandidates + 1] = tile
-end
-local directKids = tile:GetChildren()
-local childScan = (#directKids > 0 and directKids) or {}
-for ci = 1, #childScan do
-local d = childScan[ci]
-if d:IsA("GuiObject") and d.Visible then
-if (d:IsA("ImageLabel") or d:IsA("ImageButton")) and d.Image ~= "" then
-pieceCandidates[#pieceCandidates + 1] = d
-elseif (d:IsA("TextLabel") or d:IsA("TextButton")) and d.Text ~= "" and #d.Text <= 6 then
-pieceCandidates[#pieceCandidates + 1] = d
+local cands = {}
+if (tile:IsA("ImageButton") or tile:IsA("ImageLabel")) and tile.Image ~= "" then cands[#cands + 1] = tile end
+if tile:IsA("TextButton") and tile.Text ~= "" and #tile.Text <= 4 then cands[#cands + 1] = tile end
+local kids = tile:GetChildren()
+for ci = 1, #kids do
+local d = kids[ci]
+if d:IsA("GuiObject") and d.Visible and not isCoordNoiseLabel(d) then
+if ((d:IsA("ImageLabel") or d:IsA("ImageButton")) and d.Image ~= "")
+or ((d:IsA("TextLabel") or d:IsA("TextButton")) and d.Text ~= "" and #d.Text <= 8)
+or d:IsA("ViewportFrame") then
+cands[#cands + 1] = d
 end
 end
 end
-if #pieceCandidates == 0 then
+if #cands == 0 then
 for _, d in ipairs(tile:GetDescendants()) do
-if d:IsA("GuiObject") and d.Visible then
-if (d:IsA("ImageLabel") or d:IsA("ImageButton")) and d.Image ~= "" then
-pieceCandidates[#pieceCandidates + 1] = d
-elseif (d:IsA("TextLabel") or d:IsA("TextButton")) and d.Text ~= "" and #d.Text <= 6 then
-pieceCandidates[#pieceCandidates + 1] = d
+if d:IsA("GuiObject") and d.Visible and not isCoordNoiseLabel(d) then
+if ((d:IsA("ImageLabel") or d:IsA("ImageButton")) and d.Image ~= "")
+or ((d:IsA("TextLabel") or d:IsA("TextButton")) and d.Text ~= "" and #d.Text <= 8)
+or d:IsA("ViewportFrame") then
+cands[#cands + 1] = d
 end
 end
 end
 end
-for _, cand in ipairs(pieceCandidates) do
-local code, key = identifyPieceFromObject(cand)
+for _, cand in ipairs(cands) do
+local code, aKey, lum, sH, tO = identify2DPiece(cand)
 if code then
-bestCode = code
-bestKey = key
-bestPieceObj = cand
+b[sq] = code
+sqEntries[sq] = { assetKey = aKey, lum = lum, sH = sH, tO = tO, obj = cand }
+boardInfo.lastPieceObjects[sq] = cand
 break
-elseif key and not bestPieceObj then
-bestKey = key
-bestPieceObj = cand
-end
-end
-if bestCode then
-b[sq] = bestCode
-if bestKey then sqImages[sq] = { imgKey = bestKey, obj = bestPieceObj } end
-elseif bestPieceObj and bestKey then
-sqImages[sq] = { imgKey = bestKey, obj = bestPieceObj }
-unknownCount = unknownCount + 1
+elseif aKey or tO then
+sqEntries[sq] = { assetKey = aKey, lum = lum, sH = sH, tO = tO, obj = cand }
+boardInfo.lastPieceObjects[sq] = cand
+break
 end
 end
 end
-local occupiedCount = 0
-for sq = 1, 64 do if b[sq] ~= 0 or sqImages[sq] ~= nil then occupiedCount = occupiedCount + 1 end end
-if occupiedCount == 0 and boardInfo.container and boardInfo.container.Parent then
-local pLayer = boardInfo.container.Parent:FindFirstChild("Pieces")
-or boardInfo.container:FindFirstChild("Pieces")
-if pLayer then
-local centers = {}
-local cellSz = 40
+end
+local occ = 0
+for sq = 1, 64 do if b[sq] ~= 0 or sqEntries[sq] ~= nil then occ = occ + 1 end end
+local pLayer = boardInfo.pieceLayer or find2DPieceLayer(boardInfo.container, boardInfo.screenGui)
+if occ == 0 and pLayer and pLayer.Parent then
+boardInfo.pieceLayer = pLayer
+local centers, cellSz = {}, 40
 for sq = 1, 64 do
 local ctr, sz = getGuiObjScreenCenterAndSize(boardInfo.squares[sq], boardInfo.screenGui)
-if ctr then
-centers[sq] = ctr
-if sz then cellSz = sz.X end
-end
+if ctr then centers[sq] = ctr; if sz then cellSz = sz.X end end
 end
 for _, pObj in ipairs(pLayer:GetDescendants()) do
-if pObj:IsA("GuiObject") and pObj.Visible and (pObj:IsA("ImageLabel") or pObj:IsA("ImageButton") or pObj:IsA("TextLabel")) then
-local hasContent = ((pObj:IsA("ImageLabel") or pObj:IsA("ImageButton")) and pObj.Image ~= "")
-or (pObj:IsA("TextLabel") and pObj.Text ~= "")
-if hasContent then
+if pObj:IsA("GuiObject") and pObj.Visible then
+local hasC = ((pObj:IsA("ImageLabel") or pObj:IsA("ImageButton")) and pObj.Image ~= "")
+or ((pObj:IsA("TextLabel") or pObj:IsA("TextButton")) and pObj.Text ~= "" and #pObj.Text <= 8)
+or pObj:IsA("ViewportFrame")
+if hasC then
 local ctr = getGuiObjScreenCenterAndSize(pObj, boardInfo.screenGui)
 if ctr then
-local bestSq, bestD = nil, cellSz * 0.65
+local bestSq, bestD = nil, cellSz * 0.72
 for sq = 1, 64 do
 local sc = centers[sq]
 if sc then
@@ -12830,85 +13265,182 @@ if d < bestD then bestD = d; bestSq = sq end
 end
 end
 if bestSq then
-local code, key = identifyPieceFromObject(pObj)
-if code then
-b[bestSq] = code
-if key then sqImages[bestSq] = { imgKey = key, obj = pObj } end
-elseif key then
-sqImages[bestSq] = { imgKey = key, obj = pObj }
+local code, aKey, lum, sH, tO = identify2DPiece(pObj)
+if code then b[bestSq] = code end
+sqEntries[bestSq] = { assetKey = aKey, lum = lum, sH = sH, tO = tO, obj = pObj }
+boardInfo.lastPieceObjects[bestSq] = pObj
+end
+end
+end
+end
+end
+end
+local minL, maxL = 1, 0
+for _, e in pairs(sqEntries) do
+if e.lum then
+if e.lum < minL then minL = e.lum end
+if e.lum > maxL then maxL = e.lum end
+end
+end
+local lumThresh = ((maxL - minL) >= 0.14) and ((minL + maxL) * 0.5) or nil
+local unknownCount = 0
+for sq, e in pairs(sqEntries) do
+if b[sq] == 0 then
+local mapped = lookupMappedAsset(CS.AssetPieceMap, e.assetKey, e.lum, lumThresh)
+if mapped then
+b[sq] = mapped
+elseif e.tO and lumThresh and e.lum then
+b[sq] = (e.lum >= lumThresh) and e.tO or -e.tO
+else
 unknownCount = unknownCount + 1
 end
 end
 end
-end
-end
-end
-end
-end
 if unknownCount > 0 then
-if learnAssetsFromStartingBoard(sqImages, boardInfo.isFlipped) then
+local okCal, calEntries = calibrateStartingAssets(boardInfo, sqEntries, CS.AssetPieceMap)
+if okCal then
+sqEntries = calEntries
 unknownCount = 0
-for sq, entry in pairs(sqImages) do
-if entry.imgKey and AssetPieceMap[entry.imgKey] then
-b[sq] = AssetPieceMap[entry.imgKey]
+for sq, e in pairs(sqEntries) do
+local mapped = lookupMappedAsset(CS.AssetPieceMap, e.assetKey, e.lum, lumThresh or 0.5)
+if mapped then b[sq] = mapped else unknownCount = unknownCount + 1 end
 end
 end
 end
-end
-local total = 0
-local hasWK, hasBK = false, false
+local total, hasWK, hasBK = 0, false, false
 for sq = 1, 64 do
 local p = b[sq]
 if p ~= 0 then
 total = total + 1
-if p == 6 then hasWK = true
-elseif p == -6 then hasBK = true end
+if p == 6 then hasWK = true elseif p == -6 then hasBK = true end
 end
 end
-if total < 2 or not hasWK or not hasBK then
-return nil, unknownCount
-end
+if total < 2 or not hasWK or not hasBK then return nil, unknownCount end
 return b, unknownCount
 end
 local function read3DBoardState(boardInfo)
 local b = {}
+local sqEntries = {}
 for sq = 1, 64 do b[sq] = 0 end
-local sqParts = {}
+table.clear(boardInfo.lastPieceObjects)
+local sqPosList = {}
+local minX, maxX, minZ, maxZ, avgY = math.huge, -math.huge, math.huge, -math.huge, 0
 for sq = 1, 64 do
-local o = boardInfo.squares[sq]
-if o then
-sqParts[sq] = o:IsA("BasePart") and o or o:FindFirstChildWhichIsA("BasePart")
+local wp = getSquareWorldPos(boardInfo, sq)
+if wp then
+sqPosList[sq] = wp
+if wp.X < minX then minX = wp.X end; if wp.X > maxX then maxX = wp.X end
+if wp.Z < minZ then minZ = wp.Z end; if wp.Z > maxZ then maxZ = wp.Z end
+avgY = avgY + wp.Y
 end
 end
-local rootP = boardInfo.container.Parent or Svc.Workspace
-local piecesFolder = rootP:FindFirstChild("Pieces") or boardInfo.container:FindFirstChild("Pieces")
-if not piecesFolder then return nil end
-local hasWK, hasBK = false, false
-for _, pObj in ipairs(piecesFolder:GetChildren()) do
-local code = parsePieceCodeFromString(pObj.Name)
-if code then
-local ptPart = pObj:IsA("BasePart") and pObj or (pObj:IsA("Model") and (pObj.PrimaryPart or pObj:FindFirstChildWhichIsA("BasePart")))
+avgY = avgY / 64
+local cellSz = boardInfo.cellSize or math.max(0.5, (maxX - minX) / 7)
+local matchRad = cellSz * 0.72
+local pObjs = {}
+local pLayer = boardInfo.pieceLayer
+if pLayer and pLayer.Parent then
+for _, ch in ipairs(pLayer:GetChildren()) do
+local cn = ch.Name:lower()
+if (ch:IsA("Folder") or (ch:IsA("Model") and (cn:find("white", 1, true) or cn:find("black", 1, true)))) and #ch:GetChildren() >= 2 then
+for _, sub in ipairs(ch:GetChildren()) do
+if sub:IsA("Model") or sub:IsA("BasePart") then pObjs[#pObjs + 1] = sub end
+end
+elseif ch:IsA("Model") or ch:IsA("BasePart") then
+pObjs[#pObjs + 1] = ch
+end
+end
+else
+local searchRoot = (boardInfo.container and boardInfo.container.Parent and not SafeRef.isWorkspace(boardInfo.container.Parent)) and boardInfo.container.Parent or Svc.Workspace
+local pad = cellSz * 0.8
+for _, ch in ipairs(searchRoot:GetChildren()) do
+if ch ~= boardInfo.container and (ch:IsA("Model") or ch:IsA("BasePart")) and not isStealthInstance(ch) then
+local pt = get3DObjPart(ch)
+if pt then
+local pos = pt.Position
+if pos.X >= minX - pad and pos.X <= maxX + pad and pos.Z >= minZ - pad and pos.Z <= maxZ + pad
+and pos.Y >= avgY - 0.5 and pos.Y <= avgY + cellSz * 4.5 then
+pObjs[#pObjs + 1] = ch
+end
+end
+end
+end
+end
+for i = 1, #pObjs do
+local pObj = pObjs[i]
+local ptPart = get3DObjPart(pObj)
 if ptPart then
-local bestSq, bestD = nil, 4.5
+local bestSq, bestD = nil, matchRad
+local px, pz = ptPart.Position.X, ptPart.Position.Z
 for sq = 1, 64 do
-local sp = sqParts[sq]
+local sp = sqPosList[sq]
 if sp then
-local dx = ptPart.Position.X - sp.Position.X
-local dz = ptPart.Position.Z - sp.Position.Z
-local d = math.sqrt(dx * dx + dz * dz)
+local d = math.sqrt((px - sp.X)^2 + (pz - sp.Z)^2)
 if d < bestD then bestD = d; bestSq = sq end
 end
 end
 if bestSq then
-b[bestSq] = code
-if code == 6 then hasWK = true
-elseif code == -6 then hasBK = true end
+local pHint = pObj.Parent and pObj.Parent.Name or ""
+local aType = pObj:GetAttribute("Piece") or pObj:GetAttribute("PieceType") or pObj:GetAttribute("Type")
+local aCol = pObj:GetAttribute("Color") or pObj:GetAttribute("Side") or pObj:GetAttribute("Team")
+local code, sH, tO = nil, nil, nil
+if aType ~= nil then
+code, sH, tO = parsePieceInfo(tostring(aCol or "") .. " " .. tostring(aType), true, pHint)
+end
+if not code then
+local c2, sh2, to2 = parsePieceInfo(pObj.Name, false, pHint)
+code = c2 or code; sH = sh2 or sH; tO = to2 or tO
+end
+local meshKey = get3DMeshKey(pObj)
+local lum = getColorLuminance(get3DObjColor(pObj))
+if code then b[bestSq] = code end
+sqEntries[bestSq] = { assetKey = meshKey, lum = lum, sH = sH, tO = tO, obj = pObj }
+boardInfo.lastPieceObjects[bestSq] = pObj
 end
 end
 end
+local minL, maxL = 1, 0
+for _, e in pairs(sqEntries) do
+if e.lum then
+if e.lum < minL then minL = e.lum end
+if e.lum > maxL then maxL = e.lum end
 end
-if not hasWK or not hasBK then return nil end
-return b
+end
+local lumThresh = ((maxL - minL) >= 0.14) and ((minL + maxL) * 0.5) or nil
+local unknownCount = 0
+for sq, e in pairs(sqEntries) do
+if b[sq] == 0 then
+local mapped = lookupMappedAsset(CS.MeshPieceMap, e.assetKey, e.lum, lumThresh)
+if mapped then
+b[sq] = mapped
+elseif e.tO and lumThresh and e.lum then
+b[sq] = (e.lum >= lumThresh) and e.tO or -e.tO
+else
+unknownCount = unknownCount + 1
+end
+end
+end
+if unknownCount > 0 then
+local okCal, calEntries = calibrateStartingAssets(boardInfo, sqEntries, CS.MeshPieceMap)
+if okCal then
+sqEntries = calEntries
+unknownCount = 0
+for sq, e in pairs(sqEntries) do
+local mapped = lookupMappedAsset(CS.MeshPieceMap, e.assetKey, e.lum, lumThresh or 0.5)
+if mapped then b[sq] = mapped else unknownCount = unknownCount + 1 end
+end
+end
+end
+local total, hasWK, hasBK = 0, false, false
+for sq = 1, 64 do
+local p = b[sq]
+if p ~= 0 then
+total = total + 1
+if p == 6 then hasWK = true elseif p == -6 then hasBK = true end
+end
+end
+if total < 2 or not hasWK or not hasBK then return nil, unknownCount end
+return b, unknownCount
 end
 local function syncTrackedStateFromBoard(newB)
 local newKey = boardToKey(newB)
@@ -12917,13 +13449,13 @@ if newKey == startKey then
 local st = newBoardState()
 for i = 1, 64 do st.b[i] = newB[i] end
 st.h1, st.h2 = computeHash(st)
-TrackedState = st
-LastStateKey = newKey
-LastSentKey = nil
+CS.TrackedState = st
+CS.LastStateKey = newKey
+CS.LastSentKey = nil
 return
 end
-if newKey ~= LastStateKey then
-local oldB = TrackedState.b
+if newKey ~= CS.LastStateKey then
+local oldB = CS.TrackedState.b
 local removed, added = {}, {}
 for sq = 1, 64 do
 if oldB[sq] ~= newB[sq] then
@@ -12937,44 +13469,42 @@ end
 local movedSide = nil
 if #added >= 1 and #added <= 2 and #removed <= 2 then
 movedSide = (added[1].p > 0) and 1 or -1
-TrackedState.ep = 0
+CS.TrackedState.ep = 0
 if #removed == 1 and #added == 1 and math.abs(added[1].p) == 1 then
 local r1, c1 = rankOf(removed[1].sq), fileOf(removed[1].sq)
 local r2, c2 = rankOf(added[1].sq), fileOf(added[1].sq)
 if c1 == c2 and math.abs(r2 - r1) == 2 then
-TrackedState.ep = sqOf(math.floor((r1 + r2) / 2), c1)
+CS.TrackedState.ep = sqOf(math.floor((r1 + r2) / 2), c1)
 end
 end
 end
 for sq = 1, 64 do
-TrackedState.b[sq] = newB[sq]
-if newB[sq] == 6 then TrackedState.wKing = sq
-elseif newB[sq] == -6 then TrackedState.bKing = sq end
+CS.TrackedState.b[sq] = newB[sq]
+if newB[sq] == 6 then CS.TrackedState.wKing = sq
+elseif newB[sq] == -6 then CS.TrackedState.bKing = sq end
 end
-if newB[5] ~= 6 then TrackedState.castle = clearBit(clearBit(TrackedState.castle, 1), 2) end
-if newB[61] ~= -6 then TrackedState.castle = clearBit(clearBit(TrackedState.castle, 4), 8) end
-if newB[1] ~= 4 then TrackedState.castle = clearBit(TrackedState.castle, 2) end
-if newB[8] ~= 4 then TrackedState.castle = clearBit(TrackedState.castle, 1) end
-if newB[57] ~= -4 then TrackedState.castle = clearBit(TrackedState.castle, 8) end
-if newB[64] ~= -4 then TrackedState.castle = clearBit(TrackedState.castle, 4) end
+if newB[5] ~= 6 then CS.TrackedState.castle = clearBit(clearBit(CS.TrackedState.castle, 1), 2) end
+if newB[61] ~= -6 then CS.TrackedState.castle = clearBit(clearBit(CS.TrackedState.castle, 4), 8) end
+if newB[1] ~= 4 then CS.TrackedState.castle = clearBit(CS.TrackedState.castle, 2) end
+if newB[8] ~= 4 then CS.TrackedState.castle = clearBit(CS.TrackedState.castle, 1) end
+if newB[57] ~= -4 then CS.TrackedState.castle = clearBit(CS.TrackedState.castle, 8) end
+if newB[64] ~= -4 then CS.TrackedState.castle = clearBit(CS.TrackedState.castle, 4) end
 if movedSide then
-TrackedState.turn = -movedSide
+CS.TrackedState.turn = -movedSide
 else
 local uiTurn = detectTurnFromUI()
-if uiTurn then TrackedState.turn = uiTurn end
+if uiTurn then CS.TrackedState.turn = uiTurn end
 end
-TrackedState.h1, TrackedState.h2 = computeHash(TrackedState)
-LastStateKey = newKey
+CS.TrackedState.h1, CS.TrackedState.h2 = computeHash(CS.TrackedState)
+CS.LastStateKey = newKey
 end
 end
 local function isPointBlockedByHubMenu(pt)
 if not menuOpen or not mainFrame or not mainFrame.Visible then return false end
-local mp = mainFrame.AbsolutePosition
-local ms = mainFrame.AbsoluteSize
+local mp, ms = mainFrame.AbsolutePosition, mainFrame.AbsoluteSize
 local inset = getGuiInsetVec()
 local x1, y1 = mp.X + inset.X, mp.Y + inset.Y
-local x2, y2 = x1 + ms.X, y1 + ms.Y
-return pt.X >= x1 and pt.X <= x2 and pt.Y >= y1 and pt.Y <= y2
+return pt.X >= x1 and pt.X <= x1 + ms.X and pt.Y >= y1 and pt.Y <= y1 + ms.Y
 end
 local function vimClickAt(pt)
 local vim = game:GetService("VirtualInputManager")
@@ -12992,14 +13522,12 @@ vim:SendMouseButtonEvent(p1.X, p1.Y, 0, true, game, 1)
 local steps = 8
 for i = 1, steps do
 local t = i / steps
-local mx = p1.X + (p2.X - p1.X) * t
-local my = p1.Y + (p2.Y - p1.Y) * t
-vim:SendMouseMoveEvent(mx, my, game)
+vim:SendMouseMoveEvent(p1.X + (p2.X - p1.X) * t, p1.Y + (p2.Y - p1.Y) * t, game)
 task.wait(0.015)
 end
 vim:SendMouseButtonEvent(p2.X, p2.Y, 0, false, game, 1)
 end
-local function tryClickPromotionQueen(boardInfo)
+local function tryClickPromotionQueen()
 if not Config.RCAutoPromotion then return end
 local pg = LocalPlayer and LocalPlayer:FindFirstChild("PlayerGui")
 if not pg then return end
@@ -13007,16 +13535,11 @@ task.wait(0.18)
 for _, d in ipairs(pg:GetDescendants()) do
 if (d:IsA("TextButton") or d:IsA("ImageButton")) and d.Visible and not isStealthInstance(d) then
 local nl = (d.Name .. " " .. (d:IsA("TextButton") and d.Text or "")):lower()
-if nl:find("queen") or nl:find("\u{444}\u{435}\u{440}\u{437}") or nl:find("\u{2655}") or nl:find("\u{265B}") then
-local p = d.Parent
-local pn = p and p.Name:lower() or ""
-if pn:find("promo") or nl:find("queen") or nl:find("\u{2655}") or nl:find("\u{265B}") then
-local sg = d:FindFirstAncestorOfClass("ScreenGui")
-local pt = getGuiObjScreenCenterAndSize(d, sg)
-if pt then
-pcall(vimClickAt, pt)
-return
-end
+if nl:find("queen", 1, true) or nl:find("\u{444}\u{435}\u{440}\u{437}", 1, true) or nl:find("dama", 1, true) or nl:find("\u{2655}", 1, true) or nl:find("\u{265B}", 1, true) or nl == "q" then
+local pn = d.Parent and d.Parent.Name:lower() or ""
+if pn:find("promo", 1, true) or pn:find("\u{432}\u{44B}\u{431}\u{43E}\u{440}", 1, true) or nl:find("queen", 1, true) or nl:find("\u{2655}", 1, true) or nl:find("\u{265B}", 1, true) then
+local pt = getGuiObjScreenCenterAndSize(d, d:FindFirstAncestorOfClass("ScreenGui"))
+if pt then pcall(vimClickAt, pt); return end
 end
 end
 end
@@ -13029,9 +13552,10 @@ if not pg then return end
 for _, d in ipairs(pg:GetDescendants()) do
 if d:IsA("TextButton") and d.Visible and not isStealthInstance(d) then
 local l = d.Text:lower()
-if l:find("rematch") or l:find("play again") or l:find("new game") or l:find("\u{440}\u{435}\u{432}\u{430}\u{43D}\u{448}") or l:find("\u{43D}\u{43E}\u{432}\u{430}\u{44F} \u{438}\u{433}\u{440}\u{430}") then
-local sg = d:FindFirstAncestorOfClass("ScreenGui")
-local pt = getGuiObjScreenCenterAndSize(d, sg)
+if l:find("rematch", 1, true) or l:find("play again", 1, true) or l:find("new game", 1, true)
+or l:find("new match", 1, true) or l:find("find match", 1, true)
+or l:find("\u{440}\u{435}\u{432}\u{430}\u{43D}\u{448}", 1, true) or l:find("\u{43D}\u{43E}\u{432}\u{430}\u{44F} \u{438}\u{433}\u{440}\u{430}", 1, true) or l:find("\u{441}\u{44B}\u{433}\u{440}\u{430}\u{442}\u{44C} \u{441}\u{43D}\u{43E}\u{432}\u{430}", 1, true) then
+local pt = getGuiObjScreenCenterAndSize(d, d:FindFirstAncestorOfClass("ScreenGui"))
 if pt and not isPointBlockedByHubMenu(pt) then
 pcall(vimClickAt, pt)
 return
@@ -13046,48 +13570,64 @@ local ok = false
 for _, sigName in ipairs({ "MouseButton1Click", "Activated", "MouseButton1Down", "MouseButton1Up" }) do
 local sig = nil
 local has = pcall(function() sig = obj[sigName] end)
-if has and sig then
-local fired = pcall(firesignal, sig)
-if fired then ok = true end
-end
+if has and sig and pcall(firesignal, sig) then ok = true end
 end
 return ok
+end
+local function findInteractable3D(boardInfo, sq, preferPiece)
+local pObj = boardInfo.lastPieceObjects and boardInfo.lastPieceObjects[sq]
+local tObj = boardInfo.squares and boardInfo.squares[sq]
+if type(tObj) == "table" then tObj = nil end
+local order = preferPiece and { pObj, tObj } or { tObj, pObj }
+for i = 1, 2 do
+local o = order[i]
+if o and o.Parent then
+local cd = o:IsA("ClickDetector") and o or o:FindFirstChildWhichIsA("ClickDetector", true)
+if cd then return "CD", cd end
+local pr = o:IsA("ProximityPrompt") and o or o:FindFirstChildWhichIsA("ProximityPrompt", true)
+if pr then return "PP", pr end
+end
+end
+return nil, nil
 end
 local function executeMove(boardInfo, m)
 if not boardInfo or not m then return false, "\u{41D}\u{435}\u{442} \u{434}\u{43E}\u{441}\u{43A}\u{438} \u{438}\u{43B}\u{438} \u{445}\u{43E}\u{434}\u{430}" end
 local frm, to, promo = decodeMove(m)
-local p1 = getSquareScreenRect(boardInfo, frm)
-local p2 = getSquareScreenRect(boardInfo, to)
+local beforeKey = CS.LastStateKey
 if boardInfo.kind == "3D" then
-local o1 = boardInfo.squares[frm]
-local o2 = boardInfo.squares[to]
-local cd1 = o1 and o1:FindFirstChildWhichIsA("ClickDetector", true)
-local cd2 = o2 and o2:FindFirstChildWhichIsA("ClickDetector", true)
-if fireclickdetector and cd1 and cd2 then
-pcall(fireclickdetector, cd1)
+local k1, i1 = findInteractable3D(boardInfo, frm, true)
+local k2, i2 = findInteractable3D(boardInfo, to, false)
+if k1 == "CD" and k2 == "CD" and fireclickdetector then
+pcall(fireclickdetector, i1)
 task.wait(0.10)
-pcall(fireclickdetector, cd2)
-if promo > 0 then tryClickPromotionQueen(boardInfo) end
-return true, "ClickDetector"
+pcall(fireclickdetector, i2)
+if promo > 0 then tryClickPromotionQueen() end
+return true, "3D ClickDetector"
+elseif k1 == "PP" and k2 == "PP" then
+triggerPrompt(i1)
+task.wait(0.12)
+triggerPrompt(i2)
+if promo > 0 then tryClickPromotionQueen() end
+return true, "3D Prompt"
 end
 end
 local mode = Config.RCInputMode or "Auto (Click+Drag)"
 if mode == "Signal (firesignal)" and boardInfo.kind == "2D" then
-local s1 = fireSquareSignal(boardInfo.squares[frm])
+local pObj = boardInfo.lastPieceObjects and boardInfo.lastPieceObjects[frm]
+local s1 = fireSquareSignal(pObj) or fireSquareSignal(boardInfo.squares[frm])
 task.wait(0.09)
 local s2 = fireSquareSignal(boardInfo.squares[to])
 if s1 and s2 then
-if promo > 0 then tryClickPromotionQueen(boardInfo) end
+if promo > 0 then tryClickPromotionQueen() end
 return true, "Signal"
 end
 end
-if not p1 or not p2 then
-return false, "\u{41A}\u{43B}\u{435}\u{442}\u{43A}\u{430} \u{432}\u{43D}\u{435} \u{44D}\u{43A}\u{440}\u{430}\u{43D}\u{430}"
-end
+local p1 = getSquareScreenRect(boardInfo, frm)
+local p2 = getSquareScreenRect(boardInfo, to)
+if not p1 or not p2 then return false, "\u{41A}\u{43B}\u{435}\u{442}\u{43A}\u{430} \u{432}\u{43D}\u{435} \u{44D}\u{43A}\u{440}\u{430}\u{43D}\u{430}" end
 if isPointBlockedByHubMenu(p1) or isPointBlockedByHubMenu(p2) then
 return false, "\u{417}\u{430}\u{43A}\u{440}\u{43E}\u{439} \u{43C}\u{435}\u{43D}\u{44E} (RShift) \u{434}\u{43B}\u{44F} \u{43A}\u{43B}\u{438}\u{43A}\u{430}!"
 end
-local beforeKey = LastStateKey
 local okExec = pcall(function()
 if mode == "Drag Only" then
 vimDrag(p1, p2)
@@ -13097,203 +13637,204 @@ task.wait(0.09)
 vimClickAt(p2)
 end
 end)
-if promo > 0 then
-tryClickPromotionQueen(boardInfo)
-end
+if promo > 0 then tryClickPromotionQueen() end
 if mode == "Auto (Click+Drag)" then
 task.wait(0.28)
-local checkB = nil
-if boardInfo.kind == "2D" then
-checkB = read2DBoardState(boardInfo)
-end
+local checkB = (boardInfo.kind == "2D") and read2DBoardState(boardInfo) or read3DBoardState(boardInfo)
 if checkB and boardToKey(checkB) == beforeKey then
 pcall(vimDrag, p1, p2)
-if promo > 0 then tryClickPromotionQueen(boardInfo) end
+if promo > 0 then tryClickPromotionQueen() end
 return true, "Drag fallback"
 end
 end
 return okExec, (mode == "Drag Only" and "Drag" or "Click")
 end
-function RoChessMod.cleanup()
+function ChessMod.cleanup()
 ActiveSearchToken = ActiveSearchToken + 1
 hideOverlay()
-CurrentBestMove = nil
-CurrentBestInfo = nil
-CachedBoard = nil
-CachedFENSource = nil
-CachedTurnLabel = nil
-LastFENFullScanTick = 0
-LastTurnScanTick = 0
-LastSentKey = nil
+CS.CurrentBestMove = nil
+CS.CurrentBestInfo = nil
+CS.CachedBoard = nil
+CS.CachedFENSource = nil
+CS.CachedTurnLabel = nil
+CS.CachedSideLabel = nil
+CS.LastFENFullScanTick = 0
+CS.LastTurnScanTick = 0
+CS.LastSideScanTick = 0
+CS.LastSentKey = nil
 end
-local function rescanBoardNow(notify)
+local function rescanBoardNow(notify, clearLearnedMaps)
 ActiveSearchToken = ActiveSearchToken + 1
-CachedFENSource = nil
-CachedTurnLabel = nil
-LastFENFullScanTick = 0
-LastTurnScanTick = 0
-AssetPieceMap = {}
-CachedBoard = scanFor2DBoard() or scanFor3DBoard()
-LastBoardScanTick = tick()
-LastStateKey = ""
-LastSentKey = nil
-CurrentBestMove = nil
-CurrentBestInfo = nil
+CS.CachedFENSource = nil
+CS.CachedTurnLabel = nil
+CS.CachedSideLabel = nil
+CS.LastFENFullScanTick = 0
+CS.LastTurnScanTick = 0
+CS.LastSideScanTick = 0
+if clearLearnedMaps then
+CS.AssetPieceMap = {}
+CS.MeshPieceMap = {}
+end
+CS.CachedBoard = scanFor2DBoard() or scanFor3DBoard()
+CS.LastBoardScanTick = tick()
+CS.LastStateKey = ""
+CS.LastSentKey = nil
+CS.CurrentBestMove = nil
+CS.CurrentBestInfo = nil
 if notify then
-if CachedBoard then
-safeNotify("RoChess", string.format("\u{414}\u{43E}\u{441}\u{43A}\u{430} \u{43D}\u{430}\u{439}\u{434}\u{435}\u{43D}\u{430} (%s, %s)!", CachedBoard.kind, CachedBoard.named and "\u{438}\u{43C}\u{435}\u{43D}\u{43E}\u{432}\u{430}\u{43D}\u{43D}\u{44B}\u{435} \u{43A}\u{43B}\u{435}\u{442}\u{43A}\u{438}" or "\u{441}\u{435}\u{442}\u{43A}\u{430} 8x8"), 3)
+if CS.CachedBoard then
+local desc = CS.CachedBoard.named and "\u{438}\u{43C}\u{435}\u{43D}\u{43E}\u{432}\u{430}\u{43D}\u{43D}\u{44B}\u{435} \u{43A}\u{43B}\u{435}\u{442}\u{43A}\u{438}" or (CS.CachedBoard.virtual and "3D-\u{441}\u{442}\u{43E}\u{43B} (\u{432}\u{438}\u{440}\u{442}\u{443}\u{430}\u{43B}\u{44C}\u{43D}\u{430}\u{44F} \u{441}\u{435}\u{442}\u{43A}\u{430})" or "\u{441}\u{435}\u{442}\u{43A}\u{430} 8x8")
+safeNotify(chessBrand(), string.format("\u{414}\u{43E}\u{441}\u{43A}\u{430} \u{43D}\u{430}\u{439}\u{434}\u{435}\u{43D}\u{430} (%s, %s)!", CS.CachedBoard.kind, desc), 3)
 else
-safeNotify("RoChess", "\u{414}\u{43E}\u{441}\u{43A}\u{430} \u{43D}\u{435} \u{43D}\u{430}\u{439}\u{434}\u{435}\u{43D}\u{430} \u{2014} \u{43E}\u{442}\u{43A}\u{440}\u{43E}\u{439} \u{43F}\u{430}\u{440}\u{442}\u{438}\u{44E} \u{438} \u{43D}\u{430}\u{436}\u{43C}\u{438} \u{441}\u{43A}\u{430}\u{43D} \u{435}\u{449}\u{451} \u{440}\u{430}\u{437}", 3)
+safeNotify(chessBrand(), "\u{414}\u{43E}\u{441}\u{43A}\u{430} \u{43D}\u{435} \u{43D}\u{430}\u{439}\u{434}\u{435}\u{43D}\u{430} \u{2014} \u{43E}\u{442}\u{43A}\u{440}\u{43E}\u{439} \u{43F}\u{430}\u{440}\u{442}\u{438}\u{44E} \u{438} \u{43D}\u{430}\u{436}\u{43C}\u{438} \u{441}\u{43A}\u{430}\u{43D} \u{435}\u{449}\u{451} \u{440}\u{430}\u{437}", 3)
 end
 end
 end
 local function makeMoveOnce()
-if not CachedBoard then rescanBoardNow(false) end
-if not CachedBoard then
-safeNotify("RoChess", "\u{414}\u{43E}\u{441}\u{43A}\u{430} \u{43D}\u{435} \u{43D}\u{430}\u{439}\u{434}\u{435}\u{43D}\u{430}!", 3)
+if not CS.CachedBoard then rescanBoardNow(false, false) end
+if not CS.CachedBoard then
+safeNotify(chessBrand(), "\u{414}\u{43E}\u{441}\u{43A}\u{430} \u{43D}\u{435} \u{43D}\u{430}\u{439}\u{434}\u{435}\u{43D}\u{430}!", 3)
 return
 end
-local bNow = (CachedBoard.kind == "2D") and read2DBoardState(CachedBoard) or read3DBoardState(CachedBoard)
+local bNow = (CS.CachedBoard.kind == "2D") and read2DBoardState(CS.CachedBoard) or read3DBoardState(CS.CachedBoard)
 local fenSt = findFENState()
 local evalSt = fenSt
 if not evalSt and bNow then
 syncTrackedStateFromBoard(bNow)
-evalSt = TrackedState
+evalSt = CS.TrackedState
 end
 if not evalSt then
-safeNotify("RoChess", "\u{41D}\u{435} \u{443}\u{434}\u{430}\u{43B}\u{43E}\u{441}\u{44C} \u{43F}\u{440}\u{43E}\u{447}\u{438}\u{442}\u{430}\u{442}\u{44C} \u{444}\u{438}\u{433}\u{443}\u{440}\u{44B}!", 3)
+safeNotify(chessBrand(), "\u{41D}\u{435} \u{443}\u{434}\u{430}\u{43B}\u{43E}\u{441}\u{44C} \u{43F}\u{440}\u{43E}\u{447}\u{438}\u{442}\u{430}\u{442}\u{44C} \u{444}\u{438}\u{433}\u{443}\u{440}\u{44B}!", 3)
 return
 end
 local mv, sc, d, nodes, tag = findBestMove(evalSt, Config.RCThinkDepth or 3, 1.5, Config.RCHumanize, true)
 if tag == "CANCELLED" then return end
 if mv then
-CurrentBestMove = mv
-CurrentBestInfo = { score = sc, depth = d, nodes = nodes, tag = tag, side = evalSt.turn, key = boardToKey(evalSt.b) .. tostring(evalSt.turn) }
-updateOverlayArrow(CachedBoard, mv)
-local ok, how = executeMove(CachedBoard, mv)
-StatusText = ok and string.format("\u{425}\u{43E}\u{434} %s (%s)", moveUCI(mv), how) or how
+CS.CurrentBestMove = mv
+CS.CurrentBestInfo = { score = sc, depth = d, nodes = nodes, tag = tag, side = evalSt.turn, key = boardToKey(evalSt.b) .. tostring(evalSt.turn) }
+updateOverlayArrow(CS.CachedBoard, mv)
+local ok, how = executeMove(CS.CachedBoard, mv)
+CS.StatusText = ok and string.format("\u{425}\u{43E}\u{434} %s (%s)", moveUCI(mv), how) or how
 end
 end
 local function renderChessHUD(sourceName)
-if not Config.RCShowHUD then
-return
-end
+if not Config.RCShowHUD then return end
 local sideStr = "\u{410}\u{432}\u{442}\u{43E} (?)"
-if DetectedMySide == 1 then sideStr = "<font color='#F8FAFC'><b>\u{411}\u{435}\u{43B}\u{44B}\u{435}</b></font>"
-elseif DetectedMySide == -1 then sideStr = "<font color='#CBD5E1'><b>\u{427}\u{451}\u{440}\u{43D}\u{44B}\u{435}</b></font>" end
-local turnStr = (TrackedState.turn == 1) and "\u{411}\u{435}\u{43B}\u{44B}\u{445}" or "\u{427}\u{451}\u{440}\u{43D}\u{44B}\u{445}"
-local bestStr = "\u{2014}"
-local evalStr = "0.00"
-local metaStr = ""
-if CurrentBestMove and CurrentBestInfo then
-bestStr = string.format("<font color='#4ADE80'><b>%s</b></font> (%s)", moveUCI(CurrentBestMove), CurrentBestInfo.tag)
-evalStr = string.format("<font color='#38BDF8'><b>%s</b></font>", formatEval(CurrentBestInfo.score, CurrentBestInfo.side))
-metaStr = string.format(" | d=%d (%d \u{443}\u{437}\u{43B}.)", CurrentBestInfo.depth, CurrentBestInfo.nodes)
+if CS.DetectedMySide == 1 then sideStr = "<font color='#F8FAFC'><b>\u{411}\u{435}\u{43B}\u{44B}\u{435}</b></font>"
+elseif CS.DetectedMySide == -1 then sideStr = "<font color='#CBD5E1'><b>\u{427}\u{451}\u{440}\u{43D}\u{44B}\u{435}</b></font>" end
+local turnStr = (CS.TrackedState.turn == 1) and "\u{411}\u{435}\u{43B}\u{44B}\u{445}" or "\u{427}\u{451}\u{440}\u{43D}\u{44B}\u{445}"
+local bestStr, evalStr, metaStr = "\u{2014}", "0.00", ""
+if CS.CurrentBestMove and CS.CurrentBestInfo then
+bestStr = string.format("<font color='#4ADE80'><b>%s</b></font> (%s)", moveUCI(CS.CurrentBestMove), CS.CurrentBestInfo.tag)
+evalStr = string.format("<font color='#38BDF8'><b>%s</b></font>", formatEval(CS.CurrentBestInfo.score, CS.CurrentBestInfo.side))
+metaStr = string.format(" | d=%d (%d \u{443}\u{437}\u{43B}.)", CS.CurrentBestInfo.depth, CS.CurrentBestInfo.nodes)
 end
-showModeHUD(
-"ROCHESS \u{2022} AUTO PLAY",
-string.format(
+local hudTitle = (Config.Language == "EN") and "CHESS \u{2022} AUTO PLAY" or "\u{428}\u{410}\u{425}\u{41C}\u{410}\u{422}\u{42B} \u{2022} \u{410}\u{412}\u{422}\u{41E}-\u{418}\u{413}\u{420}\u{410}"
+local hudBody = string.format(
 "\u{418}\u{441}\u{442}\u{43E}\u{447}\u{43D}\u{438}\u{43A}: <b>%s</b>\n\u{422}\u{432}\u{43E}\u{44F} \u{441}\u{442}\u{43E}\u{440}\u{43E}\u{43D}\u{430}: %s | \u{425}\u{43E}\u{434}: <b>%s</b>\n\u{41E}\u{446}\u{435}\u{43D}\u{43A}\u{430}: %s%s\n\u{41B}\u{443}\u{447}\u{448}\u{438}\u{439} \u{445}\u{43E}\u{434}: %s\n\u{410}\u{432}\u{442}\u{43E}-\u{438}\u{433}\u{440}\u{430}: %s\n\u{421}\u{442}\u{430}\u{442}\u{443}\u{441}: <font color='#FBBF24'>%s</font>",
 sourceName, sideStr, turnStr, evalStr, metaStr, bestStr,
 Config.RCAutoPlay and "<font color='#4ADE80'><b>\u{412}\u{41A}\u{41B}</b></font>" or "<font color='#9CA3AF'>\u{412}\u{44B}\u{43A}\u{43B}</font>",
-StatusText
+CS.StatusText
 )
-)
+showModeHUD(hudTitle, hudBody)
 end
 table.insert(threads, task.spawn(function()
 while running do
 task.wait(0.22)
-if Config.ActiveGameMode == "RoChess" then
+if Config.ActiveGameMode == "Chess" then
 pcall(function()
 local now = tick()
-if (not CachedBoard or (CachedBoard.container and not CachedBoard.container.Parent)) and (now - LastBoardScanTick) >= 3.0 then
-rescanBoardNow(false)
+local cb = CS.CachedBoard
+local needRescan = (not cb) or (cb.container and not cb.container.Parent)
+if not needRescan and cb.kind == "3D" and cb.center and (now - CS.LastBoardScanTick) >= 4.0 then
+local rPos, seated = getRefWorldPos()
+if seated and rPos and (cb.center - rPos).Magnitude > 35 then
+needRescan = true
+end
+end
+if needRescan and (now - CS.LastBoardScanTick) >= 3.0 then
+rescanBoardNow(false, false)
+cb = CS.CachedBoard
 end
 local fenSt = findFENState()
-local boardOk = false
-local sourceName = "\u{41E}\u{436}\u{438}\u{434}\u{430}\u{43D}\u{438}\u{435}..."
-local unknownCnt = 0
+local boardOk, sourceName, unknownCnt = false, "\u{41E}\u{436}\u{438}\u{434}\u{430}\u{43D}\u{438}\u{435}...", 0
 if fenSt then
-TrackedState = fenSt
-LastStateKey = boardToKey(fenSt.b)
+CS.TrackedState = fenSt
+CS.LastStateKey = boardToKey(fenSt.b)
 boardOk = true
-sourceName = "FEN + " .. (CachedBoard and CachedBoard.kind or "\u{431}\u{435}\u{437} UI")
-elseif CachedBoard then
-local readB = nil
-if CachedBoard.kind == "2D" then
-readB, unknownCnt = read2DBoardState(CachedBoard)
+sourceName = "FEN + " .. (cb and cb.kind or "\u{431}\u{435}\u{437} UI")
+elseif cb then
+local readB, unk = nil, 0
+if cb.kind == "2D" then
+readB, unk = read2DBoardState(cb)
 else
-readB = read3DBoardState(CachedBoard)
+readB, unk = read3DBoardState(cb)
 end
+unknownCnt = unk or 0
 if readB then
 syncTrackedStateFromBoard(readB)
 boardOk = true
-sourceName = (CachedBoard.kind == "2D") and "2D GUI" or "3D Board"
+sourceName = (cb.kind == "2D") and "2D GUI" or (cb.virtual and "3D \u{421}\u{442}\u{43E}\u{43B}" or "3D \u{414}\u{43E}\u{441}\u{43A}\u{430}")
 elseif unknownCnt > 0 then
-StatusText = string.format("\u{41D}\u{435} \u{440}\u{430}\u{441}\u{43F}\u{43E}\u{437}\u{43D}\u{430}\u{43D}\u{44B} \u{43A}\u{430}\u{440}\u{442}\u{438}\u{43D}\u{43A}\u{438} (%d) \u{2014} \u{43D}\u{430}\u{447}\u{43D}\u{438} \u{43F}\u{430}\u{440}\u{442}\u{438}\u{44E} \u{437}\u{430}\u{43D}\u{43E}\u{432}\u{43E} \u{434}\u{43B}\u{44F} \u{43A}\u{430}\u{43B}\u{438}\u{431}\u{440}\u{43E}\u{432}\u{43A}\u{438}", unknownCnt)
+CS.StatusText = string.format("\u{41D}\u{435} \u{440}\u{430}\u{441}\u{43F}\u{43E}\u{437}\u{43D}\u{430}\u{43D}\u{44B} \u{444}\u{438}\u{433}\u{443}\u{440}\u{44B} (%d) \u{2014} \u{43D}\u{430}\u{447}\u{43D}\u{438} \u{43F}\u{430}\u{440}\u{442}\u{438}\u{44E} \u{437}\u{430}\u{43D}\u{43E}\u{432}\u{43E} \u{434}\u{43B}\u{44F} \u{43A}\u{430}\u{43B}\u{438}\u{431}\u{440}\u{43E}\u{432}\u{43A}\u{438}", unknownCnt)
 end
 end
 local rawSide = detectPlayerSideFromUI()
 if rawSide then
-DetectedMySide = ManualSideFlip and -rawSide or rawSide
+CS.DetectedMySide = CS.ManualSideFlip and -rawSide or rawSide
 else
-DetectedMySide = ManualSideFlip and -1 or 1
+CS.DetectedMySide = CS.ManualSideFlip and -1 or 1
 end
 if not boardOk then
 hideOverlay()
 renderChessHUD(sourceName)
 return
 end
-if LastStateKey ~= LastStableKey then
-LastStableKey = LastStateKey
-LastStableTick = now
-CurrentBestMove = nil
+if CS.LastStateKey ~= CS.LastStableKey then
+CS.LastStableKey = CS.LastStateKey
+CS.LastStableTick = now
+CS.CurrentBestMove = nil
 hideOverlay()
 end
-local stableFor = now - LastStableTick
-local isMyTurn = (TrackedState.turn == DetectedMySide)
+local stableFor = now - CS.LastStableTick
+local isMyTurn = (CS.TrackedState.turn == CS.DetectedMySide)
 local needHint = (Config.RCShowBestMove or Config.RCAutoPlay) and (stableFor >= 0.16)
-if needHint and (not CurrentBestMove or (CurrentBestInfo and CurrentBestInfo.key ~= (LastStateKey .. tostring(TrackedState.turn)))) then
+if needHint and (not CS.CurrentBestMove or (CS.CurrentBestInfo and CS.CurrentBestInfo.key ~= (CS.LastStateKey .. tostring(CS.TrackedState.turn)))) then
 local maxD = math.clamp(math.floor(tonumber(Config.RCThinkDepth) or 3), 1, 5)
 local timeCap = (maxD >= 5) and 2.2 or ((maxD >= 4) and 1.2 or 0.55)
-local mv, sc, d, nodes, tag = findBestMove(TrackedState, maxD, timeCap, Config.RCHumanize, true)
+local mv, sc, d, nodes, tag = findBestMove(CS.TrackedState, maxD, timeCap, Config.RCHumanize, true)
 if tag == "CANCELLED" then return end
-CurrentBestMove = mv
-CurrentBestInfo = {
+CS.CurrentBestMove = mv
+CS.CurrentBestInfo = {
 score = sc, depth = d, nodes = nodes, tag = tag,
-side = TrackedState.turn,
-key = LastStateKey .. tostring(TrackedState.turn)
+side = CS.TrackedState.turn,
+key = CS.LastStateKey .. tostring(CS.TrackedState.turn)
 }
 if not mv then
-StatusText = (tag == "CHECKMATE") and "\u{41C}\u{410}\u{422}! \u{418}\u{433}\u{440}\u{430} \u{43E}\u{43A}\u{43E}\u{43D}\u{447}\u{435}\u{43D}\u{430}" or "\u{41F}\u{410}\u{422} / \u{41D}\u{438}\u{447}\u{44C}\u{44F}!"
-if Config.RCAutoRematch and (now - LastRematchClickTick) >= 2.0 then
-LastRematchClickTick = now
+CS.StatusText = (tag == "CHECKMATE") and "\u{41C}\u{410}\u{422}! \u{418}\u{433}\u{440}\u{430} \u{43E}\u{43A}\u{43E}\u{43D}\u{447}\u{435}\u{43D}\u{430}" or "\u{41F}\u{410}\u{422} / \u{41D}\u{438}\u{447}\u{44C}\u{44F}!"
+if Config.RCAutoRematch and (now - CS.LastRematchClickTick) >= 2.0 then
+CS.LastRematchClickTick = now
 tryClickRematchButton()
 end
 end
 end
-if CurrentBestMove then
-updateOverlayArrow(CachedBoard, CurrentBestMove)
-else
-hideOverlay()
-end
-if Config.RCAutoPlay and isMyTurn and CurrentBestMove and CachedBoard then
+if CS.CurrentBestMove then updateOverlayArrow(cb, CS.CurrentBestMove) else hideOverlay() end
+local curKey = CS.LastStateKey .. tostring(CS.TrackedState.turn)
+if Config.RCAutoPlay and isMyTurn and CS.CurrentBestMove and cb then
 local delaySec = math.clamp(tonumber(Config.RCMoveDelay) or 0.65, 0.15, 10.0)
-if Config.RCHumanize then
-delaySec = delaySec * (0.85 + math.random() * 0.4)
-end
-if LastSentKey ~= (LastStateKey .. tostring(TrackedState.turn)) and (now - LastPlayedMoveTick) >= delaySec then
-LastPlayedMoveTick = now
-LastSentKey = LastStateKey .. tostring(TrackedState.turn)
-local okExec, how = executeMove(CachedBoard, CurrentBestMove)
-StatusText = okExec and string.format("\u{421}\u{44B}\u{433}\u{440}\u{430}\u{43D} %s (%s)", moveUCI(CurrentBestMove), how) or how
-elseif not (LastSentKey ~= (LastStateKey .. tostring(TrackedState.turn))) then
-StatusText = "\u{416}\u{434}\u{443} \u{445}\u{43E}\u{434} \u{441}\u{43E}\u{43F}\u{435}\u{440}\u{43D}\u{438}\u{43A}\u{430}..."
+if Config.RCHumanize then delaySec = delaySec * (0.85 + math.random() * 0.4) end
+if CS.LastSentKey ~= curKey and (now - CS.LastPlayedMoveTick) >= delaySec then
+CS.LastPlayedMoveTick = now
+CS.LastSentKey = curKey
+local okExec, how = executeMove(cb, CS.CurrentBestMove)
+CS.StatusText = okExec and string.format("\u{421}\u{44B}\u{433}\u{440}\u{430}\u{43D} %s (%s)", moveUCI(CS.CurrentBestMove), how) or how
+elseif CS.LastSentKey == curKey then
+CS.StatusText = "\u{416}\u{434}\u{443} \u{445}\u{43E}\u{434} \u{441}\u{43E}\u{43F}\u{435}\u{440}\u{43D}\u{438}\u{43A}\u{430}..."
 end
 elseif not isMyTurn then
-StatusText = "\u{425}\u{43E}\u{434} \u{441}\u{43E}\u{43F}\u{435}\u{440}\u{43D}\u{438}\u{43A}\u{430}..."
-elseif CurrentBestMove then
-StatusText = "\u{413}\u{43E}\u{442}\u{43E}\u{432} \u{445}\u{43E}\u{434}: " .. moveUCI(CurrentBestMove)
+CS.StatusText = "\u{425}\u{43E}\u{434} \u{441}\u{43E}\u{43F}\u{435}\u{440}\u{43D}\u{438}\u{43A}\u{430}..."
+elseif CS.CurrentBestMove then
+CS.StatusText = "\u{413}\u{43E}\u{442}\u{43E}\u{432} \u{445}\u{43E}\u{434}: " .. moveUCI(CS.CurrentBestMove)
 end
 renderChessHUD(sourceName)
 end)
@@ -13302,21 +13843,26 @@ hideOverlay()
 end
 end
 end))
-function RoChessMod.buildMode(parent)
+function ChessMod.buildMode(parent)
 createFeatureCard(parent, "RCAutoPlay", {
 infoKey = "RCAutoPlayInfo",
 callback = function(state)
 if state then
-rescanBoardNow(false)
-LastSentKey = nil
-safeNotify("RoChess", "Auto Play \u{432}\u{43A}\u{43B}\u{44E}\u{447}\u{451}\u{43D}! \u{41F}\u{440}\u{438} 2D-\u{43A}\u{43B}\u{438}\u{43A}\u{435} \u{443}\u{431}\u{435}\u{434}\u{438}\u{441}\u{44C}, \u{447}\u{442}\u{43E} \u{43C}\u{435}\u{43D}\u{44E} \u{43D}\u{435} \u{437}\u{430}\u{43A}\u{440}\u{44B}\u{432}\u{430}\u{435}\u{442} \u{434}\u{43E}\u{441}\u{43A}\u{443} (RShift).", 4)
+rescanBoardNow(false, false)
+CS.LastSentKey = nil
+safeNotify(chessBrand(), "\u{410}\u{432}\u{442}\u{43E}-\u{438}\u{433}\u{440}\u{430} \u{432}\u{43A}\u{43B}\u{44E}\u{447}\u{435}\u{43D}\u{430}! \u{414}\u{43B}\u{44F} 2D-\u{43A}\u{43B}\u{438}\u{43A}\u{43E}\u{432} \u{443}\u{431}\u{435}\u{434}\u{438}\u{441}\u{44C}, \u{447}\u{442}\u{43E} \u{43C}\u{435}\u{43D}\u{44E} \u{43D}\u{435} \u{437}\u{430}\u{43A}\u{440}\u{44B}\u{432}\u{430}\u{435}\u{442} \u{434}\u{43E}\u{441}\u{43A}\u{443} (RShift).", 4)
 else
-StatusText = "Auto Play \u{432}\u{44B}\u{43A}\u{43B}\u{44E}\u{447}\u{435}\u{43D}"
+CS.StatusText = "\u{410}\u{432}\u{442}\u{43E}-\u{438}\u{433}\u{440}\u{430} \u{432}\u{44B}\u{43A}\u{43B}\u{44E}\u{447}\u{435}\u{43D}\u{430}"
 end
 end,
 sub = {
-{ type = "dropdown", key = "RCSide", options = { "Auto", "White", "Black" }, callback = function() LastSentKey = nil; CurrentBestMove = nil end },
-{ type = "number", key = "RCThinkDepth", min = 1, max = 5, callback = function() CurrentBestMove = nil end },
+{ type = "dropdown", key = "RCSide", options = { "Auto", "White", "Black" }, callback = function()
+CS.LastSentKey = nil; CS.CurrentBestMove = nil
+if CS.CachedBoard and not CS.CachedBoard.named then
+rescanBoardNow(false, false)
+end
+end },
+{ type = "number", key = "RCThinkDepth", min = 1, max = 5, callback = function() CS.CurrentBestMove = nil end },
 { type = "number", key = "RCMoveDelay", min = 0.15, max = 10 },
 { type = "dropdown", key = "RCInputMode", options = { "Auto (Click+Drag)", "Click Only", "Drag Only", "Signal (firesignal)" } },
 { type = "toggle", key = "RCHumanize" },
@@ -13331,18 +13877,22 @@ createToggle(parent, "RCShowHUD", function(state)
 if not state then modeHUD.Visible = false end
 end)
 createButton(parent, "RCScanBtn", function()
-rescanBoardNow(true)
+rescanBoardNow(true, true)
 end)
 createButton(parent, "RCMakeMoveBtn", function()
 task.spawn(makeMoveOnce)
 end)
 createButton(parent, "RCFlipBtn", function()
-ManualSideFlip = not ManualSideFlip
-LastSentKey = nil
-CurrentBestMove = nil
-safeNotify("RoChess", "\u{421}\u{442}\u{43E}\u{440}\u{43E}\u{43D}\u{430} \u{43F}\u{435}\u{440}\u{435}\u{43A}\u{43B}\u{44E}\u{447}\u{435}\u{43D}\u{430}!", 2)
+CS.ManualSideFlip = not CS.ManualSideFlip
+if CS.CachedBoard and not CS.CachedBoard.named then
+flipSquaresMapInPlace(CS.CachedBoard)
+end
+CS.LastSentKey = nil
+CS.CurrentBestMove = nil
+CS.LastStateKey = ""
+safeNotify(chessBrand(), "\u{421}\u{442}\u{43E}\u{440}\u{43E}\u{43D}\u{430} \u{438} \u{43E}\u{440}\u{438}\u{435}\u{43D}\u{442}\u{430}\u{446}\u{438}\u{44F} \u{434}\u{43E}\u{441}\u{43A}\u{438} \u{43F}\u{435}\u{440}\u{435}\u{43A}\u{43B}\u{44E}\u{447}\u{435}\u{43D}\u{44B}!", 2)
 end)
-rescanBoardNow(true)
+rescanBoardNow(true, false)
 end
 end)() end
 local function clearDynamicTab()
@@ -13395,7 +13945,7 @@ TaxiBossMod.disconnectListener()
 TaxiBossMod.clearAllVisuals()
 TaxiBossMod.stopAutoOrders()
 CartRideMod.cleanup()
-RoChessMod.cleanup()
+ChessMod.cleanup()
 Config.CRCartFlyOn = false
 Config.RCAutoPlay = false
 Config.DERecordActive = false
@@ -13444,9 +13994,10 @@ TaxiBossMod.buildMode(currentDynamicTabFrame)
 elseif modeName == "Cart Ride Around Nothing" then
 Config.ActiveGameMode = "CartRideAroundNothing"
 CartRideMod.buildMode(currentDynamicTabFrame)
-elseif modeName == "RoChess" then
-Config.ActiveGameMode = "RoChess"
-RoChessMod.buildMode(currentDynamicTabFrame)
+elseif modeName == "\u{428}\u{410}\u{425}\u{41C}\u{410}\u{422}\u{42B}" or modeName == "\u{428}\u{430}\u{445}\u{43C}\u{430}\u{442}\u{44B}" or modeName == "Chess" or modeName == "RoChess" then
+Config.ActiveGameMode = "Chess"
+Config.ActiveGameModeLabel = "\u{428}\u{410}\u{425}\u{41C}\u{410}\u{422}\u{42B}"
+ChessMod.buildMode(currentDynamicTabFrame)
 end
 refreshAllTranslations()
 activateTabByName("Dynamic")
@@ -13612,7 +14163,7 @@ Config.Language = "EN"
 end
 refreshAllTranslations()
 end)
-createDropdown(sysTab, "ActiveGameModeLabel", {"None", "Doors", "BloxStrike", "Murder Mystery 2", "Driving Empire", "Steal or Die", "Emergency Hamburg", "Zach's Service Station", "Taxi Boss", "Cart Ride Around Nothing", "RoChess"}, function(selected)
+createDropdown(sysTab, "ActiveGameModeLabel", {"None", "Doors", "BloxStrike", "Murder Mystery 2", "Driving Empire", "Steal or Die", "Emergency Hamburg", "Zach's Service Station", "Taxi Boss", "Cart Ride Around Nothing", "\u{428}\u{410}\u{425}\u{41C}\u{410}\u{422}\u{42B}"}, function(selected)
 Config.ActiveGameModeLabel = selected
 setGameMode(selected)
 end)
@@ -13837,7 +14388,9 @@ local internalToDisplayMode = {
 ["ZachsServiceStation"] = "Zach's Service Station",
 ["TaxiBoss"] = "Taxi Boss",
 ["CartRideAroundNothing"] = "Cart Ride Around Nothing",
-["RoChess"] = "RoChess"
+["Chess"] = "\u{428}\u{410}\u{425}\u{41C}\u{410}\u{422}\u{42B}",
+["RoChess"] = "\u{428}\u{410}\u{425}\u{41C}\u{410}\u{422}\u{42B}",
+["\u{428}\u{430}\u{445}\u{43C}\u{430}\u{442}\u{44B}"] = "\u{428}\u{410}\u{425}\u{41C}\u{410}\u{422}\u{42B}"
 }
 local targetDisplayMode = internalToDisplayMode[Config.ActiveGameMode] or Config.ActiveGameModeLabel or "None"
 Config.ActiveGameModeLabel = targetDisplayMode
@@ -13953,7 +14506,9 @@ local internalToDisplayMode = {
 ["ZachsServiceStation"] = "Zach's Service Station",
 ["TaxiBoss"] = "Taxi Boss",
 ["CartRideAroundNothing"] = "Cart Ride Around Nothing",
-["RoChess"] = "RoChess"
+["Chess"] = "\u{428}\u{410}\u{425}\u{41C}\u{410}\u{422}\u{42B}",
+["RoChess"] = "\u{428}\u{410}\u{425}\u{41C}\u{410}\u{422}\u{42B}",
+["\u{428}\u{430}\u{445}\u{43C}\u{430}\u{442}\u{44B}"] = "\u{428}\u{410}\u{425}\u{41C}\u{410}\u{422}\u{42B}"
 }
 local displayMode = internalToDisplayMode[savedModeToRestore] or savedModeToRestore
 if displayMode ~= Config.ActiveGameModeLabel then
@@ -14083,7 +14638,7 @@ TaxiBossMod.disconnectListener()
 TaxiBossMod.clearAllVisuals()
 TaxiBossMod.stopAutoOrders()
 CartRideMod.cleanup()
-RoChessMod.cleanup()
+ChessMod.cleanup()
 _M.DEActiveRunToken = _M.DEActiveRunToken + 1
 _M.setVehicleFlightNoClip(nil, false)
 for p, _ in pairs(PlayerESPRegistry) do
