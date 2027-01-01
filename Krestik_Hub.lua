@@ -578,7 +578,10 @@ RCAutoRematch = "Auto-Rematch / New Game",
 RCInputMode = "Move Input Method",
 RCScanBtn = "Rescan Board & Recalibrate Pieces",
 RCMakeMoveBtn = "Play Best Move Now (Once)",
-RCFlipBtn = "Swap Detected Side (W <-> B)"
+RCFlipBtn = "Swap Detected Side (W <-> B)",
+RCDebugBtn = "Board Diagnostic (F9 + Clipboard)",
+SpamTextLabel = "Spam Message",
+SpamTextPh = "Text to send..."
 },
 RU = {
 Title = "KRESTIK HUB V0.9",
@@ -866,12 +869,20 @@ RCAutoRematch = "\u{410}\u{432}\u{442}\u{43E}-\u{440}\u{435}\u{432}\u{430}\u{43D
 RCInputMode = "\u{421}\u{43F}\u{43E}\u{441}\u{43E}\u{431} \u{432}\u{432}\u{43E}\u{434}\u{430} \u{445}\u{43E}\u{434}\u{430}",
 RCScanBtn = "\u{41F}\u{435}\u{440}\u{435}\u{441}\u{43A}\u{430}\u{43D}\u{438}\u{440}\u{43E}\u{432}\u{430}\u{442}\u{44C} \u{434}\u{43E}\u{441}\u{43A}\u{443} \u{438} \u{444}\u{438}\u{433}\u{443}\u{440}\u{44B}",
 RCMakeMoveBtn = "\u{421}\u{434}\u{435}\u{43B}\u{430}\u{442}\u{44C} \u{43B}\u{443}\u{447}\u{448}\u{438}\u{439} \u{445}\u{43E}\u{434} \u{441}\u{435}\u{439}\u{447}\u{430}\u{441} (1 \u{440}\u{430}\u{437})",
-RCFlipBtn = "\u{41F}\u{43E}\u{43C}\u{435}\u{43D}\u{44F}\u{442}\u{44C} \u{441}\u{442}\u{43E}\u{440}\u{43E}\u{43D}\u{443} (\u{411}\u{435}\u{43B}\u{44B}\u{435} <-> \u{427}\u{451}\u{440}\u{43D}\u{44B}\u{435})"
+RCFlipBtn = "\u{41F}\u{43E}\u{43C}\u{435}\u{43D}\u{44F}\u{442}\u{44C} \u{441}\u{442}\u{43E}\u{440}\u{43E}\u{43D}\u{443} (\u{411}\u{435}\u{43B}\u{44B}\u{435} <-> \u{427}\u{451}\u{440}\u{43D}\u{44B}\u{435})",
+RCDebugBtn = "\u{414}\u{438}\u{430}\u{433}\u{43D}\u{43E}\u{441}\u{442}\u{438}\u{43A}\u{430} \u{434}\u{43E}\u{441}\u{43A}\u{438} (F9 + \u{431}\u{443}\u{444}\u{435}\u{440})",
+SpamTextLabel = "\u{422}\u{435}\u{43A}\u{441}\u{442} \u{441}\u{43F}\u{430}\u{43C}\u{430}",
+SpamTextPh = "\u{421}\u{43E}\u{43E}\u{431}\u{449}\u{435}\u{43D}\u{438}\u{435}..."
 }
 }
 local function langStr(key)
 local dict = Translations[Config.Language] or Translations.RU
 return dict[key] or key
+end
+local CYR_LOWER_MAP = { ["\u{410}"] = "\u{430}", ["\u{411}"] = "\u{431}", ["\u{412}"] = "\u{432}", ["\u{413}"] = "\u{433}", ["\u{414}"] = "\u{434}", ["\u{415}"] = "\u{435}", ["\u{401}"] = "\u{451}", ["\u{416}"] = "\u{436}", ["\u{417}"] = "\u{437}", ["\u{418}"] = "\u{438}", ["\u{419}"] = "\u{439}", ["\u{41A}"] = "\u{43A}", ["\u{41B}"] = "\u{43B}", ["\u{41C}"] = "\u{43C}", ["\u{41D}"] = "\u{43D}", ["\u{41E}"] = "\u{43E}", ["\u{41F}"] = "\u{43F}", ["\u{420}"] = "\u{440}", ["\u{421}"] = "\u{441}", ["\u{422}"] = "\u{442}", ["\u{423}"] = "\u{443}", ["\u{424}"] = "\u{444}", ["\u{425}"] = "\u{445}", ["\u{426}"] = "\u{446}", ["\u{427}"] = "\u{447}", ["\u{428}"] = "\u{448}", ["\u{429}"] = "\u{449}", ["\u{42A}"] = "\u{44A}", ["\u{42B}"] = "\u{44B}", ["\u{42C}"] = "\u{44C}", ["\u{42D}"] = "\u{44D}", ["\u{42E}"] = "\u{44E}", ["\u{42F}"] = "\u{44F}" }
+local function utf8Lower(s)
+if type(s) ~= "string" or s == "" then return "" end
+return (s:lower():gsub("([\208-\209][\128-\191])", CYR_LOWER_MAP))
 end
 local function playClickSound()
 pcall(function()
@@ -1639,8 +1650,9 @@ end
 if debug and type(debug.getinfo) == "function" then
 local okInfo, info = pcall(debug.getinfo, fn)
 local fnSrc = (okInfo and type(info) == "table" and info.source) and tostring(info.source):lower() or ""
-if fnSrc:find("anticheat") or fnSrc:find("anti_cheat") or fnSrc:find("exploit")
-or fnSrc:find("adonis") or fnSrc:find("byfron") or fnSrc:find("hyperion") then
+if fnSrc:find("anticheat", 1, true) or fnSrc:find("anti_cheat", 1, true)
+or (checkOurFn and fnSrc:find("exploit", 1, true)) or fnSrc:find("antiexploit", 1, true)
+or fnSrc:find("adonis", 1, true) or fnSrc:find("byfron", 1, true) or fnSrc:find("hyperion", 1, true) then
 if type(conn.Disable) == "function" then
 conn:Disable()
 ACBlockedCount = ACBlockedCount + 1
@@ -1703,8 +1715,12 @@ vehiclePartSet = CachedVehiclePartSet,
 compare = SafeRef.compare,
 isSuspicious = isSuspiciousACName,
 shouldHook = function()
+local modeShield = (Config.ActiveGameMode == "EmergencyHamburg" and Config.EHACShield)
+or (Config.ActiveGameMode == "Doors" and Config.DoorsACShield)
+or (Config.ActiveGameMode == "MurderMystery2" and Config.MM2ACShield)
+or (Config.ActiveGameMode == "BloxStrike" and Config.BloxStrikeACShield)
 return running
-and (Config.AntiCheatBypass or (Config.ActiveGameMode == "EmergencyHamburg" and Config.EHACShield))
+and (Config.AntiCheatBypass or modeShield)
 and (not Config.ACStealthLegitMode or hasAggressivePhysicsFeatureEnabled())
 end,
 shouldBlockKick = function()
@@ -1792,7 +1808,7 @@ return Vector3.zero
 elseif (key == "AssemblyLinearVelocity" or key == "Velocity") and (cfg.SpeedOn or cfg.FlyOn or cfg.JumpOn or cfg.InfJumpOn or cfg.JesusWalk or cfg.TweenTP) then
 if type(getcallingscript) == "function" then
 local okCs, callerScript = pcall(getcallingscript)
-if okCs and callerScript and old_index(callerScript, "Name") == "Animate" then
+if okCs and typeof(callerScript) == "Instance" and old_index(callerScript, "Name") == "Animate" then
 return old_index(self, key)
 end
 end
@@ -1811,19 +1827,9 @@ end
 end
 end
 elseif key == "Size" and cfg.HitboxOn and typeof(self) == "Instance" and not sRef.fastCharParts[self] then
-local cls = old_index(self, "ClassName")
-if cls == "BasePart" or cls == "MeshPart" or cls == "Part" then
-local nm = old_index(self, "Name")
-if nm == "Head" or nm == "HumanoidRootPart" then
-local par = old_index(self, "Parent")
-if par and par:FindFirstChildOfClass("Humanoid") then
-if nm == "Head" then
-return Vector3.new(2, 1, 1)
-else
-return Vector3.new(2, 2, 1)
-end
-end
-end
+local hbOrig = sRef.expandedHitboxSet and sRef.expandedHitboxSet[self]
+if hbOrig and hbOrig.Size then
+return hbOrig.Size
 end
 elseif key == "FieldOfView" and typeof(self) == "Instance" and old_index(self, "ClassName") == "Camera" then
 if (cfg.ActiveGameMode == "BloxStrike" and cfg.BloxStrikeACShield) or cfg.CameraFOVOn then
@@ -1916,9 +1922,9 @@ end
 return st
 end
 if cfg.SilentAimOn or (cfg.ActiveGameMode == "BloxStrike" and cfg.BSSilentAim) then
-if (method == "Raycast" and old_index and old_index(self, "ClassName") == "Workspace")
-or method == "FindPartOnRay" or method == "FindPartOnRayWithIgnoreList" or method == "FindPartOnRayWithWhitelist"
-or ((method == "ScreenPointToRay" or method == "ViewportPointToRay") and old_index and old_index(self, "ClassName") == "Camera") then
+local selfCls = old_index and old_index(self, "ClassName") or nil
+if (selfCls == "Workspace" and (method == "Raycast" or method == "FindPartOnRay" or method == "FindPartOnRayWithIgnoreList" or method == "FindPartOnRayWithWhitelist"))
+or (selfCls == "Camera" and (method == "ScreenPointToRay" or method == "ViewportPointToRay")) then
 local stPart = ctx.getSilentTarget()
 if stPart and old_index(stPart, "Parent") ~= nil then
 local stPos = old_index(stPart, "Position")
@@ -1957,12 +1963,15 @@ if ctx.isSuspicious(selfName) then
 ctx.onBlocked()
 return nil
 end
+local nameLow = tostring(selfName):lower()
+if not (nameLow:find("chat", 1, true) or nameLow:find("saymessage", 1, true) or nameLow:find("whisper", 1, true)) then
 local firstArg = select(1, ...)
 if type(firstArg) == "string" then
 local lowArg = firstArg:lower()
-if lowArg:find("exploit") or lowArg:find("anticheat") or lowArg:find("speedhack") or lowArg:find("flyhack") or lowArg:find("noclip") then
+if lowArg:find("exploit", 1, true) or lowArg:find("anticheat", 1, true) or lowArg:find("speedhack", 1, true) or lowArg:find("flyhack", 1, true) or lowArg:find("noclip", 1, true) then
 ctx.onBlocked()
 return nil
+end
 end
 end
 end
@@ -2146,7 +2155,7 @@ UI.titleLabel.BackgroundTransparency = 1
 local subBrandLabel = Instance.new("TextLabel", brandHeader)
 subBrandLabel.Size = UDim2.new(1, -46, 0, 12)
 subBrandLabel.Position = UDim2.new(0, 44, 0, 26)
-subBrandLabel.Text = "VELOCITY OPT v4"
+subBrandLabel.Text = "VELOCITY OPT v6"
 subBrandLabel.TextColor3 = Color3.fromRGB(6, 182, 212)
 subBrandLabel.Font = Enum.Font.Code
 subBrandLabel.TextSize = 8.5
@@ -3819,6 +3828,11 @@ sub = {
 })
 createFeatureCard(aimTab, "NoRecoilOn")
 createFeatureCard(aimTab, "ReachOn", {
+callback = function(state)
+if not state and SafeRef.restoreReachHandles then
+SafeRef.restoreReachHandles()
+end
+end,
 sub = {
 { type = "number", key = "ReachDistance", min = 4, max = 50 }
 }
@@ -3957,22 +3971,59 @@ end
 elseif targetHUDFrame.Visible then
 targetHUDFrame.Visible = false
 end
-if Config.ReachOn or Config.RapidFireOn then
+if Config.ReachOn then
+local char = SafeRef.getLocalRig()
+local tool = char and char:FindFirstChildOfClass("Tool")
+local activeHandle = tool and tool:FindFirstChild("Handle")
+if activeHandle and activeHandle:IsA("BasePart") then
+local rCache = SafeRef.reachHandleCache
+if not rCache then rCache = {}; SafeRef.reachHandleCache = rCache end
+for h, orig in pairs(rCache) do
+if h ~= activeHandle then
+if h and h.Parent then
+pcall(function() h.Size = orig.Size; h.Massless = orig.Massless end)
+end
+rCache[h] = nil
+end
+end
+if not rCache[activeHandle] then
+rCache[activeHandle] = { Size = activeHandle.Size, Massless = activeHandle.Massless }
+end
+local rDist = math.clamp(tonumber(Config.ReachDistance) or 14, 4, 50)
+local newSz = Vector3.new(rDist, rDist, rDist)
+if activeHandle.Size ~= newSz then activeHandle.Size = newSz end
+activeHandle.Massless = true
+elseif SafeRef.restoreReachHandles and SafeRef.reachHandleCache and next(SafeRef.reachHandleCache) ~= nil then
+SafeRef.restoreReachHandles()
+end
+elseif SafeRef.restoreReachHandles and SafeRef.reachHandleCache and next(SafeRef.reachHandleCache) ~= nil then
+SafeRef.restoreReachHandles()
+end
+end
+end))
+SafeRef.restoreReachHandles = function()
+local rCache = SafeRef.reachHandleCache
+if not rCache then return end
+for h, orig in pairs(rCache) do
+if h and h.Parent then
+pcall(function() h.Size = orig.Size; h.Massless = orig.Massless end)
+end
+end
+table.clear(rCache)
+end
+table.insert(threads, task.spawn(function()
+while running do
+if Config.RapidFireOn then
+if Svc.UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) then
 local char = SafeRef.getLocalRig()
 local tool = char and char:FindFirstChildOfClass("Tool")
 if tool then
-if Config.ReachOn then
-local handle = tool:FindFirstChild("Handle")
-if handle and handle:IsA("BasePart") then
-local rDist = Config.ReachDistance or 14
-handle.Size = Vector3.new(rDist, rDist, rDist)
-handle.Massless = true
-end
-end
-if Config.RapidFireOn and Svc.UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) then
 pcall(function() tool:Activate() end)
 end
 end
+task.wait(math.clamp(tonumber(Config.RapidFireDelay) or 0.05, 0.01, 1.0))
+else
+task.wait(0.15)
 end
 end
 end))
@@ -3985,8 +4036,10 @@ if cam and Svc.UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseBut
 if prevCamLook then
 local curLook = cam.CFrame.LookVector
 if (curLook.Y - prevCamLook.Y) > 0.002 and (curLook.Y - prevCamLook.Y) < 0.08 then
-local fixedLook = Vector3.new(curLook.X, prevCamLook.Y, curLook.Z).Unit
-cam.CFrame = CFrame.new(cam.CFrame.Position, cam.CFrame.Position + fixedLook)
+local rawFixed = Vector3.new(curLook.X, prevCamLook.Y, curLook.Z)
+if rawFixed.Magnitude > 0.001 then
+cam.CFrame = CFrame.lookAt(cam.CFrame.Position, cam.CFrame.Position + rawFixed.Unit)
+end
 end
 end
 prevCamLook = cam.CFrame.LookVector
@@ -3999,6 +4052,7 @@ end)() end
 local restoreAllExpandedHitboxes
 do (function()
 local ExpandedHitboxCache = {}
+SafeRef.expandedHitboxSet = ExpandedHitboxCache
 restoreAllExpandedHitboxes = function()
 for part, orig in pairs(ExpandedHitboxCache) do
 if part and part.Parent then
@@ -4521,7 +4575,8 @@ math.random(-100, 100)/1000 * jitterFactor
 )
 end
 if Config.AimbotMethod == "Camera CFrame" then
-local targetCFrame = CFrame.new(camera.CFrame.Position, targetPos)
+if (targetPos - camera.CFrame.Position).Magnitude < 0.05 then return end
+local targetCFrame = CFrame.lookAt(camera.CFrame.Position, targetPos)
 if Config.AimbotSmoothness <= 0 then
 camera.CFrame = targetCFrame
 else
@@ -4618,7 +4673,9 @@ ClockTime = Svc.Lighting.ClockTime,
 FogEnd = Svc.Lighting.FogEnd,
 GlobalShadows = Svc.Lighting.GlobalShadows,
 Ambient = Svc.Lighting.Ambient,
-Gravity = Svc.Workspace.Gravity
+Gravity = Svc.Workspace.Gravity,
+CameraMaxZoomDistance = LocalPlayer and LocalPlayer.CameraMaxZoomDistance or 128,
+CameraMode = LocalPlayer and LocalPlayer.CameraMode or Enum.CameraMode.Classic
 }
 createFeatureCard(espTab, "ESPOn", {
 sub = {
@@ -4655,9 +4712,13 @@ sub = {
 })
 createFeatureCard(espTab, "ThirdPersonUnlock", {
 callback = function(state)
+if not LocalPlayer then return end
 if state then
 LocalPlayer.CameraMode = Enum.CameraMode.Classic
 LocalPlayer.CameraMaxZoomDistance = 400
+else
+LocalPlayer.CameraMode = OriginalLighting.CameraMode
+LocalPlayer.CameraMaxZoomDistance = OriginalLighting.CameraMaxZoomDistance
 end
 end
 })
@@ -5001,7 +5062,7 @@ local function scanTools(container)
 if not container then return end
 for _, item in ipairs(container:GetChildren()) do
 if item:IsA("Tool") then
-local nl = item.Name:lower()
+local nl = utf8Lower(item.Name)
 if nl:find("knife") or nl:find("dagger") or nl:find("machete") or nl:find("scythe") or nl:find("\u{43D}\u{43E}\u{436}") then
 hasKnife = true
 elseif nl:find("gun") or nl:find("revolver") or nl:find("pistol") or nl:find("taser") or nl:find("glock") or nl:find("\u{43F}\u{438}\u{441}\u{442}\u{43E}\u{43B}\u{435}\u{442}") then
@@ -5057,7 +5118,7 @@ else
 finalColor = hashStringToPaletteColor(displayGroup)
 end
 else
-local keySrc = ((roleName or "") .. " " .. (inferredToolRole or "") .. " " .. (teamName or "")):lower()
+local keySrc = utf8Lower((roleName or "") .. " " .. (inferredToolRole or "") .. " " .. (teamName or ""))
 local kwColor = getKeywordRoleColor(keySrc)
 if kwColor then
 finalColor = kwColor
@@ -5972,13 +6033,23 @@ end
 if Config.ESPSkeletonOn and liveCharValid and entry.head and entry.head.Parent and entry.torso and entry.torso.Parent then
 if not entry.skelLine1.Visible then entry.skelLine1.Visible = true end
 if entry.skelLine1.Color3 ~= activeCol then entry.skelLine1.Color3 = activeCol end
-entry.skelLine1.Length = (entry.head.Position - entry.torso.Position).Magnitude
-entry.skelLine1.CFrame = CFrame.new(entry.head.Position, entry.torso.Position)
+local sLen1 = (entry.torso.Position - entry.head.Position).Magnitude
+if sLen1 > 0.01 then
+entry.skelLine1.Length = sLen1
+entry.skelLine1.CFrame = CFrame.lookAt(entry.head.Position, entry.torso.Position)
+else
+entry.skelLine1.Visible = false
+end
 if entry.lArm and entry.lArm.Parent and entry.rArm and entry.rArm.Parent then
+local sLen2 = (entry.rArm.Position - entry.lArm.Position).Magnitude
+if sLen2 > 0.01 then
 if not entry.skelLine2.Visible then entry.skelLine2.Visible = true end
 if entry.skelLine2.Color3 ~= activeCol then entry.skelLine2.Color3 = activeCol end
-entry.skelLine2.Length = (entry.lArm.Position - entry.rArm.Position).Magnitude
-entry.skelLine2.CFrame = CFrame.new(entry.lArm.Position, entry.rArm.Position)
+entry.skelLine2.Length = sLen2
+entry.skelLine2.CFrame = CFrame.lookAt(entry.lArm.Position, entry.rArm.Position)
+elseif entry.skelLine2.Visible then
+entry.skelLine2.Visible = false
+end
 elseif entry.skelLine2.Visible then
 entry.skelLine2.Visible = false
 end
@@ -6007,11 +6078,15 @@ local root = getCharacter(LocalPlayer) and getCharacter(LocalPlayer):FindFirstCh
 if root then
 if Config.TweenTP then
 local dist = (root.Position - pos).Magnitude
-local speed = Config.TweenTPSpeed or 100
+local speed = math.max(1, tonumber(Config.TweenTPSpeed) or 100)
+if dist < 0.05 then
+root.CFrame = CFrame.new(pos)
+else
 local time = dist / speed
 local tween = Svc.TweenService:Create(root, TweenInfo.new(time, Enum.EasingStyle.Linear), {CFrame = CFrame.new(pos)})
 tween:Play()
 tween.Completed:Wait()
+end
 else
 root.CFrame = CFrame.new(pos)
 end
@@ -6579,7 +6654,7 @@ local dollarNum = tonumber(desc.Text:gsub(",", ""):match("%$%s*(%d+)"))
 if dollarNum and dollarNum > priceVal then priceVal = dollarNum end
 end
 end
-local low = combined:lower()
+local low = utf8Lower(combined)
 if low:find("screwdriver") or low:find("\u{43E}\u{442}\u{432}\u{435}\u{440}\u{442}") or low:find("keycard") or low:find("crowbar") or low:find("wrench") then
 isUtilityTool = true
 end
@@ -7220,7 +7295,7 @@ local CachedLapHudLabel = nil
 local LastLapHudScanTick = 0
 local function parseLapText(txt)
 if not txt or txt == "" or #txt > 24 then return nil, nil end
-local tl = txt:lower()
+local tl = utf8Lower(txt)
 if tl:find("lap") or tl:find("\u{43A}\u{440}\u{443}\u{433}") then
 local cur, tot = tl:match("(%d+)%s*/%s*(%d+)")
 if cur and tot then
@@ -7627,7 +7702,8 @@ candDir = directDir
 else
 local rad = math.rad(deg)
 local cosA, sinA = math.cos(rad), math.sin(rad)
-candDir = Vector3.new(directDir.X * cosA - directDir.Z * sinA, 0, directDir.X * sinA + directDir.Z * cosA).Unit
+local rawCand = Vector3.new(directDir.X * cosA - directDir.Z * sinA, 0, directDir.X * sinA + directDir.Z * cosA)
+candDir = (rawCand.Magnitude > 0.001) and rawCand.Unit or directDir
 end
 local probePos = curPos + (candDir * 38)
 local gY, isRoad, inTunnel = sampleSmartRoadFloor(probePos.X, math.max(curPos.Y, expectedSlopeY), probePos.Z, rayParams)
@@ -8717,7 +8793,7 @@ local screech = cam and cam:FindFirstChild("Screech") or Svc.Workspace:FindFirst
 if screech then
 local sPart = getTargetPart(screech)
 if sPart and cam then
-cam.CFrame = CFrame.new(cam.CFrame.Position, sPart.Position)
+if (sPart.Position - cam.CFrame.Position).Magnitude > 0.05 then cam.CFrame = CFrame.lookAt(cam.CFrame.Position, sPart.Position) end
 end
 end
 end
@@ -8729,7 +8805,7 @@ if cam then
 local look = cam.CFrame.LookVector
 if look.Y > -0.45 then
 local downLook = Vector3.new(look.X, -0.75, look.Z).Unit
-cam.CFrame = CFrame.new(cam.CFrame.Position, cam.CFrame.Position + downLook)
+cam.CFrame = CFrame.lookAt(cam.CFrame.Position, cam.CFrame.Position + downLook)
 end
 end
 end
@@ -9208,7 +9284,7 @@ local mChar = getCharacter(p)
 local mRoot = mChar and mChar:FindFirstChild("HumanoidRootPart")
 local cam = Svc.Workspace.CurrentCamera
 if mRoot and cam then
-cam.CFrame = CFrame.new(cam.CFrame.Position, mRoot.Position)
+if (mRoot.Position - cam.CFrame.Position).Magnitude > 0.05 then cam.CFrame = CFrame.lookAt(cam.CFrame.Position, mRoot.Position) end
 performMouseClick(false)
 end
 break
@@ -12065,6 +12141,8 @@ PieceCount = 0,
 CalibratedWithoutLum = false,
 DidAutoFlipMove1 = false,
 GameHistory = {},
+LastError = nil,
+LastLoggedErr = nil,
 StatusText = "\u{41F}\u{43E}\u{438}\u{441}\u{43A} \u{448}\u{430}\u{445}\u{43C}\u{430}\u{442}\u{43D}\u{43E}\u{439} \u{434}\u{43E}\u{441}\u{43A}\u{438}..."
 }
 local function findBestMove(origState, maxDepth, timeLimitSec, humanize, allowYield)
@@ -12096,7 +12174,7 @@ local pathH1, pathH2 = {}, {}
 local gameHist = CS.GameHistory
 local function isRepetition(ply)
 local h1, h2 = st.h1, st.h2
-for p = ply - 2, 1, -2 do
+for p = ply - 2, 0, -2 do
 if pathH1[p] == h1 and pathH2[p] == h2 then return true end
 end
 for i = #gameHist, 1, -1 do
@@ -12362,7 +12440,7 @@ return false
 end
 local function getPieceColorFromWord(s)
 if not s or s == "" then return nil end
-local l = s:lower()
+local l = utf8Lower(s)
 if l:find("white", 1, true) or l:find("ivory", 1, true) or l:find("cream", 1, true)
 or l:find("light", 1, true) or l:find("bright", 1, true) or l:find("\u{431}\u{435}\u{43B}", 1, true) or l:find("\u{441}\u{432}\u{435}\u{442}\u{43B}", 1, true) then
 return 1
@@ -12376,7 +12454,7 @@ end
 local function getSafeParentColorHint(parentName)
 if not parentName or parentName == "" then return nil end
 if isTileLikeContainerName(parentName) then return nil end
-local l = parentName:lower():gsub("[%s_%-]", "")
+local l = utf8Lower(parentName):gsub("[%s_%-]", "")
 if l == "white" or l == "w" or l == "whitepieces" or l == "wpieces" or l == "teamwhite" or l == "whitep" or l == "\u{431}\u{435}\u{43B}\u{44B}\u{435}" then
 return 1
 end
@@ -12387,6 +12465,7 @@ return nil
 end
 local function parsePieceTypeFromWord(s)
 if not s or s == "" then return nil end
+s = utf8Lower(s)
 if s:find("knight", 1, true) or s:find("horse", 1, true) or s:find("\u{43A}\u{43E}\u{43D}\u{44C}", 1, true) or s:find("\u{43A}\u{43E}\u{43D}", 1, true) then return 2 end
 if s:find("bishop", 1, true) or s:find("\u{441}\u{43B}\u{43E}\u{43D}", 1, true) then return 3 end
 if s:find("rook", 1, true) or s:find("castle", 1, true) or s:find("tower", 1, true) or s:find("\u{43B}\u{430}\u{434}\u{44C}", 1, true) then return 4 end
@@ -12395,38 +12474,84 @@ if s:find("king", 1, true) or s:find("\u{43A}\u{43E}\u{440}\u{43E}\u{43B}", 1, t
 if s:find("pawn", 1, true) or s:find("peon", 1, true) or s:find("\u{43F}\u{435}\u{448}", 1, true) then return 1 end
 return nil
 end
+local PT_CHAR_MAP = { p = 1, n = 2, b = 3, r = 4, q = 5, k = 6 }
 local function parsePieceInfo(rawStr, allowSingleChar, parentHint)
 local pCol = getSafeParentColorHint(parentHint)
 if not rawStr or rawStr == "" then return nil, pCol, nil end
 for sym, code in pairs(UNICODE_PIECES) do
 if rawStr:find(sym, 1, true) then return code, (code > 0 and 1 or -1), math.abs(code) end
 end
-if allowSingleChar and #rawStr == 1 then
-local fc = FEN_CHAR_MAP[rawStr]
+local trimmed = rawStr:match("^%s*(.-)%s*$") or rawStr
+if trimmed == "" then return nil, pCol, nil end
+if allowSingleChar and #trimmed == 1 then
+local fc = FEN_CHAR_MAP[trimmed]
 if fc then return fc, (fc > 0 and 1 or -1), math.abs(fc) end
 end
-local s = rawStr:lower():gsub("[%s_%-]", "")
-local sNoDig = s:gsub("%d+$", "")
-if #sNoDig == 2 then
-local c1, c2 = sNoDig:sub(1, 1), sNoDig:sub(2, 2)
-local ptMap = { p = 1, n = 2, b = 3, r = 4, q = 5, k = 6 }
-if (c1 == "w" or c1 == "b") and ptMap[c2] then
+local low = utf8Lower(trimmed)
+if low:find("square", 1, true) or low:find("tile", 1, true) or low:find("button", 1, true)
+or low:find("border", 1, true) or low:find("background", 1, true) or low:find("highlight", 1, true)
+or low:find("indicator", 1, true) or low:find("shadow", 1, true) then
+return nil, pCol, nil
+end
+local toks = {}
+for tok in low:gmatch("[a-z]+") do toks[#toks + 1] = tok end
+for i = 1, #toks do
+local t = toks[i]
+if #t == 2 then
+local c1, c2 = t:sub(1, 1), t:sub(2, 2)
+if (c1 == "w" or c1 == "b") and PT_CHAR_MAP[c2] then
 local side = (c1 == "w") and 1 or -1
-return side * ptMap[c2], side, ptMap[c2]
-elseif ptMap[c1] and (c2 == "w" or c2 == "b") then
+return side * PT_CHAR_MAP[c2], side, PT_CHAR_MAP[c2]
+elseif PT_CHAR_MAP[c1] and (c2 == "w" or c2 == "b") then
 local side = (c2 == "w") and 1 or -1
-return side * ptMap[c1], side, ptMap[c1]
+return side * PT_CHAR_MAP[c1], side, PT_CHAR_MAP[c1]
 end
 end
-local color = getPieceColorFromWord(s) or pCol
-local pt = parsePieceTypeFromWord(s)
-if not color and pt then
-local lowRaw = rawStr:lower()
-if lowRaw:match("^w[_%-%s]") or lowRaw:match("^w[pnbrqk]") or lowRaw:match("[_%-%s]w%d*$") then color = 1
-elseif lowRaw:match("^b[_%-%s]") or lowRaw:match("^b[pnbrqk]") or lowRaw:match("[_%-%s]b%d*$") then color = -1 end
 end
-if color and pt then return color * pt, color, pt end
-return nil, color, pt
+local sCompact = low:gsub("[%s_%-%d]", "")
+if #sCompact == 2 then
+local c1, c2 = sCompact:sub(1, 1), sCompact:sub(2, 2)
+if (c1 == "w" or c1 == "b") and PT_CHAR_MAP[c2] then
+local side = (c1 == "w") and 1 or -1
+return side * PT_CHAR_MAP[c2], side, PT_CHAR_MAP[c2]
+elseif PT_CHAR_MAP[c1] and (c2 == "w" or c2 == "b") then
+local side = (c2 == "w") and 1 or -1
+return side * PT_CHAR_MAP[c1], side, PT_CHAR_MAP[c1]
+end
+end
+for i = 1, #toks - 1 do
+local t1, t2 = toks[i], toks[i + 1]
+if (t1 == "w" or t1 == "b") and PT_CHAR_MAP[t2] then
+local side = (t1 == "w") and 1 or -1
+return side * PT_CHAR_MAP[t2], side, PT_CHAR_MAP[t2]
+elseif PT_CHAR_MAP[t1] and (t2 == "w" or t2 == "b") then
+local side = (t2 == "w") and 1 or -1
+return side * PT_CHAR_MAP[t1], side, PT_CHAR_MAP[t1]
+end
+end
+local wordColor = getPieceColorFromWord(low) or pCol
+local wordPt = parsePieceTypeFromWord(low)
+if wordColor and not wordPt then
+for i = 1, #toks do
+local t = toks[i]
+if #t == 1 and PT_CHAR_MAP[t] then
+wordPt = PT_CHAR_MAP[t]; break
+end
+end
+end
+if not wordColor and wordPt then
+for i = 1, #toks do
+local t = toks[i]
+if t == "w" then wordColor = 1; break
+elseif t == "b" then wordColor = -1; break end
+end
+if not wordColor then
+if low:match("^w[_%-%s]") or low:match("^w[pnbrqk]") or low:match("[_%-%s]w%d*$") then wordColor = 1
+elseif low:match("^b[_%-%s]") or low:match("^b[pnbrqk]") or low:match("[_%-%s]b%d*$") then wordColor = -1 end
+end
+end
+if wordColor and wordPt then return wordColor * wordPt, wordColor, wordPt end
+return nil, wordColor, wordPt
 end
 local function normalizeAssetKey(img)
 if type(img) ~= "string" or img == "" then return nil end
@@ -12446,11 +12571,46 @@ return id
 end
 local function get3DMeshKey(obj)
 if not obj then return nil end
-if obj:IsA("MeshPart") and obj.MeshId ~= "" then return normalizeAssetKey(obj.MeshId) end
+local mid, tid = nil, nil
+if obj:IsA("MeshPart") then
+if obj.MeshId ~= "" then mid = normalizeAssetKey(obj.MeshId) end
+if obj.TextureID ~= "" then tid = normalizeAssetKey(obj.TextureID) end
+end
+if not mid then
 local sm = obj:IsA("SpecialMesh") and obj or obj:FindFirstChildWhichIsA("SpecialMesh", true)
-if sm and sm.MeshId ~= "" then return normalizeAssetKey(sm.MeshId) end
+if sm then
+if sm.MeshId ~= "" then mid = normalizeAssetKey(sm.MeshId) end
+if sm.TextureId ~= "" and not tid then tid = normalizeAssetKey(sm.TextureId) end
+end
+end
+if not mid then
 local mp = obj:FindFirstChildWhichIsA("MeshPart", true)
-if mp and mp.MeshId ~= "" then return normalizeAssetKey(mp.MeshId) end
+if mp then
+if mp.MeshId ~= "" then mid = normalizeAssetKey(mp.MeshId) end
+if mp.TextureID ~= "" and not tid then tid = normalizeAssetKey(mp.TextureID) end
+end
+end
+if not tid then
+local sa = obj:FindFirstChildWhichIsA("SurfaceAppearance", true)
+if sa and sa.ColorMap ~= "" then tid = normalizeAssetKey(sa.ColorMap) end
+end
+if not tid then
+local dec = obj:FindFirstChildWhichIsA("Decal", true)
+if dec and dec.Texture ~= "" then tid = normalizeAssetKey(dec.Texture) end
+end
+if mid and tid then return mid .. "~T" .. tid end
+if mid then return mid end
+if tid then return "T" .. tid end
+local sz = nil
+if obj:IsA("BasePart") then sz = obj.Size
+elseif obj:IsA("Model") then
+local okBB, _, bbSz = pcall(function() return obj:GetBoundingBox() end)
+if okBB and typeof(bbSz) == "Vector3" then sz = bbSz end
+end
+if sz then
+local qx, qy, qz = math.floor(sz.X * 10 + 0.5), math.floor(sz.Y * 10 + 0.5), math.floor(sz.Z * 10 + 0.5)
+return string.format("SZ:%d_%d_%d", math.min(qx, qz), qy, math.max(qx, qz))
+end
 return nil
 end
 local function get3DObjColor(obj)
@@ -12699,13 +12859,16 @@ end
 boardInfo.isFlipped = not boardInfo.isFlipped
 if boardInfo.lastPieceObjects then table.clear(boardInfo.lastPieceObjects) end
 end
-local function transposeSquaresMapInPlace(boardInfo)
+local function rotateSquaresMap90CW(boardInfo)
 if not boardInfo or not boardInfo.squares or boardInfo.virtual2D then return end
-local tr = {}
+local rot = {}
 for r = 1, 8 do
-for c = 1, 8 do tr[(c - 1) * 8 + r] = boardInfo.squares[(r - 1) * 8 + c] end
+for c = 1, 8 do
+local nr, nc = 9 - c, r
+rot[(nr - 1) * 8 + nc] = boardInfo.squares[(r - 1) * 8 + c]
 end
-boardInfo.squares = tr
+end
+boardInfo.squares = rot
 if boardInfo.lastPieceObjects then table.clear(boardInfo.lastPieceObjects) end
 end
 local SQ_PREFIXES = {
@@ -12912,7 +13075,7 @@ return nil
 end
 local function parsePlayerSideText(txt)
 if not txt or txt == "" or #txt > 52 then return nil end
-local l = txt:lower()
+local l = utf8Lower(txt)
 if l:find("playing as white", 1, true) or l:find("you are white", 1, true) or l:find("you play white", 1, true)
 or l:find("color: white", 1, true) or l:find("side: white", 1, true) or l:find("team: white", 1, true)
 or l:find("\u{438}\u{433}\u{440}\u{430}\u{435}\u{448}\u{44C} \u{437}\u{430} \u{431}\u{435}\u{43B}", 1, true) or l:find("\u{432}\u{44B} \u{438}\u{433}\u{440}\u{430}\u{435}\u{442}\u{435} \u{437}\u{430} \u{431}\u{435}\u{43B}", 1, true)
@@ -12990,7 +13153,7 @@ return nil
 end
 local function parseTurnText(txt, objName)
 if not txt or txt == "" or #txt > 44 then return nil end
-local l = txt:lower()
+local l = utf8Lower(txt)
 if l:find("white to move", 1, true) or l:find("white's turn", 1, true) or l:find("white turn", 1, true)
 or l:find("white's move", 1, true) or l:find("turn: white", 1, true)
 or l:find("\u{445}\u{43E}\u{434} \u{431}\u{435}\u{43B}\u{44B}\u{445}", 1, true) or l:find("\u{431}\u{435}\u{43B}\u{44B}\u{435} \u{445}\u{43E}\u{434}\u{44F}\u{442}", 1, true) or l:find("\u{43E}\u{447}\u{435}\u{440}\u{435}\u{434}\u{44C} \u{431}\u{435}\u{43B}\u{44B}\u{445}", 1, true)
@@ -13079,7 +13242,7 @@ local wsDesc = Svc.Workspace:GetDescendants()
 for i = 1, #wsDesc do
 local d = wsDesc[i]
 if d:IsA("SurfaceGui") and d.Enabled and not isStealthInstance(d) then
-local nl = (d.Name .. " " .. (d.Parent and d.Parent.Name or "")):lower()
+local nl = utf8Lower(d.Name .. " " .. (d.Parent and d.Parent.Name or ""))
 if nl:find("chess", 1, true) or nl:find("board", 1, true) or nl:find("\u{448}\u{430}\u{445}\u{43C}\u{430}\u{442}", 1, true) then
 roots[#roots + 1] = d
 end
@@ -13103,7 +13266,7 @@ end
 end
 end
 end
-local cn = (info.container and info.container.Name:lower() or "") .. " " .. (info.screenGui and info.screenGui.Name:lower() or "")
+local cn = utf8Lower((info.container and info.container.Name or "") .. " " .. (info.screenGui and info.screenGui.Name or ""))
 local nameBonus = (cn:find("chess", 1, true) or cn:find("board", 1, true) or cn:find("\u{448}\u{430}\u{445}\u{43C}\u{430}\u{442}", 1, true)) and 500000 or 0
 local pLayerBonus = info.pieceLayer and 400000 or 0
 local sGuiPenalty = (info.screenGui and info.screenGui:IsA("SurfaceGui")) and -50000 or 0
@@ -13310,14 +13473,16 @@ local rowIdx = math.clamp(math.floor((it.v - minV) / stepV + 0.5), 0, 7)
 local sq = (7 - rowIdx) * 8 + c
 if not sqMap[sq] then sqMap[sq] = it.obj; filled = filled + 1 end
 end
-if filled < 64 then
-table.sort(proj, function(a, b)
-if math.abs(a.v - b.v) > cellSize * 0.4 then return a.v < b.v end
-return a.u < b.u
-end)
+if filled < 64 and #proj >= 64 then
+table.sort(proj, function(a, b) return a.v < b.v end)
 sqMap = {}
 for rowIdx = 0, 7 do
-for colIdx = 0, 7 do sqMap[(7 - rowIdx) * 8 + (colIdx + 1)] = proj[rowIdx * 8 + colIdx + 1].obj end
+local rowSlice = {}
+for colIdx = 1, 8 do rowSlice[colIdx] = proj[rowIdx * 8 + colIdx] end
+table.sort(rowSlice, function(a, b) return a.u < b.u end)
+for colIdx = 0, 7 do
+sqMap[(7 - rowIdx) * 8 + (colIdx + 1)] = rowSlice[colIdx + 1].obj
+end
 end
 end
 local isFlipped = false
@@ -13351,7 +13516,7 @@ local function scoreAndPush(boardObj, scoreBonus)
 local center = boardObj.center
 local dist = (refPos and center) and (center - refPos).Magnitude or 0
 local seatBonus = (isSeated and dist <= 24) and 10000 or 0
-local nl = boardObj.container and boardObj.container.Name:lower() or ""
+local nl = boardObj.container and utf8Lower(boardObj.container.Name) or ""
 local nameBonus = (nl:find("chess", 1, true) or nl:find("\u{448}\u{430}\u{445}\u{43C}\u{430}\u{442}", 1, true)) and 150 or 0
 boardObj.score = seatBonus + scoreBonus + nameBonus - dist
 candidates[#candidates + 1] = boardObj
@@ -13364,7 +13529,7 @@ if obj:IsA("Model") or obj:IsA("Folder") then
 local kids = obj:GetChildren()
 if #kids >= 2 and #kids <= 320 then
 local tilePool = (#kids >= 64) and kids or nil
-local nl = obj.Name:lower()
+local nl = utf8Lower(obj.Name)
 local maybeBoard = nl:find("board", 1, true) or nl:find("chess", 1, true) or nl:find("tile", 1, true)
 or nl:find("square", 1, true) or nl:find("grid", 1, true) or nl:find("\u{434}\u{43E}\u{441}\u{43A}", 1, true) or nl:find("\u{448}\u{430}\u{445}\u{43C}\u{430}\u{442}", 1, true)
 if not tilePool and maybeBoard then
@@ -13497,12 +13662,15 @@ if not colPatternOk then break end
 end
 end
 if not colPatternOk then return false end
-transposeSquaresMapInPlace(boardInfo)
-local tr = {}
+rotateSquaresMap90CW(boardInfo)
+local rot = {}
 for r = 1, 8 do
-for c = 1, 8 do tr[(c - 1) * 8 + r] = sqEntries[(r - 1) * 8 + c] end
+for c = 1, 8 do
+local nr, nc = 9 - c, r
+rot[(nr - 1) * 8 + nc] = sqEntries[(r - 1) * 8 + c]
 end
-sqEntries = tr
+end
+sqEntries = rot
 elseif not rowPatternOk then
 return false
 end
@@ -13731,7 +13899,7 @@ for sq = 1, 64 do
 if b[sq] ~= 0 or sqEntries[sq] ~= nil then foundInside = foundInside + 1 end
 if b[sq] == 6 then hasWK1 = true elseif b[sq] == -6 then hasBK1 = true end
 end
-if boardInfo.virtual2D or foundInside < 2 or (not hasWK1 and not hasBK1 and foundInside < 16) then
+if boardInfo.virtual2D or boardInfo.pieceLayer ~= nil or not (hasWK1 and hasBK1) then
 local centers = {}
 for sq = 1, 64 do
 local ctr
@@ -13777,7 +13945,7 @@ if bestSq then
 local code, aKey, lum, sH, tO, colKey = identify2DPiece(pObj)
 if (code or aKey or tO) and not (aKey and isTileBgTexture(aKey) and not code) then
 local prio = (code and 1000 or (tO and 400 or 200)) + math.min(50, pObj.ZIndex)
-if prio > bestPriorities[bestSq] then
+if not (b[bestSq] ~= 0 and not code) and prio > bestPriorities[bestSq] then
 bestPriorities[bestSq] = prio
 b[bestSq] = code or 0
 sqEntries[bestSq] = { assetKey = aKey, lum = lum, sH = sH, tO = tO, colorKey = colKey, obj = pObj }
@@ -13819,10 +13987,20 @@ if unknownCount > 0 then
 local okCal, calEntries = calibrateStartingAssets(boardInfo, sqEntries, CS.AssetPieceMap)
 if okCal then
 sqEntries = calEntries
+for sq = 1, 64 do b[sq] = 0 end
 unknownCount = 0
 for sq, e in pairs(sqEntries) do
 local mapped = lookupMappedAsset(CS.AssetPieceMap, e.assetKey, e.lum, lumThresh or 0.5, e.colorKey)
-if mapped then b[sq] = mapped else unknownCount = unknownCount + 1 end
+if mapped then
+b[sq] = mapped
+elseif e.tO and e.sH then
+b[sq] = e.sH * e.tO
+elseif e.obj then
+local rc = identify2DPiece(e.obj)
+if rc then b[sq] = rc else unknownCount = unknownCount + 1 end
+else
+unknownCount = unknownCount + 1
+end
 end
 end
 end
@@ -13848,10 +14026,27 @@ end
 avgY = avgY / 64
 local cellSz = boardInfo.cellSize or math.max(0.5, (maxX - minX) / 7)
 local matchRad = cellSz * 0.72
+local function is3DPieceVisible(obj)
+if obj:IsA("BasePart") then return obj.Transparency < 0.88 end
+for _, d in ipairs(obj:GetDescendants()) do
+if d:IsA("BasePart") and d.Transparency < 0.88 then return true end
+end
+return false
+end
+local function is3DNoiseName(nm)
+if not nm or nm == "" then return false end
+local l = nm:lower()
+return l:find("ghost", 1, true) or l:find("preview", 1, true) or l:find("highlight", 1, true)
+or l:find("indicator", 1, true) or l:find("select", 1, true) or l:find("shadow", 1, true)
+or l:find("captured", 1, true) or l:find("dead", 1, true) or l:find("taken", 1, true)
+or l:find("arrow", 1, true) or l:find("marker", 1, true) or l:find("legal", 1, true)
+end
 local pObjs, seenPObj = {}, {}
 local function pushPieceObj(ch)
 if not ch or seenPObj[ch] or ch == boardInfo.container or isStealthInstance(ch) then return end
-if ch:IsA("Model") or ch:IsA("BasePart") then seenPObj[ch] = true; pObjs[#pObjs + 1] = ch end
+if not (ch:IsA("Model") or ch:IsA("BasePart")) then return end
+if is3DNoiseName(ch.Name) or not is3DPieceVisible(ch) then return end
+seenPObj[ch] = true; pObjs[#pObjs + 1] = ch
 end
 local pLayers = boardInfo.pieceLayers or {}
 for li = 1, #pLayers do
@@ -13898,6 +14093,7 @@ end
 if #pObjs >= 2 then break end
 end
 end
+local bestSqPrio, bestSqDist = {}, {}
 for i = 1, #pObjs do
 local pObj = pObjs[i]
 local pos = get3DPieceWorldPos(pObj)
@@ -13922,9 +14118,16 @@ local meshKey = get3DMeshKey(pObj)
 local mc = get3DObjColor(pObj)
 local lum = getColorLuminance(mc)
 local colKey = colorBucketKey(mc)
-if code then b[bestSq] = code end
+local prio = code and 3 or (tO and 2 or (meshKey and 1 or 0))
+local prevPrio = bestSqPrio[bestSq] or -1
+local prevDist = bestSqDist[bestSq] or math.huge
+if prio > prevPrio or (prio == prevPrio and bestD < prevDist) then
+bestSqPrio[bestSq] = prio
+bestSqDist[bestSq] = bestD
+b[bestSq] = code or 0
 sqEntries[bestSq] = { assetKey = meshKey, lum = lum, sH = sH, tO = tO, colorKey = colKey, obj = pObj }
 boardInfo.lastPieceObjects[bestSq] = pObj
+end
 end
 end
 end
@@ -13955,10 +14158,22 @@ if unknownCount > 0 then
 local okCal, calEntries = calibrateStartingAssets(boardInfo, sqEntries, CS.MeshPieceMap)
 if okCal then
 sqEntries = calEntries
+for sq = 1, 64 do b[sq] = 0 end
 unknownCount = 0
 for sq, e in pairs(sqEntries) do
 local mapped = lookupMappedAsset(CS.MeshPieceMap, e.assetKey, e.lum, lumThresh or 0.5, e.colorKey)
-if mapped then b[sq] = mapped else unknownCount = unknownCount + 1 end
+if mapped then
+b[sq] = mapped
+elseif e.tO and e.sH then
+b[sq] = e.sH * e.tO
+elseif e.obj then
+local pH = e.obj.Parent and e.obj.Parent.Name or ""
+local rc = readPieceAttributesAndValues(e.obj, pH)
+if not rc then rc = parsePieceInfo(e.obj.Name, false, pH) end
+if rc then b[sq] = rc else unknownCount = unknownCount + 1 end
+else
+unknownCount = unknownCount + 1
+end
 end
 end
 end
@@ -14075,7 +14290,7 @@ if not pg then return end
 task.wait(0.18)
 for _, d in ipairs(pg:GetDescendants()) do
 if (d:IsA("TextButton") or d:IsA("ImageButton")) and d.Visible and not isStealthInstance(d) then
-local nl = (d.Name .. " " .. (d:IsA("TextButton") and d.Text or "")):lower()
+local nl = utf8Lower(d.Name .. " " .. (d:IsA("TextButton") and d.Text or ""))
 if nl:find("queen", 1, true) or nl:find("\u{444}\u{435}\u{440}\u{437}", 1, true) or nl:find("dama", 1, true) or nl:find("\u{2655}", 1, true) or nl:find("\u{265B}", 1, true) or nl == "q" then
 local pn = d.Parent and d.Parent.Name:lower() or ""
 if pn:find("promo", 1, true) or pn:find("\u{432}\u{44B}\u{431}\u{43E}\u{440}", 1, true) or nl:find("queen", 1, true) or nl:find("\u{2655}", 1, true) or nl:find("\u{265B}", 1, true) then
@@ -14092,7 +14307,7 @@ local pg = LocalPlayer and LocalPlayer:FindFirstChild("PlayerGui")
 if not pg then return end
 for _, d in ipairs(pg:GetDescendants()) do
 if d:IsA("TextButton") and d.Visible and not isStealthInstance(d) then
-local l = d.Text:lower()
+local l = utf8Lower(d.Text)
 if l:find("rematch", 1, true) or l:find("play again", 1, true) or l:find("new game", 1, true)
 or l:find("new match", 1, true) or l:find("find match", 1, true)
 or l:find("\u{440}\u{435}\u{432}\u{430}\u{43D}\u{448}", 1, true) or l:find("\u{43D}\u{43E}\u{432}\u{430}\u{44F} \u{438}\u{433}\u{440}\u{430}", 1, true) or l:find("\u{441}\u{44B}\u{433}\u{440}\u{430}\u{442}\u{44C} \u{441}\u{43D}\u{43E}\u{432}\u{430}", 1, true) then
@@ -14250,7 +14465,7 @@ bestStr = string.format("<font color='#4ADE80'><b>%s</b></font> (%s)", moveUCI(C
 evalStr = string.format("<font color='#38BDF8'><b>%s</b></font>", formatEval(CS.CurrentBestInfo.score, CS.CurrentBestInfo.side))
 metaStr = string.format(" | d=%d (%d \u{443}\u{437}\u{43B}.)", CS.CurrentBestInfo.depth, CS.CurrentBestInfo.nodes)
 end
-local hudTitle = (Config.Language == "EN") and "CHESS \u{2022} AUTO PLAY v4" or "\u{428}\u{410}\u{425}\u{41C}\u{410}\u{422}\u{42B} \u{2022} \u{410}\u{412}\u{422}\u{41E}-\u{418}\u{413}\u{420}\u{410} v4"
+local hudTitle = (Config.Language == "EN") and "CHESS \u{2022} AUTO PLAY v6" or "\u{428}\u{410}\u{425}\u{41C}\u{410}\u{422}\u{42B} \u{2022} \u{410}\u{412}\u{422}\u{41E}-\u{418}\u{413}\u{420}\u{410} v6"
 local hudBody = string.format(
 "\u{418}\u{441}\u{442}\u{43E}\u{447}\u{43D}\u{438}\u{43A}: <b>%s</b> | \u{424}\u{438}\u{433}\u{443}\u{440}: <b>%d</b>\n\u{422}\u{432}\u{43E}\u{44F} \u{441}\u{442}\u{43E}\u{440}\u{43E}\u{43D}\u{430}: %s | \u{425}\u{43E}\u{434}: <b>%s</b>\n\u{41E}\u{446}\u{435}\u{43D}\u{43A}\u{430}: %s%s\n\u{41B}\u{443}\u{447}\u{448}\u{438}\u{439} \u{445}\u{43E}\u{434}: %s\n\u{410}\u{432}\u{442}\u{43E}-\u{438}\u{433}\u{440}\u{430}: %s\n\u{421}\u{442}\u{430}\u{442}\u{443}\u{441}: <font color='#FBBF24'>%s</font>",
 sourceName, CS.PieceCount or 0, sideStr, turnStr, evalStr, metaStr, bestStr,
@@ -14263,7 +14478,7 @@ table.insert(threads, task.spawn(function()
 while running do
 task.wait(0.22)
 if Config.ActiveGameMode == "Chess" then
-pcall(function()
+local okLoop, errLoop = pcall(function()
 local now = tick()
 local cb = CS.CachedBoard
 local needRescan = (not cb) or (cb.container and not cb.container.Parent)
@@ -14375,8 +14590,19 @@ CS.StatusText = "\u{425}\u{43E}\u{434} \u{441}\u{43E}\u{43F}\u{435}\u{440}\u{43D
 elseif CS.CurrentBestMove then
 CS.StatusText = "\u{413}\u{43E}\u{442}\u{43E}\u{432} \u{445}\u{43E}\u{434}: " .. moveUCI(CS.CurrentBestMove)
 end
+CS.LastError = nil
 renderChessHUD(sourceName)
 end)
+if not okLoop then
+local errStr = tostring(errLoop or "unknown")
+CS.LastError = errStr
+CS.StatusText = "ERR: " .. errStr:sub(1, 68)
+if CS.LastLoggedErr ~= errStr then
+CS.LastLoggedErr = errStr
+warn("[CHESS v6] Loop error: " .. errStr)
+end
+pcall(renderChessHUD, "ERR")
+end
 else
 hideOverlay()
 end
@@ -14427,6 +14653,60 @@ end
 CS.LastSentKey = nil; CS.CurrentBestMove = nil; CS.LastStateKey = ""; CS.RetryCount = 0
 safeNotify(chessBrand(), "\u{421}\u{442}\u{43E}\u{440}\u{43E}\u{43D}\u{430} \u{438} \u{43E}\u{440}\u{438}\u{435}\u{43D}\u{442}\u{430}\u{446}\u{438}\u{44F} \u{434}\u{43E}\u{441}\u{43A}\u{438} \u{43F}\u{435}\u{440}\u{435}\u{43A}\u{43B}\u{44E}\u{447}\u{435}\u{43D}\u{44B}!", 2)
 end)
+createButton(parent, "RCDebugBtn", function()
+local lines = {
+"=== KRESTIK CHESS v6 DIAGNOSTIC ===",
+"PlaceId: " .. tostring(game.PlaceId),
+"Side: " .. tostring(CS.DetectedMySide) .. " | Turn: " .. tostring(CS.TrackedState.turn) .. " | PieceCount: " .. tostring(CS.PieceCount),
+"Status: " .. tostring(CS.StatusText),
+"LastError: " .. tostring(CS.LastError),
+"FENSource: " .. (CS.CachedFENSource and CS.CachedFENSource.inst and (CS.CachedFENSource.inst:GetFullName() .. " [" .. tostring(CS.CachedFENSource.prop) .. "]") or "none")
+}
+local cb = CS.CachedBoard
+if cb then
+lines[#lines + 1] = string.format("Board: kind=%s named=%s v2D=%s v3D=%s flipped=%s", tostring(cb.kind), tostring(cb.named), tostring(cb.virtual2D), tostring(cb.virtual), tostring(cb.isFlipped))
+lines[#lines + 1] = "Container: " .. (cb.container and cb.container:GetFullName() or "nil")
+if cb.pieceLayer then lines[#lines + 1] = "PieceLayer2D: " .. cb.pieceLayer:GetFullName() end
+if cb.pieceLayers and #cb.pieceLayers > 0 then
+local plNames = {}
+for i = 1, math.min(6, #cb.pieceLayers) do plNames[#plNames + 1] = cb.pieceLayers[i]:GetFullName() end
+lines[#lines + 1] = "PieceLayers3D: " .. table.concat(plNames, " | ")
+end
+local sqSamples = {}
+for _, sq in ipairs({ 1, 5, 13, 53, 61, 64 }) do
+local s = cb.squares and cb.squares[sq]
+if typeof(s) == "Instance" then
+sqSamples[#sqSamples + 1] = sqName(sq) .. "=" .. s.Name .. "(" .. s.ClassName .. ")"
+end
+end
+lines[#lines + 1] = "SquaresSample: " .. table.concat(sqSamples, ", ")
+local pSamples, pc = {}, 0
+if cb.lastPieceObjects then
+for sq, po in pairs(cb.lastPieceObjects) do
+if pc < 12 and po and po.Parent then
+pc = pc + 1
+local extra = ""
+if po:IsA("ImageLabel") or po:IsA("ImageButton") then extra = " img=" .. tostring(get2DAssetKey(po)) .. " col=" .. colorBucketKey(po.ImageColor3)
+elseif po:IsA("TextLabel") or po:IsA("TextButton") then extra = " txt='" .. tostring(po.Text):sub(1, 10) .. "'"
+elseif po:IsA("Model") or po:IsA("BasePart") then extra = " mesh=" .. tostring(get3DMeshKey(po)) .. " col=" .. colorBucketKey(get3DObjColor(po)) end
+pSamples[#pSamples + 1] = sqName(sq) .. ":" .. po.Name .. "(" .. po.ClassName .. extra .. ")"
+end
+end
+end
+lines[#lines + 1] = "PiecesSample: " .. table.concat(pSamples, " ; ")
+else
+lines[#lines + 1] = "Board: NIL"
+end
+lines[#lines + 1] = "FENKey: " .. tostring(CS.LastStateKey)
+local dump = table.concat(lines, "\n")
+print(dump)
+if type(setclipboard) == "function" then
+pcall(setclipboard, dump)
+safeNotify(chessBrand(), "\u{414}\u{438}\u{430}\u{433}\u{43D}\u{43E}\u{441}\u{442}\u{438}\u{43A}\u{430} \u{441}\u{43A}\u{43E}\u{43F}\u{438}\u{440}\u{43E}\u{432}\u{430}\u{43D}\u{430} \u{432} \u{431}\u{443}\u{444}\u{435}\u{440} \u{438} \u{432}\u{44B}\u{432}\u{435}\u{434}\u{435}\u{43D}\u{430} \u{432} F9!", 3)
+else
+safeNotify(chessBrand(), "\u{414}\u{438}\u{430}\u{433}\u{43D}\u{43E}\u{441}\u{442}\u{438}\u{43A}\u{430} \u{432}\u{44B}\u{432}\u{435}\u{434}\u{435}\u{43D}\u{430} \u{432} \u{43A}\u{43E}\u{43D}\u{441}\u{43E}\u{43B}\u{44C} F9!", 3)
+end
+end)
 rescanBoardNow(true, false)
 end
 end)() end
@@ -14439,6 +14719,7 @@ if currentDynamicTabFrame then
 currentDynamicTabFrame:Destroy()
 currentDynamicTabFrame = nil
 end
+tabs["Dynamic"] = nil
 local dynamicBtn = UI.categoryScroll:FindFirstChild("TabBtn_Dynamic")
 if dynamicBtn then
 for i, btn in ipairs(tabButtons) do
@@ -14567,22 +14848,37 @@ sub = {
 }
 })
 createToggle(funTab, "ChatSpam")
+createTextBox(funTab, "SpamTextLabel", "SpamTextPh", function(text)
+if type(text) == "string" and text ~= "" then Config.SpamText = text end
+end)
 createToggle(funTab, "JesusWalk")
 createToggle(funTab, "SitSpam")
 createToggle(funTab, "RagdollSelf")
 local deletedPartsCache = {}
-createFeatureCard(funTab, "ClickDeleteTool")
-createButton(funTab, "RestoreDeletedBtn", function()
+SafeRef.restoreDeletedParts = function()
 for _, rec in ipairs(deletedPartsCache) do
 if rec.part then
-pcall(function()
-rec.part.Parent = rec.parent
-end)
+pcall(function() rec.part.Parent = rec.parent end)
 end
 end
 table.clear(deletedPartsCache)
-end)
-createFeatureCard(funTab, "AntiFlingOn")
+end
+createFeatureCard(funTab, "ClickDeleteTool")
+createButton(funTab, "RestoreDeletedBtn", SafeRef.restoreDeletedParts)
+local antiFlingCache = setmetatable({}, {__mode = "k"})
+SafeRef.restoreAntiFlingCollisions = function()
+for part, orig in pairs(antiFlingCache) do
+if part and part.Parent then
+pcall(function() part.CanCollide = orig end)
+end
+end
+table.clear(antiFlingCache)
+end
+createFeatureCard(funTab, "AntiFlingOn", {
+callback = function(state)
+if not state then SafeRef.restoreAntiFlingCollisions() end
+end
+})
 createButton(funTab, "ServerHopNewBtn", function()
 HopToRandomServer()
 end)
@@ -14611,6 +14907,7 @@ local kids = c:GetChildren()
 for j = 1, #kids do
 local part = kids[j]
 if part:IsA("BasePart") and part.CanCollide then
+if antiFlingCache[part] == nil then antiFlingCache[part] = true end
 part.CanCollide = false
 end
 end
@@ -14623,20 +14920,23 @@ pcall(function()
 local tool = Instance.new("Tool")
 tool.RequiresHandle = false
 tool.Name = "VectorWarp"
-tool.Activated:Connect(function()
+table.insert(connections, tool.Activated:Connect(function()
 local mouse = LocalPlayer:GetMouse()
 local root = getCharacter(LocalPlayer) and getCharacter(LocalPlayer):FindFirstChild("HumanoidRootPart")
 if root and mouse and mouse.Hit then
 root.CFrame = CFrame.new(mouse.Hit.Position + Vector3.new(0, 3, 0))
 end
-end)
+end))
 tool.Parent = LocalPlayer.Backpack
 end)
 end)
+local interactingPrompts = setmetatable({}, {__mode = "k"})
 table.insert(connections, Svc.ProximityPromptService.PromptButtonHoldBegan:Connect(function(prompt)
-if running and Config.InstantInteract and prompt and prompt.Parent then
+if running and Config.InstantInteract and prompt and prompt.Parent and not interactingPrompts[prompt] then
+interactingPrompts[prompt] = true
 prompt.HoldDuration = 0
-triggerPrompt(prompt)
+pcall(triggerPrompt, prompt)
+interactingPrompts[prompt] = nil
 end
 end))
 local wasLowGravity = false
@@ -14672,11 +14972,11 @@ while running do
 task.wait(4)
 if Config.ChatSpam then
 pcall(function()
-local events = game:GetService("ReplicatedStorage"):FindFirstChild("DefaultChatSystemChatEvents")
-if events then
+local events = Svc.ReplicatedStorage and Svc.ReplicatedStorage:FindFirstChild("DefaultChatSystemChatEvents")
+if events and events:FindFirstChild("SayMessageRequest") then
 events.SayMessageRequest:FireServer(Config.SpamText, "All")
 else
-local tcs = game:GetService("TextChatService")
+local tcs = Svc.TextChatService
 local channels = tcs and tcs:FindFirstChild("TextChannels")
 local general = channels and channels:FindFirstChild("RBXGeneral")
 if general then
@@ -14813,11 +15113,11 @@ local checkedStaffUsers = {}
 local function checkPlayerIsStaff(player)
 if not running or not Config.StaffDetectorOn or not player or SafeRef.isLocalPlayer(player) then return end
 if checkedStaffUsers[player.UserId] then return end
-checkedStaffUsers[player.UserId] = true
 task.spawn(function()
 local isStaff = false
 local reason = ""
 if game.CreatorType == Enum.CreatorType.User and player.UserId == game.CreatorId then
+checkedStaffUsers[player.UserId] = true
 isStaff = true
 reason = "\u{421}\u{43E}\u{437}\u{434}\u{430}\u{442}\u{435}\u{43B}\u{44C} \u{438}\u{433}\u{440}\u{44B} (Owner)"
 elseif game.CreatorType == Enum.CreatorType.Group and game.CreatorId > 0 then
@@ -14827,6 +15127,7 @@ end)
 local okRole, role = pcall(function()
 return player:GetRoleInGroup(game.CreatorId)
 end)
+if okRank and okRole then checkedStaffUsers[player.UserId] = true end
 local roleLow = okRole and tostring(role):lower() or ""
 if (okRank and type(rank) == "number" and rank >= 100)
 or roleLow:find("admin") or roleLow:find("mod") or roleLow:find("staff")
@@ -14881,8 +15182,8 @@ playClickSound()
 isConfiguringMenuBind = true
 UI.bindBtn.Text = "..."
 end)
-table.insert(connections, Svc.UserInputService.InputBegan:Connect(function(input, gpe)
-if isConfiguringMenuBind and not gpe then
+table.insert(connections, Svc.UserInputService.InputBegan:Connect(function(input)
+if isConfiguringMenuBind then
 if input.UserInputType == Enum.UserInputType.Keyboard then
 if input.KeyCode == Enum.KeyCode.Escape then
 UI.bindBtn.Text = currentBind.Name
@@ -14998,10 +15299,9 @@ end)
 if not okDec or type(data) ~= "table" then return false end
 local savedModeToRestore = nil
 if type(data.config) == "table" then
+savedModeToRestore = data.config.ActiveGameModeLabel or data.config.ActiveGameMode
 for k, v in pairs(data.config) do
-if k == "ActiveGameMode" or k == "ActiveGameModeLabel" then
-savedModeToRestore = v
-elseif Config[k] ~= nil and not EXCLUDED_SAVE_KEYS[k] then
+if k ~= "ActiveGameMode" and k ~= "ActiveGameModeLabel" and Config[k] ~= nil and not EXCLUDED_SAVE_KEYS[k] then
 if type(v) == "number" or type(v) == "boolean" or type(v) == "string" then
 Config[k] = v
 end
@@ -15012,21 +15312,6 @@ if type(data.menuBind) == "string" and data.menuBind ~= "" then
 local okMB, mbCode = pcall(function() return Enum.KeyCode[data.menuBind] end)
 if okMB and mbCode and mbCode ~= Enum.KeyCode.Unknown then
 currentBind = mbCode
-end
-end
-if type(data.binds) == "table" then
-table.clear(FeatureBinds)
-table.clear(ConfigKeyToBindName)
-for cfgKey, keyName in pairs(data.binds) do
-local okCode, code = pcall(function() return Enum.KeyCode[keyName] end)
-if okCode and code and code ~= Enum.KeyCode.Unknown then
-ConfigKeyToBindName[cfgKey] = keyName
-FeatureBinds[code] = {
-type = (type(Config[cfgKey]) == "boolean") and "toggle" or "button",
-configKey = cfgKey,
-callback = FeatureCallbacks[cfgKey]
-}
-end
 end
 end
 if savedModeToRestore then
@@ -15060,6 +15345,21 @@ end
 end
 end
 end
+if type(data.binds) == "table" then
+table.clear(FeatureBinds)
+table.clear(ConfigKeyToBindName)
+for cfgKey, keyName in pairs(data.binds) do
+local okCode, code = pcall(function() return Enum.KeyCode[keyName] end)
+if okCode and code and code ~= Enum.KeyCode.Unknown then
+ConfigKeyToBindName[cfgKey] = keyName
+FeatureBinds[code] = {
+type = (type(Config[cfgKey]) == "boolean") and "toggle" or "button",
+configKey = cfgKey,
+callback = FeatureCallbacks[cfgKey]
+}
+end
+end
+end
 syncAllVisualControlsFromConfig()
 if not silent then
 safeNotify("KRESTIK HUB", "\u{41A}\u{43E}\u{43D}\u{444}\u{438}\u{433}, \u{44F}\u{437}\u{44B}\u{43A}, \u{440}\u{435}\u{436}\u{438}\u{43C} \u{438} \u{43A}\u{43B}\u{430}\u{432}\u{438}\u{448}\u{430} \u{43C}\u{435}\u{43D}\u{44E} \u{437}\u{430}\u{433}\u{440}\u{443}\u{436}\u{435}\u{43D}\u{44B}!", 3)
@@ -15081,6 +15381,33 @@ table.clear(FeatureBinds)
 table.clear(ConfigKeyToBindName)
 Config.ActiveGameModeLabel = "None"
 setGameMode("None")
+restoreOriginalCollisions()
+if destroyAirWalkPlatform then destroyAirWalkPlatform() end
+if restoreAllExpandedHitboxes then restoreAllExpandedHitboxes() end
+if SafeRef.restoreReachHandles then SafeRef.restoreReachHandles() end
+if SafeRef.restoreAntiFlingCollisions then SafeRef.restoreAntiFlingCollisions() end
+if SafeRef.restoreDeletedParts then SafeRef.restoreDeletedParts() end
+if toggleFreeCamState then toggleFreeCamState(false) end
+pcall(function()
+Svc.Lighting.Brightness = OriginalLighting.Brightness
+Svc.Lighting.ClockTime = OriginalLighting.ClockTime
+Svc.Lighting.FogEnd = OriginalLighting.FogEnd
+Svc.Lighting.GlobalShadows = OriginalLighting.GlobalShadows
+Svc.Lighting.Ambient = OriginalLighting.Ambient
+Svc.Workspace.Gravity = OriginalLighting.Gravity or 196.2
+if Svc.Workspace.CurrentCamera then Svc.Workspace.CurrentCamera.FieldOfView = 70 end
+if LocalPlayer then
+LocalPlayer.CameraMode = OriginalLighting.CameraMode
+LocalPlayer.CameraMaxZoomDistance = OriginalLighting.CameraMaxZoomDistance
+end
+for seat, orig in pairs(OriginalSeatStats) do
+if seat and seat.Parent and seat:IsA("VehicleSeat") then
+seat.MaxSpeed = orig.MaxSpeed
+seat.Torque = orig.Torque
+end
+end
+table.clear(OriginalSeatStats)
+end)
 syncAllVisualControlsFromConfig()
 pcall(function()
 if delfile and isfile and isfile(CONFIG_FILE) then
@@ -15105,7 +15432,14 @@ for i = 1, #descendants do
 local obj = descendants[i]
 if not isStealthInstance(obj) then
 if obj:IsA("Texture") or obj:IsA("Decal") or obj:IsA("ParticleEmitter") or obj:IsA("Trail") then
-pcall(function() obj:Destroy() end)
+local skipDestroy = false
+if (obj:IsA("Texture") or obj:IsA("Decal")) and obj.Parent then
+local pl = utf8Lower(obj.Parent.Name)
+if Config.ActiveGameMode == "Chess" or pl:find("chess", 1, true) or pl:find("board", 1, true) or pl:find("piece", 1, true) or pl:find("tile", 1, true) then
+skipDestroy = true
+end
+end
+if not skipDestroy then pcall(function() obj:Destroy() end) end
 elseif obj:IsA("BasePart") then
 obj.Material = Enum.Material.SmoothPlastic
 obj.CastShadow = false
@@ -15117,7 +15451,12 @@ safeNotify("KRESTIK HUB", "Ultra FPS Boost \u{43F}\u{440}\u{438}\u{43C}\u{435}\u
 end)
 end)
 createButton(sysTab, "Discord", function()
-pcall(function() setclipboard("https://discord.gg/krestikhub") end)
+if type(setclipboard) == "function" then
+pcall(setclipboard, "https://discord.gg/krestikhub")
+safeNotify("KRESTIK HUB", "\u{421}\u{441}\u{44B}\u{43B}\u{43A}\u{430} Discord \u{441}\u{43A}\u{43E}\u{43F}\u{438}\u{440}\u{43E}\u{432}\u{430}\u{43D}\u{430} \u{432} \u{431}\u{443}\u{444}\u{435}\u{440}!", 2.5)
+else
+safeNotify("KRESTIK HUB", "Discord: https://discord.gg/krestikhub", 4)
+end
 end)
 local killBtn = Instance.new("TextButton", getNextBentoColumn(sysTab))
 killBtn.Size = UDim2.new(1, 0, 0, 36)
@@ -15157,6 +15496,9 @@ stopSpectatingPlayer()
 restoreOriginalCollisions()
 if destroyAirWalkPlatform then destroyAirWalkPlatform() end
 if restoreAllExpandedHitboxes then restoreAllExpandedHitboxes() end
+if SafeRef.restoreReachHandles then SafeRef.restoreReachHandles() end
+if SafeRef.restoreAntiFlingCollisions then SafeRef.restoreAntiFlingCollisions() end
+if SafeRef.restoreDeletedParts then SafeRef.restoreDeletedParts() end
 if toggleFreeCamState and Config.FreeCamOn then toggleFreeCamState(false) end
 _M.clearAllStealVisuals()
 _M.disconnectEHListener()
@@ -15201,6 +15543,12 @@ end
 Svc.Workspace.Gravity = OriginalLighting.Gravity or 196.2
 if Svc.Workspace.CurrentCamera then
 Svc.Workspace.CurrentCamera.FieldOfView = 70
+end
+if LocalPlayer then
+pcall(function()
+LocalPlayer.CameraMode = OriginalLighting.CameraMode
+LocalPlayer.CameraMaxZoomDistance = OriginalLighting.CameraMaxZoomDistance
+end)
 end
 _G._KrestikGetSilentTarget = nil
 _G._KrestikUnbindAimbot = nil
