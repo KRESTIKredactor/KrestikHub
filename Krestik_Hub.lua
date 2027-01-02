@@ -101,7 +101,7 @@ NPCAimbotOn = false,
 NPCAimbotPart = "Head",
 NPCAimbotMethod = "Camera CFrame",
 NPCAimbotBind = "Always",
-NPCAimbotFOV = 180,
+NPCAimbotFOV = 280,
 NPCAimbotSmoothness = 0,
 NPCAimbotWallCheck = true,
 NPCAimbotMaxDist = 1000,
@@ -2185,7 +2185,7 @@ UI.titleLabel.BackgroundTransparency = 1
 local subBrandLabel = Instance.new("TextLabel", brandHeader)
 subBrandLabel.Size = UDim2.new(1, -46, 0, 12)
 subBrandLabel.Position = UDim2.new(0, 44, 0, 26)
-subBrandLabel.Text = "VELOCITY OPT v7"
+subBrandLabel.Text = "VELOCITY OPT v8"
 subBrandLabel.TextColor3 = Color3.fromRGB(6, 182, 212)
 subBrandLabel.Font = Enum.Font.Code
 subBrandLabel.TextSize = 8.5
@@ -4685,7 +4685,7 @@ end
 fovCircle.Visible = Config.ShowFOV
 if Config.ShowFOV then
 local mousePos = Svc.UserInputService:GetMouseLocation()
-local activeFov = (not Config.AimbotOn and Config.NPCAimbotOn) and (Config.NPCAimbotFOV or 180) or Config.AimbotFOV
+local activeFov = (Config.NPCAimbotOn and (not Config.AimbotOn or not SafeRef.playerAimbotActive)) and (Config.NPCAimbotFOV or 280) or Config.AimbotFOV
 local targetSize = activeFov * 2
 fovCircle.Size = UDim2.new(0, targetSize, 0, targetSize)
 fovCircle.Position = UDim2.new(0, mousePos.X, 0, mousePos.Y)
@@ -5731,7 +5731,7 @@ table.sort(visibleCandidates, function(a, b)
 return a.dist < b.dist
 end)
 local highlightBudgetUsed = 0
-local MAX_GPU_HIGHLIGHTS = 24
+local MAX_GPU_HIGHLIGHTS = Config.NPCESPOn and 12 or 24
 for _, item in ipairs(visibleCandidates) do
 local entry = item.entry
 local char = item.char
@@ -6135,9 +6135,67 @@ local playerCharSet = {}
 local lastPlayerSetTick = 0
 local isScanningNPCs = false
 local lastFullNPCScanTick = 0
+local cachedWorkspaceOtherHL = 0
+local npc2DLayer = markStealthInstance(Instance.new("Frame"))
+npc2DLayer.Name = generateNativeStealthName("NpcOverlay_")
+npc2DLayer.Size = UDim2.new(1, 0, 1, 0)
+npc2DLayer.Position = UDim2.new(0, 0, 0, 0)
+npc2DLayer.BackgroundTransparency = 1
+npc2DLayer.BorderSizePixel = 0
+npc2DLayer.Active = false
+npc2DLayer.Visible = false
+npc2DLayer.ZIndex = 0
+npc2DLayer.Parent = gui
+local NPC_COLOR = Color3.fromRGB(255, 130, 45)
+local NPC_OUTLINE = Color3.fromRGB(255, 255, 255)
+local STROKE_COL = Color3.fromRGB(10, 10, 14)
+local npcBoxPool = {}
+local MAX_2D_BOXES = 120
+local function getPooledNpcBox(idx)
+local entry = npcBoxPool[idx]
+if entry and entry.frame and entry.frame.Parent then
+return entry
+end
+local fr = Instance.new("Frame")
+fr.Name = "NPCBox_" .. idx
+fr.BackgroundColor3 = NPC_COLOR
+fr.BackgroundTransparency = 0.86
+fr.BorderSizePixel = 0
+fr.Active = false
+fr.Visible = false
+fr.ZIndex = 0
+fr.Parent = npc2DLayer
+local st = Instance.new("UIStroke", fr)
+st.Color = NPC_COLOR
+st.Thickness = 1.3
+st.Transparency = 0.1
+entry = { frame = fr, stroke = st, bx = -1, by = -1, bw = -1, bh = -1 }
+npcBoxPool[idx] = entry
+return entry
+end
+local function hideAllPooledNpcBoxes(fromIdx)
+local startIdx = fromIdx or 1
+for i = startIdx, #npcBoxPool do
+local entry = npcBoxPool[i]
+if entry and entry.frame and entry.frame.Visible then
+entry.frame.Visible = false
+end
+end
+end
+local GENERIC_MODEL_NAMES = {
+["rig"] = true, ["model"] = true, ["character"] = true,
+["body"] = true, ["humanoid"] = true, ["npc"] = true, ["dummy"] = true
+}
+local PRIORITY_NPC_FOLDERS = {
+"NPCs", "NPC", "Enemies", "Enemy", "Mobs", "Mob", "Zombies", "Zombie",
+"Bots", "Bot", "Entities", "Monsters", "Bandits", "Guards", "Bosses", "Boss",
+"Dummies", "Dummy", "Rigs", "Living", "Units", "Waves", "AI", "Targets",
+"Creeps", "Scavs", "Raiders", "Hostiles", "Civilians", "Citizens",
+"QuestNPCs", "Shops", "Vendors", "Trainers", "Critters", "Animals"
+}
 local function rebuildPlayerCharSet()
 local now = os.clock()
-if (now - lastPlayerSetTick) < 0.25 then return end
+if (now - lastPlayerSetTick) < 0.2 then return end
 lastPlayerSetTick = now
 table.clear(playerCharSet)
 if LocalPlayer then
@@ -6150,61 +6208,259 @@ local ch = CharacterCacheMap[p]
 if ch then playerCharSet[ch] = true end
 end
 end
+local function isPlayerModelFast(model)
+if playerCharSet[model] then return true end
+local okPlr, plr = pcall(function() return Svc.Players:GetPlayerFromCharacter(model) end)
+if okPlr and plr ~= nil then
+playerCharSet[model] = true
+return true
+end
+return false
+end
 local function escapeRichText(s)
-return (tostring(s or ""):gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"))
+local cleaned = tostring(s or ""):gsub("[\r\n\t]+", " ")
+cleaned = cleaned:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;")
+return cleaned
 end
 local function getNPCDisplayName(model, hum)
 local raw = ""
-if hum and hum.DisplayName ~= "" and hum.DisplayName ~= "Humanoid" then
-raw = hum.DisplayName
-elseif model then
-raw = model.Name
+if hum and hum.Parent then
+local okD, dName = pcall(function() return hum.DisplayName end)
+if okD and type(dName) == "string" then
+local t = dName:gsub("[\r\n\t]+", " "):match("^%s*(.-)%s*$") or ""
+if t ~= "" and t:lower() ~= "humanoid" and t:lower() ~= "rig" then
+raw = t
 end
-raw = raw:match("^%s*(.-)%s*$") or raw
+end
+end
+if raw == "" and model and model.Parent then
+local mName = (model.Name:gsub("[\r\n\t]+", " "):match("^%s*(.-)%s*$")) or ""
+if GENERIC_MODEL_NAMES[mName:lower()] and model.Parent:IsA("Model") and not SafeRef.isWorkspace(model.Parent) then
+local pName = (model.Parent.Name:gsub("[\r\n\t]+", " "):match("^%s*(.-)%s*$")) or ""
+if pName ~= "" and not GENERIC_MODEL_NAMES[pName:lower()] then
+mName = pName
+end
+end
+raw = mName
+end
 if raw == "" then raw = "NPC" end
 return escapeRichText(raw)
 end
-local function isValidNPCModel(model)
+local function isAccessoryOrToolDesc(part, model)
+local p = part.Parent
+while p and p ~= model do
+if p:IsA("Accessory") or p:IsA("Tool") or p:IsA("Hat") then
+return true
+end
+p = p.Parent
+end
+return false
+end
+local function findFirstBodyPart(model, hum, names, skipToolAcc)
+if not model or not model.Parent then return nil end
+for i = 1, #names do
+local nm = names[i]
+if nm == "@ROOT" then
+if hum and hum.Parent then
+local okR, hrp = pcall(function() return hum.RootPart end)
+if okR and hrp and hrp:IsA("BasePart") and hrp.Parent then return hrp end
+end
+elseif nm == "@PRIMARY" then
+local pp = model.PrimaryPart
+if pp and pp:IsA("BasePart") and pp.Parent then return pp end
+else
+local direct = model:FindFirstChild(nm)
+if direct and direct:IsA("BasePart") then return direct end
+end
+end
+for i = 1, #names do
+local nm = names[i]
+if nm:sub(1, 1) ~= "@" then
+local deep = model:FindFirstChild(nm, true)
+if deep and deep:IsA("BasePart") and (not skipToolAcc or not isAccessoryOrToolDesc(deep, model)) then
+return deep
+end
+end
+end
+local firstPart = model:FindFirstChildWhichIsA("BasePart")
+if firstPart then return firstPart end
+for _, d in ipairs(model:GetDescendants()) do
+if d:IsA("BasePart") and (not skipToolAcc or not isAccessoryOrToolDesc(d, model)) then
+return d
+end
+end
+return model:FindFirstChildWhichIsA("BasePart", true)
+end
+local HEAD_ORDER = { "Head", "UpperTorso", "Torso", "Chest", "@ROOT", "HumanoidRootPart", "@PRIMARY" }
+local TORSO_ORDER = { "UpperTorso", "Torso", "Chest", "LowerTorso", "@ROOT", "HumanoidRootPart", "Head", "@PRIMARY" }
+local ROOT_ORDER = { "@ROOT", "HumanoidRootPart", "UpperTorso", "Torso", "@PRIMARY", "Head" }
+local function resolveNPCAimPart(model, hum, prefName)
+if prefName == "Torso" then
+return findFirstBodyPart(model, hum, TORSO_ORDER, true)
+elseif prefName == "HumanoidRootPart" then
+return findFirstBodyPart(model, hum, ROOT_ORDER, true)
+else
+return findFirstBodyPart(model, hum, HEAD_ORDER, true)
+end
+end
+local function resolveNPCAttachPart(model, hum)
+return findFirstBodyPart(model, hum, HEAD_ORDER, true)
+end
+local function findCustomHealthSource(model)
+local hpObj, maxHpObj, hpAttr, maxHpAttr = nil, nil, nil, nil
+local function scanContainer(cont)
+for _, child in ipairs(cont:GetChildren()) do
+if child:IsA("NumberValue") or child:IsA("IntValue") then
+local nl = child.Name:lower()
+if not hpObj and (nl == "health" or nl == "hp" or nl == "currenthealth") then
+hpObj = child
+elseif not maxHpObj and (nl == "maxhealth" or nl == "maxhp") then
+maxHpObj = child
+end
+end
+end
+end
+scanContainer(model)
+if not hpObj then
+for _, fName in ipairs({ "Stats", "Values", "Config", "Data", "Attributes" }) do
+local sub = model:FindFirstChild(fName)
+if sub then
+scanContainer(sub)
+if hpObj then break end
+end
+end
+end
+if not hpObj then
+for _, ak in ipairs({ "Health", "HP", "CurrentHealth" }) do
+local v = model:GetAttribute(ak)
+if type(v) == "number" then
+hpAttr = ak
+break
+end
+end
+for _, mak in ipairs({ "MaxHealth", "MaxHP" }) do
+local mv = model:GetAttribute(mak)
+if type(mv) == "number" then
+maxHpAttr = mak
+break
+end
+end
+end
+return hpObj, maxHpObj, hpAttr, maxHpAttr
+end
+local function buildNPCInfo(model)
 if not model or not model.Parent or not model:IsA("Model") then return nil end
 if SafeRef.isWorkspace(model) or isStealthInstance(model) then return nil end
 if not SafeRef.isInWorkspace(model) then return nil end
-if playerCharSet[model] then return nil end
-if Svc.Players:GetPlayerFromCharacter(model) ~= nil then return nil end
+local cam = Svc.Workspace.CurrentCamera
+if cam and (model == cam or model:IsDescendantOf(cam)) then return nil end
+if isPlayerModelFast(model) then return nil end
 if model:FindFirstChildOfClass("VehicleSeat") then return nil end
-if model:FindFirstAncestorOfClass("Tool") or model:FindFirstAncestorOfClass("Backpack") then return nil end
+if model:FindFirstAncestorOfClass("Tool") or model:FindFirstAncestorOfClass("Backpack") or model:FindFirstAncestorOfClass("Accessory") then return nil end
 local hum = model:FindFirstChildOfClass("Humanoid")
-if not hum or not hum.Parent then return nil end
-local hasPart = model:FindFirstChild("HumanoidRootPart")
-or model:FindFirstChild("Head")
-or model:FindFirstChild("UpperTorso")
-or model:FindFirstChild("Torso")
-or model.PrimaryPart
-or model:FindFirstChildWhichIsA("BasePart")
+if hum and hum.Parent then
+local hasPart = resolveNPCAttachPart(model, hum)
 if not hasPart then return nil end
-return hum
+return { hum = hum, hpObj = nil, maxHpObj = nil, hpAttr = nil, maxHpAttr = nil, halfH = 2.6, extTick = 0 }
+end
+if model:FindFirstChildOfClass("Seat") then return nil end
+local hpObj, maxHpObj, hpAttr, maxHpAttr = findCustomHealthSource(model)
+if not hpObj and not hpAttr then return nil end
+local hasRigShape = model:FindFirstChildOfClass("AnimationController") ~= nil
+or (model:FindFirstChild("Head") ~= nil and (
+model:FindFirstChild("UpperTorso") ~= nil
+or model:FindFirstChild("Torso") ~= nil
+or model:FindFirstChild("LowerTorso") ~= nil
+or model:FindFirstChild("HumanoidRootPart") ~= nil
+))
+if not hasRigShape then return nil end
+local hasPart = resolveNPCAttachPart(model, nil)
+if not hasPart then return nil end
+return { hum = nil, hpObj = hpObj, maxHpObj = maxHpObj, hpAttr = hpAttr, maxHpAttr = maxHpAttr, halfH = 2.6, extTick = 0 }
+end
+local function getNPCStatus(model, info)
+local hp, maxHp = 0, 0
+if info.hum then
+if not info.hum.Parent then return false, 0, 0 end
+local okH, hVal, mVal = pcall(function()
+return info.hum.Health, info.hum.MaxHealth
+end)
+if not okH or type(hVal) ~= "number" or hVal ~= hVal or hVal <= 0 then
+return false, 0, 0
+end
+if SafeRef.isDead(info.hum) then
+return false, 0, 0
+end
+hp = hVal
+maxHp = (type(mVal) == "number" and mVal == mVal) and mVal or 0
+else
+if info.hpObj and info.hpObj.Parent then
+hp = tonumber(info.hpObj.Value) or 0
+elseif info.hpAttr then
+hp = tonumber(model:GetAttribute(info.hpAttr)) or 0
+else
+return false, 0, 0
+end
+if hp ~= hp or hp <= 0 then
+return false, 0, 0
+end
+if info.maxHpObj and info.maxHpObj.Parent then
+maxHp = tonumber(info.maxHpObj.Value) or 0
+elseif info.maxHpAttr then
+maxHp = tonumber(model:GetAttribute(info.maxHpAttr)) or 0
+end
+if maxHp ~= maxHp then maxHp = 0 end
+end
+return true, hp, maxHp
+end
+local function refreshNPCExtents(model, info)
+local now = os.clock()
+if (now - (info.extTick or 0)) < 1.5 then return end
+info.extTick = now
+local okE, ext = pcall(function() return model:GetExtentsSize() end)
+if okE and typeof(ext) == "Vector3" and ext.Y == ext.Y and ext.Y > 0.5 then
+info.halfH = math.clamp(ext.Y * 0.5, 1.5, 12.0)
+end
 end
 local function registerNPCFromNode(node)
 if not node or not node.Parent then return end
 local model = nil
-if node:IsA("Humanoid") then
+if node:IsA("Humanoid") or node:IsA("AnimationController") then
 model = node.Parent
+elseif node:IsA("NumberValue") or node:IsA("IntValue") then
+local nl = node.Name:lower()
+if nl == "health" or nl == "hp" or nl == "currenthealth" then
+model = node.Parent
+if model and not model:IsA("Model") and model.Parent and model.Parent:IsA("Model") then
+model = model.Parent
+end
+end
+elseif node:IsA("BasePart") then
+local p = node.Parent
+if p and p:IsA("Model") and not DiscoveredNPCs[p] and p:FindFirstChildOfClass("Humanoid") then
+model = p
+end
 elseif node:IsA("Model") then
 model = node
-else
-return
 end
-if not model or DiscoveredNPCs[model] then return end
-local hum = isValidNPCModel(model)
-if hum then
-DiscoveredNPCs[model] = { hum = hum, name = getNPCDisplayName(model, hum) }
+if not model or not model:IsA("Model") or DiscoveredNPCs[model] then return end
+local info = buildNPCInfo(model)
+if info then
+DiscoveredNPCs[model] = info
 end
 end
 local function destroyNPCVisual(model)
 local vis = NPCVisuals[model]
 if not vis then return end
 pcall(function()
-if vis.hl then vis.hl:Destroy() end
-if vis.bb then vis.bb:Destroy() end
+if vis.hl then
+vis.hl.Enabled = false
+vis.hl.Adornee = nil
+vis.hl:Destroy()
+end
+if vis.bb then
+vis.bb:Destroy()
+end
 end)
 NPCVisuals[model] = nil
 end
@@ -6213,72 +6469,180 @@ for model in pairs(NPCVisuals) do
 destroyNPCVisual(model)
 end
 table.clear(NPCVisuals)
+hideAllPooledNpcBoxes(1)
+npc2DLayer.Visible = false
 end
 SafeRef.clearNPCVisuals = clearAllNPCVisuals
+local function fastPriorityScan()
+pcall(function()
+rebuildPlayerCharSet()
+for _, child in ipairs(Svc.Workspace:GetChildren()) do
+if child:IsA("Model") then
+registerNPCFromNode(child)
+end
+end
+for _, fName in ipairs(PRIORITY_NPC_FOLDERS) do
+local folder = Svc.Workspace:FindFirstChild(fName)
+if folder then
+local subDesc = folder:GetDescendants()
+for i = 1, #subDesc do
+local d = subDesc[i]
+if d:IsA("Humanoid") or d:IsA("Model") then
+registerNPCFromNode(d)
+end
+end
+end
+end
+end)
+end
 local function scanNPCsAsync()
 if isScanningNPCs then return end
 isScanningNPCs = true
 lastFullNPCScanTick = os.clock()
+fastPriorityScan()
 task.spawn(function()
+local okScan = pcall(function()
 rebuildPlayerCharSet()
 local desc = Svc.Workspace:GetDescendants()
+local otherHL = 0
+local cam = Svc.Workspace.CurrentCamera
 for i = 1, #desc do
 if not running or (not Config.NPCESPOn and not Config.NPCAimbotOn) then
 break
 end
 local d = desc[i]
-if d:IsA("Humanoid") then
+if d:IsA("Humanoid") or d:IsA("AnimationController") then
+registerNPCFromNode(d)
+elseif d:IsA("Highlight") and d.Enabled and d.Adornee ~= nil and not isStealthInstance(d) then
+if not (cam and d:IsDescendantOf(cam)) then
+otherHL = otherHL + 1
+end
+elseif d:IsA("NumberValue") or d:IsA("IntValue") then
+local nl = d.Name:lower()
+if nl == "health" or nl == "hp" or nl == "currenthealth" then
 registerNPCFromNode(d)
 end
-if i % 400 == 0 then
+end
+if i % 600 == 0 then
 task.wait()
 end
 end
+cachedWorkspaceOtherHL = otherHL
+end)
 isScanningNPCs = false
+if not okScan then
+lastFullNPCScanTick = os.clock()
+end
 end)
 end
 SafeRef.triggerNPCScan = scanNPCsAsync
 table.insert(connections, Svc.Workspace.DescendantAdded:Connect(function(desc)
 if not running or (not Config.NPCESPOn and not Config.NPCAimbotOn) then return end
-if desc:IsA("Humanoid") then
+local okChk, relevant = pcall(function()
+return desc:IsA("Humanoid")
+or desc:IsA("AnimationController")
+or desc:IsA("Model")
+or desc:IsA("BasePart")
+or desc:IsA("NumberValue")
+or desc:IsA("IntValue")
+end)
+if not okChk or not relevant then return end
+pcall(function()
+if desc:IsA("BasePart") then
+local p = desc.Parent
+if p and p:IsA("Model") and not DiscoveredNPCs[p] then
+if p:FindFirstChildOfClass("Humanoid") then
+rebuildPlayerCharSet()
+registerNPCFromNode(p)
+end
+end
+return
+end
+if desc:IsA("Humanoid") or desc:IsA("Model") or desc:IsA("AnimationController") then
+rebuildPlayerCharSet()
+registerNPCFromNode(desc)
 task.defer(function()
 if not running or (not Config.NPCESPOn and not Config.NPCAimbotOn) then return end
+pcall(function()
 rebuildPlayerCharSet()
 registerNPCFromNode(desc)
 end)
+end)
+else
+task.defer(function()
+if not running or (not Config.NPCESPOn and not Config.NPCAimbotOn) then return end
+pcall(function()
+rebuildPlayerCharSet()
+registerNPCFromNode(desc)
+end)
+end)
 end
+end)
 end))
 table.insert(connections, Svc.Workspace.DescendantRemoving:Connect(function(desc)
+pcall(function()
 if DiscoveredNPCs[desc] then
 DiscoveredNPCs[desc] = nil
 destroyNPCVisual(desc)
-elseif desc:IsA("Humanoid") and desc.Parent and DiscoveredNPCs[desc.Parent] then
+elseif (desc:IsA("Humanoid") or desc:IsA("AnimationController")) and desc.Parent and DiscoveredNPCs[desc.Parent] then
 local m = desc.Parent
 DiscoveredNPCs[m] = nil
 destroyNPCVisual(m)
 end
+end)
 end))
+local function countActiveNonNpcHighlights()
+local count = cachedWorkspaceOtherHL
+if EspContainer and EspContainer.Parent then
+local children = EspContainer:GetChildren()
+for i = 1, #children do
+local c = children[i]
+if c:IsA("Highlight") and c.Name ~= "NPCESP_HL" and c.Enabled and c.Adornee ~= nil then
+count = count + 1
+end
+end
+end
+return count
+end
+local function destroyNPCHighlightOnly(vis)
+if vis and vis.hl then
+pcall(function()
+vis.hl.Enabled = false
+vis.hl.Adornee = nil
+vis.hl:Destroy()
+end)
+vis.hl = nil
+end
+end
+local fallback2DNPCs = {}
 table.insert(threads, task.spawn(function()
 local wasESPOn = false
 local candidates = {}
-local NPC_COLOR = Color3.fromRGB(255, 130, 45)
-local NPC_OUTLINE = Color3.fromRGB(255, 255, 255)
-local STROKE_COL = Color3.fromRGB(10, 10, 14)
 while running do
+local okLoop = pcall(function()
 if not Config.NPCESPOn and not Config.NPCAimbotOn then
 if wasESPOn then
 wasESPOn = false
+table.clear(fallback2DNPCs)
 clearAllNPCVisuals()
 end
 task.wait(0.35)
-continue
+return
 end
-if (os.clock() - lastFullNPCScanTick) >= 15.0 and not isScanningNPCs then
+local nowClk = os.clock()
+local rescanInterval = (next(DiscoveredNPCs) == nil) and 4.0 or 10.0
+if (nowClk - lastFullNPCScanTick) >= rescanInterval and not isScanningNPCs then
 scanNPCsAsync()
 end
 rebuildPlayerCharSet()
+local cam = Svc.Workspace.CurrentCamera
 for model, info in pairs(DiscoveredNPCs) do
-if not model.Parent or not info.hum or not info.hum.Parent or playerCharSet[model] or Svc.Players:GetPlayerFromCharacter(model) ~= nil then
+local invalid = (not model.Parent)
+or (not SafeRef.isInWorkspace(model))
+or (cam and (model == cam or model:IsDescendantOf(cam)))
+or isPlayerModelFast(model)
+or (info.hum and not info.hum.Parent)
+if invalid then
 DiscoveredNPCs[model] = nil
 destroyNPCVisual(model)
 end
@@ -6286,33 +6650,36 @@ end
 if not Config.NPCESPOn then
 if wasESPOn then
 wasESPOn = false
+table.clear(fallback2DNPCs)
 clearAllNPCVisuals()
 end
 task.wait(0.25)
-continue
+return
 end
 wasESPOn = true
+if not npc2DLayer.Visible then npc2DLayer.Visible = true end
 local _, myRoot = SafeRef.getLocalRig()
-local cam = Svc.Workspace.CurrentCamera
 local originPos = (myRoot and myRoot.Parent and myRoot.Position) or (cam and cam.CFrame.Position)
 local maxDist = math.max(10, tonumber(Config.NPCESPDistanceLimit) or 2500)
-local maxHighlights = Config.ESPOn and 14 or 28
-local MAX_TAGS = 60
+local otherActiveHL = countActiveNonNpcHighlights()
+local maxHighlights = math.clamp(30 - otherActiveHL, 0, Config.ESPOn and 16 or 28)
+local MAX_TAGS = 250
+local tagMaxDist = math.max(maxDist + 500, 10000)
 table.clear(candidates)
 for model, info in pairs(DiscoveredNPCs) do
-local hum = info.hum
-if hum and hum.Parent and hum.Health > 0 and not SafeRef.isDead(hum) then
-local attachPart = model:FindFirstChild("Head")
-or model:FindFirstChild("HumanoidRootPart")
-or model.PrimaryPart
-or model:FindFirstChildWhichIsA("BasePart")
+local alive, hp, maxHp = getNPCStatus(model, info)
+if alive then
+local attachPart = resolveNPCAttachPart(model, info.hum)
 if attachPart and attachPart.Parent then
 local dist = originPos and (attachPart.Position - originPos).Magnitude or 0
 if dist <= maxDist then
+refreshNPCExtents(model, info)
 candidates[#candidates + 1] = {
 model = model,
-hum = hum,
-name = getNPCDisplayName(model, hum),
+info = info,
+hp = hp,
+maxHp = maxHp,
+name = getNPCDisplayName(model, info.hum),
 part = attachPart,
 dist = dist
 }
@@ -6325,20 +6692,25 @@ return a.dist < b.dist
 end)
 local activeSet = {}
 local hlUsed = 0
+local newFallback = {}
 local shown = math.min(#candidates, MAX_TAGS)
 for i = 1, shown do
 local item = candidates[i]
 local model = item.model
 activeSet[model] = true
 local vis = NPCVisuals[model]
-if not vis then
+local offsetY = (item.part.Name == "Head")
+and math.clamp(item.info.halfH * 0.4 + 1.4, 2.2, 6.5)
+or math.clamp(item.info.halfH + 1.2, 2.8, 12.0)
+if not vis or not vis.bb or not vis.bb.Parent then
+if vis then destroyNPCVisual(model) end
 local bb = Instance.new("BillboardGui")
 bb.Name = "NPCESP_Tag"
 bb.Adornee = item.part
-bb.Size = UDim2.new(0, 170, 0, 34)
-bb.StudsOffset = Vector3.new(0, 3.0, 0)
+bb.Size = UDim2.new(0, 220, 0, 36)
+bb.StudsOffset = Vector3.new(0, offsetY, 0)
 bb.AlwaysOnTop = true
-bb.MaxDistance = math.huge
+bb.MaxDistance = tagMaxDist
 bb.Parent = EspContainer
 local lbl = Instance.new("TextLabel", bb)
 lbl.Name = "Label"
@@ -6347,46 +6719,70 @@ lbl.BackgroundTransparency = 1
 lbl.Font = Enum.Font.GothamBold
 lbl.TextSize = 10
 lbl.TextColor3 = Color3.fromRGB(255, 255, 255)
-lbl.TextStrokeTransparency = 0.15
+lbl.TextStrokeTransparency = 0.12
 lbl.TextStrokeColor3 = STROKE_COL
 lbl.RichText = true
-vis = { hl = nil, bb = bb, label = lbl, lastText = "" }
+vis = { hl = nil, bb = bb, label = lbl, lastText = "", lastOffsetY = offsetY }
 NPCVisuals[model] = vis
 end
 if vis.bb.Adornee ~= item.part then
 vis.bb.Adornee = item.part
 end
+if vis.bb.MaxDistance ~= tagMaxDist then
+vis.bb.MaxDistance = tagMaxDist
+end
+if math.abs((vis.lastOffsetY or 0) - offsetY) > 0.25 then
+vis.lastOffsetY = offsetY
+vis.bb.StudsOffset = Vector3.new(0, offsetY, 0)
+end
 if hlUsed < maxHighlights then
 hlUsed = hlUsed + 1
-if not vis.hl then
+if not vis.hl or not vis.hl.Parent then
+destroyNPCHighlightOnly(vis)
 local hl = Instance.new("Highlight")
 hl.Name = "NPCESP_HL"
-hl.Adornee = model
 hl.FillColor = NPC_COLOR
 hl.OutlineColor = NPC_OUTLINE
-hl.FillTransparency = 0.55
-hl.OutlineTransparency = 0.1
+hl.FillTransparency = 0.52
+hl.OutlineTransparency = 0.08
 hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+hl.Adornee = model
 hl.Parent = EspContainer
 vis.hl = hl
 else
 if vis.hl.Adornee ~= model then vis.hl.Adornee = model end
 if not vis.hl.Enabled then vis.hl.Enabled = true end
 end
-elseif vis.hl and vis.hl.Enabled then
-vis.hl.Enabled = false
+else
+if vis.hl then
+destroyNPCHighlightOnly(vis)
 end
-local hp = math.max(0, math.floor(item.hum.Health + 0.5))
-local maxHp = item.hum.MaxHealth
+if #newFallback < MAX_2D_BOXES then
+newFallback[#newFallback + 1] = {
+model = model,
+info = item.info,
+part = item.part
+}
+end
+end
 local hpStr, hpHex
-if maxHp > 0 then
-local maxInt = math.max(1, math.floor(maxHp + 0.5))
-local ratio = math.clamp(item.hum.Health / maxHp, 0, 1)
+if item.hp >= 1e12 then
+hpHex = "#4ADE80"
+hpStr = "INF HP"
+else
+local hpInt = math.max(0, math.floor(item.hp + 0.5))
+if item.maxHp >= 1e12 then
+hpHex = "#4ADE80"
+hpStr = string.format("%d / INF HP", hpInt)
+elseif item.maxHp > 0 then
+local maxInt = math.max(1, math.floor(item.maxHp + 0.5))
+local ratio = math.clamp(item.hp / item.maxHp, 0, 1)
 hpHex = ratio > 0.6 and "#4ADE80" or (ratio > 0.3 and "#FBBF24" or "#F87171")
-hpStr = string.format("%d / %d HP", hp, maxInt)
+hpStr = string.format("%d / %d HP", hpInt, maxInt)
 else
 hpHex = "#4ADE80"
-hpStr = string.format("%d HP", hp)
+hpStr = string.format("%d HP", hpInt)
+end
 end
 local newText = string.format("<font color='#FFFFFF'><b>%s</b></font>\n<font color='%s'>%s</font>", item.name, hpHex, hpStr)
 if vis.lastText ~= newText then
@@ -6394,37 +6790,124 @@ vis.lastText = newText
 vis.label.Text = newText
 end
 end
+fallback2DNPCs = newFallback
 for model in pairs(NPCVisuals) do
 if not activeSet[model] then
 destroyNPCVisual(model)
 end
 end
 task.wait(0.1)
+end)
+if not okLoop then
+task.wait(0.25)
+end
 end
 end))
+table.insert(connections, Svc.RunService.RenderStepped:Connect(function()
+if not running or not Config.NPCESPOn then
+if npc2DLayer.Visible then
+hideAllPooledNpcBoxes(1)
+npc2DLayer.Visible = false
+end
+return
+end
+local count = #fallback2DNPCs
+if count == 0 then
+hideAllPooledNpcBoxes(1)
+return
+end
+local cam = Svc.Workspace.CurrentCamera
+if not cam then
+hideAllPooledNpcBoxes(1)
+return
+end
+pcall(function()
+local camCF = cam.CFrame
+local camPos = camCF.Position
+local camLook = camCF.LookVector
+local vp = cam.ViewportSize
+local used = 0
+for i = 1, count do
+local fb = fallback2DNPCs[i]
+local model = fb.model
+local info = fb.info
+if model and model.Parent and info then
+local centerPart = (info.hum and info.hum.Parent and info.hum.RootPart)
+or model:FindFirstChild("HumanoidRootPart")
+or model:FindFirstChild("UpperTorso")
+or model:FindFirstChild("Torso")
+or fb.part
+if centerPart and centerPart.Parent then
+local pos = centerPart.Position
+if camLook:Dot(pos - camPos) > 0 then
+local hh = info.halfH or 2.6
+local topW = pos + Vector3.new(0, hh, 0)
+local botW = pos - Vector3.new(0, hh, 0)
+local topSP = cam:WorldToViewportPoint(topW)
+local botSP = cam:WorldToViewportPoint(botW)
+if topSP.Z > 0 and botSP.Z > 0 then
+local h = math.max(12, math.floor(math.abs(botSP.Y - topSP.Y) + 0.5))
+local w = math.max(8, math.floor(h * 0.58 + 0.5))
+local bx = math.floor((topSP.X + botSP.X) * 0.5 - w * 0.5 + 0.5)
+local by = math.floor(math.min(topSP.Y, botSP.Y) + 0.5)
+if bx + w >= 0 and bx <= vp.X and by + h >= 0 and by <= vp.Y then
+used = used + 1
+local box = getPooledNpcBox(used)
+if box.bx ~= bx or box.by ~= by then
+box.bx, box.by = bx, by
+box.frame.Position = UDim2.fromOffset(bx, by)
+end
+if box.bw ~= w or box.bh ~= h then
+box.bw, box.bh = w, h
+box.frame.Size = UDim2.fromOffset(w, h)
+end
+if not box.frame.Visible then box.frame.Visible = true end
+end
+end
+end
+end
+end
+end
+hideAllPooledNpcBoxes(used + 1)
+end)
+end))
 local npcAimStepName = generateNativeStealthName("NPCAim_")
-local targetLockedNPCPart = nil
 local targetLockedNPCModel = nil
 local function isNPCPartVisible(part, npcModel)
 local cam = Svc.Workspace.CurrentCamera
-if not cam then return true end
+if not cam or not part or not part.Parent then return false end
 local origin = cam.CFrame.Position
 local direction = part.Position - origin
 if direction.Magnitude < 1 then return true end
 local ignoreList = { npcModel, cam }
-local myChar = getCharacter(LocalPlayer)
-if myChar then ignoreList[#ignoreList + 1] = myChar end
+local seenIgnore = { [npcModel] = true, [cam] = true }
+local function addIgnore(inst)
+if inst and not seenIgnore[inst] then
+seenIgnore[inst] = true
+ignoreList[#ignoreList + 1] = inst
+end
+end
+if LocalPlayer then addIgnore(LocalPlayer.Character) end
+addIgnore(SafeRef.fastChar)
+addIgnore(getCharacter(LocalPlayer))
+addIgnore(CachedLocalVehicleModel)
 local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Exclude
 rayParams.FilterDescendantsInstances = ignoreList
 rayParams.IgnoreWater = true
-for _ = 1, 5 do
+for _ = 1, 12 do
 local res = Svc.Workspace:Raycast(origin, direction, rayParams)
 if not res then return true end
 local hit = res.Instance
 if not hit then return true end
 if hit:IsDescendantOf(npcModel) then return true end
-if not hit.CanCollide or not hit.CanQuery or hit.Transparency >= 0.25 then
+local isGlassOrFake = (not hit.CanCollide)
+or (not hit.CanQuery)
+or (hit.Transparency >= 0.15)
+or (hit.ClassName == "ForceField")
+or (hit:FindFirstAncestorOfClass("Accessory") ~= nil)
+or (hit:FindFirstAncestorOfClass("Tool") ~= nil)
+if isGlassOrFake then
 ignoreList[#ignoreList + 1] = hit
 rayParams.FilterDescendantsInstances = ignoreList
 else
@@ -6433,67 +6916,90 @@ end
 end
 return false
 end
-local function getClosestNPCPart()
+local function pickVisiblePartForNPC(model, hum, partPref, doWall)
+local primary = resolveNPCAimPart(model, hum, partPref)
+if not primary or not primary.Parent then return nil end
+if not doWall or isNPCPartVisible(primary, model) then
+return primary
+end
+local fallback = resolveNPCAimPart(model, hum, "HumanoidRootPart")
+if fallback and fallback ~= primary and fallback.Parent and isNPCPartVisible(fallback, model) then
+return fallback
+end
+local torso = resolveNPCAimPart(model, hum, "Torso")
+if torso and torso ~= primary and torso ~= fallback and torso.Parent and isNPCPartVisible(torso, model) then
+return torso
+end
+return nil
+end
+local aimCandidates = {}
+local function getBestNPCTarget(allowOffscreen)
 local cam = Svc.Workspace.CurrentCamera
 if not cam then return nil, nil end
 local camPos = cam.CFrame.Position
 local mousePos = Svc.UserInputService:GetMouseLocation()
 local screenCenter = Vector2.new(cam.ViewportSize.X * 0.5, cam.ViewportSize.Y * 0.5)
-local fovLimit = math.max(1, tonumber(Config.NPCAimbotFOV) or 180)
+local fovLimit = math.max(1, tonumber(Config.NPCAimbotFOV) or 280)
 local maxDist = math.max(10, tonumber(Config.NPCAimbotMaxDist) or 1000)
 local partPref = Config.NPCAimbotPart or "Head"
 local doWall = Config.NPCAimbotWallCheck
-if targetLockedNPCModel and targetLockedNPCModel.Parent and DiscoveredNPCs[targetLockedNPCModel] then
-local info = DiscoveredNPCs[targetLockedNPCModel]
-local hum = info and info.hum
-if hum and hum.Parent and hum.Health > 0 and not SafeRef.isDead(hum) and not playerCharSet[targetLockedNPCModel] then
-local part = resolveTargetBodyPart(targetLockedNPCModel, partPref) or targetLockedNPCPart
-if part and part.Parent and (part.Position - camPos).Magnitude <= maxDist then
-local sp, onScreen = cam:WorldToViewportPoint(part.Position)
-if onScreen and sp.Z > 0 then
-local spVec = Vector2.new(sp.X, sp.Y)
-local dist2D = math.min((spVec - mousePos).Magnitude, (spVec - screenCenter).Magnitude)
-if dist2D <= fovLimit and (not doWall or isNPCPartVisible(part, targetLockedNPCModel)) then
-targetLockedNPCPart = part
-return part, targetLockedNPCModel
-end
-end
-end
-end
-end
-targetLockedNPCPart = nil
-targetLockedNPCModel = nil
-local bestPart, bestModel = nil, nil
-local bestDist2D = fovLimit
+local full360 = allowOffscreen and (fovLimit >= 900)
+table.clear(aimCandidates)
 for model, info in pairs(DiscoveredNPCs) do
-if model.Parent and not playerCharSet[model] then
-local hum = info.hum
-if hum and hum.Parent and hum.Health > 0 and not SafeRef.isDead(hum) then
-local part = resolveTargetBodyPart(model, partPref)
-if part and part.Parent and (part.Position - camPos).Magnitude <= maxDist then
-local sp, onScreen = cam:WorldToViewportPoint(part.Position)
-if onScreen and sp.Z > 0 then
+if model.Parent and not isPlayerModelFast(model) and not (cam and model:IsDescendantOf(cam)) then
+local alive = getNPCStatus(model, info)
+if alive then
+local part = resolveNPCAimPart(model, info.hum, partPref)
+if part and part.Parent then
+local dist3D = (part.Position - camPos).Magnitude
+if dist3D <= maxDist then
+local sp = cam:WorldToViewportPoint(part.Position)
+local score = nil
+if sp.Z > 0 then
 local spVec = Vector2.new(sp.X, sp.Y)
 local dist2D = math.min((spVec - mousePos).Magnitude, (spVec - screenCenter).Magnitude)
-if dist2D < bestDist2D then
-if not doWall or isNPCPartVisible(part, model) then
-bestDist2D = dist2D
-bestPart = part
-bestModel = model
+if dist2D <= fovLimit then
+score = dist2D
+end
+elseif full360 then
+score = 2000 + dist3D
+end
+if score then
+if model == targetLockedNPCModel then
+score = score * 0.82
+end
+aimCandidates[#aimCandidates + 1] = {
+model = model,
+hum = info.hum,
+score = score
+}
 end
 end
 end
 end
 end
 end
+if #aimCandidates == 0 then
+targetLockedNPCModel = nil
+return nil, nil
 end
-targetLockedNPCPart = bestPart
-targetLockedNPCModel = bestModel
-return bestPart, bestModel
+table.sort(aimCandidates, function(a, b)
+return a.score < b.score
+end)
+local maxChecks = doWall and math.min(#aimCandidates, 8) or 1
+for i = 1, maxChecks do
+local cand = aimCandidates[i]
+local chosenPart = pickVisiblePartForNPC(cand.model, cand.hum, partPref, doWall)
+if chosenPart then
+targetLockedNPCModel = cand.model
+return chosenPart, cand.model
+end
+end
+targetLockedNPCModel = nil
+return nil, nil
 end
 local function stepNPCAimbotCamera()
 if not running or not Config.NPCAimbotOn or Config.FreeCamOn then
-targetLockedNPCPart = nil
 targetLockedNPCModel = nil
 return
 end
@@ -6504,6 +7010,10 @@ if Svc.UserInputService:GetFocusedTextBox() then
 return
 end
 local bind = Config.NPCAimbotBind or "Always"
+if menuOpen and bind == "MouseButton1" then
+targetLockedNPCModel = nil
+return
+end
 local active = false
 if bind == "Always" then
 active = true
@@ -6518,20 +7028,21 @@ active = Svc.UserInputService:IsKeyDown(code)
 end
 end
 if not active then
-targetLockedNPCPart = nil
 targetLockedNPCModel = nil
 return
 end
-if menuOpen and Config.NPCAimbotMethod == "Mouse Emulation" then
+local useMouse = (Config.NPCAimbotMethod == "Mouse Emulation") and (type(mousemoverel) == "function")
+if menuOpen and useMouse then
 return
 end
+pcall(function()
 local cam = Svc.Workspace.CurrentCamera
 if not cam then return end
-local targetPart = getClosestNPCPart()
-if not targetPart then return end
+local targetPart = getBestNPCTarget(not useMouse)
+if not targetPart or not targetPart.Parent then return end
 local targetPos = targetPart.Position
 local smoothness = tonumber(Config.NPCAimbotSmoothness) or 0
-if Config.NPCAimbotMethod == "Camera CFrame" then
+if not useMouse then
 if (targetPos - cam.CFrame.Position).Magnitude < 0.05 then return end
 local targetCF = CFrame.lookAt(cam.CFrame.Position, targetPos)
 if smoothness <= 0 then
@@ -6539,7 +7050,7 @@ cam.CFrame = targetCF
 else
 cam.CFrame = cam.CFrame:Lerp(targetCF, 1 / math.clamp(smoothness, 1, 100000))
 end
-if mousemoverel and not menuOpen then
+if type(mousemoverel) == "function" and not menuOpen and Svc.UserInputService.MouseBehavior == Enum.MouseBehavior.Default then
 local sp, onScreen = cam:WorldToViewportPoint(targetPos)
 if onScreen and sp.Z > 0 then
 local mPos = Svc.UserInputService:GetMouseLocation()
@@ -6550,7 +7061,7 @@ mousemoverel(dx / div, dy / div)
 end
 end
 end
-elseif Config.NPCAimbotMethod == "Mouse Emulation" and mousemoverel then
+else
 local sp, onScreen = cam:WorldToViewportPoint(targetPos)
 if onScreen and sp.Z > 0 then
 local mPos = Svc.UserInputService:GetMouseLocation()
@@ -6562,6 +7073,7 @@ mousemoverel((sp.X - mPos.X) / div, (sp.Y - mPos.Y) / div)
 end
 end
 end
+end)
 end
 pcall(function()
 Svc.RunService:BindToRenderStep(npcAimStepName, Enum.RenderPriority.Last.Value + 2, stepNPCAimbotCamera)
