@@ -97,6 +97,14 @@ AimbotBind = "MouseButton2",
 AimbotMethod = "Camera CFrame",
 AimbotJitter = false,
 Triggerbot = false,
+NPCAimbotOn = false,
+NPCAimbotPart = "Head",
+NPCAimbotMethod = "Camera CFrame",
+NPCAimbotBind = "Always",
+NPCAimbotFOV = 180,
+NPCAimbotSmoothness = 0,
+NPCAimbotWallCheck = true,
+NPCAimbotMaxDist = 1000,
 ESPOn = false,
 ESPTagsOn = true,
 ESPShowTeamRole = true,
@@ -106,6 +114,8 @@ ESPBoxesOn = false,
 ESPTracers = false,
 ESPTeamCheck = false,
 ESPDistanceLimit = 25000,
+NPCESPOn = false,
+NPCESPDistanceLimit = 2500,
 ShowFOV = false,
 Fullbright = false,
 TweenTP = false,
@@ -352,7 +362,17 @@ AimbotWallCheck = "Wall Check",
 AimbotPrediction = "Prediction",
 AimbotPredictionPower = "Prediction Power",
 Triggerbot = "Triggerbot",
+NPCAimbotOn = "NPC Auto-Aim",
+NPCAimbotPart = "NPC Target Part",
+NPCAimbotMethod = "NPC Aim Method",
+NPCAimbotBind = "NPC Aim Key",
+NPCAimbotFOV = "NPC Aim FOV",
+NPCAimbotSmoothness = "NPC Smoothness",
+NPCAimbotWallCheck = "NPC Wall Check",
+NPCAimbotMaxDist = "NPC Max Distance",
 ESPOn = "ESP Highlight Enabled",
+NPCESPOn = "NPC WH (Name & HP)",
+NPCESPDistanceLimit = "NPC WH Max Distance",
 ESPTagsOn = "Name & Distance Tags",
 ESPShowTeamRole = "Show Team / Role Name",
 ESPColorMode = "ESP Color Mode",
@@ -643,7 +663,17 @@ AimbotWallCheck = "\u{41F}\u{440}\u{43E}\u{432}\u{435}\u{440}\u{43A}\u{430} \u{4
 AimbotPrediction = "\u{41F}\u{440}\u{435}\u{434}\u{443}\u{433}\u{430}\u{434}\u{44B}\u{432}\u{430}\u{43D}\u{438}\u{435} \u{434}\u{432}\u{438}\u{436}\u{435}\u{43D}\u{438}\u{44F} \u{446}\u{435}\u{43B}\u{438}",
 AimbotPredictionPower = "\u{41C}\u{43D}\u{43E}\u{436}\u{438}\u{442}\u{435}\u{43B}\u{44C} \u{43F}\u{440}\u{435}\u{434}\u{443}\u{433}\u{430}\u{434}\u{44B}\u{432}\u{430}\u{43D}\u{438}\u{44F}",
 Triggerbot = "\u{410}\u{432}\u{442}\u{43E}\u{43C}\u{430}\u{442}\u{438}\u{447}\u{435}\u{441}\u{43A}\u{438}\u{439} \u{432}\u{44B}\u{441}\u{442}\u{440}\u{435}\u{43B} (Trigger)",
+NPCAimbotOn = "\u{410}\u{432}\u{442}\u{43E}\u{43F}\u{440}\u{438}\u{446}\u{435}\u{43B}\u{438}\u{432}\u{430}\u{43D}\u{438}\u{435} \u{43D}\u{430} NPC",
+NPCAimbotPart = "\u{427}\u{430}\u{441}\u{442}\u{44C} \u{442}\u{435}\u{43B}\u{430} NPC",
+NPCAimbotMethod = "\u{41C}\u{435}\u{442}\u{43E}\u{434} \u{43D}\u{430}\u{432}\u{435}\u{434}\u{435}\u{43D}\u{438}\u{44F} \u{43D}\u{430} NPC",
+NPCAimbotBind = "\u{41A}\u{43B}\u{430}\u{432}\u{438}\u{448}\u{430} \u{430}\u{438}\u{43C}\u{430} \u{43D}\u{430} NPC",
+NPCAimbotFOV = "\u{420}\u{430}\u{434}\u{438}\u{443}\u{441} \u{437}\u{430}\u{445}\u{432}\u{430}\u{442}\u{430} NPC (FOV)",
+NPCAimbotSmoothness = "\u{421}\u{433}\u{43B}\u{430}\u{436}\u{438}\u{432}\u{430}\u{43D}\u{438}\u{435} (NPC)",
+NPCAimbotWallCheck = "\u{41F}\u{440}\u{43E}\u{432}\u{435}\u{440}\u{43A}\u{430} \u{441}\u{442}\u{435}\u{43D} (NPC)",
+NPCAimbotMaxDist = "\u{41C}\u{430}\u{43A}\u{441}. \u{434}\u{438}\u{441}\u{442}\u{430}\u{43D}\u{446}\u{438}\u{44F} NPC",
 ESPOn = "\u{41F}\u{43E}\u{434}\u{441}\u{432}\u{435}\u{442}\u{43A}\u{430} \u{438}\u{433}\u{440}\u{43E}\u{43A}\u{43E}\u{432} (Highlight)",
+NPCESPOn = "\u{412}\u{425} \u{43D}\u{430} NPC (\u{41D}\u{430}\u{437}\u{432}\u{430}\u{43D}\u{438}\u{435} \u{438} HP)",
+NPCESPDistanceLimit = "\u{41C}\u{430}\u{43A}\u{441}. \u{434}\u{430}\u{43B}\u{44C}\u{43D}\u{43E}\u{441}\u{442}\u{44C} \u{412}\u{425} NPC",
 ESPTagsOn = "\u{418}\u{43C}\u{435}\u{43D}\u{430}, \u{434}\u{438}\u{441}\u{442}\u{430}\u{43D}\u{446}\u{438}\u{44F} \u{438} \u{441}\u{442}\u{430}\u{442}\u{443}\u{441}",
 ESPShowTeamRole = "\u{41F}\u{43E}\u{43A}\u{430}\u{437}\u{44B}\u{432}\u{430}\u{442}\u{44C} \u{43D}\u{430}\u{437}\u{432}\u{430}\u{43D}\u{438}\u{435} \u{43A}\u{43E}\u{43C}\u{430}\u{43D}\u{434}\u{44B} / \u{440}\u{43E}\u{43B}\u{438}",
 ESPColorMode = "\u{420}\u{435}\u{436}\u{438}\u{43C} \u{440}\u{430}\u{441}\u{446}\u{432}\u{435}\u{442}\u{43A}\u{438} ESP",
@@ -2155,7 +2185,7 @@ UI.titleLabel.BackgroundTransparency = 1
 local subBrandLabel = Instance.new("TextLabel", brandHeader)
 subBrandLabel.Size = UDim2.new(1, -46, 0, 12)
 subBrandLabel.Position = UDim2.new(0, 44, 0, 26)
-subBrandLabel.Text = "VELOCITY OPT v6"
+subBrandLabel.Text = "VELOCITY OPT v7"
 subBrandLabel.TextColor3 = Color3.fromRGB(6, 182, 212)
 subBrandLabel.Font = Enum.Font.Code
 subBrandLabel.TextSize = 8.5
@@ -3799,6 +3829,22 @@ sub = {
 { type = "toggle", key = "AimbotJitter" }
 }
 })
+createFeatureCard(aimTab, "NPCAimbotOn", {
+callback = function(state)
+if state and SafeRef.triggerNPCScan then
+SafeRef.triggerNPCScan()
+end
+end,
+sub = {
+{ type = "dropdown", key = "NPCAimbotPart", options = {"Head", "HumanoidRootPart", "Torso"} },
+{ type = "dropdown", key = "NPCAimbotMethod", options = {"Camera CFrame", "Mouse Emulation"} },
+{ type = "dropdown", key = "NPCAimbotBind", options = {"Always", "MouseButton2", "MouseButton1", "E", "Q"} },
+{ type = "number", key = "NPCAimbotFOV", min = 1, max = 100000 },
+{ type = "number", key = "NPCAimbotSmoothness", min = 0, max = 2000 },
+{ type = "toggle", key = "NPCAimbotWallCheck" },
+{ type = "number", key = "NPCAimbotMaxDist", min = 10, max = 25000 }
+}
+})
 createFeatureCard(aimTab, "Triggerbot")
 createFeatureCard(aimTab, "HitboxOn", {
 sub = {
@@ -4539,6 +4585,7 @@ local aimStepName = generateNativeStealthName("CameraAim_")
 local function stepAimbotCamera()
 if not running or not Config.AimbotOn then
 targetLockedPlayer = nil
+SafeRef.playerAimbotActive = false
 return
 end
 local isPressed = false
@@ -4552,6 +4599,7 @@ if success and code then
 isPressed = Svc.UserInputService:IsKeyDown(code)
 end
 end
+SafeRef.playerAimbotActive = isPressed
 if isPressed then
 local target = getClosestPlayerToMouse()
 local camera = Svc.Workspace.CurrentCamera
@@ -4637,7 +4685,8 @@ end
 fovCircle.Visible = Config.ShowFOV
 if Config.ShowFOV then
 local mousePos = Svc.UserInputService:GetMouseLocation()
-local targetSize = Config.AimbotFOV * 2
+local activeFov = (not Config.AimbotOn and Config.NPCAimbotOn) and (Config.NPCAimbotFOV or 180) or Config.AimbotFOV
+local targetSize = activeFov * 2
 fovCircle.Size = UDim2.new(0, targetSize, 0, targetSize)
 fovCircle.Position = UDim2.new(0, mousePos.X, 0, mousePos.Y)
 end
@@ -4691,6 +4740,18 @@ sub = {
 { type = "toggle", key = "ESPTracers" },
 { type = "toggle", key = "ESPTeamCheck" },
 { type = "number", key = "ESPDistanceLimit", min = 1, max = 100000 }
+}
+})
+createFeatureCard(espTab, "NPCESPOn", {
+callback = function(state)
+if state then
+if SafeRef.triggerNPCScan then SafeRef.triggerNPCScan() end
+else
+if SafeRef.clearNPCVisuals then SafeRef.clearNPCVisuals() end
+end
+end,
+sub = {
+{ type = "number", key = "NPCESPDistanceLimit", min = 10, max = 25000 }
 }
 })
 createFeatureCard(espTab, "CrosshairOn", {
@@ -6066,6 +6127,450 @@ end
 end
 end)
 end))
+end)() end
+do (function()
+local DiscoveredNPCs = {}
+local NPCVisuals = {}
+local playerCharSet = {}
+local lastPlayerSetTick = 0
+local isScanningNPCs = false
+local lastFullNPCScanTick = 0
+local function rebuildPlayerCharSet()
+local now = os.clock()
+if (now - lastPlayerSetTick) < 0.25 then return end
+lastPlayerSetTick = now
+table.clear(playerCharSet)
+if LocalPlayer then
+if LocalPlayer.Character then playerCharSet[LocalPlayer.Character] = true end
+end
+if SafeRef.fastChar then playerCharSet[SafeRef.fastChar] = true end
+for _, p in ipairs(Svc.Players:GetPlayers()) do
+if p.Character then playerCharSet[p.Character] = true end
+local ch = CharacterCacheMap[p]
+if ch then playerCharSet[ch] = true end
+end
+end
+local function escapeRichText(s)
+return (tostring(s or ""):gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"))
+end
+local function getNPCDisplayName(model, hum)
+local raw = ""
+if hum and hum.DisplayName ~= "" and hum.DisplayName ~= "Humanoid" then
+raw = hum.DisplayName
+elseif model then
+raw = model.Name
+end
+raw = raw:match("^%s*(.-)%s*$") or raw
+if raw == "" then raw = "NPC" end
+return escapeRichText(raw)
+end
+local function isValidNPCModel(model)
+if not model or not model.Parent or not model:IsA("Model") then return nil end
+if SafeRef.isWorkspace(model) or isStealthInstance(model) then return nil end
+if not SafeRef.isInWorkspace(model) then return nil end
+if playerCharSet[model] then return nil end
+if Svc.Players:GetPlayerFromCharacter(model) ~= nil then return nil end
+if model:FindFirstChildOfClass("VehicleSeat") then return nil end
+if model:FindFirstAncestorOfClass("Tool") or model:FindFirstAncestorOfClass("Backpack") then return nil end
+local hum = model:FindFirstChildOfClass("Humanoid")
+if not hum or not hum.Parent then return nil end
+local hasPart = model:FindFirstChild("HumanoidRootPart")
+or model:FindFirstChild("Head")
+or model:FindFirstChild("UpperTorso")
+or model:FindFirstChild("Torso")
+or model.PrimaryPart
+or model:FindFirstChildWhichIsA("BasePart")
+if not hasPart then return nil end
+return hum
+end
+local function registerNPCFromNode(node)
+if not node or not node.Parent then return end
+local model = nil
+if node:IsA("Humanoid") then
+model = node.Parent
+elseif node:IsA("Model") then
+model = node
+else
+return
+end
+if not model or DiscoveredNPCs[model] then return end
+local hum = isValidNPCModel(model)
+if hum then
+DiscoveredNPCs[model] = { hum = hum, name = getNPCDisplayName(model, hum) }
+end
+end
+local function destroyNPCVisual(model)
+local vis = NPCVisuals[model]
+if not vis then return end
+pcall(function()
+if vis.hl then vis.hl:Destroy() end
+if vis.bb then vis.bb:Destroy() end
+end)
+NPCVisuals[model] = nil
+end
+local function clearAllNPCVisuals()
+for model in pairs(NPCVisuals) do
+destroyNPCVisual(model)
+end
+table.clear(NPCVisuals)
+end
+SafeRef.clearNPCVisuals = clearAllNPCVisuals
+local function scanNPCsAsync()
+if isScanningNPCs then return end
+isScanningNPCs = true
+lastFullNPCScanTick = os.clock()
+task.spawn(function()
+rebuildPlayerCharSet()
+local desc = Svc.Workspace:GetDescendants()
+for i = 1, #desc do
+if not running or (not Config.NPCESPOn and not Config.NPCAimbotOn) then
+break
+end
+local d = desc[i]
+if d:IsA("Humanoid") then
+registerNPCFromNode(d)
+end
+if i % 400 == 0 then
+task.wait()
+end
+end
+isScanningNPCs = false
+end)
+end
+SafeRef.triggerNPCScan = scanNPCsAsync
+table.insert(connections, Svc.Workspace.DescendantAdded:Connect(function(desc)
+if not running or (not Config.NPCESPOn and not Config.NPCAimbotOn) then return end
+if desc:IsA("Humanoid") then
+task.defer(function()
+if not running or (not Config.NPCESPOn and not Config.NPCAimbotOn) then return end
+rebuildPlayerCharSet()
+registerNPCFromNode(desc)
+end)
+end
+end))
+table.insert(connections, Svc.Workspace.DescendantRemoving:Connect(function(desc)
+if DiscoveredNPCs[desc] then
+DiscoveredNPCs[desc] = nil
+destroyNPCVisual(desc)
+elseif desc:IsA("Humanoid") and desc.Parent and DiscoveredNPCs[desc.Parent] then
+local m = desc.Parent
+DiscoveredNPCs[m] = nil
+destroyNPCVisual(m)
+end
+end))
+table.insert(threads, task.spawn(function()
+local wasESPOn = false
+local candidates = {}
+local NPC_COLOR = Color3.fromRGB(255, 130, 45)
+local NPC_OUTLINE = Color3.fromRGB(255, 255, 255)
+local STROKE_COL = Color3.fromRGB(10, 10, 14)
+while running do
+if not Config.NPCESPOn and not Config.NPCAimbotOn then
+if wasESPOn then
+wasESPOn = false
+clearAllNPCVisuals()
+end
+task.wait(0.35)
+continue
+end
+if (os.clock() - lastFullNPCScanTick) >= 15.0 and not isScanningNPCs then
+scanNPCsAsync()
+end
+rebuildPlayerCharSet()
+for model, info in pairs(DiscoveredNPCs) do
+if not model.Parent or not info.hum or not info.hum.Parent or playerCharSet[model] or Svc.Players:GetPlayerFromCharacter(model) ~= nil then
+DiscoveredNPCs[model] = nil
+destroyNPCVisual(model)
+end
+end
+if not Config.NPCESPOn then
+if wasESPOn then
+wasESPOn = false
+clearAllNPCVisuals()
+end
+task.wait(0.25)
+continue
+end
+wasESPOn = true
+local _, myRoot = SafeRef.getLocalRig()
+local cam = Svc.Workspace.CurrentCamera
+local originPos = (myRoot and myRoot.Parent and myRoot.Position) or (cam and cam.CFrame.Position)
+local maxDist = math.max(10, tonumber(Config.NPCESPDistanceLimit) or 2500)
+local maxHighlights = Config.ESPOn and 14 or 28
+local MAX_TAGS = 60
+table.clear(candidates)
+for model, info in pairs(DiscoveredNPCs) do
+local hum = info.hum
+if hum and hum.Parent and hum.Health > 0 and not SafeRef.isDead(hum) then
+local attachPart = model:FindFirstChild("Head")
+or model:FindFirstChild("HumanoidRootPart")
+or model.PrimaryPart
+or model:FindFirstChildWhichIsA("BasePart")
+if attachPart and attachPart.Parent then
+local dist = originPos and (attachPart.Position - originPos).Magnitude or 0
+if dist <= maxDist then
+candidates[#candidates + 1] = {
+model = model,
+hum = hum,
+name = getNPCDisplayName(model, hum),
+part = attachPart,
+dist = dist
+}
+end
+end
+end
+end
+table.sort(candidates, function(a, b)
+return a.dist < b.dist
+end)
+local activeSet = {}
+local hlUsed = 0
+local shown = math.min(#candidates, MAX_TAGS)
+for i = 1, shown do
+local item = candidates[i]
+local model = item.model
+activeSet[model] = true
+local vis = NPCVisuals[model]
+if not vis then
+local bb = Instance.new("BillboardGui")
+bb.Name = "NPCESP_Tag"
+bb.Adornee = item.part
+bb.Size = UDim2.new(0, 170, 0, 34)
+bb.StudsOffset = Vector3.new(0, 3.0, 0)
+bb.AlwaysOnTop = true
+bb.MaxDistance = math.huge
+bb.Parent = EspContainer
+local lbl = Instance.new("TextLabel", bb)
+lbl.Name = "Label"
+lbl.Size = UDim2.new(1, 0, 1, 0)
+lbl.BackgroundTransparency = 1
+lbl.Font = Enum.Font.GothamBold
+lbl.TextSize = 10
+lbl.TextColor3 = Color3.fromRGB(255, 255, 255)
+lbl.TextStrokeTransparency = 0.15
+lbl.TextStrokeColor3 = STROKE_COL
+lbl.RichText = true
+vis = { hl = nil, bb = bb, label = lbl, lastText = "" }
+NPCVisuals[model] = vis
+end
+if vis.bb.Adornee ~= item.part then
+vis.bb.Adornee = item.part
+end
+if hlUsed < maxHighlights then
+hlUsed = hlUsed + 1
+if not vis.hl then
+local hl = Instance.new("Highlight")
+hl.Name = "NPCESP_HL"
+hl.Adornee = model
+hl.FillColor = NPC_COLOR
+hl.OutlineColor = NPC_OUTLINE
+hl.FillTransparency = 0.55
+hl.OutlineTransparency = 0.1
+hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+hl.Parent = EspContainer
+vis.hl = hl
+else
+if vis.hl.Adornee ~= model then vis.hl.Adornee = model end
+if not vis.hl.Enabled then vis.hl.Enabled = true end
+end
+elseif vis.hl and vis.hl.Enabled then
+vis.hl.Enabled = false
+end
+local hp = math.max(0, math.floor(item.hum.Health + 0.5))
+local maxHp = item.hum.MaxHealth
+local hpStr, hpHex
+if maxHp > 0 then
+local maxInt = math.max(1, math.floor(maxHp + 0.5))
+local ratio = math.clamp(item.hum.Health / maxHp, 0, 1)
+hpHex = ratio > 0.6 and "#4ADE80" or (ratio > 0.3 and "#FBBF24" or "#F87171")
+hpStr = string.format("%d / %d HP", hp, maxInt)
+else
+hpHex = "#4ADE80"
+hpStr = string.format("%d HP", hp)
+end
+local newText = string.format("<font color='#FFFFFF'><b>%s</b></font>\n<font color='%s'>%s</font>", item.name, hpHex, hpStr)
+if vis.lastText ~= newText then
+vis.lastText = newText
+vis.label.Text = newText
+end
+end
+for model in pairs(NPCVisuals) do
+if not activeSet[model] then
+destroyNPCVisual(model)
+end
+end
+task.wait(0.1)
+end
+end))
+local npcAimStepName = generateNativeStealthName("NPCAim_")
+local targetLockedNPCPart = nil
+local targetLockedNPCModel = nil
+local function isNPCPartVisible(part, npcModel)
+local cam = Svc.Workspace.CurrentCamera
+if not cam then return true end
+local origin = cam.CFrame.Position
+local direction = part.Position - origin
+if direction.Magnitude < 1 then return true end
+local ignoreList = { npcModel, cam }
+local myChar = getCharacter(LocalPlayer)
+if myChar then ignoreList[#ignoreList + 1] = myChar end
+local rayParams = RaycastParams.new()
+rayParams.FilterType = Enum.RaycastFilterType.Exclude
+rayParams.FilterDescendantsInstances = ignoreList
+rayParams.IgnoreWater = true
+for _ = 1, 5 do
+local res = Svc.Workspace:Raycast(origin, direction, rayParams)
+if not res then return true end
+local hit = res.Instance
+if not hit then return true end
+if hit:IsDescendantOf(npcModel) then return true end
+if not hit.CanCollide or not hit.CanQuery or hit.Transparency >= 0.25 then
+ignoreList[#ignoreList + 1] = hit
+rayParams.FilterDescendantsInstances = ignoreList
+else
+return false
+end
+end
+return false
+end
+local function getClosestNPCPart()
+local cam = Svc.Workspace.CurrentCamera
+if not cam then return nil, nil end
+local camPos = cam.CFrame.Position
+local mousePos = Svc.UserInputService:GetMouseLocation()
+local screenCenter = Vector2.new(cam.ViewportSize.X * 0.5, cam.ViewportSize.Y * 0.5)
+local fovLimit = math.max(1, tonumber(Config.NPCAimbotFOV) or 180)
+local maxDist = math.max(10, tonumber(Config.NPCAimbotMaxDist) or 1000)
+local partPref = Config.NPCAimbotPart or "Head"
+local doWall = Config.NPCAimbotWallCheck
+if targetLockedNPCModel and targetLockedNPCModel.Parent and DiscoveredNPCs[targetLockedNPCModel] then
+local info = DiscoveredNPCs[targetLockedNPCModel]
+local hum = info and info.hum
+if hum and hum.Parent and hum.Health > 0 and not SafeRef.isDead(hum) and not playerCharSet[targetLockedNPCModel] then
+local part = resolveTargetBodyPart(targetLockedNPCModel, partPref) or targetLockedNPCPart
+if part and part.Parent and (part.Position - camPos).Magnitude <= maxDist then
+local sp, onScreen = cam:WorldToViewportPoint(part.Position)
+if onScreen and sp.Z > 0 then
+local spVec = Vector2.new(sp.X, sp.Y)
+local dist2D = math.min((spVec - mousePos).Magnitude, (spVec - screenCenter).Magnitude)
+if dist2D <= fovLimit and (not doWall or isNPCPartVisible(part, targetLockedNPCModel)) then
+targetLockedNPCPart = part
+return part, targetLockedNPCModel
+end
+end
+end
+end
+end
+targetLockedNPCPart = nil
+targetLockedNPCModel = nil
+local bestPart, bestModel = nil, nil
+local bestDist2D = fovLimit
+for model, info in pairs(DiscoveredNPCs) do
+if model.Parent and not playerCharSet[model] then
+local hum = info.hum
+if hum and hum.Parent and hum.Health > 0 and not SafeRef.isDead(hum) then
+local part = resolveTargetBodyPart(model, partPref)
+if part and part.Parent and (part.Position - camPos).Magnitude <= maxDist then
+local sp, onScreen = cam:WorldToViewportPoint(part.Position)
+if onScreen and sp.Z > 0 then
+local spVec = Vector2.new(sp.X, sp.Y)
+local dist2D = math.min((spVec - mousePos).Magnitude, (spVec - screenCenter).Magnitude)
+if dist2D < bestDist2D then
+if not doWall or isNPCPartVisible(part, model) then
+bestDist2D = dist2D
+bestPart = part
+bestModel = model
+end
+end
+end
+end
+end
+end
+end
+targetLockedNPCPart = bestPart
+targetLockedNPCModel = bestModel
+return bestPart, bestModel
+end
+local function stepNPCAimbotCamera()
+if not running or not Config.NPCAimbotOn or Config.FreeCamOn then
+targetLockedNPCPart = nil
+targetLockedNPCModel = nil
+return
+end
+if Config.AimbotOn and SafeRef.playerAimbotActive then
+return
+end
+if Svc.UserInputService:GetFocusedTextBox() then
+return
+end
+local bind = Config.NPCAimbotBind or "Always"
+local active = false
+if bind == "Always" then
+active = true
+elseif bind == "MouseButton2" then
+active = Svc.UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2)
+elseif bind == "MouseButton1" then
+active = Svc.UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1)
+else
+local ok, code = pcall(function() return Enum.KeyCode[bind] end)
+if ok and code then
+active = Svc.UserInputService:IsKeyDown(code)
+end
+end
+if not active then
+targetLockedNPCPart = nil
+targetLockedNPCModel = nil
+return
+end
+if menuOpen and Config.NPCAimbotMethod == "Mouse Emulation" then
+return
+end
+local cam = Svc.Workspace.CurrentCamera
+if not cam then return end
+local targetPart = getClosestNPCPart()
+if not targetPart then return end
+local targetPos = targetPart.Position
+local smoothness = tonumber(Config.NPCAimbotSmoothness) or 0
+if Config.NPCAimbotMethod == "Camera CFrame" then
+if (targetPos - cam.CFrame.Position).Magnitude < 0.05 then return end
+local targetCF = CFrame.lookAt(cam.CFrame.Position, targetPos)
+if smoothness <= 0 then
+cam.CFrame = targetCF
+else
+cam.CFrame = cam.CFrame:Lerp(targetCF, 1 / math.clamp(smoothness, 1, 100000))
+end
+if mousemoverel and not menuOpen then
+local sp, onScreen = cam:WorldToViewportPoint(targetPos)
+if onScreen and sp.Z > 0 then
+local mPos = Svc.UserInputService:GetMouseLocation()
+local dx, dy = sp.X - mPos.X, sp.Y - mPos.Y
+if math.abs(dx) > 4 or math.abs(dy) > 4 then
+local div = (smoothness <= 0) and 2.5 or math.clamp(smoothness * 1.5, 2.5, 100)
+mousemoverel(dx / div, dy / div)
+end
+end
+end
+elseif Config.NPCAimbotMethod == "Mouse Emulation" and mousemoverel then
+local sp, onScreen = cam:WorldToViewportPoint(targetPos)
+if onScreen and sp.Z > 0 then
+local mPos = Svc.UserInputService:GetMouseLocation()
+if smoothness <= 0 then
+mousemoverel(sp.X - mPos.X, sp.Y - mPos.Y)
+else
+local div = math.clamp(smoothness, 1.2, 100000)
+mousemoverel((sp.X - mPos.X) / div, (sp.Y - mPos.Y) / div)
+end
+end
+end
+end
+pcall(function()
+Svc.RunService:BindToRenderStep(npcAimStepName, Enum.RenderPriority.Last.Value + 2, stepNPCAimbotCamera)
+end)
+SafeRef.unbindNPCAimbot = function()
+pcall(function()
+Svc.RunService:UnbindFromRenderStep(npcAimStepName)
+end)
+end
 end)() end
 createFeatureCard(teleportTab, "TweenTP", {
 sub = {
@@ -15088,7 +15593,7 @@ local trackedKeys = {
 "SpeedOn", "FlyOn", "NoClipOn", "JumpOn", "AirWalkOn", "BHopOn", "DesyncOn",
 "WallClimbOn", "AntiVoidOn", "SwimInAirOn", "NoSlowdownOn", "AimbotOn",
 "SilentAimOn", "Triggerbot", "HitboxOn", "AutoParryOn", "RapidFireOn",
-"NoRecoilOn", "ReachOn", "VehicleSpeedOn", "VehicleFlyOn", "ESPOn",
+"NoRecoilOn", "ReachOn", "VehicleSpeedOn", "VehicleFlyOn", "ESPOn", "NPCESPOn", "NPCAimbotOn",
 "FreeCamOn", "WorldVisualsOn", "Fullbright", "TweenTP", "ClickTP",
 "OrbitPlayerOn", "AutoCollectOrbs", "AntiFlingOn", "CRCartFlyOn"
 }
@@ -15387,6 +15892,7 @@ if restoreAllExpandedHitboxes then restoreAllExpandedHitboxes() end
 if SafeRef.restoreReachHandles then SafeRef.restoreReachHandles() end
 if SafeRef.restoreAntiFlingCollisions then SafeRef.restoreAntiFlingCollisions() end
 if SafeRef.restoreDeletedParts then SafeRef.restoreDeletedParts() end
+if SafeRef.clearNPCVisuals then SafeRef.clearNPCVisuals() end
 if toggleFreeCamState then toggleFreeCamState(false) end
 pcall(function()
 Svc.Lighting.Brightness = OriginalLighting.Brightness
@@ -15487,6 +15993,9 @@ end
 if _G._KrestikUnbindAimbot then
 _G._KrestikUnbindAimbot()
 end
+if SafeRef.unbindNPCAimbot then
+SafeRef.unbindNPCAimbot()
+end
 _M.disconnectStealListener()
 for _, conn in ipairs(connections) do
 pcall(function() conn:Disconnect() end)
@@ -15499,6 +16008,7 @@ if restoreAllExpandedHitboxes then restoreAllExpandedHitboxes() end
 if SafeRef.restoreReachHandles then SafeRef.restoreReachHandles() end
 if SafeRef.restoreAntiFlingCollisions then SafeRef.restoreAntiFlingCollisions() end
 if SafeRef.restoreDeletedParts then SafeRef.restoreDeletedParts() end
+if SafeRef.clearNPCVisuals then SafeRef.clearNPCVisuals() end
 if toggleFreeCamState and Config.FreeCamOn then toggleFreeCamState(false) end
 _M.clearAllStealVisuals()
 _M.disconnectEHListener()
